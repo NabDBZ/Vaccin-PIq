@@ -1,0 +1,37 @@
+/* Pages secondaires : recherche, fiche, passage, couverture
+ * Propriété : voir docs/DESIGN.md (répartition des fichiers par lot). */
+/* Recherche */
+.page-recherche, .page-fiche, .page-passage, .page-couverture { max-width: 62rem; }
+.ligne-recherche { display: flex; gap: 0.5rem; }
+.ligne-recherche input { flex: 1; }
+.formulaire-recherche > label { font-weight: 700; }
+.categories label { display: inline-block; margin-right: 1rem; }
+.liste-passages { list-style: none; padding: 0; }
+.passage { background: var(--surface); border: 1px solid var(--bordure); border-radius: 8px; padding: 0.5rem 0.9rem; margin: 0.6rem 0; }
+.passage.cat-historique { border-left: 5px solid #d1b28d; }
+.passage h3 { margin: 0.2rem 0; }
+.chemin { font-size: 0.86rem; color: var(--texte-doux); margin: 0.2rem 0; }
+.extrait { margin: 0.3rem 0; font-size: 0.94rem; }
+mark { background: #ffe58a; color: inherit; padding: 0 0.1rem; }
+.liens { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; font-size: 0.92rem; }
+.actions-vides { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.fiches-directes ul { padding-left: 1.1rem; }
+
+/* Passage local */
+.html-source { background: var(--surface); border: 1px solid var(--bordure); border-radius: 8px; padding: 0.6rem 1rem; overflow-x: auto; }
+.html-source table { margin: 0.5rem 0; }
+.html-source .picto { display: inline-block; font-weight: 700; border-radius: 999px; padding: 0.05rem 0.5rem; font-size: 0.82rem; white-space: nowrap; }
+.picto-G { background: var(--g-fond); color: var(--g); border: 1px solid var(--g); }
+.picto-R { background: var(--r-fond); color: var(--r); border: 1px solid var(--r); }
+.picto-A { background: var(--a-fond); color: var(--a); border: 1px solid var(--a); }
+.html-source .source { display: block; font-size: 0.9rem; background: #f3f5f8; border-left: 3px solid #8a96a8; padding: 0.2rem 0.5rem; margin-top: 0.3rem; }
+.image-source { font-style: italic; color: var(--texte-doux); }
+.voisins { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+.fil { margin: 0.2rem 0 0.6rem; }
+.rubriques li { margin: 0.25rem 0; }
+.grille-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; }
+.grille-dl dt { font-weight: 600; }
+.grille-dl dd { margin: 0; }
+.empreintes { font-size: 0.8rem; }
+.liste-fiches li { margin: 0.2rem 0; }
+

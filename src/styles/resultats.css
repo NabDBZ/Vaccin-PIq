@@ -1,0 +1,58 @@
+/* Résultats : cartes produits, lignes d’indication, filtres
+ * Propriété : voir docs/DESIGN.md (répartition des fichiers par lot). */
+/* Résultats */
+.panneau-resultats > h2 { margin-top: 0; }
+.bandeau-essai { background: var(--precis-fond); border: 2px dashed var(--precis); border-radius: 8px; padding: 0.6rem 0.8rem; margin-bottom: 0.75rem; }
+.bandeau-info { background: var(--r-fond); border: 1px solid #b8c8e4; border-radius: 8px; padding: 0.6rem 0.8rem; margin-bottom: 0.75rem; }
+.etat-vide { background: var(--surface); border: 1px dashed var(--bordure); border-radius: 10px; padding: 1rem; }
+.compte { font-weight: 600; }
+.filtres { background: var(--surface); border: 1px solid var(--bordure); border-radius: 8px; padding: 0.4rem 0.8rem; margin-bottom: 0.6rem; }
+.filtres summary { cursor: pointer; font-weight: 600; }
+.groupes-filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.groupes-filtres fieldset { flex: 1 1 14rem; }
+.groupes-filtres label { display: block; }
+.groupe-niveau > h3 { border-bottom: 2px solid var(--bordure); padding-bottom: 0.2rem; }
+.compte-groupe { color: var(--texte-doux); font-weight: 400; }
+
+.carte { background: var(--surface); border: 1px solid var(--bordure); border-left: 6px solid #8a96a8; border-radius: 10px; padding: 0.6rem 1rem 0.8rem; margin: 0.75rem 0; }
+.carte.niveau-indication { border-left-color: var(--g); }
+.carte.niveau-a_preciser { border-left-color: var(--precis); }
+.carte.niveau-piste { border-left-color: var(--accent); }
+.carte header h4 { margin: 0.2rem 0; }
+.carte .sigle { font-size: 1.15rem; }
+.carte .titre-fiche { font-weight: 500; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-size: 0.88rem; color: var(--texte-doux); }
+.carte ul { padding-left: 1.1rem; }
+.pourquoi > ul, .indications > ul, .indications details > ul { list-style: none; padding-left: 0; }
+.piste { border-top: 1px solid #eef0f3; padding: 0.35rem 0; }
+.piste p { margin: 0.2rem 0; }
+.motif, .source { font-size: 0.86rem; color: var(--texte-doux); }
+.qualificatif { border-radius: 6px; padding: 0.3rem 0.6rem; margin: 0.3rem 0; }
+.qualif-inconnu { background: var(--precis-fond); border: 1px solid #e6c47a; }
+.qualif-vrai { background: var(--g-fond); }
+.qualif-faux { background: #f1f2f4; color: var(--texte-doux); }
+.indications details summary { cursor: pointer; font-weight: 600; padding: 0.3rem 0; color: var(--accent); }
+.ligne-indication { border: 1px solid #e3e7ec; border-radius: 8px; padding: 0.45rem 0.7rem; margin: 0.45rem 0; }
+.ligne-indication.etat-applicable { border-color: var(--g); background: #f6fbf8; }
+.ligne-indication.etat-a_preciser { border-color: #e6c47a; background: #fffcf4; }
+.ligne-indication.etat-non_applicable { background: #fafafa; }
+.entete-ligne { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.repere, .sous-section { font-size: 0.85rem; color: var(--texte-doux); }
+.sous-section { font-weight: 600; }
+.texte-source p { margin: 0.25rem 0; }
+.note-source { font-size: 0.9rem; background: #f3f5f8; border-left: 3px solid #8a96a8; padding: 0.2rem 0.5rem; }
+.payeur { font-size: 0.86rem; color: var(--texte-doux); margin: 0.2rem 0; }
+.payeur:empty { display: none; }
+.criteres { display: grid; gap: 0.2rem; }
+.criteres ul { list-style: none; padding-left: 0.2rem; margin: 0.1rem 0; }
+.crit-vrai { color: var(--g); }
+.crit-faux { color: var(--alerte); }
+.manquant-texte { background: var(--precis-fond); padding: 0.2rem 0.5rem; border-radius: 6px; }
+.regle-detail { font-size: 0.86rem; margin-top: 0.3rem; }
+.regle-detail summary { cursor: pointer; color: var(--texte-doux); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; border-top: 1px solid #eef0f3; margin-top: 0.4rem; padding-top: 0.5rem; }
+.avertissement { background: var(--alerte-fond); border-left: 4px solid var(--alerte); padding: 0.35rem 0.6rem; border-radius: 4px; }
+.rappel { background: var(--surface); border: 1px solid var(--bordure); border-radius: 8px; padding: 0.6rem 0.8rem; font-size: 0.9rem; }
+.secondaires { margin-top: 1rem; background: var(--surface); border: 1px dashed var(--bordure); border-radius: 10px; padding: 0.5rem 0.9rem; }
+.secondaires > summary { cursor: pointer; font-weight: 600; }
+

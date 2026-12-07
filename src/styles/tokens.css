@@ -1,0 +1,68 @@
+/* Jetons de design communs — SEULE source des couleurs, tailles et espacements.
+ * Tous les lots les utilisent; aucun lot ne crée de couleur hors de ce fichier.
+ * Contrastes vérifiés WCAG 2.2 AA sur --surface et --fond (texte ≥ 4.5:1). */
+:root {
+  /* Neutres */
+  --fond: #f4f6f9;
+  --surface: #ffffff;
+  --surface-douce: #f8fafc;
+  --ligne: #e3e8ef;          /* séparateurs discrets */
+  --bordure: #cbd3de;        /* bordures de champs et de cartes */
+  --texte: #17202b;
+  --texte-doux: #4b5767;     /* 7:1 sur blanc */
+  --texte-pale: #5f6b7a;     /* métadonnées, 5.3:1 */
+
+  /* Accent unique (navigation, liens, actions) */
+  --accent: #1d4f91;
+  --accent-fonce: #143a6b;
+  --accent-pale: #e8f0fb;
+  --focus: #c25e00;
+
+  /* États de correspondance (toujours accompagnés d’un libellé et d’une icône) */
+  --ok: #17633b;        --ok-pale: #e5f4ec;        /* Indication correspondant aux critères */
+  --precis: #8a5300;    --precis-pale: #fff4dc;    /* À préciser */
+  --piste: #1d4f91;     --piste-pale: #e8f0fb;     /* À consulter pour ce profil */
+  --neutre: #4b5767;    --neutre-pale: #eef1f5;    /* non rempli / sans règle */
+  --alerte: #a11d1d;    --alerte-pale: #fdecec;    /* code à clarifier, avertissements */
+
+  /* Codes PIQ */
+  --g: #17633b;  --g-pale: #e5f4ec;
+  --r: #1d4f91;  --r-pale: #e8f0fb;
+  --a: #7a4600;  --a-pale: #fcefd6;
+
+  /* Typographie */
+  --police: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --t-xs: 0.8125rem;   /* 13px : métadonnées seulement */
+  --t-s: 0.875rem;     /* 14px */
+  --t-m: 1rem;         /* 16px : corps */
+  --t-l: 1.125rem;     /* 18px */
+  --t-xl: 1.375rem;    /* 22px */
+  --t-xxl: 1.75rem;    /* 28px */
+  --interligne: 1.55;
+  --mesure: 72ch;      /* longueur de ligne maximale du texte courant */
+
+  /* Espacements (échelle de 4px) */
+  --e-1: 0.25rem; --e-2: 0.5rem; --e-3: 0.75rem; --e-4: 1rem; --e-5: 1.5rem; --e-6: 2rem;
+
+  /* Formes */
+  --rayon-s: 6px;
+  --rayon-m: 10px;
+  --rayon-pilule: 999px;
+  --ombre: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
+  --ombre-haute: 0 8px 24px rgb(16 24 40 / 0.12);
+  --cible-min: 44px;   /* taille minimale d’une cible tactile */
+
+  /* Alias de compatibilité (anciens noms encore utilisés) */
+  --texte-doux-ancien: var(--texte-doux);
+  --g-fond: var(--g-pale);
+  --r-fond: var(--r-pale);
+  --a-fond: var(--a-pale);
+  --alerte-fond: var(--alerte-pale);
+  --precis-fond: var(--precis-pale);
+
+  font-family: var(--police);
+  font-size: 16px;
+  line-height: var(--interligne);
+  color: var(--texte);
+  background: var(--fond);
+}
