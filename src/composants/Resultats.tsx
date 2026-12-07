@@ -1,17 +1,22 @@
+import { useId, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { Critere, EvaluationRegle, Fiche, Piste, Profil, ResultatProduit } from '../contrat/types';
+import type { Critere, EvaluationRegle, Fiche, Indication, Piste, Profil, ResultatProduit } from '../contrat/types';
 import { intervalleNaissance, versJour, aAtteint } from '../moteur/age';
 import type { ResultatConsultation } from '../moteur/moteur';
 import { Vocabulaire } from '../moteur/logique';
 import { useConsultation, type FiltresLecture } from '../etat/consultation';
 import type { Donnees } from '../etat/donnees';
-import { BadgeCode, BadgeNature, Legende, LienOfficiel, QuestionTroisEtats, TexteSource, libelleNature } from './communs';
+import { BadgeCode, Legende, LienOfficiel, QuestionTroisEtats, ResumeCodes, TexteSource, libelleNature } from './communs';
 
 export const LIBELLES_NIVEAU = {
   indication: 'Indication correspondant aux critères',
   a_preciser: 'À préciser',
   piste: 'À consulter pour ce profil',
 } as const;
+
+type Niveau = keyof typeof LIBELLES_NIVEAU;
+const NIVEAUX: Niveau[] = ['indication', 'a_preciser', 'piste'];
+const ICONES_NIVEAU: Record<Niveau, string> = { indication: '✓', a_preciser: '?', piste: '→' };
 
 const LIBELLES_ETAT: Record<EvaluationRegle['etat'], string> = {
   applicable: 'Indication correspondant aux critères',
@@ -20,6 +25,14 @@ const LIBELLES_ETAT: Record<EvaluationRegle['etat'], string> = {
   non_documente: 'Passage modifié depuis la rédaction de la règle — vérifier le PIQ',
   conflit: 'Vérification du PIQ requise',
 };
+
+const LIBELLES_TABLEAU: Record<Piste['origine'], string> = {
+  calendrier: 'Calendrier régulier',
+  conditions: 'Conditions médicales',
+  milieux: 'Milieux ou habitudes de vie',
+};
+
+const LIBELLES_CODE: Record<string, string> = { G: 'Gratuite', R: 'Recommandée', A: 'Autorisée', 'À clarifier': 'Code à clarifier' };
 
 export const ancreQuestion = (cle: string, contexte: string) => `q-${contexte}-${cle}`.replace(/[^a-zA-Z0-9_-]/g, '-');
 
@@ -53,33 +66,58 @@ export function filtrer(produits: ResultatProduit[], f: FiltresLecture): Resulta
   );
 }
 
+const pluriel = (n: number, s: string, p = `${s}s`) => `${n} ${n > 1 ? p : s}`;
+
+/** Fait défiler jusqu’à un groupe et y place le focus, sans modifier l’URL. */
+function allerA(id: string) {
+  return (ev: MouseEvent<HTMLAnchorElement>) => {
+    const cible = document.getElementById(id);
+    if (!cible) return;
+    ev.preventDefault();
+    cible.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    cible.focus({ preventScroll: true });
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Panneau des résultats                                               */
+/* ------------------------------------------------------------------ */
+
 export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees; resultat: ResultatConsultation; voc: Vocabulaire }) {
   const c = useConsultation();
   const { profil, filtres } = c;
   const saisi = profil.age.valeur !== null || !!profil.age.date_naissance || Object.keys(profil.concepts).length > 0;
   const visibles = filtrer(resultat.produits, filtres);
   const total = resultat.produits.length;
-  const parNiveau = (n: string) => visibles.filter((p) => p.niveau === n);
+  const parNiveau = (n: Niveau) => visibles.filter((p) => p.niveau === n);
   const reglesCandidates = donnees.regles.regles.length;
 
   return (
     <section className="panneau-resultats" aria-labelledby="titre-resultats">
       <h2 id="titre-resultats">Passages à examiner</h2>
+
       {c.modeEssai && (
         <div className="bandeau-essai" role="note">
-          <strong>Mode d’essai.</strong> Les {reglesCandidates} règles candidates, rédigées pendant le développement et{' '}
-          <strong>non validées cliniquement</strong>, sont exercées pour démontrer le niveau « Indication correspondant aux
-          critères ».{c.demo && <> Profil fictif : {c.demo}.</>}{' '}
-          <button type="button" className="lien-bouton" onClick={() => c.setModeEssai(false)}>
+          <span className="icone-bandeau" aria-hidden="true">
+            !
+          </span>
+          <p>
+            <strong>Mode d’essai.</strong> {reglesCandidates} règles candidates, <strong>non validées cliniquement</strong>, sont exercées
+            pour illustrer le niveau « Indication correspondant aux critères ».
+            {c.demo && <span className="demo"> Profil fictif : {c.demo}.</span>}
+          </p>
+          <button type="button" className="bouton-bandeau" onClick={() => c.setModeEssai(false)}>
             Quitter le mode d’essai
           </button>
         </div>
       )}
       {!c.modeEssai && saisi && (
         <div className="bandeau-info" role="note">
-          Niveau « À consulter pour ce profil » : tableaux du calendrier et des populations. Aucune règle d’indication n’est
-          encore validée cliniquement ({reglesCandidates} règles candidates).{' '}
-          <button type="button" className="lien-bouton" onClick={() => c.setModeEssai(true)}>
+          <p>
+            Niveau « À consulter pour ce profil » seulement : aucune règle d’indication n’est encore validée cliniquement ({reglesCandidates}{' '}
+            règles candidates).
+          </p>
+          <button type="button" className="bouton-bandeau" onClick={() => c.setModeEssai(true)}>
             Activer le mode d’essai
           </button>
         </div>
@@ -94,29 +132,77 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
         </div>
       ) : (
         <>
-          <Filtres resultat={resultat} />
-          <p className="compte" aria-live="polite" aria-atomic="true">
-            {visibles.length === total
-              ? `${total} produit(s) : ${parNiveau('indication').length} avec indication correspondant aux critères, ${parNiveau('a_preciser').length} à préciser, ${parNiveau('piste').length} à consulter.`
-              : `${visibles.length} produit(s) affiché(s) sur ${total} avec les filtres de lecture.`}
-          </p>
-
-          <VaccinationDeBase pistes={resultat.vaccinationDeBase} profil={profil} />
+          <div className="synthese">
+            <p className="compte" aria-live="polite" aria-atomic="true">
+              {visibles.length === total ? (
+                <>
+                  <strong>{pluriel(total, 'produit')}</strong>
+                  <span className="sr-only">
+                    {' '}
+                    : {parNiveau('indication').length} avec indication correspondant aux critères, {parNiveau('a_preciser').length} à préciser,{' '}
+                    {parNiveau('piste').length} à consulter.
+                  </span>
+                </>
+              ) : (
+                <>
+                  <strong>
+                    {visibles.length} sur {pluriel(total, 'produit')}
+                  </strong>{' '}
+                  affiché{visibles.length > 1 ? 's' : ''} avec les filtres de lecture.
+                </>
+              )}
+            </p>
+            <nav className="comptes-niveaux" aria-label="Aller à un niveau de correspondance">
+              <ul>
+                {NIVEAUX.map((n) => {
+                  const nb = parNiveau(n).length;
+                  const contenu = (
+                    <>
+                      <span className="icone" aria-hidden="true">
+                        {ICONES_NIVEAU[n]}
+                      </span>
+                      <span className="nb">{nb}</span> <span className="mot">{LIBELLES_NIVEAU[n]}</span>
+                    </>
+                  );
+                  return (
+                    <li key={n}>
+                      {nb > 0 ? (
+                        <a href={`#niveau-${n}`} className={`compte-niveau niveau-${n}`} onClick={allerA(`niveau-${n}`)}>
+                          {contenu}
+                        </a>
+                      ) : (
+                        <span className={`compte-niveau niveau-${n} vide`}>{contenu}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+            <div className="barre-outils">
+              <Filtres resultat={resultat} />
+              <Legende edition={donnees.edition} />
+            </div>
+          </div>
 
           {total === 0 && resultat.vaccinationDeBase.length === 0 && (
             <div className="etat-vide" role="status">
               <p>
-                <strong>Aucun passage trouvé avec ces critères.</strong> Cela ne signifie pas qu’aucun vaccin n’est indiqué : les
-                tableaux et règles importés ne couvrent pas toutes les situations.
+                <strong>Aucun passage trouvé avec ces critères.</strong> Cela ne signifie pas qu’aucun vaccin n’est indiqué : les tableaux
+                et règles importés ne couvrent pas toutes les situations.
               </p>
               <ul>
                 <li>
-                  <Link to="/recherche" onClick={() => c.setRecherche({ texte: Object.keys(profil.concepts).map((id) => voc.libelle(id)).join(' '), elargie: true })}>
+                  <Link
+                    to="/recherche"
+                    onClick={() => c.setRecherche({ texte: Object.keys(profil.concepts).map((id) => voc.libelle(id)).join(' '), elargie: true })}
+                  >
                     Élargir : rechercher ces termes dans le texte du PIQ
                   </Link>
                 </li>
                 <li>
-                  <LienOfficiel href="https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/">Calendriers de vaccination</LienOfficiel>
+                  <LienOfficiel href="https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/">
+                    Calendriers de vaccination
+                  </LienOfficiel>
                 </li>
                 <li>
                   <Link to="/couverture">Voir la couverture des données de cette édition</Link>
@@ -133,18 +219,21 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
             </div>
           )}
 
-          {(['indication', 'a_preciser', 'piste'] as const).map((n) => {
+          {NIVEAUX.map((n) => {
             const liste = parNiveau(n);
             if (!liste.length) return null;
             return (
               <section key={n} className={`groupe-niveau niveau-${n}`} aria-labelledby={`niveau-${n}`}>
-                <h3 id={`niveau-${n}`}>
+                <h3 id={`niveau-${n}`} tabIndex={-1}>
+                  <span className="icone" aria-hidden="true">
+                    {ICONES_NIVEAU[n]}
+                  </span>
                   {LIBELLES_NIVEAU[n]} <span className="compte-groupe">({liste.length})</span>
                 </h3>
                 {n === 'piste' && (
                   <p className="aide">
-                    Le calendrier ou un tableau transversal associe ces produits à l’âge ou à la condition sélectionnée. Lire les
-                    lignes de la fiche pour l’indication et son code.
+                    Le calendrier ou un tableau transversal associe ces produits à l’âge ou à la condition sélectionnée. Lire les lignes de la
+                    fiche pour l’indication et son code.
                   </p>
                 )}
                 {liste.map((p) => (
@@ -153,11 +242,13 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
               </section>
             );
           })}
-          <Legende edition={donnees.edition} />
+
+          <VaccinationDeBase pistes={resultat.vaccinationDeBase} profil={profil} />
+
           <p className="rappel">
-            Outil de recherche documentaire. Une indication documentée ne suffit pas à déterminer qu’une dose est due aujourd’hui :
-            vérifier l’historique vaccinal, les intervalles, les contre-indications et les précautions dans le PIQ. Le clinicien prend
-            la décision.
+            <strong>Outil de recherche documentaire.</strong> Une indication documentée ne suffit pas à déterminer qu’une dose est due
+            aujourd’hui : vérifier l’historique vaccinal, les intervalles, les contre-indications et les précautions dans le PIQ. Le
+            clinicien prend la décision.
           </p>
         </>
       )}
@@ -176,7 +267,11 @@ function Filtres({ resultat }: { resultat: ResultatConsultation }) {
   const actifs = f.natures.length + f.niveaux.length + f.codes.length;
   return (
     <details className="filtres" open={actifs > 0}>
-      <summary>Filtres de lecture{actifs ? ` (${actifs} actif${actifs > 1 ? 's' : ''})` : ''} — modifient l’affichage seulement</summary>
+      <summary>
+        Filtres de lecture{actifs ? ` (${actifs} actif${actifs > 1 ? 's' : ''})` : ''}
+        <span className="sr-only"> — modifient l’affichage seulement</span>
+      </summary>
+      <p className="aide">Les filtres modifient l’affichage seulement; le profil est conservé.</p>
       <div className="groupes-filtres">
         <fieldset>
           <legend>Type de produit</legend>
@@ -189,7 +284,7 @@ function Filtres({ resultat }: { resultat: ResultatConsultation }) {
         </fieldset>
         <fieldset>
           <legend>Niveau de correspondance</legend>
-          {(['indication', 'a_preciser', 'piste'] as const).map((n) => (
+          {NIVEAUX.map((n) => (
             <label key={n}>
               <input type="checkbox" checked={f.niveaux.includes(n)} onChange={() => basculer('niveaux', n)} /> {LIBELLES_NIVEAU[n]} (
               {resultat.produits.filter((p) => p.niveau === n).length})
@@ -201,6 +296,7 @@ function Filtres({ resultat }: { resultat: ResultatConsultation }) {
           {['G', 'R', 'A', 'À clarifier'].map((code) => (
             <label key={code}>
               <input type="checkbox" checked={f.codes.includes(code)} onChange={() => basculer('codes', code)} /> {code}
+              {code !== 'À clarifier' && ` (${LIBELLES_CODE[code]})`}
             </label>
           ))}
           <p className="aide">Un produit peut porter plusieurs codes; vérifier la ligne visée.</p>
@@ -220,20 +316,24 @@ function VaccinationDeBase({ pistes, profil }: { pistes: Piste[]; profil: Profil
   if (!pistes.length && !calendriers.length) return null;
   const lignes = [...new Map(pistes.map((p) => [p.ligne_id, p])).values()];
   return (
-    <section className="carte vaccination-base" aria-labelledby="titre-base">
+    <section className="vaccination-base" aria-labelledby="titre-base">
       <h3 id="titre-base">Vaccination de base et calendriers</h3>
       {lignes.length > 0 && (
-        <ul>
+        <ul className="motifs-base">
           {lignes.map((p) => (
             <li key={p.ligne_id}>
-              <span className="badge niveau-piste">À consulter pour ce profil</span> {p.origine === 'calendrier' ? 'Calendrier régulier' : 'Tableau des populations'} —{' '}
-              <strong>{p.libelle_ligne}</strong> : « Vaccination de base ». Motif : {p.motif}.
+              <span className="icone" aria-hidden="true">
+                →
+              </span>{' '}
+              <span className="sr-only">À consulter pour ce profil : </span>
+              {p.origine === 'calendrier' ? 'Calendrier régulier' : 'Tableau des populations'} › <strong>{p.libelle_ligne}</strong> :
+              « Vaccination de base »{motifUtile(p) && <span className="motif"> (motif : {p.motif})</span>}
             </li>
           ))}
         </ul>
       )}
-      <p>Le statut vaccinal s’évalue antigène par antigène. Selon l’âge saisi, consulter :</p>
-      <ul>
+      <p className="aide">Le statut vaccinal s’évalue antigène par antigène. Selon l’âge saisi, consulter :</p>
+      <ul className="liens-compacts">
         {calendriers.map((c) => (
           <li key={c.url}>
             <LienOfficiel href={c.url}>Calendrier d’amorce et de mise à jour : {c.libelle}</LienOfficiel>
@@ -254,63 +354,180 @@ function VaccinationDeBase({ pistes, profil }: { pistes: Piste[]; profil: Profil
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Carte produit                                                       */
+/* ------------------------------------------------------------------ */
+
+const sansAccents = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
+
+/** Le motif n’est affiché que s’il ajoute quelque chose au libellé de la ligne du tableau. */
+function motifUtile(p: Piste) {
+  const m = sansAccents(p.motif);
+  const l = sansAccents(p.libelle_ligne);
+  return !(m.slice(0, 7) === l.slice(0, 7) && !m.includes('rattache'));
+}
+
+/** Concepts « présents » du profil, avec leurs descendants et ancêtres (même voisinage que le panneau de profil). */
+function useProches(voc: Vocabulaire) {
+  const { profil } = useConsultation();
+  return useMemo(() => {
+    const s = new Set<string>();
+    for (const [id, e] of Object.entries(profil.concepts)) {
+      if (e !== 'present') continue;
+      s.add(id);
+      voc.descendants(id).forEach((x) => s.add(x));
+      voc.ancetres(id).forEach((x) => s.add(x));
+    }
+    return s;
+  }, [profil.concepts, voc]);
+}
+
+const estAlerte = (e: EvaluationRegle) => e.etat === 'non_documente' || e.etat === 'conflit';
+const ordreRepere = (r: string) => Number(r.replace(/\D/g, '')) || 0;
+
+interface QuestionCarte {
+  critere: Critere;
+  ancres: string[];
+  origines: string[];
+}
+
 export function CarteProduit({ resultat, voc, detail = false }: { resultat: ResultatProduit; voc: Vocabulaire; detail?: boolean }) {
   const { fiche, pistes, evaluations } = resultat;
-  const evaluees = new Set(evaluations.map((e) => e.indication.id));
-  const pertinentes = evaluations.filter((e) => e.etat !== 'non_applicable');
-  const nonApplicables = evaluations.filter((e) => e.etat === 'non_applicable');
-  const autres = fiche.indications.filter((i) => !evaluees.has(i.id));
+  const proches = useProches(voc);
+  const nomCourt = fiche.titre.split(' : ').slice(1).join(' : ');
+
+  // Lignes mises en avant : correspondance, alerte, ou précision liée au profil saisi.
+  // Une ligne à préciser reliée au profil seulement par une question est mise en avant s’il n’y a pas de motif de tableau;
+  // sinon, sa question est posée en tête de carte et la ligne reste dans « Autres lignes ».
+  const critereLie = (e: EvaluationRegle) => e.satisfaits.some((s) => s.cle !== 'age');
+  const liee = (e: EvaluationRegle) => critereLie(e) || (!pistes.length && e.manquants.some((m) => proches.has(m.cle)));
+  // À défaut, les lignes reliées au profil (même non remplies), puis, sans motif de tableau, les lignes à préciser.
+  let enAvant = evaluations.filter((e) => e.etat === 'applicable' || estAlerte(e) || (e.etat === 'a_preciser' && liee(e)));
+  if (!enAvant.length) enAvant = evaluations.filter(liee);
+  if (!enAvant.length && !pistes.length) enAvant = evaluations.filter((e) => e.etat === 'a_preciser');
+  const idsEnAvant = new Set(enAvant.map((e) => e.indication.id));
+  const evaluees = new Map(evaluations.map((e) => [e.indication.id, e]));
+  const autres = fiche.indications.filter((i) => !idsEnAvant.has(i.id));
+
+  // Questions de la carte : précision du tableau, puis données liées au profil demandées par une ligne mise en avant.
+  const questions = new Map<string, QuestionCarte>();
+  const textesManquants: { critere: Critere; ancre: string }[] = [];
+  const ajouter = (m: Critere, ancre: string, origine: string) => {
+    const q = questions.get(m.cle);
+    if (q) {
+      if (!q.ancres.includes(ancre)) q.ancres.push(ancre);
+      if (!q.origines.includes(origine)) q.origines.push(origine);
+    } else questions.set(m.cle, { critere: m, ancres: [ancre], origines: [origine] });
+  };
+  const pistesAPreciser = pistes.filter((p) => p.qualificatif?.valeur === 'inconnu');
+  for (const p of pistesAPreciser) {
+    for (const m of p.qualificatif!.manquants) {
+      const ancre = ancreQuestion(m.cle, `${fiche.id}-${p.ligne_id}`);
+      if (voc.parId.has(m.cle)) ajouter(m, ancre, `tableau ${LIBELLES_TABLEAU[p.origine]}`);
+      else textesManquants.push({ critere: m, ancre });
+    }
+  }
+  for (const e of evaluations) {
+    if (e.etat !== 'a_preciser') continue;
+    for (const m of e.manquants) if (proches.has(m.cle) && voc.parId.has(m.cle)) ajouter(m, ancreQuestion(m.cle, e.regle.id), e.indication.repere);
+  }
+  const posees = new Set(questions.keys());
+
+  // Codes présents dans les lignes mises en avant (sinon, dans toute la fiche).
+  const lignesCodes = enAvant.length ? enAvant.map((e) => e.indication) : fiche.indications;
+  const aUnNiveau = pistes.length > 0 || evaluations.length > 0;
+  const datesTableaux = [...new Set(pistes.map((p) => p.mise_a_jour_affichee))].filter((d) => d && d !== fiche.mise_a_jour_affichee);
+
+  const ligneDe = (i: Indication) => {
+    const e = evaluees.get(i.id);
+    return <LigneIndication key={i.id} indication={i} evaluation={e} voc={voc} detail={detail} posees={posees} replier={posees.size > 0 || pistesAPreciser.length > 0} />;
+  };
+
   return (
-    <article className={`carte carte-produit niveau-${resultat.niveau}`} aria-labelledby={`produit-${fiche.id}`}>
-      <header>
-        <h4 id={`produit-${fiche.id}`}>
-          <span className="sigle">{fiche.sigle}</span>
-          <span className="titre-fiche"> — {fiche.titre.split(' : ').slice(1).join(' : ')}</span>
-        </h4>
-        <div className="meta">
-          <BadgeNature nature={fiche.nature} />
-          {(pistes.length > 0 || evaluations.length > 0) && (
-            <span className={`badge niveau niveau-${resultat.niveau}`}>{LIBELLES_NIVEAU[resultat.niveau]}</span>
+    <article className={`carte carte-produit niveau-${resultat.niveau}${detail ? ' detail' : ''}`} aria-labelledby={`produit-${fiche.id}`}>
+      <header className="entete-carte">
+        <div className="titre-carte">
+          <h4 id={`produit-${fiche.id}`}>
+            <span className="sigle">{fiche.sigle}</span>
+            {nomCourt && <span className="titre-fiche"> — {nomCourt}</span>}
+          </h4>
+          {aUnNiveau && (
+            <span className={`etat-carte niveau-${resultat.niveau}`}>
+              <span className="icone" aria-hidden="true">
+                {ICONES_NIVEAU[resultat.niveau]}
+              </span>
+              <span className="mot">{LIBELLES_NIVEAU[resultat.niveau]}</span>
+            </span>
           )}
-          <span className="date">Fiche mise à jour le {fiche.mise_a_jour_affichee}</span>
         </div>
+        <p className="meta-carte">
+          <span className={`nature-texte nature-${fiche.nature.replace(/\s+/g, '-')}`}>{libelleNature(fiche.nature)}</span>
+          <span className="codes-carte">
+            <span className="etiquette-codes" aria-hidden="true">
+              {enAvant.length ? 'Codes retenus' : 'Codes de la fiche'}
+            </span>
+            <span className="sr-only">{enAvant.length ? 'Codes des lignes mises en avant : ' : 'Codes présents dans la fiche : '}</span>
+            <ResumeCodes indications={lignesCodes} />
+          </span>
+          <span className="date-fiche">
+            Fiche mise à jour le {fiche.mise_a_jour_affichee}
+            {datesTableaux.length > 0 && ` · tableau du ${datesTableaux.join(', ')}`}
+          </span>
+        </p>
       </header>
 
       {pistes.length > 0 && (
-        <section className="pourquoi">
-          <h5>Pourquoi ce produit ressort</h5>
+        <div className="rangee pourquoi">
+          <h5 className="etiquette">Pourquoi</h5>
           <ul>
-            {pistes.map((p, i) => (
-              <LignePiste key={i} piste={p} voc={voc} ficheId={fiche.id} />
+            {pistes.map((p, k) => (
+              <MotifPiste key={k} piste={p} />
             ))}
           </ul>
-        </section>
+        </div>
       )}
 
-      <section className="indications">
-        <h5>Lignes d’indication de la fiche ({fiche.indications.length})</h5>
-        {pertinentes.length > 0 && (
-          <ul>
-            {pertinentes.map((e) => (
-              <LigneIndication key={e.regle.id} indication={e.indication} evaluation={e} voc={voc} />
+      {(pistesAPreciser.length > 0 || questions.size > 0) && (
+        <div className="rangee a-preciser-carte">
+          <h5 className="etiquette">
+            <span className="icone" aria-hidden="true">
+              ?
+            </span>{' '}
+            À préciser
+          </h5>
+          <div className="contenu">
+            {pistesAPreciser
+              .filter((p) => p.produit.precision)
+              .map((p, k) => (
+                <p key={k} className="precision-tableau">
+                  Le tableau précise : « {p.produit.texte_source} ». Aucun statut n’est attribué à partir de la seule case cochée.
+                </p>
+              ))}
+            {[...questions.values()].map((q) => (
+              <QuestionCarteVue key={q.critere.cle} q={q} voc={voc} />
             ))}
-          </ul>
-        )}
-        {(nonApplicables.length > 0 || autres.length > 0) && (
-          <details open={detail}>
-            <summary>
-              {pertinentes.length ? 'Autres lignes de la fiche' : 'Lignes de la fiche'} ({nonApplicables.length + autres.length})
-              {nonApplicables.length > 0 && ` — dont ${nonApplicables.length} dont les critères ne sont pas remplis`}
-            </summary>
-            <ul>
-              {nonApplicables.map((e) => (
-                <LigneIndication key={e.regle.id} indication={e.indication} evaluation={e} voc={voc} />
-              ))}
-              {autres.map((i) => (
-                <LigneIndication key={i.id} indication={i} voc={voc} />
-              ))}
-            </ul>
-          </details>
+            {textesManquants.map((t, k) => (
+              <p key={k} className="manquant-texte" id={t.ancre}>
+                <strong>Donnée manquante :</strong> {t.critere.libelle}
+                {t.critere.question ? ` — ${t.critere.question}` : ' — à lire dans la fiche.'}
+              </p>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <section className="indications" aria-label={`Lignes d’indication de la fiche ${fiche.sigle}`}>
+        {detail ? (
+          <ul className="liste-lignes">{[...fiche.indications].sort((a, b) => ordreRepere(a.repere) - ordreRepere(b.repere)).map(ligneDe)}</ul>
+        ) : (
+          <>
+            {enAvant.length > 0 && <ul className="liste-lignes">{enAvant.map((e) => ligneDe(e.indication))}</ul>}
+            {autres.length > 0 && <AutresLignes lignes={autres} evaluees={evaluees} rendre={ligneDe} avecTete={enAvant.length > 0} />}
+          </>
         )}
       </section>
 
@@ -322,43 +539,86 @@ export function CarteProduit({ resultat, voc, detail = false }: { resultat: Resu
   );
 }
 
-function LignePiste({ piste, voc, ficheId }: { piste: Piste; voc: Vocabulaire; ficheId: string }) {
-  const tableau =
-    piste.origine === 'calendrier'
-      ? 'Calendrier régulier'
-      : piste.origine === 'conditions'
-        ? 'Conditions médicales'
-        : 'Milieux ou habitudes de vie';
-  const q = piste.qualificatif;
+function AutresLignes({
+  lignes,
+  evaluees,
+  rendre,
+  avecTete,
+}: {
+  lignes: Indication[];
+  evaluees: Map<string, EvaluationRegle>;
+  rendre: (i: Indication) => ReactNode;
+  avecTete: boolean;
+}) {
+  const nb = (etat: EvaluationRegle['etat']) => lignes.filter((i) => evaluees.get(i.id)?.etat === etat).length;
+  const details = [
+    nb('a_preciser') && `${nb('a_preciser')} à préciser`,
+    nb('non_applicable') && `${nb('non_applicable')} non remplie${nb('non_applicable') > 1 ? 's' : ''}`,
+  ].filter(Boolean);
   return (
-    <li className="piste">
-      <p>
-        <span className="badge niveau-piste">À consulter pour ce profil</span> {tableau} › <strong>{piste.libelle_ligne}</strong> :
-        « {piste.produit.texte_source} »
-      </p>
-      <p className="motif">Motif : {piste.motif}.</p>
-      {q && piste.produit.precision && (
-        <div className={`qualificatif qualif-${q.valeur}`}>
-          {q.valeur === 'vrai' && <p>✓ Précision du tableau remplie selon les réponses : « {piste.produit.precision} ».</p>}
-          {q.valeur === 'faux' && (
-            <p>✗ Selon les réponses, la précision du tableau n’est pas remplie : « {piste.produit.precision} ». D’autres lignes peuvent viser ce produit.</p>
-          )}
-          {q.valeur === 'inconnu' && (
-            <>
-              <p>
-                <strong>À préciser</strong> — le tableau précise : « {piste.produit.precision} ». Aucun statut n’est attribué à partir de la
-                seule case cochée.
-              </p>
-              <Manquants criteres={q.manquants} voc={voc} contexte={`${ficheId}-${piste.ligne_id}`} />
-            </>
-          )}
-        </div>
+    <details className="autres-lignes">
+      <summary>
+        {avecTete ? 'Autres lignes de la fiche' : 'Lignes de la fiche'} ({lignes.length})
+        {details.length > 0 && <span className="resume-autres"> — {details.join(', ')}</span>}
+      </summary>
+      <ul className="liste-lignes">{lignes.map(rendre)}</ul>
+    </details>
+  );
+}
+
+function MotifPiste({ piste }: { piste: Piste }) {
+  const q = piste.qualificatif;
+  const tableau = LIBELLES_TABLEAU[piste.origine];
+  return (
+    <li className="motif-piste">
+      <span className="icone" aria-hidden="true">
+        →
+      </span>{' '}
+      <LienOfficiel href={piste.source_url} className="lien-discret">
+        {tableau}
+      </LienOfficiel>{' '}
+      › <strong>{piste.libelle_ligne.replace(/\s*:\s*$/, '')}</strong>
+      {piste.produit.precision && !(q && q.valeur === 'inconnu') && <> : « {piste.produit.texte_source} »</>}
+      {motifUtile(piste) && <span className="motif"> (motif : {piste.motif})</span>}
+      {q && piste.produit.precision && q.valeur === 'vrai' && (
+        <span className="qualif qualif-vrai">
+          <span aria-hidden="true">✓ </span>Précision du tableau remplie selon les réponses.
+        </span>
       )}
-      {q && !piste.produit.precision && q.valeur === 'inconnu' && <Manquants criteres={q.manquants} voc={voc} contexte={`${ficheId}-${piste.ligne_id}`} />}
-      <p className="source">
-        Source : <LienOfficiel href={piste.source_url}>{tableau}</LienOfficiel> (mis à jour le {piste.mise_a_jour_affichee})
-      </p>
+      {q && piste.produit.precision && q.valeur === 'faux' && (
+        <span className="qualif qualif-faux">
+          <span aria-hidden="true">✗ </span>Selon les réponses, la précision du tableau n’est pas remplie. D’autres lignes peuvent viser ce
+          produit.
+        </span>
+      )}
     </li>
+  );
+}
+
+/** « tableau Conditions médicales; lignes L3, L4 » */
+function decrireOrigines(origines: string[]) {
+  const tableaux = origines.filter((o) => o.startsWith('tableau'));
+  const lignes = origines.filter((o) => !o.startsWith('tableau'));
+  const l = lignes.length ? `${lignes.length > 1 ? 'lignes' : 'ligne'} ${lignes.join(', ')}` : '';
+  return [...tableaux, l].filter(Boolean).join('; ');
+}
+
+function QuestionCarteVue({ q, voc }: { q: QuestionCarte; voc: Vocabulaire }) {
+  const c = useConsultation();
+  const cle = q.critere.cle;
+  return (
+    <div className="question-carte">
+      {q.ancres.slice(1).map((a) => (
+        <span key={a} id={a} className="ancre" />
+      ))}
+      <QuestionTroisEtats
+        idAncre={q.ancres[0]}
+        question={q.critere.question ?? voc.question(cle)}
+        valeur={c.profil.concepts[cle] ?? 'inconnu'}
+        onChange={(e) => (e === 'inconnu' ? c.retirerConcept(cle) : c.setConcept(cle, e))}
+      />
+      <p className="origine-question">Demandé par : {decrireOrigines(q.origines)}</p>
+    </div>
   );
 }
 
@@ -387,83 +647,189 @@ function Manquants({ criteres, voc, contexte }: { criteres: Critere[]; voc: Voca
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Ligne d’indication                                                  */
+/* ------------------------------------------------------------------ */
+
 const MENTION_PROGRAMME = /programme|fédéral|temporaire|campagne|saison|employeur|jusqu’au|jusqu'au/i;
 
-export function LigneIndication({ indication: i, evaluation: e, voc }: { indication: Fiche['indications'][number]; evaluation?: EvaluationRegle; voc: Vocabulaire }) {
+function mentionsPayeur(i: Indication): string[] {
+  const m: string[] = [];
+  if (i.code_piq === 'G') m.push('Soutenue financièrement par le MSSS (PQI)');
+  if (i.code_piq === 'R' || i.code_piq === 'A') m.push('Non soutenue financièrement par le MSSS; autre payeur possible (non documenté ici)');
+  if (MENTION_PROGRAMME.test(i.texte)) m.push('Le texte mentionne un programme, une période ou une saison : lire le libellé exact');
+  return m;
+}
+
+function Bascule({ ouvert, onClick, controle, children }: { ouvert: boolean; onClick: () => void; controle: string; children: ReactNode }) {
   return (
-    <li className={`ligne-indication ${e ? `etat-${e.etat}` : ''}`}>
+    <button type="button" className="bascule" aria-expanded={ouvert} aria-controls={controle} onClick={onClick}>
+      <span className="chevron" aria-hidden="true">
+        {ouvert ? '▾' : '▸'}
+      </span>
+      {children}
+    </button>
+  );
+}
+
+const MAX_MANQUANTS_LISTES = 3;
+
+/** Résumé court des données manquantes : quelques libellés, puis le nombre restant; les exceptions sont comptées à part. */
+function ResumeManquants({ manquants }: { manquants: Critere[] }) {
+  const exc = manquants.filter((m) => /^Exception\b/.test(m.libelle));
+  const simples = manquants.filter((m) => !/^Exception\b/.test(m.libelle));
+  const reste = simples.length - MAX_MANQUANTS_LISTES;
+  const morceaux = simples.slice(0, MAX_MANQUANTS_LISTES).map((m) => m.libelle);
+  if (reste > 0) morceaux.push(`et ${reste} autre${reste > 1 ? 's' : ''}`);
+  if (exc.length) morceaux.push(`${exc.length} exception${exc.length > 1 ? 's' : ''} à vérifier`);
+  return <>{morceaux.join(' · ')}</>;
+}
+const MAX_QUESTIONS_VISIBLES = 2;
+
+export function LigneIndication({
+  indication: i,
+  evaluation: e,
+  voc,
+  detail = false,
+  posees,
+  replier = false,
+}: {
+  indication: Fiche['indications'][number];
+  evaluation?: EvaluationRegle;
+  voc: Vocabulaire;
+  detail?: boolean;
+  /** Questions déjà posées en tête de carte (non répétées dans la ligne). */
+  posees?: Set<string>;
+  /** Replier les questions de la ligne (la carte pose déjà ses questions principales). */
+  replier?: boolean;
+}) {
+  const id = useId();
+  const long = i.texte.length > 220 || i.texte.split('\n').length > 3;
+  const [texteOuvert, setTexteOuvert] = useState(detail);
+  const [regleOuverte, setRegleOuverte] = useState(detail);
+  const aRepondre = e ? e.manquants.filter((m) => !posees?.has(m.cle)) : [];
+  const [questionsOuvertes, setQuestionsOuvertes] = useState(detail || (!replier && aRepondre.length <= MAX_QUESTIONS_VISIBLES));
+  const payeur = mentionsPayeur(i);
+  const regleValidee = e?.regle.validation.etat === 'validee';
+
+  return (
+    <li className={`ligne-indication ${e ? `etat-${e.etat}` : 'etat-sans-regle'}`}>
       <div className="entete-ligne">
-        <BadgeCode indication={i} />
+        <BadgeCode indication={i} compact={!detail} />
         <span className="repere">Ligne {i.repere}</span>
         {i.sous_section && <span className="sous-section">{i.sous_section}</span>}
-        {e && (
+        {e ? (
           <span className={`badge etat etat-${e.etat}`}>
-            {LIBELLES_ETAT[e.etat]}
-            {e.mode_essai && ' — règle candidate (mode d’essai)'}
+            <span className="libelle-etat">
+              {LIBELLES_ETAT[e.etat]}
+              {e.mode_essai && <span className="suffixe-essai"> — règle candidate (mode d’essai)</span>}
+            </span>
           </span>
+        ) : (
+          <span className="badge etat etat-aucune">Aucune règle structurée : lire le texte</span>
         )}
-        {!e && <span className="badge etat etat-aucune">Aucune règle structurée : lire le texte</span>}
       </div>
-      <TexteSource texte={i.texte} />
-      {i.code_piq === 'À clarifier' && (
-        <p className="avertissement">
-          Le pictogramme et son libellé accessible divergent dans la source. Aucun code n’est attribué : vérifier sur la{' '}
-          <LienOfficiel href={i.source_url}>page officielle</LienOfficiel>.
-        </p>
-      )}
-      <p className="payeur">
-        {i.code_piq === 'G' && 'Gratuité : indication soutenue financièrement par le MSSS (PQI) selon la légende. '}
-        {(i.code_piq === 'R' || i.code_piq === 'A') &&
-          'Gratuité : non soutenue financièrement par le MSSS pour cette indication; un autre payeur est possible (non documenté dans ce passage). '}
-        {MENTION_PROGRAMME.test(i.texte) && 'Le texte mentionne un programme, une période ou une saison : lire le libellé exact. '}
-      </p>
-      {e && (e.satisfaits.length > 0 || e.manquants.length > 0 || e.contraires.length > 0) && (
-        <div className="criteres">
-          {e.satisfaits.length > 0 && (
-            <div>
-              <h6>Critères concordants</h6>
-              <ul>
-                {e.satisfaits.map((s, k) => (
-                  <li key={k} className="crit-vrai">
-                    <span aria-hidden="true">✓ </span>
-                    {s.libelle}
-                  </li>
-                ))}
-              </ul>
-            </div>
+
+      <div className="corps-ligne">
+        <div id={`${id}-texte`} className={`texte-ligne ${long && !texteOuvert ? 'tronque' : ''}`}>
+          <TexteSource texte={i.texte} />
+        </div>
+        {i.code_piq === 'À clarifier' && (
+          <p className="avertissement">
+            Le pictogramme (« indication-{i.pictogramme}.svg ») et son libellé accessible (« {i.libelle_accessible} ») divergent dans la
+            source. Aucun code n’est attribué : vérifier sur la{' '}
+            <LienOfficiel href={i.source_url}>page officielle</LienOfficiel>.
+          </p>
+        )}
+
+        {e && (e.satisfaits.length > 0 || e.manquants.length > 0 || e.contraires.length > 0) && (
+          <ul className="criteres-ligne">
+            {e.satisfaits.map((s, k) => (
+              <li key={`s${k}`} className="crit-vrai">
+                <span className="icone" aria-hidden="true">
+                  ✓
+                </span>
+                <span className="sr-only">Critère concordant : </span>
+                {s.libelle}
+              </li>
+            ))}
+            {e.manquants.length > 0 && (
+              <li className="crit-manque">
+                <span className="icone" aria-hidden="true">
+                  ?
+                </span>
+                <span>
+                  <span className="sr-only">Données manquantes : </span>
+                  <ResumeManquants manquants={e.manquants} />
+                </span>
+              </li>
+            )}
+            {e.contraires.map((s, k) => (
+              <li key={`c${k}`} className="crit-faux">
+                <span className="icone" aria-hidden="true">
+                  ✗
+                </span>
+                <span className="sr-only">Critère non rempli : </span>
+                Cette ligne exige : {s.libelle.replace(/^Exclusion : /, 'absence de ')}
+              </li>
+            ))}
+          </ul>
+        )}
+        {e && e.manquants.length > 0 && aRepondre.length < e.manquants.length && (
+          <p className="renvoi-question">Question liée au profil posée en tête de carte.</p>
+        )}
+        {e && aRepondre.length > 0 && questionsOuvertes && (
+          <div id={`${id}-questions`} className="questions-ligne">
+            <Manquants criteres={aRepondre} voc={voc} contexte={e.regle.id} />
+          </div>
+        )}
+      </div>
+
+      <div className="pied-ligne">
+        <div className="bascules">
+          {long && (
+            <Bascule ouvert={texteOuvert} onClick={() => setTexteOuvert(!texteOuvert)} controle={`${id}-texte`}>
+              {texteOuvert ? 'Réduire le texte' : 'Lire la ligne complète'}
+            </Bascule>
           )}
-          {e.manquants.length > 0 && (
-            <div>
-              <h6>Données manquantes</h6>
-              <Manquants criteres={e.manquants} voc={voc} contexte={e.regle.id} />
-            </div>
+          {e && aRepondre.length > 0 && (replier || aRepondre.length > MAX_QUESTIONS_VISIBLES) && !detail && (
+            <Bascule ouvert={questionsOuvertes} onClick={() => setQuestionsOuvertes(!questionsOuvertes)} controle={`${id}-questions`}>
+              Préciser ({aRepondre.length})
+            </Bascule>
           )}
-          {e.contraires.length > 0 && (
-            <div>
-              <h6>Critères non remplis</h6>
-              <ul>
-                {e.contraires.map((s, k) => (
-                  <li key={k} className="crit-faux">
-                    <span aria-hidden="true">✗ </span>
-                    Cette ligne exige : {s.libelle.replace(/^Exclusion : /, 'absence de ')}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {(e.regle.exceptions?.length ?? 0) > 0 && (
-            <p className="exceptions">Exceptions encodées : {e.regle.exceptions!.map((x) => x.libelle).join(' · ')}</p>
+          {e && (
+            <Bascule ouvert={regleOuverte} onClick={() => setRegleOuverte(!regleOuverte)} controle={`${id}-regle`}>
+              {regleValidee ? 'Règle validée' : `Règle ${e.regle.validation.etat}`}
+            </Bascule>
           )}
         </div>
-      )}
-      {e && (
-        <details className="regle-detail">
-          <summary>Règle {e.regle.id} — état de validation : {e.regle.validation.etat === 'candidate' ? 'candidate à la révision clinique' : e.regle.validation.etat}</summary>
+        <p className="mentions-ligne">
+          {payeur.map((m) => (
+            <span key={m} className="payeur">
+              {m}
+            </span>
+          ))}
+          <span className="source">
+            <LienOfficiel href={i.source_url} className="lien-discret">
+              Source<span className="sr-only"> : fiche officielle, rubrique Indications, ligne {i.repere}</span>
+            </LienOfficiel>
+          </span>
+          {i.mise_a_jour_affichee && <span className="sr-only">Mise à jour affichée : {i.mise_a_jour_affichee}.</span>}
+        </p>
+      </div>
+
+      {e && regleOuverte && (
+        <div id={`${id}-regle`} className="regle-detail">
+          <p>
+            <strong>Règle {e.regle.id}</strong> — état de validation :{' '}
+            {e.regle.validation.etat === 'candidate' ? 'candidate à la révision clinique' : e.regle.validation.etat}.
+          </p>
           <p>{e.regle.resume}</p>
           <p>
             Rédigée par {e.regle.validation.redige_par} le {e.regle.validation.redige_le}.{' '}
             {e.regle.validation.revise_par ? `Révisée par ${e.regle.validation.revise_par} le ${e.regle.validation.revise_le}.` : 'Aucune révision clinique.'}
           </p>
+          {(e.regle.exceptions?.length ?? 0) > 0 && <p>Exceptions encodées : {e.regle.exceptions!.map((x) => x.libelle).join(' · ')}</p>}
           {e.regle.non_encode?.length ? (
             <>
               <p>Non encodé (à lire dans la fiche) :</p>
@@ -475,12 +841,9 @@ export function LigneIndication({ indication: i, evaluation: e, voc }: { indicat
             </>
           ) : null}
           {e.source_modifiee && <p className="avertissement">Passage modifié depuis la rédaction : la règle est suspendue.</p>}
-        </details>
+          <p className="date-ligne">Ligne {i.repere} — mise à jour affichée : {i.mise_a_jour_affichee}</p>
+        </div>
       )}
-      <p className="source">
-        Source : <LienOfficiel href={i.source_url}>fiche officielle, rubrique Indications</LienOfficiel> — ligne {i.repere}, mise à jour
-        affichée {i.mise_a_jour_affichee}
-      </p>
     </li>
   );
 }

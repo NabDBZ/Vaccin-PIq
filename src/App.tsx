@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { FournisseurConsultation, useConsultation } from './etat/consultation';
 import { FournisseurDonnees, useDonnees } from './etat/donnees';
 import { PageProfil } from './pages/PageProfil';
@@ -12,6 +12,7 @@ function Gabarit() {
   const { donnees, erreur } = useDonnees();
   const { nouveauProfil } = useConsultation();
   const lieu = useLocation();
+  const naviguer = useNavigate();
   const principal = useRef<HTMLElement>(null);
   const cheminPrecedent = useRef(lieu.pathname);
 
@@ -23,25 +24,43 @@ function Gabarit() {
     principal.current?.focus({ preventScroll: true });
   }, [lieu.pathname]);
 
+  const nouveau = () => {
+    nouveauProfil();
+    if (lieu.pathname !== '/') naviguer('/');
+  };
+
   return (
     <>
       <a href="#contenu" className="lien-evitement">
         Aller au contenu
       </a>
       <header className="entete">
-        <div className="marque">
-          <p className="nom-outil">Consultation du PIQ par profil</p>
-          <p className="sous-titre">
-            Outil de recherche documentaire — le clinicien prend la décision
-            {donnees && (
-              <>
-                {' '}
-                · Corpus du {donnees.edition.date_collecte} (édition locale {donnees.edition.id})
-              </>
-            )}
-          </p>
+        <div className="entete-haut">
+          <div className="marque">
+            <span className="monogramme" aria-hidden="true">
+              PIQ
+            </span>
+            <div>
+              <p className="nom-outil">Consultation du PIQ par profil</p>
+              <p className="sous-titre">Recherche documentaire — la décision revient au clinicien</p>
+            </div>
+          </div>
+          {donnees && (
+            <p className="date-corpus">
+              <span className="sr-only">Données : </span>Corpus du <time dateTime={donnees.edition.date_collecte}>{donnees.edition.date_collecte}</time>
+              <span className="edition"> · édition {donnees.edition.id}</span>
+            </p>
+          )}
+          {lieu.pathname !== '/' && (
+          <button type="button" className="bouton secondaire nouveau" onClick={nouveau}>
+            <span className="icone" aria-hidden="true">
+              ↺
+            </span>
+            Nouveau profil
+          </button>
+          )}
         </div>
-        <nav aria-label="Navigation principale">
+        <nav aria-label="Navigation principale" className="nav-principale">
           <ul>
             <li>
               <NavLink to="/" end>
@@ -49,7 +68,11 @@ function Gabarit() {
               </NavLink>
             </li>
             <li>
-              <NavLink to="/recherche">Rechercher dans le PIQ</NavLink>
+              <NavLink to="/recherche">
+                <span>
+                  Recherche<span className="nav-long"> dans le PIQ</span>
+                </span>
+              </NavLink>
             </li>
             <li>
               <NavLink to="/fiches">Fiches</NavLink>
@@ -59,9 +82,6 @@ function Gabarit() {
             </li>
           </ul>
         </nav>
-        <button type="button" className="bouton nouveau" onClick={nouveauProfil}>
-          Nouveau profil
-        </button>
       </header>
       <main id="contenu" ref={principal} tabIndex={-1}>
         {erreur && (
@@ -84,10 +104,10 @@ function Gabarit() {
       </main>
       <footer className="pied">
         <p>
-          Contenu repris du <cite>Protocole d’immunisation du Québec</cite> (Gouvernement du Québec) à des fins de consultation. Les
-          règles structurées sont candidates à la révision clinique. Toujours vérifier le texte officiel.
+          Contenu repris du <cite>Protocole d’immunisation du Québec</cite> (Gouvernement du Québec) à des fins de consultation. Règles
+          structurées candidates à la révision clinique : toujours vérifier le texte officiel.
         </p>
-        <p>Aucun renseignement de profil n’est conservé, transmis ni placé dans les adresses : « Nouveau profil » efface tout.</p>
+        <p>Aucun renseignement de profil n’est conservé, transmis ni placé dans les adresses. « Nouveau profil » efface tout.</p>
       </footer>
     </>
   );

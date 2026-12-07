@@ -4,7 +4,7 @@ import type { CategoriePage } from '../contrat/types';
 import { useConsultation } from '../etat/consultation';
 import { useDonnees } from '../etat/donnees';
 import { fichesCorrespondantes } from '../moteur/recherche';
-import { BadgeNature, LienOfficiel } from '../composants/communs';
+import { BadgeNature, LienOfficiel, ResumeCodes } from '../composants/communs';
 
 export const LIBELLES_CATEGORIE: Record<CategoriePage, string> = {
   courant: 'Fiche ou rubrique courante',
@@ -12,8 +12,23 @@ export const LIBELLES_CATEGORIE: Record<CategoriePage, string> = {
   bibliographie: 'Bibliographie',
   feuillet: 'Feuillet pour la personne à vacciner',
 };
+/** Libellés courts pour les puces de filtre et les badges de résultat. */
+export const LIBELLES_CATEGORIE_COURTS: Record<CategoriePage, string> = {
+  courant: 'Fiche ou rubrique courante',
+  historique: 'Bulletin historique',
+  bibliographie: 'Bibliographie',
+  feuillet: 'Feuillet',
+};
 const ORDRE: CategoriePage[] = ['courant', 'feuillet', 'historique', 'bibliographie'];
 const PAR_PAGE = 20;
+const EXEMPLES = ['hépatite B', 'Zona-SU', 'hémodialyse', 'grossesse', 'asplénie', 'rage postexposition', 'voyageur', 'travailleur de la santé'];
+
+function libelleLienOfficiel(p: { categorie: CategoriePage; ancre_exacte: boolean; ancre: string | null }) {
+  if (p.categorie === 'feuillet') return 'Ouvrir le PDF officiel';
+  if (p.ancre_exacte) return 'Ouvrir la rubrique officielle';
+  if (p.ancre) return 'Ouvrir la rubrique parente officielle';
+  return 'Ouvrir la page officielle';
+}
 
 export function PageRecherche() {
   const { donnees, corpus } = useDonnees();
@@ -26,11 +41,17 @@ export function PageRecherche() {
     [corpus, recherche],
   );
   const fiches = useMemo(() => (donnees && recherche.texte ? fichesCorrespondantes(donnees.fiches, recherche.texte) : []), [donnees, recherche.texte]);
+  const fichesTriees = useMemo(() => (donnees ? [...donnees.fiches].sort((a, b) => a.sigle.localeCompare(b.sigle, 'fr')) : []), [donnees]);
 
   const lancer = (e: React.FormEvent) => {
     e.preventDefault();
     setNombre(PAR_PAGE);
     setRecherche({ texte: saisie, elargie: false });
+  };
+  const essayer = (q: string) => {
+    setSaisie(q);
+    setNombre(PAR_PAGE);
+    setRecherche({ texte: q, elargie: false });
   };
   const basculerCategorie = (c: CategoriePage) =>
     setRecherche({ categories: recherche.categories.includes(c) ? recherche.categories.filter((x) => x !== c) : [...recherche.categories, c] });
@@ -38,7 +59,7 @@ export function PageRecherche() {
   return (
     <div className="page-recherche">
       <h1>Rechercher dans le PIQ</h1>
-      <form role="search" onSubmit={lancer} className="formulaire-recherche">
+      <form role="search" onSubmit={lancer} className={`formulaire-recherche ${recherche.texte ? 'a-requete' : ''}`}>
         <label htmlFor="champ-recherche">Nom de vaccin, sigle, maladie ou situation</label>
         <div className="ligne-recherche">
           <input
@@ -46,36 +67,57 @@ export function PageRecherche() {
             type="search"
             value={saisie}
             onChange={(e) => setSaisie(e.target.value)}
-            placeholder="ex. Zona-SU, hépatite B, hémodialyse, grossesse"
+            placeholder="ex. Zona-SU, hépatite B, hémodialyse"
             aria-describedby="aide-recherche"
+            autoComplete="off"
+            spellCheck={false}
           />
           <button type="submit" className="bouton">
             Rechercher
           </button>
         </div>
         <p id="aide-recherche" className="aide">
-          Recherche locale, sans égard à la casse ni aux accents; sigles et synonymes courants développés (ex. HB → hépatite B, Inf →
-          influenza). La requête n’est ni enregistrée ni transmise.
+          Sans égard à la casse ni aux accents; sigles et synonymes développés (HB → hépatite B, Inf → influenza). Recherche locale : la requête
+          n’est ni enregistrée ni transmise.
         </p>
-        <label className="case">
-          <input type="checkbox" checked={recherche.elargie} onChange={(e) => setRecherche({ elargie: e.target.checked })} /> Recherche
-          élargie (n’importe lequel des mots, orthographe approchée)
+        <label className="case option-elargie">
+          <input type="checkbox" checked={recherche.elargie} onChange={(e) => setRecherche({ elargie: e.target.checked })} />
+          <span>
+            Recherche élargie <span className="aide-en-ligne">(n’importe lequel des mots, orthographe approchée)</span>
+          </span>
         </label>
       </form>
 
-      {!corpus && <p role="status">Chargement du corpus et de l’index…</p>}
+      {!corpus && (
+        <p role="status" className="chargement">
+          Chargement du corpus et de l’index…
+        </p>
+      )}
 
       {recherche.texte && res && (
         <>
-          <fieldset className="categories">
-            <legend>Types de passages</legend>
-            {ORDRE.map((c) => (
-              <label key={c} className="case">
-                <input type="checkbox" checked={recherche.categories.includes(c)} onChange={() => basculerCategorie(c)} /> {LIBELLES_CATEGORIE[c]} (
-                {res.parCategorie[c]})
-              </label>
-            ))}
-          </fieldset>
+          <div className="barre-resultats">
+            <h2 aria-live="polite" className="compte-resultats">
+              {res.resultats.length} passage{res.resultats.length > 1 ? 's' : ''} <span className="requete">pour « {recherche.texte} »</span>
+              {recherche.elargie ? <span className="precision-requete"> (recherche élargie)</span> : ''}
+            </h2>
+            <fieldset className="categories">
+              <legend>Types de passages</legend>
+              <div className="puces">
+                {ORDRE.map((c) => {
+                  const coche = recherche.categories.includes(c);
+                  return (
+                    <label key={c} className={`puce-filtre ${coche ? 'cochee' : ''}`} title={LIBELLES_CATEGORIE[c]}>
+                      <input type="checkbox" checked={coche} onChange={() => basculerCategorie(c)} />
+                      <span className="puce-texte">
+                        {LIBELLES_CATEGORIE_COURTS[c]} <span className="compte-puce">({res.parCategorie[c]})</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          </div>
 
           {fiches.length > 0 && (
             <section aria-labelledby="titre-fiches-directes" className="fiches-directes">
@@ -83,25 +125,26 @@ export function PageRecherche() {
               <ul>
                 {fiches.map((f) => (
                   <li key={f.id}>
-                    <Link to={`/fiches/${f.id}`}>{f.titre}</Link> <BadgeNature nature={f.nature} /> — {f.indications.length} ligne(s) d’indication,
-                    mise à jour {f.mise_a_jour_affichee}
+                    <Link to={`/fiches/${f.id}`} className="titre-fiche-directe">
+                      {f.titre}
+                    </Link>
+                    <span className="meta-fiche">
+                      <BadgeNature nature={f.nature} />
+                      <ResumeCodes indications={f.indications} />
+                      <span className="date-fiche">mise à jour {f.mise_a_jour_affichee}</span>
+                    </span>
                   </li>
                 ))}
               </ul>
             </section>
           )}
 
-          <h2 aria-live="polite">
-            {res.resultats.length} passage{res.resultats.length > 1 ? 's' : ''} pour « {recherche.texte} »
-            {recherche.elargie ? ' (recherche élargie)' : ''}
-          </h2>
-
           {res.resultats.length === 0 && (
-            <div className="etat-vide" role="status">
-              <p>
+            <div className="etat-vide-recherche" role="status">
+              <p className="titre-vide">
                 <strong>Aucun passage trouvé avec ces critères.</strong>
               </p>
-              <p>Élargir la recherche :</p>
+              <p>Pour élargir :</p>
               <ul className="actions-vides">
                 {!recherche.elargie && (
                   <li>
@@ -118,10 +161,12 @@ export function PageRecherche() {
                   </li>
                 )}
                 <li>
-                  <Link to="/fiches">Parcourir la liste des fiches</Link>
+                  <Link to="/fiches" className="bouton secondaire">
+                    Parcourir la liste des fiches
+                  </Link>
                 </li>
                 <li>
-                  <LienOfficiel href="https://msss.gouv.qc.ca/professionnels/vaccination/protocole-d-immunisation-du-quebec-piq/">
+                  <LienOfficiel className="bouton secondaire" href="https://msss.gouv.qc.ca/professionnels/vaccination/protocole-d-immunisation-du-quebec-piq/">
                     Sommaire officiel du PIQ
                   </LienOfficiel>
                 </li>
@@ -129,47 +174,99 @@ export function PageRecherche() {
             </div>
           )}
 
+          {res.resultats.length > 0 && fiches.length > 0 && <h2 className="titre-passages">Passages</h2>}
           <ol className="liste-passages">
-            {res.resultats.slice(0, nombre).map((r) => (
-              <li key={r.passage.id} className={`passage cat-${r.passage.categorie}`}>
-                <h3>
-                  <Link to={`/passages/${encodeURIComponent(r.passage.id)}`}>{r.passage.titre_page}</Link>
-                </h3>
-                <p className="chemin">
-                  <span className={`badge categorie cat-${r.passage.categorie}`}>{LIBELLES_CATEGORIE[r.passage.categorie]}</span>{' '}
-                  {r.passage.chapitre_libelle} › {r.passage.rubrique.join(' › ')}
-                  {r.passage.date_affichee && <> · mise à jour affichée {r.passage.date_affichee}</>}
-                </p>
-                {r.extrait.map((x, k) => (
-                  <p key={k} className="extrait">
-                    {x.avant}
-                    {x.correspondance && <mark>{x.correspondance}</mark>}
-                    {x.apres}
+            {res.resultats.slice(0, nombre).map((r) => {
+              const lien = `/passages/${encodeURIComponent(r.passage.id)}`;
+              return (
+                <li key={r.passage.id} className={`passage cat-${r.passage.categorie}`}>
+                  <h3>
+                    <Link to={lien}>
+                      {r.passage.titre_page}
+                      {r.passage.rubrique.length > 0 && r.passage.rubrique.at(-1) !== r.passage.titre_page && (
+                        <span className="rubrique-h3"> — {r.passage.rubrique.at(-1)}</span>
+                      )}
+                    </Link>
+                  </h3>
+                  <p className="chemin">
+                    <span className={`badge categorie cat-${r.passage.categorie}`}>{LIBELLES_CATEGORIE_COURTS[r.passage.categorie]}</span>
+                    <span className="ariane">
+                      {r.passage.chapitre_libelle}
+                      {r.passage.rubrique.map((x, i) => (
+                        <span key={i}>
+                          <span className="sep" aria-hidden="true">
+                            {' '}
+                            ›{' '}
+                          </span>
+                          <span className="sr-only">, </span>
+                          {x}
+                        </span>
+                      ))}
+                    </span>
+                    {r.passage.date_affichee && <span className="date-passage"> · mise à jour {r.passage.date_affichee}</span>}
                   </p>
-                ))}
-                <p className="liens">
-                  <Link to={`/passages/${encodeURIComponent(r.passage.id)}`}>Afficher le passage</Link>
-                  <LienOfficiel href={r.passage.url_officielle}>
-                    {r.passage.categorie === 'feuillet' ? 'Ouvrir le PDF officiel' : r.passage.ancre_exacte ? 'Ouvrir la rubrique officielle' : r.passage.ancre ? 'Ouvrir la rubrique parente officielle' : 'Ouvrir la page officielle'}
-                  </LienOfficiel>
-                  {!r.passage.ancre_exacte && r.passage.categorie !== 'feuillet' && (
-                    <span className="aide"> Repérer le titre « {r.passage.rubrique.at(-1)} » dans la page.</span>
-                  )}
-                </p>
-              </li>
-            ))}
+                  {r.extrait.map((x, k) => (
+                    <p key={k} className="extrait">
+                      {x.avant}
+                      {x.correspondance && <mark>{x.correspondance}</mark>}
+                      {x.apres}
+                    </p>
+                  ))}
+                  <p className="liens">
+                    <Link to={lien}>Afficher le passage</Link>
+                    <LienOfficiel href={r.passage.url_officielle}>{libelleLienOfficiel(r.passage)}</LienOfficiel>
+                    {!r.passage.ancre_exacte && r.passage.categorie !== 'feuillet' && (
+                      <span className="aide reperer">Repérer le titre « {r.passage.rubrique.at(-1)} » dans la page.</span>
+                    )}
+                  </p>
+                </li>
+              );
+            })}
           </ol>
           {res.resultats.length > nombre && (
-            <button type="button" className="bouton secondaire" onClick={() => setNombre((n) => n + PAR_PAGE)}>
-              Afficher {Math.min(PAR_PAGE, res.resultats.length - nombre)} passages de plus
-            </button>
+            <p className="plus">
+              <button type="button" className="bouton secondaire" onClick={() => setNombre((n) => n + PAR_PAGE)}>
+                Afficher {Math.min(PAR_PAGE, res.resultats.length - nombre)} passages de plus
+              </button>
+              <span className="aide">
+                {nombre} sur {res.resultats.length} affichés
+              </span>
+            </p>
           )}
         </>
       )}
+
       {!recherche.texte && donnees && (
-        <p>
-          Ou <Link to="/fiches">parcourir les {donnees.fiches.length} fiches avec lignes d’indication</Link>.
-        </p>
+        <div className="accueil-recherche">
+          <section aria-labelledby="titre-exemples">
+            <h2 id="titre-exemples">Exemples de recherche</h2>
+            <ul className="puces exemples">
+              {EXEMPLES.map((q) => (
+                <li key={q}>
+                  <button type="button" className="puce" onClick={() => essayer(q)}>
+                    {q}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section aria-labelledby="titre-acces-fiches">
+            <h2 id="titre-acces-fiches">Accès direct aux fiches</h2>
+            <p className="aide">
+              {donnees.fiches.length} fiches avec lignes d’indication, par sigle. <Link to="/fiches">Voir la liste détaillée par type de produit</Link>.
+            </p>
+            <ul className="grille-sigles">
+              {fichesTriees.map((f) => (
+                <li key={f.id}>
+                  <Link to={`/fiches/${f.id}`} className="puce puce-sigle" title={f.titre}>
+                    {f.sigle}
+                    <span className="sr-only"> — {f.titre.slice(f.titre.indexOf(':') + 1).trim()}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
       )}
     </div>
   );

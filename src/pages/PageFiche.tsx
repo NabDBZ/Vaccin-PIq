@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import type { NatureProduit } from '../contrat/types';
 import { useConsultation } from '../etat/consultation';
 import { useDonnees } from '../etat/donnees';
-import { BadgeNature, HtmlSource, Legende, LienOfficiel, libelleNature } from '../composants/communs';
+import { BadgeNature, HtmlSource, Legende, LienOfficiel, ResumeCodes, libelleNature } from '../composants/communs';
 import { CarteProduit } from '../composants/Resultats';
 import { useResultat } from './PageProfil';
 
@@ -27,36 +27,79 @@ export function PageFiche() {
     niveau: 'piste' as const,
   };
 
+  const titreSansSigle = fiche.titre.includes(':') ? fiche.titre.slice(fiche.titre.indexOf(':') + 1).trim() : null;
+
   return (
     <article className="page-fiche">
       <p className="fil">
         {profilSaisi ? <Link to="/">← Retour aux résultats (profil conservé)</Link> : <Link to="/fiches">← Liste des fiches</Link>}
       </p>
-      <h1>{fiche.titre}</h1>
-      <p className="meta">
-        <BadgeNature nature={fiche.nature} /> Mise à jour affichée par le PIQ : <strong>{fiche.mise_a_jour_affichee}</strong> · Collecte :{' '}
-        {fiche.date_collecte} · Édition locale {donnees.edition.id}
-      </p>
-      <p>
-        <LienOfficiel href={fiche.url_indications}>Ouvrir la rubrique officielle « Indications »</LienOfficiel> ·{' '}
-        <LienOfficiel href={fiche.url}>Ouvrir la fiche officielle complète</LienOfficiel>
-      </p>
+      <header className="entete-page">
+        <p className="surtitre">
+          <BadgeNature nature={fiche.nature} />
+          <ResumeCodes indications={fiche.indications} />
+          <span className="nb-lignes">
+            {fiche.indications.length} ligne{fiche.indications.length > 1 ? 's' : ''} d’indication
+          </span>
+        </p>
+        <h1>
+          {titreSansSigle ? (
+            <>
+              <span className="sigle-titre">{fiche.sigle}</span> : {titreSansSigle}
+            </>
+          ) : (
+            fiche.titre
+          )}
+        </h1>
+        <p className="meta-page">
+          <span>
+            Mise à jour affichée par le PIQ : <strong>{fiche.mise_a_jour_affichee}</strong>
+          </span>
+          <span>Collecte : {fiche.date_collecte}</span>
+          <span>Édition locale {donnees.edition.id}</span>
+        </p>
+        <p className="actions-page">
+          <LienOfficiel href={fiche.url_indications} className="bouton secondaire">
+            Rubrique officielle « Indications »
+          </LienOfficiel>
+          <LienOfficiel href={fiche.url} className="bouton secondaire">
+            Fiche officielle complète
+          </LienOfficiel>
+        </p>
+      </header>
 
-      <section aria-labelledby="titre-lignes">
+      <nav className="sommaire-fiche" aria-label="Sur cette page">
+        <span className="sommaire-titre" aria-hidden="true">
+          Sur cette page
+        </span>
+        <ul>
+          <li>
+            <a href="#lignes">Lignes d’indication</a>
+          </li>
+          <li>
+            <a href="#contexte">Passage local</a>
+          </li>
+          <li>
+            <a href="#rubriques">Autres rubriques</a>
+          </li>
+        </ul>
+      </nav>
+
+      <section aria-labelledby="titre-lignes" id="lignes" className="section-fiche">
         <h2 id="titre-lignes">{profilSaisi ? 'Lignes d’indication et correspondance avec le profil' : 'Lignes d’indication'}</h2>
         <CarteProduit resultat={resProduit} voc={voc} detail />
       </section>
 
-      <section aria-labelledby="titre-contexte" className="contexte">
+      <section aria-labelledby="titre-contexte" id="contexte" className="section-fiche contexte">
         <h2 id="titre-contexte">Passage local : section « Indications » en contexte</h2>
         <p className="aide">
-          Tableau, notes et paragraphes qui précèdent ou suivent le tableau, tels que collectés le {fiche.date_collecte}. Les pictogrammes
-          sont remplacés par leur lettre et leur libellé. Vérifier le texte officiel avant toute décision.
+          Tableau, notes et paragraphes autour du tableau, tels que collectés le {fiche.date_collecte}. Les pictogrammes sont remplacés par
+          leur lettre et leur libellé. Vérifier le texte officiel avant toute décision.
         </p>
         <HtmlSource html={fiche.section_html} />
       </section>
 
-      <section aria-labelledby="titre-rubriques">
+      <section aria-labelledby="titre-rubriques" id="rubriques" className="section-fiche">
         <h2 id="titre-rubriques">Autres rubriques de la fiche</h2>
         <p className="aide">Contre-indications, précautions, administration et intervalles se lisent dans ces rubriques.</p>
         <ul className="rubriques">
@@ -64,20 +107,26 @@ export function PageFiche() {
             const local = passages.find((p) => p.rubrique.at(-1) === r.titre);
             return (
               <li key={r.titre}>
-                <strong>{r.titre}</strong> —{' '}
-                {r.ancre ? (
-                  <LienOfficiel href={`${fiche.url}#${r.ancre}`}>rubrique officielle</LienOfficiel>
-                ) : (
-                  <>
-                    <LienOfficiel href={fiche.url}>page officielle</LienOfficiel> (repérer le titre « {r.titre} »)
-                  </>
-                )}
-                {local && (
-                  <>
-                    {' '}
-                    · <Link to={`/passages/${encodeURIComponent(local.id)}`}>passage local</Link>
-                  </>
-                )}
+                <span className="rubrique-titre">{r.titre}</span>
+                <span className="rubrique-liens">
+                  {local && (
+                    <Link to={`/passages/${encodeURIComponent(local.id)}`}>
+                      Passage local<span className="sr-only"> : {r.titre}</span>
+                    </Link>
+                  )}
+                  {r.ancre ? (
+                    <LienOfficiel href={`${fiche.url}#${r.ancre}`}>
+                      Rubrique officielle<span className="sr-only"> : {r.titre}</span>
+                    </LienOfficiel>
+                  ) : (
+                    <span>
+                      <LienOfficiel href={fiche.url}>
+                        Page officielle<span className="sr-only"> : {r.titre}</span>
+                      </LienOfficiel>{' '}
+                      <span className="aide">(repérer le titre)</span>
+                    </span>
+                  )}
+                </span>
               </li>
             );
           })}
@@ -92,26 +141,54 @@ export function PageListeFiches() {
   const { donnees } = useDonnees();
   if (!donnees) return null;
   const natures: NatureProduit[] = ['vaccin', 'immunoglobulines', 'anticorps monoclonal', 'test cutané'];
+  const groupes = natures
+    .map((n) => ({ n, fiches: donnees.fiches.filter((f) => f.nature === n).sort((a, b) => a.sigle.localeCompare(b.sigle, 'fr')) }))
+    .filter((g) => g.fiches.length > 0);
   return (
-    <div>
+    <div className="page-liste-fiches">
       <h1>Fiches avec lignes d’indication</h1>
-      <p>
+      <p className="chapeau">
         {donnees.fiches.length} fiches, {donnees.edition.totaux.lignes_indication} lignes d’indication (édition {donnees.edition.id}). Ouvrir une
         fiche ne demande aucun profil.
       </p>
-      {natures.map((n) => (
-        <section key={n}>
-          <h2>{libelleNature(n)}</h2>
+      <nav className="sommaire-fiche" aria-label="Types de produits">
+        <ul>
+          {groupes.map((g) => (
+            <li key={g.n}>
+              <a href={`#type-${g.n.replace(/\s+/g, '-')}`}>
+                {libelleNature(g.n)} ({g.fiches.length})
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <Legende edition={donnees.edition} />
+      {groupes.map((g) => (
+        <section key={g.n} aria-labelledby={`type-${g.n.replace(/\s+/g, '-')}`} className="groupe-fiches">
+          <h2 id={`type-${g.n.replace(/\s+/g, '-')}`}>
+            {libelleNature(g.n)} <span className="compte-groupe-fiches">{g.fiches.length}</span>
+          </h2>
           <ul className="liste-fiches">
-            {donnees.fiches
-              .filter((f) => f.nature === n)
-              .sort((a, b) => a.sigle.localeCompare(b.sigle, 'fr'))
-              .map((f) => (
-                <li key={f.id}>
-                  <Link to={`/fiches/${f.id}`}>{f.titre}</Link> — {f.indications.length} ligne(s) ({f.indications.map((i) => i.code_piq).join(', ')}) ·
-                  mise à jour {f.mise_a_jour_affichee}
+            {g.fiches.map((f) => {
+              const i = f.titre.indexOf(':');
+              return (
+                <li key={f.id} className="tuile-fiche">
+                  <Link to={`/fiches/${f.id}`}>
+                    <span className="tuile-sigle">{i > 0 ? f.titre.slice(0, i).trim() : f.sigle}</span>
+                    {i > 0 && (
+                      <>
+                        <span className="sr-only"> : </span>
+                        <span className="tuile-nom">{f.titre.slice(i + 1).trim()}</span>
+                      </>
+                    )}
+                  </Link>
+                  <span className="tuile-meta">
+                    <ResumeCodes indications={f.indications} />
+                    <span className="date-fiche">mise à jour {f.mise_a_jour_affichee}</span>
+                  </span>
                 </li>
-              ))}
+              );
+            })}
           </ul>
         </section>
       ))}
@@ -121,7 +198,7 @@ export function PageListeFiches() {
 
 export function PageIntrouvable() {
   return (
-    <div>
+    <div className="page-introuvable">
       <h1>Page introuvable</h1>
       <p>
         <Link to="/">Retour à la recherche par profil</Link> · <Link to="/recherche">Rechercher dans le PIQ</Link>

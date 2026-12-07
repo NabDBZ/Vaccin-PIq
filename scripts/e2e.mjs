@@ -130,7 +130,7 @@ try {
   const p1 = r.page.locator('.liste-passages li a').first();
   await p1.click();
   await r.page.waitForSelector('.page-passage');
-  verifier(await r.page.getByRole('link', { name: /Ouvrir (cette rubrique|la page officielle|le PDF)/ }).first().isVisible(), 'Passage local avec lien officiel');
+  verifier(await r.page.getByRole('link', { name: /Ouvrir (cette rubrique|la rubrique parente|la page officielle|le PDF)/ }).first().isVisible(), 'Passage local avec lien officiel');
   await r.page.getByRole('button', { name: '← Retour' }).click();
   verifier((await r.page.locator('#champ-recherche').inputValue()) === 'rougeolle', 'Retour à la recherche : requête conservée');
   verifier(r.erreurs.length === 0, `Aucune erreur dans la console ${r.erreurs.join(' | ')}`);

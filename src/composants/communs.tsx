@@ -1,12 +1,12 @@
-import { useId, type ReactNode } from 'react';
-import type { Edition, Etat3, Indication, NatureProduit } from '../contrat/types';
+import { useId, useMemo, type ReactNode } from 'react';
+import type { CodePIQ, Edition, Etat3, Indication, NatureProduit } from '../contrat/types';
 
 export function LienOfficiel({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={className ?? 'lien-officiel'}>
       {children}
       <span className="sr-only"> (site officiel, nouvel onglet)</span>
-      <span aria-hidden="true"> ↗</span>
+      <span aria-hidden="true" className="fleche-externe">{'\u00a0↗'}</span>
     </a>
   );
 }
@@ -26,15 +26,17 @@ export function BadgeNature({ nature }: { nature: NatureProduit }) {
 const LIBELLES_CODE: Record<string, string> = { G: 'Gratuite', R: 'Recommandée', A: 'Autorisée' };
 
 /** Code PIQ tel qu’il figure dans la source, avec son libellé explicite. */
-export function BadgeCode({ indication }: { indication: Indication }) {
+export function BadgeCode({ indication, compact }: { indication: Indication; compact?: boolean }) {
   if (indication.code_piq === 'À clarifier') {
     return (
       <span className="badge code code-clarifier" title="Le pictogramme et son libellé accessible divergent dans la source">
         Code à clarifier
-        <span className="code-brut">
-          {' '}
-          (pictogramme « indication-{indication.pictogramme}.svg », libellé « {indication.libelle_accessible} »)
-        </span>
+        {!compact && (
+          <span className="code-brut">
+            {' '}
+            (pictogramme « indication-{indication.pictogramme}.svg », libellé « {indication.libelle_accessible} »)
+          </span>
+        )}
       </span>
     );
   }
@@ -43,7 +45,41 @@ export function BadgeCode({ indication }: { indication: Indication }) {
       <span aria-hidden="true" className="lettre">
         {indication.code_piq}
       </span>
-      <span className="sr-only">Code {indication.code_piq} : </span> {LIBELLES_CODE[indication.code_piq] ?? indication.libelle_accessible}
+      <span className="sr-only">Code {indication.code_piq} : </span>
+      {LIBELLES_CODE[indication.code_piq] ?? indication.libelle_accessible}
+    </span>
+  );
+}
+
+const ORDRE_CODES: CodePIQ[] = ['G', 'R', 'A', 'À clarifier'];
+
+/** Résumé compact des codes d’une fiche : lettre + nombre de lignes (ex. [G] 3 [R] 1). */
+export function ResumeCodes({ indications }: { indications: Indication[] }) {
+  const n = (c: CodePIQ) => indications.filter((i) => i.code_piq === c).length;
+  const presents = ORDRE_CODES.filter((c) => n(c) > 0);
+  if (presents.length === 0) return null;
+  return (
+    <span className="resume-codes">
+      {presents.map((c) => {
+        const nb = n(c);
+        const mot = c === 'À clarifier' ? 'code à clarifier' : LIBELLES_CODE[c];
+        return (
+          <span
+            key={c}
+            className={`pastille-code ${c === 'À clarifier' ? 'code-clarifier' : `code-${c}`}`}
+            title={`${nb} ligne${nb > 1 ? 's' : ''} : ${mot}`}
+          >
+            <span className="lettre" aria-hidden="true">
+              {c === 'À clarifier' ? '!' : c}
+            </span>
+            <span aria-hidden="true">{nb}</span>
+            <span className="sr-only">
+              {nb} ligne{nb > 1 ? 's' : ''} {mot}
+              {'; '}
+            </span>
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -88,42 +124,57 @@ export function Legende({ edition, ouverte = false }: { edition: Edition; ouvert
   const l = edition.legende;
   return (
     <details className="legende" open={ouverte}>
-      <summary>Légende officielle des codes G, R et A</summary>
-      <table>
-        <caption>
-          {l.titre} — <LienOfficiel href={l.source_url}>PIQ, Responsabilités professionnelles et légales</LienOfficiel>
-          {l.mise_a_jour_affichee && <> (mise à jour affichée : {l.mise_a_jour_affichee})</>}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Lettre</th>
-            <th scope="col">Signification</th>
-            <th scope="col">Action</th>
-          </tr>
-        </thead>
-        <tbody>
+      <summary>
+        <span className="legende-apercu" aria-hidden="true">
           {l.codes.map((c) => (
-            <tr key={c.code}>
-              <th scope="row">
+            <span key={c.code} className={`lettre-seule code-${c.code}`}>
+              {c.code}
+            </span>
+          ))}
+        </span>
+        Légende officielle des codes G, R et A
+      </summary>
+      <div className="legende-corps">
+        <dl className="legende-codes">
+          {l.codes.map((c) => (
+            <div key={c.code} className="legende-code">
+              <dt>
                 <span className={`badge code code-${c.code}`}>
                   <span className="lettre" aria-hidden="true">
                     {c.code}
                   </span>{' '}
                   {c.libelle}
                 </span>
-              </th>
-              <td>{c.signification}</td>
-              <td>{c.action}</td>
-            </tr>
+              </dt>
+              <dd>
+                <p>{c.signification}</p>
+                <p className="legende-action">
+                  <span className="sr-only">Action : </span>
+                  {c.action}
+                </p>
+              </dd>
+            </div>
           ))}
-        </tbody>
-      </table>
-      <p className="note">{l.note_financement}</p>
-      <p className="note">
-        Le code s’applique à <strong>une ligne d’indication</strong> : un même produit peut porter plusieurs codes selon l’âge, le
-        produit, le contexte ou le programme. L’absence de code ne permet de conclure ni à la non-gratuité ni à l’absence
-        d’indication. « Autorisée » est une catégorie d’indication du PIQ, distincte de l’homologation d’un produit.
-      </p>
+          <div className="legende-code">
+            <dt>
+              <span className="badge code code-clarifier">Code à clarifier</span>
+            </dt>
+            <dd>
+              <p>Le pictogramme et son libellé accessible divergent dans la source : lire la ligne dans le PIQ officiel.</p>
+            </dd>
+          </div>
+        </dl>
+        <p className="note">{l.note_financement}</p>
+        <p className="note">
+          Le code s’applique à <strong>une ligne d’indication</strong> : un même produit peut porter plusieurs codes selon l’âge, le
+          produit, le contexte ou le programme. L’absence de code ne permet de conclure ni à la non-gratuité ni à l’absence
+          d’indication. « Autorisée » est une catégorie d’indication du PIQ, distincte de l’homologation d’un produit.
+        </p>
+        <p className="note source-legende">
+          {l.titre} — <LienOfficiel href={l.source_url}>PIQ, Responsabilités professionnelles et légales</LienOfficiel>
+          {l.mise_a_jour_affichee && <> (mise à jour affichée : {l.mise_a_jour_affichee})</>}
+        </p>
+      </div>
     </details>
   );
 }
@@ -140,7 +191,21 @@ export function TexteSource({ texte }: { texte: string }) {
   );
 }
 
+/** Mise en forme d’affichage seulement : le texte du PIQ reste identique (pictogrammes en pastilles, notes distinguées,
+ * tableaux dans une zone défilable). */
+function presenter(html: string): string {
+  return html
+    .replace(
+      /<span class="picto picto-([GRA])">\s*([GRA])\s*—\s*([^<]*)<\/span>/g,
+      '<span class="picto picto-$1"><span class="lettre">$2</span><span class="sr-only"> — </span>$3</span>',
+    )
+    .replace(/<p>(\s*Notes?\s*:)/gi, '<p class="note-source">$1')
+    .replace(/<table\b/g, '<div class="zone-tableau"><table')
+    .replace(/<\/table>/g, '</table></div>');
+}
+
 export function HtmlSource({ html, className }: { html: string; className?: string }) {
   // Le HTML a été assaini à l’import (liste blanche de balises, liens absolus, images remplacées).
-  return <div className={`html-source ${className ?? ''}`} dangerouslySetInnerHTML={{ __html: html }} />;
+  const rendu = useMemo(() => presenter(html), [html]);
+  return <div className={`html-source ${className ?? ''}`} dangerouslySetInnerHTML={{ __html: rendu }} />;
 }

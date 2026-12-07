@@ -22,9 +22,60 @@ export function PageCouverture() {
     ? [...corpus.pages.reduce((m, p) => m.set(p.chapitre_libelle, [...(m.get(p.chapitre_libelle) ?? []), p]), new Map<string, typeof corpus.pages>())]
     : [];
   const fichesAvecRegles = new Set(regles.regles.map((r) => r.indication.split('#')[0]));
+  const validees = regles.regles.filter((r) => r.validation.etat === 'validee').length;
+  const nf = (n: number) => n.toLocaleString('fr-CA');
+  const tuiles: { valeur: number; libelle: string; detail: string }[] = [
+    { valeur: t.lignes_indication, libelle: 'lignes d’indication', detail: `sur ${t.fiches_indications} fiches` },
+    { valeur: t.fiches_indications, libelle: 'fiches', detail: 'avec section «\u00a0Indications\u00a0»' },
+    { valeur: t.regles, libelle: 'règles structurées', detail: validees ? `${validees} validée(s)` : 'toutes candidates' },
+    { valeur: t.passages, libelle: 'passages indexés', detail: `${nf(t.pages)} adresses du portail` },
+    { valeur: t.feuillets, libelle: 'feuillets', detail: 'pour la personne à vacciner' },
+    { valeur: t.calendrier_regulier + t.conditions_medicales + t.milieux_habitudes, libelle: 'lignes de tableaux', detail: 'calendrier, conditions, milieux' },
+  ];
+  const codes: [string, string][] = [
+    ['G', 'Gratuite'],
+    ['R', 'Recommandée'],
+    ['A', 'Autorisée'],
+    ['À clarifier', 'Code à clarifier'],
+  ];
   return (
     <div className="page-couverture">
       <h1>Couverture et versions des données</h1>
+      <p className="chapeau">
+        Édition locale <strong>{edition.id}</strong>, corpus collecté le {edition.date_collecte}. Ce que l’outil contient, ce qu’il ne couvre pas
+        et l’état de validation des règles.
+      </p>
+      <ul className="tuiles-chiffres" aria-label="Chiffres clés de l’édition">
+        {tuiles.map((x) => (
+          <li key={x.libelle} className="tuile-chiffre">
+            <span className="chiffre">{nf(x.valeur)}</span>
+            <span className="chiffre-libelle">{x.libelle}</span>
+            <span className="chiffre-detail">{x.detail}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="repartition-codes">
+        <span className="repartition-titre">Lignes par code :</span>
+        <ul>
+          {codes.map(([c, l]) =>
+            t.codes[c] ? (
+              <li key={c}>
+                {c === 'À clarifier' ? (
+                  <span className="badge code code-clarifier">{l}</span>
+                ) : (
+                  <span className={`badge code code-${c}`}>
+                    <span className="lettre" aria-hidden="true">
+                      {c}
+                    </span>
+                    {l}
+                  </span>
+                )}{' '}
+                <strong className="nb-code">{t.codes[c]}</strong>
+              </li>
+            ) : null,
+          )}
+        </ul>
+      </div>
       <section>
         <h2>Édition locale</h2>
         <dl className="grille-dl">
@@ -44,7 +95,8 @@ export function PageCouverture() {
       </section>
       <section>
         <h2>Ce qui est importé</h2>
-        <table>
+        <div className="zone-tableau">
+        <table className="table-couverture">
           <thead>
             <tr>
               <th scope="col">Unité</th>
@@ -96,10 +148,16 @@ export function PageCouverture() {
             </tr>
           </tbody>
         </table>
-        <p className="avertissement">
+        </div>
+        <p className="avis avis-attention">
+          <span className="avis-icone" aria-hidden="true">
+            !
+          </span>
+          <span>
           Non couverts par les règles : algorithmes de postexposition (images et outils interactifs), historique des doses et
           intervalles, contre-indications et précautions, exigences des pays pour les voyageurs, campagnes saisonnières en dehors du
           texte des fiches. Ces passages restent accessibles par la recherche documentaire et les liens officiels.
+          </span>
         </p>
       </section>
 
@@ -110,8 +168,9 @@ export function PageCouverture() {
           <strong>candidates à la révision clinique</strong>. Une règle dont le texte source change à une nouvelle édition est suspendue
           automatiquement.
         </p>
-        <details>
+        <details className="depliant">
           <summary>Règles d’indication ({regles.regles.length})</summary>
+          <div className="zone-tableau">
           <table className="table-regles">
             <thead>
               <tr>
@@ -124,7 +183,9 @@ export function PageCouverture() {
             <tbody>
               {regles.regles.map((r) => (
                 <tr key={r.id}>
-                  <td>{r.id}</td>
+                  <td>
+                    <code>{r.id}</code>
+                  </td>
                   <td>
                     <Link to={`/fiches/${r.indication.split('#')[0]}`}>{r.indication}</Link>
                   </td>
@@ -133,15 +194,18 @@ export function PageCouverture() {
                     {r.exceptions?.length ? ` — sauf : ${r.exceptions.map((x) => x.libelle).join(' ; ')}` : ''}
                   </td>
                   <td>
-                    {r.validation.etat}
-                    {r.source_modifiee ? ' — suspendue (source modifiée)' : ''}
+                    <span className={`badge etat-validation ${r.source_modifiee ? 'suspendue' : r.validation.etat}`}>
+                      {r.validation.etat}
+                      {r.source_modifiee ? ' — suspendue (source modifiée)' : ''}
+                    </span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         </details>
-        <details>
+        <details className="depliant">
           <summary>Fenêtres du calendrier régulier ({regles.fenetres_calendrier.length}) et qualificatifs des tableaux ({regles.qualificatifs.length})</summary>
           <ul>
             {regles.fenetres_calendrier.map((f) => (
@@ -161,6 +225,7 @@ export function PageCouverture() {
       {chapitres.length > 0 && (
         <section>
           <h2>Corpus documentaire par chapitre</h2>
+          <div className="zone-tableau">
           <table>
             <thead>
               <tr>
@@ -173,7 +238,7 @@ export function PageCouverture() {
               {chapitres.map(([c, ps]) => (
                 <tr key={c}>
                   <td>{c}</td>
-                  <td>{ps.length}</td>
+                  <td className="nombre">{ps.length}</td>
                   <td>
                     {ps[0].categorie !== 'feuillet' ? (
                       <LienOfficiel href={`https://msss.gouv.qc.ca/professionnels/vaccination/${ps[0].chapitre}/`}>chapitre</LienOfficiel>
@@ -185,12 +250,13 @@ export function PageCouverture() {
               ))}
             </tbody>
           </table>
+          </div>
         </section>
       )}
 
       <section>
         <h2>Empreintes des fichiers d’entrée</h2>
-        <details>
+        <details className="depliant">
           <summary>SHA-256 ({Object.keys(edition.empreintes_entrees).length} fichiers)</summary>
           <ul className="empreintes">
             {Object.entries(edition.empreintes_entrees).map(([k, v]) => (
