@@ -1,0 +1,360 @@
+{
+  "_description": "Règles candidates pour la fiche Ac-VRS (anticorps monoclonal; Indications). L’âge au début de la saison du VRS et l’historique d’Ac-VRS sont demandés comme précisions. Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "ac-vrs-L1",
+      "indication": "ac-vrs#L1",
+      "empreinte_source": "4776fefe15084b09c429153a95457771e75abf5208b592f022e8ecb696745c7b",
+      "resume": "Nouveau-nés qui naissent pendant la saison du VRS.",
+      "applicabilite": {
+        "concept": "naissance_pendant_saison_vrs"
+      },
+      "non_encode": [
+        "Les dates de la saison du VRS ne figurent pas dans la ligne.",
+        "Calendrier régulier : administrer le plus tôt possible après la naissance.",
+        "Produit de nature « anticorps monoclonal ».",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier les dates de saison à afficher et l’absence de borne d’âge."
+      },
+      "cas_essai": [
+        {
+          "description": "Nouveau-né en saison",
+          "age": {
+            "valeur": 3,
+            "unite": "jours"
+          },
+          "concepts": {
+            "naissance_pendant_saison_vrs": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "Nouveau-né hors saison",
+          "age": {
+            "valeur": 3,
+            "unite": "jours"
+          },
+          "concepts": {
+            "naissance_pendant_saison_vrs": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "Nouveau-né, saison non précisée",
+          "age": {
+            "valeur": 3,
+            "unite": "jours"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "ac-vrs-L2",
+      "indication": "ac-vrs#L2",
+      "empreinte_source": "fbc5029bd3d6094262dd902a399c0b2f7d06d921ea3c722f80ab8fdc899a93e9",
+      "resume": "Nourrissons de moins de 6 mois au début de la saison du VRS n’ayant jamais reçu de dose d’Ac-VRS.",
+      "applicabilite": {
+        "tous": [
+          {
+            "concept": "debut_saison_vrs_moins_6_mois"
+          },
+          {
+            "non": {
+              "concept": "dose_ac_vrs_anterieure"
+            }
+          }
+        ]
+      },
+      "non_encode": [
+        "L’âge au début de la saison ne se déduit pas de l’âge actuel sans les dates de la saison : il est demandé comme précision.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier les questions sur l’âge au début de la saison et l’historique d’Ac-VRS."
+      },
+      "cas_essai": [
+        {
+          "description": "4 mois, moins de 6 mois au début de la saison, aucune dose",
+          "age": {
+            "valeur": 4,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_moins_6_mois": "present",
+            "dose_ac_vrs_anterieure": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "4 mois, moins de 6 mois au début de la saison, dose déjà reçue",
+          "age": {
+            "valeur": 4,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_moins_6_mois": "present",
+            "dose_ac_vrs_anterieure": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "6 mois au début de la saison (6 ou 7 mois), aucune dose",
+          "age": {
+            "valeur": 6,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_moins_6_mois": "absent",
+            "dose_ac_vrs_anterieure": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "4 mois, moins de 6 mois au début de la saison, historique non précisé",
+          "age": {
+            "valeur": 4,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_moins_6_mois": "present"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "ac-vrs-L3",
+      "indication": "ac-vrs#L3",
+      "empreinte_source": "0066dca72560ab1eeaddff7fa05c8b85a8ac28b329f1f803b8c5fdb8f1fa8060",
+      "resume": "Nourrissons de 6 ou 7 mois au début de la saison du VRS, sans dose antérieure d’Ac-VRS, nés à moins de 37 semaines, résidant dans une communauté éloignée et isolée ou présentant une condition de vulnérabilité au VRS.",
+      "applicabilite": {
+        "tous": [
+          {
+            "concept": "debut_saison_vrs_6_7_mois"
+          },
+          {
+            "non": {
+              "concept": "dose_ac_vrs_anterieure"
+            }
+          },
+          {
+            "un_parmi": [
+              {
+                "concept": "naissance_moins_37_semaines"
+              },
+              {
+                "concept": "communaute_eloignee_isolee"
+              },
+              {
+                "concept": "condition_vulnerabilite_vrs"
+              },
+              {
+                "concept": "dysplasie_bronchopulmonaire"
+              },
+              {
+                "concept": "fibrose_kystique"
+              },
+              {
+                "concept": "gcsh"
+              },
+              {
+                "concept": "transplantation_organe"
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "Liste de vulnérabilité : concept général « condition de vulnérabilité au VRS » et ses précisions (naissance à moins de 32 semaines, maladie pulmonaire chronique, cardiopathie, HTAP, syndrome de Down, entrave à l’évacuation des sécrétions); la dysplasie bronchopulmonaire, la fibrose kystique, la GCSH et la transplantation d’organe plein sont reliées aux concepts existants.",
+        "Délimitation des communautés éloignées et isolées par les autorités de santé publique.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la liste de vulnérabilité, en particulier « maladie pulmonaire chronique » (concept propre au nourrisson, sans les troubles cognitifs ou convulsifs du tableau transversal)."
+      },
+      "cas_essai": [
+        {
+          "description": "7 mois au début de la saison, né à 35 semaines, aucune dose",
+          "age": {
+            "valeur": 9,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_6_7_mois": "present",
+            "dose_ac_vrs_anterieure": "absent",
+            "naissance_moins_37_semaines": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "7 mois au début de la saison, né à 35 semaines, dose déjà reçue",
+          "age": {
+            "valeur": 9,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_6_7_mois": "present",
+            "dose_ac_vrs_anterieure": "present",
+            "naissance_moins_37_semaines": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "6 mois au début de la saison, aucune dose, vulnérabilité non précisée",
+          "age": {
+            "valeur": 7,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_6_7_mois": "present",
+            "dose_ac_vrs_anterieure": "absent"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "6 mois au début de la saison, aucune dose, aucune vulnérabilité",
+          "age": {
+            "valeur": 7,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_6_7_mois": "present",
+            "dose_ac_vrs_anterieure": "absent",
+            "naissance_moins_37_semaines": "absent",
+            "communaute_eloignee_isolee": "absent",
+            "condition_vulnerabilite_vrs": "absent",
+            "dysplasie_bronchopulmonaire": "absent",
+            "fibrose_kystique": "absent",
+            "gcsh": "absent",
+            "transplantation_organe": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "Moins de 6 mois au début de la saison (ligne précédente), né à 35 semaines",
+          "age": {
+            "valeur": 4,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_6_7_mois": "absent",
+            "naissance_moins_37_semaines": "present"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    },
+    {
+      "id": "ac-vrs-L4",
+      "indication": "ac-vrs#L4",
+      "empreinte_source": "a3db2099ec04da6fb40360cbc3e455bb193fcf56d26216c2cfcd6a468e190568",
+      "resume": "Nourrissons de moins de 19 mois au début de la saison du VRS présentant une condition de vulnérabilité au VRS (2 premières saisons seulement).",
+      "applicabilite": {
+        "tous": [
+          {
+            "concept": "debut_saison_vrs_moins_19_mois"
+          },
+          {
+            "un_parmi": [
+              {
+                "concept": "condition_vulnerabilite_vrs"
+              },
+              {
+                "concept": "dysplasie_bronchopulmonaire"
+              },
+              {
+                "concept": "fibrose_kystique"
+              },
+              {
+                "concept": "gcsh"
+              },
+              {
+                "concept": "transplantation_organe"
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "Note : admissible uniquement pour ses 2 premières saisons du VRS (non encodé).",
+        "Liste de vulnérabilité : voir la règle de la ligne des 6 ou 7 mois.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la limite des 2 premières saisons et la liste de vulnérabilité."
+      },
+      "cas_essai": [
+        {
+          "description": "14 mois au début de la saison, syndrome de Down",
+          "age": {
+            "valeur": 16,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_moins_19_mois": "present",
+            "trisomie_21": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "3 mois au début de la saison, dysplasie bronchopulmonaire",
+          "age": {
+            "valeur": 5,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_moins_6_mois": "present",
+            "dysplasie_bronchopulmonaire": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "19 mois au début de la saison, syndrome de Down",
+          "age": {
+            "valeur": 20,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_moins_19_mois": "absent",
+            "trisomie_21": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "10 mois au début de la saison, vulnérabilité non précisée",
+          "age": {
+            "valeur": 12,
+            "unite": "mois"
+          },
+          "concepts": {
+            "debut_saison_vrs_moins_19_mois": "present"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

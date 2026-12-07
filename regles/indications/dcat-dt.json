@@ -1,0 +1,108 @@
+{
+  "_description": "Règles candidates pour la fiche dcaT, dcaT-VPI et dT (Indications). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "dcat-dt-L1",
+      "indication": "dcat-dt#L1",
+      "empreinte_source": "9be14aaf7c46fd4b5f2f2bd34b5bdf165999261100efd91e62f7d8e2be9c3eea",
+      "resume": "Personnes âgées de 4 ans et plus.",
+      "applicabilite": {
+        "age": {
+          "min": {
+            "valeur": 4,
+            "unite": "ans",
+            "inclusif": true
+          }
+        }
+      },
+      "non_encode": [
+        "Choix du vaccin (dcaT, dcaT-VPI ou dT) : voir Administration.",
+        "Les personnes qui ont eu la diphtérie, le tétanos, la coqueluche ou la poliomyélite doivent ou peuvent quand même être vaccinées (paragraphes qui suivent le tableau).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Borne simple; vérifier que l’indication générale ne doit pas être restreinte par le statut vaccinal."
+      },
+      "cas_essai": [
+        {
+          "description": "3 ans",
+          "age": {
+            "valeur": 3,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "4 ans",
+          "age": {
+            "valeur": 4,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "Âge non saisi",
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "dcat-dt-L2",
+      "indication": "dcat-dt#L2",
+      "empreinte_source": "6c33a5171746fd159c28330fe51c1c34333a5ffe78d70067a8ae819b329ee049",
+      "resume": "Femmes enceintes, contre la coqueluche, à chaque grossesse (vaccin dcaT).",
+      "applicabilite": {
+        "concept": "grossesse"
+      },
+      "non_encode": [
+        "Moment recommandé (de préférence entre 26 et 32 semaines selon le calendrier régulier) et produit (dcaT) : voir Administration.",
+        "À chaque grossesse, peu importe les antécédents vaccinaux."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier qu’aucune borne de semaines de grossesse ne doit conditionner l’indication."
+      },
+      "cas_essai": [
+        {
+          "description": "28 ans, enceinte",
+          "age": {
+            "valeur": 28,
+            "unite": "ans"
+          },
+          "concepts": {
+            "grossesse": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "28 ans, non enceinte",
+          "age": {
+            "valeur": 28,
+            "unite": "ans"
+          },
+          "concepts": {
+            "grossesse": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "28 ans, grossesse non précisée",
+          "age": {
+            "valeur": 28,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

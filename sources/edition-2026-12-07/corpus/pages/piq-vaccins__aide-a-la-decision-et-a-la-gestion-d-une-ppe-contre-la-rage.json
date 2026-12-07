@@ -1,0 +1,15 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-et-a-la-gestion-d-une-ppe-contre-la-rage/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-et-a-la-gestion-d-une-ppe-contre-la-rage",
+  "titre": "Aide à la décision et à la gestion d'une PPE contre la rage",
+  "date_affichee": "21 juin 2018, 14:00",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "b806afb772869ab9c37c03ceb005498bc666dbe3b545646ba3aaa09b7ec12811",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\n\t\t\t\t\t\t\t\tVaccins\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"aide-a-la-decision-et-a-la-gestion-d-une-ppe-contre-la-rage\"></a>Aide à la décision et à la gestion d'une PPE contre la rage</h2>\n<div><p>Cet outil interactif permet de connaître la conduite à tenir pour la prophylaxie postexposition contre la rage en répondant à des questions simples. L’aide à la décision permet d’arriver aux mêmes conduites à tenir que l’algorithme.</p>\n<p>Accéder à l’<a href=\"http://www.msss.gouv.qc.ca/aide-decision/accueil.php?situation=Rage\" target=\"_blank\">Aide à la décision et à la gestion d’une PPE contre la rage <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a></p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 21 juin 2018, 14:00\t\t\t\t\t\t\t</p></div>\n</div>\n",
+  "liens": [
+    "http://www.msss.gouv.qc.ca/aide-decision/accueil.php?situation=Rage",
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif"
+  ]
+}

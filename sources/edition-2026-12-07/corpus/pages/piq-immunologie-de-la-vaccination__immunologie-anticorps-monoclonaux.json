@@ -1,0 +1,14 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunologie-de-la-vaccination/immunologie-anticorps-monoclonaux/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunologie-de-la-vaccination/immunologie-anticorps-monoclonaux/",
+  "titre": "Anticorps monoclonaux",
+  "date_affichee": "08 août 2024",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "2f9d15d003986a2ec1d8db62652bcf898010a802622290ff4df16254891bc6ca",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tImmunologie de la vaccination\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"immunologie-anticorps-monoclonaux\"></a>Anticorps monoclonaux</h2>\n<div><p>Les anticorps monoclonaux sont des immunoglobulines dérivées d’une lignée cellulaire monoclonale reconnaissant un unique épitope d’un antigène. La plupart des anticorps monoclonaux sur le marché sont utilisés comme immunomodulateurs dans le traitement de maladies auto-immunes. Le suffixe « mab » dans l’appellation de ces produits est dérivé de l’anglais « monoclonal antibody ».</p>\n<p>En ce qui concerne les maladies infectieuses, le nirsévimab (Beyfortus) est utilisé pour la prévention des infections à VRS chez les nourrissons (voir <a href=\"/professionnels/vaccination/piq-immunoglobulines/ac-vrs-anticorps-monoclonal-contre-virus-respiratoire-syncytial/\">Ac-VRS</a>).</p>\n<p>Les anticorps monoclonaux sont produits grâce à une cellule issue de la fusion entre un lymphocyte B et une cellule immortelle. Ces cellules sont cultivées en milieu de culture (bioréacteurs) et sélectionnées par clone unique. Les anticorps produits par ces cellules sont ensuite purifiés.</p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 08 août 2024\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/ac-vrs-anticorps-monoclonal-contre-virus-respiratoire-syncytial/"
+  ]
+}

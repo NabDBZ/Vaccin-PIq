@@ -1,0 +1,425 @@
+{
+  "_description": "Règles candidates pour la fiche COVID-19 (Indications, campagne en cours). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "covid-19-L1",
+      "indication": "covid-19#L1",
+      "empreinte_source": "bf11d316638684fc5ac7e1b1ca35fe4929110a3a50d57337509d7e11f83b4e1b",
+      "resume": "Groupes à risque : résidents de CHSLD, de RI-SAPA, de RPA ou d’autres milieux collectifs d’aînés; 75 ans et plus; 6 mois à 74 ans immunodéprimées, dialysées ou avec une maladie chronique de la liste; 18 ans et plus en communauté isolée et éloignée; personnes enceintes; travailleurs de la santé.",
+      "applicabilite": {
+        "un_parmi": [
+          {
+            "concept": "chsld"
+          },
+          {
+            "concept": "rpa"
+          },
+          {
+            "age": {
+              "min": {
+                "valeur": 75,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "tous": [
+              {
+                "age": {
+                  "min": {
+                    "valeur": 6,
+                    "unite": "mois",
+                    "inclusif": true
+                  },
+                  "max": {
+                    "valeur": 74,
+                    "unite": "ans",
+                    "inclusif": true
+                  }
+                }
+              },
+              {
+                "un_parmi": [
+                  {
+                    "concept": "immunodepression"
+                  },
+                  {
+                    "concept": "dialyse"
+                  },
+                  {
+                    "concept": "cardiaque_grave_suivi"
+                  },
+                  {
+                    "concept": "pulmonaire_grave_suivi"
+                  },
+                  {
+                    "concept": "asthme_grave_suivi"
+                  },
+                  {
+                    "concept": "diabete"
+                  },
+                  {
+                    "concept": "metabolique_chronique"
+                  },
+                  {
+                    "concept": "hepatique_chronique"
+                  },
+                  {
+                    "concept": "renale_chronique"
+                  },
+                  {
+                    "concept": "sanguin_lymphatique_chronique"
+                  },
+                  {
+                    "concept": "asplenie"
+                  },
+                  {
+                    "concept": "hemoglobinopathie"
+                  },
+                  {
+                    "concept": "thrombocythemie"
+                  },
+                  {
+                    "concept": "hemophilie_produits_sanguins"
+                  },
+                  {
+                    "concept": "evacuation_secretions"
+                  },
+                  {
+                    "concept": "trisomie_21"
+                  },
+                  {
+                    "concept": "tumeur_solide"
+                  },
+                  {
+                    "concept": "hemato_malin"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tous": [
+              {
+                "age": {
+                  "min": {
+                    "valeur": 18,
+                    "unite": "ans",
+                    "inclusif": true
+                  }
+                }
+              },
+              {
+                "concept": "communaute_eloignee_isolee"
+              }
+            ]
+          },
+          {
+            "concept": "grossesse"
+          },
+          {
+            "concept": "travailleur_sante"
+          }
+        ]
+      },
+      "non_encode": [
+        "Troubles cardiaques ou pulmonaires chroniques : seule la forme assez grave pour nécessiter un suivi médical régulier ou des soins hospitaliers est retenue.",
+        "Troubles hématologiques : même interprétation que pour Inf injectable (thrombocythémie et hémophilie à confirmer).",
+        "Produits selon l’âge (Comirnaty et Nuvaxovid : 12 ans et plus; Spikevax : 6 mois et plus) et règle d’une dose par campagne : paragraphes de la section.",
+        "Les branches « tout âge » (CHSLD, RPA) n’ont pas de borne minimale dans la ligne; les produits disponibles visent 6 mois et plus.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la liste des maladies chroniques retenues et la borne de 18 ans pour les communautés isolées et éloignées."
+      },
+      "cas_essai": [
+        {
+          "description": "75 ans",
+          "age": {
+            "valeur": 75,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "74 ans, aucun critère",
+          "age": {
+            "valeur": 74,
+            "unite": "ans"
+          },
+          "concepts": {
+            "chsld": "absent",
+            "rpa": "absent",
+            "immunodepression": "absent",
+            "dialyse": "absent",
+            "cardiaque_grave_suivi": "absent",
+            "pulmonaire_grave_suivi": "absent",
+            "asthme_grave_suivi": "absent",
+            "diabete": "absent",
+            "metabolique_chronique": "absent",
+            "hepatique_chronique": "absent",
+            "renale_chronique": "absent",
+            "sanguin_lymphatique_chronique": "absent",
+            "asplenie": "absent",
+            "hemoglobinopathie": "absent",
+            "thrombocythemie": "absent",
+            "hemophilie_produits_sanguins": "absent",
+            "evacuation_secretions": "absent",
+            "trisomie_21": "absent",
+            "tumeur_solide": "absent",
+            "hemato_malin": "absent",
+            "communaute_eloignee_isolee": "absent",
+            "grossesse": "absent",
+            "travailleur_sante": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "5 mois, diabète, aucun autre critère",
+          "age": {
+            "valeur": 5,
+            "unite": "mois"
+          },
+          "concepts": {
+            "diabete": "present",
+            "chsld": "absent",
+            "rpa": "absent",
+            "immunodepression": "absent",
+            "dialyse": "absent",
+            "cardiaque_grave_suivi": "absent",
+            "pulmonaire_grave_suivi": "absent",
+            "asthme_grave_suivi": "absent",
+            "metabolique_chronique": "absent",
+            "hepatique_chronique": "absent",
+            "renale_chronique": "absent",
+            "sanguin_lymphatique_chronique": "absent",
+            "asplenie": "absent",
+            "hemoglobinopathie": "absent",
+            "thrombocythemie": "absent",
+            "hemophilie_produits_sanguins": "absent",
+            "evacuation_secretions": "absent",
+            "trisomie_21": "absent",
+            "tumeur_solide": "absent",
+            "hemato_malin": "absent",
+            "communaute_eloignee_isolee": "absent",
+            "grossesse": "absent",
+            "travailleur_sante": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "6 mois, diabète",
+          "age": {
+            "valeur": 6,
+            "unite": "mois"
+          },
+          "concepts": {
+            "diabete": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "17 ans, communauté isolée et éloignée, aucun autre critère",
+          "age": {
+            "valeur": 17,
+            "unite": "ans"
+          },
+          "concepts": {
+            "communaute_eloignee_isolee": "present",
+            "chsld": "absent",
+            "rpa": "absent",
+            "immunodepression": "absent",
+            "dialyse": "absent",
+            "cardiaque_grave_suivi": "absent",
+            "pulmonaire_grave_suivi": "absent",
+            "asthme_grave_suivi": "absent",
+            "diabete": "absent",
+            "metabolique_chronique": "absent",
+            "hepatique_chronique": "absent",
+            "renale_chronique": "absent",
+            "sanguin_lymphatique_chronique": "absent",
+            "asplenie": "absent",
+            "hemoglobinopathie": "absent",
+            "thrombocythemie": "absent",
+            "hemophilie_produits_sanguins": "absent",
+            "evacuation_secretions": "absent",
+            "trisomie_21": "absent",
+            "tumeur_solide": "absent",
+            "hemato_malin": "absent",
+            "grossesse": "absent",
+            "travailleur_sante": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "18 ans, communauté isolée et éloignée",
+          "age": {
+            "valeur": 18,
+            "unite": "ans"
+          },
+          "concepts": {
+            "communaute_eloignee_isolee": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, enceinte",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "grossesse": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "40 ans, critères non précisés",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "covid-19-L2",
+      "indication": "covid-19#L2",
+      "empreinte_source": "533c13f4de573fa935ac07fdda40f60e8a8a5f57efea95d79e97bd683ca4a3f9",
+      "resume": "Personnes âgées de 65 à 74 ans (en bonne santé).",
+      "applicabilite": {
+        "age": {
+          "min": {
+            "valeur": 65,
+            "unite": "ans",
+            "inclusif": true
+          },
+          "max": {
+            "valeur": 74,
+            "unite": "ans",
+            "inclusif": true
+          }
+        }
+      },
+      "non_encode": [
+        "« En bonne santé » n’est pas encodé : les personnes de 65 à 74 ans présentant une condition relèvent de la ligne G des groupes à risque.",
+        "Verbe de la ligne : « Offrir ».",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Confirmer que « en bonne santé » peut rester hors de la règle."
+      },
+      "cas_essai": [
+        {
+          "description": "64 ans",
+          "age": {
+            "valeur": 64,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "65 ans",
+          "age": {
+            "valeur": 65,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "74 ans",
+          "age": {
+            "valeur": 74,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "75 ans",
+          "age": {
+            "valeur": 75,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    },
+    {
+      "id": "covid-19-L3",
+      "indication": "covid-19#L3",
+      "empreinte_source": "cdce2b15da13a3f16218e8a230b6852cdb098210d62c8911456c4547b298100c",
+      "resume": "Personnes de 6 mois et plus qui souhaitent réduire leur risque de complications dues à la COVID-19.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 6,
+                "unite": "mois",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "souhait_protection_covid"
+          }
+        ]
+      },
+      "non_encode": [
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Borne simple et souhait."
+      },
+      "cas_essai": [
+        {
+          "description": "5 mois, souhait des parents",
+          "age": {
+            "valeur": 5,
+            "unite": "mois"
+          },
+          "concepts": {
+            "souhait_protection_covid": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "6 mois, souhait des parents",
+          "age": {
+            "valeur": 6,
+            "unite": "mois"
+          },
+          "concepts": {
+            "souhait_protection_covid": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "40 ans, souhait non précisé",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

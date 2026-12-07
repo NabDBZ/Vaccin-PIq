@@ -1,0 +1,640 @@
+{
+ "_description": "Pistes rédigées : fenêtres d’âge autour des repères du calendrier régulier et encodage des qualificatifs entre parenthèses des tableaux transversaux. « Nourrissons » est encodé provisoirement comme moins de 2 ans. Candidats à la révision clinique.",
+ "fenetres_calendrier": [
+  {
+   "ligne": "calendrier-01",
+   "condition": {
+    "age": {
+     "max": {
+      "valeur": 2,
+      "unite": "mois",
+      "inclusif": false
+     }
+    }
+   },
+   "libelle": "Moins de 2 mois : repère « Naissance »",
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "calendrier-02",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 2,
+      "unite": "mois",
+      "inclusif": true
+     },
+     "max": {
+      "valeur": 4,
+      "unite": "mois",
+      "inclusif": false
+     }
+    }
+   },
+   "libelle": "De 2 mois à moins de 4 mois : repère « 2 mois »",
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "calendrier-03",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 4,
+      "unite": "mois",
+      "inclusif": true
+     },
+     "max": {
+      "valeur": 12,
+      "unite": "mois",
+      "inclusif": false
+     }
+    }
+   },
+   "libelle": "De 4 mois à moins de 1 an : repère « 4 mois » (incluant les doses à 6 mois)",
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "calendrier-04",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 12,
+      "unite": "mois",
+      "inclusif": true
+     },
+     "max": {
+      "valeur": 18,
+      "unite": "mois",
+      "inclusif": false
+     }
+    }
+   },
+   "libelle": "De 1 an à moins de 18 mois : repère « 1 an »",
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "calendrier-05",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 18,
+      "unite": "mois",
+      "inclusif": true
+     },
+     "max": {
+      "valeur": 4,
+      "unite": "ans",
+      "inclusif": false
+     }
+    }
+   },
+   "libelle": "De 18 mois à moins de 4 ans : repère « 18 mois »",
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "calendrier-06",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 4,
+      "unite": "ans",
+      "inclusif": true
+     },
+     "max": {
+      "valeur": 6,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   },
+   "libelle": "De 4 à 6 ans : repère « 4 à 6 ans »",
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "calendrier-07",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 8,
+      "unite": "ans",
+      "inclusif": true
+     },
+     "max": {
+      "valeur": 10,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   },
+   "libelle": "De 8 à 10 ans : âge habituel de la 4e année du primaire (repère scolaire, à confirmer par le niveau scolaire)",
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "calendrier-08",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 14,
+      "unite": "ans",
+      "inclusif": true
+     },
+     "max": {
+      "valeur": 16,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   },
+   "libelle": "De 14 à 16 ans : repère « 14 à 16 ans » (3e année du secondaire)",
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "calendrier-09",
+   "condition": {
+    "concept": "grossesse"
+   },
+   "libelle": "Grossesse en cours : repère « Femme enceinte »",
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "calendrier-10",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 50,
+      "unite": "ans",
+      "inclusif": true
+     },
+     "max": {
+      "valeur": 64,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   },
+   "libelle": "De 50 à 64 ans : repère « 50 ans » (mise à jour du statut vaccinal)",
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "calendrier-11",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 65,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   },
+   "libelle": "65 ans ou plus : repère « 65 ans »",
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "calendrier-12",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 71,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   },
+   "libelle": "71 ans ou plus : repère « 71 ans »",
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  }
+ ],
+ "qualificatifs": [
+  {
+   "ligne": "conditions-02",
+   "sigle": "HB",
+   "condition": {
+    "non": {
+     "concept": "porteur_hb"
+    }
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "conditions-03",
+   "sigle": "HB",
+   "condition": {
+    "un_parmi": [
+     {
+      "concept": "dialyse"
+     },
+     {
+      "concept": "insuffisance_renale_chronique"
+     }
+    ]
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "conditions-05",
+   "sigle": "Pneu-C",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 50,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "conditions-01",
+   "sigle": "Ac-VRS",
+   "condition": {
+    "age": {
+     "max": {
+      "valeur": 2,
+      "unite": "ans",
+      "inclusif": false
+     }
+    }
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "conditions-04",
+   "sigle": "Ac-VRS",
+   "condition": {
+    "age": {
+     "max": {
+      "valeur": 2,
+      "unite": "ans",
+      "inclusif": false
+     }
+    }
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "conditions-11",
+   "sigle": "Ac-VRS",
+   "condition": {
+    "age": {
+     "max": {
+      "valeur": 2,
+      "unite": "ans",
+      "inclusif": false
+     }
+    }
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "conditions-08",
+   "sigle": "HB",
+   "condition": {
+    "concept": "gcsh"
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "conditions-11",
+   "sigle": "VPH",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 21,
+      "unite": "ans",
+      "inclusif": true
+     },
+     "max": {
+      "valeur": 45,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "conditions-11",
+   "sigle": "Men-B",
+   "condition": {
+    "un_parmi": [
+     {
+      "concept": "gcsh"
+     },
+     {
+      "concept": "deficience_anticorps"
+     },
+     {
+      "concept": "deficience_complement"
+     }
+    ]
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "conditions-11",
+   "sigle": "Men-C-ACWY",
+   "condition": {
+    "un_parmi": [
+     {
+      "concept": "gcsh"
+     },
+     {
+      "concept": "deficience_anticorps"
+     },
+     {
+      "concept": "deficience_complement"
+     }
+    ]
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "conditions-11",
+   "sigle": "Zona-SU",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 18,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "conditions-11",
+   "sigle": "VRS",
+   "condition": {
+    "un_parmi": [
+     {
+      "concept": "gcsh"
+     },
+     {
+      "concept": "car_t"
+     },
+     {
+      "concept": "greffe_pulmonaire"
+     }
+    ]
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "milieux-01",
+   "sigle": "HB",
+   "condition": {
+    "non": {
+     "concept": "porteur_hb"
+    }
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "milieux-01",
+   "sigle": "VPH",
+   "condition": {
+    "age": {
+     "max": {
+      "valeur": 26,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "milieux-16",
+   "sigle": "VRS",
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 60,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  },
+  {
+   "ligne": "milieux-17",
+   "sigle": "VRS",
+   "condition": {
+    "tous": [
+     {
+      "age": {
+       "min": {
+        "valeur": 75,
+        "unite": "ans",
+        "inclusif": true
+       }
+      }
+     },
+     {
+      "concept": "rpa_criteres_vrs"
+     }
+    ]
+   },
+   "validation": {
+    "etat": "candidate",
+    "redige_par": "Équipe de développement (première version)",
+    "redige_le": "2026-12-07",
+    "revise_par": null,
+    "revise_le": null,
+    "note": "Créé pendant le développement; en attente de révision clinique."
+   }
+  }
+ ]
+}

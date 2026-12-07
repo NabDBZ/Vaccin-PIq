@@ -1,0 +1,19 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/",
+  "origine": "accueil ou chapitre",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/",
+  "titre": "Noms commerciaux des immunoglobulines et anticorps monoclonaux",
+  "date_affichee": "24 septembre 2024",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "f2cf370db5fbfd827bd123a6a098f0eb50282587c8abaff368230e2fd8f265c1",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tImmunoglobulines et anticorps monoclonaux\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"noms-commerciaux-des-immunoglobulines-selon-les-types-de-produits\"></a>Noms commerciaux des immunoglobulines et anticorps monoclonaux</h2>\n<div><table class=\"table table-texte table-hover\">\n<thead>\n<tr>\n<th class=\"col-md-2 col-sm-2 col-xs-2\" scope=\"col\">Nom commercial</th>\n<th class=\"col-md-10 col-sm-10 col-xs-10\" scope=\"col\">Abréviation</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td data-th=\"Nom commercial\">Beyfortus</td>\n<td data-th=\"Abréviation\"><a href=\"/professionnels/vaccination/piq-immunoglobulines/ac-vrs-anticorps-monoclonal-contre-virus-respiratoire-syncytial/\">Ac-VRS</a></td>\n</tr>\n<tr>\n<td data-th=\"Nom commercial\">GamaSTAN</td>\n<td data-th=\"Abréviation\"><a href=\"/professionnels/vaccination/piq-immunoglobulines/ig-immunoglobulines-non-specifiques/\">Ig</a></td>\n</tr>\n<tr>\n<td data-th=\"Nom commercial\">HyperGam B</td>\n<td data-th=\"Abréviation\"><a href=\"/professionnels/vaccination/piq-immunoglobulines/hbig-immunoglobulines-contre-l-hepatite-b/\">HBIg</a></td>\n</tr>\n<tr>\n<td data-th=\"Nom commercial\">HyperHEP B S/D</td>\n<td data-th=\"Abréviation\"><a href=\"/professionnels/vaccination/piq-immunoglobulines/hbig-immunoglobulines-contre-l-hepatite-b/\">HBIg</a></td>\n</tr>\n<tr>\n<td data-th=\"Nom commercial\">HyperRab</td>\n<td data-th=\"Abréviation\"><a href=\"/professionnels/vaccination/piq-immunoglobulines/rig-immunoglobulines-contre-la-rage/\">RIg</a></td>\n</tr>\n<tr>\n<td data-th=\"Nom commercial\">HyperTET S/D</td>\n<td data-th=\"Abréviation\"><a href=\"/professionnels/vaccination/piq-immunoglobulines/tig-immunoglobulines-contre-le-tetanos/\">TIg</a></td>\n</tr>\n<tr>\n<td data-th=\"Nom commercial\">VariZIG</td>\n<td data-th=\"Abréviation\"><a href=\"/professionnels/vaccination/piq-immunoglobulines/varig-immunoglobulines-contre-le-virus-varicelle-zona/\">VarIg</a></td>\n</tr>\n</tbody>\n</table>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 24 septembre 2024\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/ac-vrs-anticorps-monoclonal-contre-virus-respiratoire-syncytial/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/hbig-immunoglobulines-contre-l-hepatite-b/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/ig-immunoglobulines-non-specifiques/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/rig-immunoglobulines-contre-la-rage/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/tig-immunoglobulines-contre-le-tetanos/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-immunoglobulines/varig-immunoglobulines-contre-le-virus-varicelle-zona/"
+  ]
+}

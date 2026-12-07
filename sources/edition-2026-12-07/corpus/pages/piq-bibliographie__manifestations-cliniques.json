@@ -1,0 +1,20 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-bibliographie/manifestations-cliniques/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-bibliographie/manifestations-cliniques/",
+  "titre": "Manifestations cliniques",
+  "date_affichee": "28 septembre 2018, 15:53",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "8a1bef83b6b8c7e3b62724859fab8915983f1cf21f4780934318493c36cdf775",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tBibliographie\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"manifestations-cliniques\"></a>Manifestations cliniques</h2>\n<div><ul>\n<li><span lang=\"en\">CENTERS FOR DISEASE CONTROL AND PREVENTION. “<a href=\"https://www.cdc.gov/vaccines/pubs/pinkbook/downloads/safety.pdf\" target=\"_blank\">Chapter 4: Vaccine Safety <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" lang=\"fr\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a></span>”, [En ligne], <em>Epidemiology and Prevention of Vaccine-Preventable Diseases: The Pink Book: Course Textbook</em>, 13<sup>e</sup> éd., 2015, p. 41-61.</li>\n<li>DE SERRES, G., et autres. “<a href=\"https://ajph.aphapublications.org/doi/pdf/10.2105/AJPH.91.2.313\" lang=\"en\" target=\"_blank\">Importance of attributable risk in monitoring adverse events after immunization: hepatitis B vaccination in children <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" lang=\"fr\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>”, [En ligne], <em>American Journal of Public Health</em>, vol. 91, n<sup>o</sup> 2, février 2001, p. 313-315.</li>\n<li>ORGANISATION MONDIALE DE LA SANTÉ. <a href=\"http://www.who.int/vaccine_safety/fr/\" target=\"_blank\">Sécurité mondiale des vaccins <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>, [En ligne], 22 février 2018. (Consulté le 21 mars 2018).</li>\n<li>QUÉBEC. <a href=\"http://legisquebec.gouv.qc.ca/fr/ShowDoc/cs/S-2.2\">Loi sur la santé publique : chapitre S-2.2 <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>, [En ligne], Éditeur officiel du Québec.</li>\n<li>QUÉBEC. <a href=\"http://legisquebec.gouv.qc.ca/fr/ShowDoc/cr/S-2.2,%20r.%204\" target=\"_blank\">Règlement concernant le registre de vaccination et les manifestations cliniques inhabituelles temporellement associées à une vaccination, chapitre S-2.2, r. 4 <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>, [En ligne], Éditeur officiel du Québec.</li>\n<li>QUÉBEC. « <a href=\"http://legisquebec.gouv.qc.ca/fr/showdoc/cr/S-2.2,%20r.%201\" target=\"_blank\">Section II : Conditions relatives à l’indemnisation des victimes d’une vaccination <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a> », [En ligne], <em>Règlement d’application de la Loi sur la santé publique, chapitre S-2.2, r. 1</em>, Éditeur officiel du Québec.</li>\n</ul>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 28 septembre 2018, 15:53\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "http://legisquebec.gouv.qc.ca/fr/ShowDoc/cr/S-2.2,%20r.%204",
+    "http://legisquebec.gouv.qc.ca/fr/ShowDoc/cs/S-2.2",
+    "http://legisquebec.gouv.qc.ca/fr/showdoc/cr/S-2.2,%20r.%201",
+    "http://www.who.int/vaccine_safety/fr/",
+    "https://ajph.aphapublications.org/doi/pdf/10.2105/AJPH.91.2.313",
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif",
+    "https://www.cdc.gov/vaccines/pubs/pinkbook/downloads/safety.pdf"
+  ]
+}

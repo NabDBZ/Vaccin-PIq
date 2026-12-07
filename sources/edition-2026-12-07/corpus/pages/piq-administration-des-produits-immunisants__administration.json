@@ -1,0 +1,12 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-administration-des-produits-immunisants/administration/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-administration-des-produits-immunisants/administration/",
+  "titre": "Administration",
+  "date_affichee": "26 novembre 2024",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "3fc9c2ea72474eddc4e0c3f78a491f6f2e0fbbc85fad8d921d379631dce878dd",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tAdministration des produits immunisants\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"administration\"></a>Administration</h2>\n<div><p>Le choix de l’aiguille est primordial pour assurer l’efficacité du produit et réduire les réactions locales au site d’injection. Le vaccinateur doit exercer son jugement clinique en fonction de la substance à administrer, de la voie d’administration recommandée, de l’âge et du poids de la personne ainsi que de la masse musculaire et adipeuse au site choisi.</p>\n<p>Dans la mesure du possible, il ne faut pas injecter de produit immunisant dans un site s’il y a :</p>\n<ul>\n<li>Présence d’inflammation, de démangeaison.</li>\n<li>Présence de cicatrice, de nodule, de sensibilité, d’induration, de douleur.</li>\n<li>Membre paralysé, inactif.</li>\n<li>Membre affecté par un problème du système lymphatique, par exemple lymphœdème ou mastectomie avec évidement ganglionnaire.</li>\n<li>Présence d’un accès vasculaire d’hémodialyse ou d’un cathéter central introduit par voie périphérique.</li>\n</ul>\n<p>On peut injecter un vaccin dans un tatouage, sauf par voie <abbr title=\"intradermique\">ID</abbr>.</p>\n<p>L’aspiration est déconseillée pour l’administration des produits immunisants, car elle cause de la douleur et est inutile en l’absence de gros vaisseaux sanguins.</p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 26 novembre 2024\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": []
+}

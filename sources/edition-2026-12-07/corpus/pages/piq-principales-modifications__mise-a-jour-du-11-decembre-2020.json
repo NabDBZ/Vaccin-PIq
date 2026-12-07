@@ -1,0 +1,15 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-11-decembre-2020/",
+  "origine": "historique des modifications",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-11-decembre-2020/",
+  "titre": "Mise à jour du 11 décembre 2020",
+  "date_affichee": "11 décembre 2020",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "65ca58f35157e3fe7040e0e06d701092730ce8c0136c5653c9dd653e54d2afb9",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tPrincipales modifications\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"mise-a-jour-du-11-decembre-2020\"></a>Mise à jour du 11 décembre 2020</h2>\n<div><p>Liste des principales modifications apportées depuis la mise à jour de Novembre 2020.</p>\n<h2>Principales modifications selon les sections</h2>\n<table class=\"table table-texte table-hover\">\n<caption>Vaccins : COVID-19</caption>\n<thead>\n<tr>\n<th class=\"col-md-10\">\n<p>Précisions</p>\n</th>\n<th class=\"col-md-2\">\n<p>Changements de pratique</p>\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td data-th=\"Précisions\">\n<p>Ajout de la section <a href=\"/professionnels/vaccination/piq-vaccins/covid-19-vaccin-a-arn-messager-contre-la-covid-19/\">COVID-19 : vaccin à ARN messager contre la COVID-19</a> afin d’inclure les informations sur le vaccin PB COVID-19 de Pfizer-BioNTech qui est homologué par Santé Canada depuis le 9 décembre</p>\n</td>\n<td data-th=\"Changements de pratique\">\n<p>Oui</p>\n</td>\n</tr>\n</tbody>\n</table>\n<table class=\"table table-texte table-hover\">\n<caption>Feuilles d’information</caption>\n<thead>\n<tr>\n<th class=\"col-md-10\">\n<p>Précisions</p>\n</th>\n<th class=\"col-md-2\">\n<p>Changements de pratique</p>\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td data-th=\"Précisions\">\n<p>Ajout de la feuille d’information <a href=\"/professionnels/vaccination/piq-feuilles-d-information-pour-le-consentement/feuilles-d-information-pour-les-personnes-a-vacciner/\">Vaccin contre la COVID-19</a></p>\n</td>\n<td data-th=\"Changements de pratique\">\n<p>Oui</p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 11 décembre 2020\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-feuilles-d-information-pour-le-consentement/feuilles-d-information-pour-les-personnes-a-vacciner/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/covid-19-vaccin-a-arn-messager-contre-la-covid-19/"
+  ]
+}

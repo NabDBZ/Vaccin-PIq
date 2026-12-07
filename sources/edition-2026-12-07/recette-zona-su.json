@@ -1,0 +1,116 @@
+{
+  "objet": "Recette documentaire limitée aux quatre lignes du tableau Indications de Zona-SU. Les numéros de ligne servent seulement à retrouver le passage. Aucun calcul de dose exigible. Cas synthétiques à faire valider avant mise en service.",
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/zona-su-vaccin-sous-unitaire-contre-le-zona",
+  "rubrique": "Indications",
+  "date_affichee": "2026-01-29",
+  "collecte": "2026-12-07",
+  "lignes": [
+    {
+      "ligne": 1,
+      "code_source": "G",
+      "texte_source": "Vacciner les personnes immunodéprimées âgées de 18 ans et plus."
+    },
+    {
+      "ligne": 2,
+      "code_source": "G",
+      "texte_source": "Vacciner les personnes âgées de 71 ans et plus."
+    },
+    {
+      "ligne": 3,
+      "code_source": "R",
+      "texte_source": "Vacciner les personnes âgées de 50 ans et plus."
+    },
+    {
+      "ligne": 4,
+      "code_source": "A",
+      "texte_source": "Vacciner les personnes âgées de 18 à 49 ans présentant des conditions médicales chroniques augmentant leur risque de zona ou de ses complications. Note : Les conditions médicales chroniques associées à un risque augmenté de zona sont l’arthrite rhumatoïde, le lupus érythémateux disséminé, la maladie intestinale inflammatoire chronique, la maladie pulmonaire obstructive chronique ou l’asthme bronchique, les maladies rénales chroniques et le diabète insulinodépendant."
+    }
+  ],
+  "profils": [
+    {
+      "age_ans_revolus": 17,
+      "immunodepression_selon_PIQ": true,
+      "au_moins_une_condition_de_la_note_ligne_4": true,
+      "lignes_correspondantes": [],
+      "lignes_a_preciser": []
+    },
+    {
+      "age_ans_revolus": 18,
+      "immunodepression_selon_PIQ": true,
+      "au_moins_une_condition_de_la_note_ligne_4": false,
+      "lignes_correspondantes": [
+        1
+      ],
+      "lignes_a_preciser": []
+    },
+    {
+      "age_ans_revolus": 49,
+      "immunodepression_selon_PIQ": false,
+      "au_moins_une_condition_de_la_note_ligne_4": true,
+      "lignes_correspondantes": [
+        4
+      ],
+      "lignes_a_preciser": []
+    },
+    {
+      "age_ans_revolus": 50,
+      "immunodepression_selon_PIQ": false,
+      "au_moins_une_condition_de_la_note_ligne_4": true,
+      "lignes_correspondantes": [
+        3
+      ],
+      "lignes_a_preciser": []
+    },
+    {
+      "age_ans_revolus": 70,
+      "immunodepression_selon_PIQ": false,
+      "au_moins_une_condition_de_la_note_ligne_4": false,
+      "lignes_correspondantes": [
+        3
+      ],
+      "lignes_a_preciser": []
+    },
+    {
+      "age_ans_revolus": 71,
+      "immunodepression_selon_PIQ": false,
+      "au_moins_une_condition_de_la_note_ligne_4": false,
+      "lignes_correspondantes": [
+        2,
+        3
+      ],
+      "lignes_a_preciser": []
+    },
+    {
+      "age_ans_revolus": 52,
+      "immunodepression_selon_PIQ": null,
+      "au_moins_une_condition_de_la_note_ligne_4": false,
+      "lignes_correspondantes": [
+        3
+      ],
+      "lignes_a_preciser": [
+        1
+      ]
+    },
+    {
+      "age_ans_revolus": 45,
+      "immunodepression_selon_PIQ": false,
+      "au_moins_une_condition_de_la_note_ligne_4": null,
+      "lignes_correspondantes": [],
+      "lignes_a_preciser": [
+        4
+      ]
+    },
+    {
+      "age_ans_revolus": 45,
+      "immunodepression_selon_PIQ": null,
+      "au_moins_une_condition_de_la_note_ligne_4": true,
+      "lignes_correspondantes": [
+        4
+      ],
+      "lignes_a_preciser": [
+        1
+      ]
+    }
+  ],
+  "interpretation": "null indique une donnée inconnue. Une liste vide signifie uniquement qu’aucune ligne de cette table ne correspond aux critères fournis. Conserver les lignes qui se chevauchent, relire aussi les paragraphes après le tableau, les contre-indications, les précautions et l’administration."
+}

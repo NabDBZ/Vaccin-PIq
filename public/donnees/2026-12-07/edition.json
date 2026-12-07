@@ -1,0 +1,134 @@
+{
+  "id": "2026-12-07",
+  "date_collecte": "2026-12-07",
+  "date_miroir_officiel": "2026-11-26",
+  "genere_le": "2026-12-07T18:57:22.427Z",
+  "empreintes_entrees": {
+    "corpus/inventaire.csv": "98df557f579c9bb61d7365b21aaf9b704032e90ccfd1b960499cfb7984bdb593",
+    "donnees/calendrier-regulier.csv": "b1a3f3b10d742e7204069a93afd70569900dedc246927117b05d531d224a2389",
+    "donnees/indications-contexte.json": "b74cafec30f4e0be5d7e44a983612fe2aeaebe1576d574d7d3dc28fd8bc142f0",
+    "donnees/indications.csv": "c3a198041dcb51dd71e54503c279585f52d336b7404568ffdadf3edc54914b2e",
+    "donnees/profils.csv": "99b9ee0aba1f930e0eccd159f2532d9358e68f12b46ea0d440613abfc13da078",
+    "donnees/tables-calendriers-et-meningocoque.json": "e4538d8d8c46055b467039dc6fdd6c7a809c8eacc80041f851fff6dfa53ce810",
+    "sources/feuillets-fr/F10_poliomyelite.txt": "e0960121a1ec63588ec782ed29ee5596f50b6ab7116fe730a61625222994049e",
+    "sources/feuillets-fr/F11_grippe-injectable.txt": "0e152f0a27ef7a6cae27e9648120c0235a4a5c0ff9acc98dbe785cc28c681a54",
+    "sources/feuillets-fr/F12_grippe-intranasal.txt": "cb65c08cbfeac3b2a084fc46f7d7a58ceceba4563b6db709ee8151a55153feb6",
+    "sources/feuillets-fr/F13_hepatite-a.txt": "14dc0d04746f27987e1222f5eb4501d9c36037fad8b7fc99176612a71bce7890",
+    "sources/feuillets-fr/F14_hepatite-a-hepatite-b.txt": "e42b1c07b20868e3c8dd5098da78c6821228bb6698ed640ee5615ad89dc1cc4a",
+    "sources/feuillets-fr/F15_hepatite-b.txt": "38c2cdf13b8bd70ccb539d026ec27fbc0575ecdc4fb0a5b0fe7bb18eb564c0a4",
+    "sources/feuillets-fr/F16_meningocoque-b.txt": "0716e76b41d58ce9b0dd13b12c4d130a92ba7e6c860c3cafa424d8b171cd7f5b",
+    "sources/feuillets-fr/F17_meningocoque-conjugue-quadrivalent.txt": "b05c5dff7e95cca35c408e1fd98233d5607ae93bed5eab49db7a60c5366bd560",
+    "sources/feuillets-fr/F18_meningocoque-c-conjugue.txt": "324568e456eeb5ec61ff5b39ad713297454b4fab691d7d34aa1cadae0c6770bf",
+    "sources/feuillets-fr/F19_pneumocoque_conjugue.txt": "28f055c97f0d48aa4d2b052c78783fb7096821dbc6d8fc24d369db88cbd2b242",
+    "sources/feuillets-fr/F1_calendrier-vaccination.txt": "fa9af44fa95340dc3f4169d9f40a9dffa7eaf9242f0c4dcc30058bc13b739d44",
+    "sources/feuillets-fr/F21_Rage.txt": "31ab79805b253206d2c9a7f2b1e1e1a42c767eb0877d46c776a6b61cae814cfb",
+    "sources/feuillets-fr/F22_rotavirus.txt": "9754c27dd0f88b0efc8d9b367c927e57fe4056fbf94e55d56fe51f53b81f97bd",
+    "sources/feuillets-fr/F23_rro.txt": "3340a3e0f339eac40b1b85ad2c1065776f31129efb054862ac3a4748052d4d06",
+    "sources/feuillets-fr/F24_rro-var.txt": "fcf4172ad3a5c9ada14d02ee3211bacfa7872ead64122e1af95f5c24fd14855c",
+    "sources/feuillets-fr/F25_varicelle.txt": "b2218f17ec3b020fe56e5b8404ee56a1645ed9cf51f7c2e750be3ba8b12429e6",
+    "sources/feuillets-fr/F26_tct.txt": "b36b222a5799306f18194ade59982778afb0e2c6e49363c23f5efab4557a31f0",
+    "sources/feuillets-fr/F27_tuberculose.txt": "7ad2f72b305106d92abf29b200b32e9910f6ecf50609e182db8186cd96a6c0c4",
+    "sources/feuillets-fr/F28_vph.txt": "17f097ab88cad5f5e0b18bb1bb0bcddefc2fe1b66079d64fb20529c0c1779b71",
+    "sources/feuillets-fr/F29_ecet.txt": "0b9f5885b748a858757832e1d4206d4006825aab2502d527fc42fe7365b09c66",
+    "sources/feuillets-fr/F2_diminuer-douleur.txt": "da710c5c834870fa1bded90b30c2a22937a5b8459a80663a12375337f6475d68",
+    "sources/feuillets-fr/F30_encephalite-japonaise.txt": "8423a0ce3a180c7336573cc1945c311808acd67d6dc4e5a404f92cabd0477b9f",
+    "sources/feuillets-fr/F31_fievre-jaune.txt": "ab7a74a6322827c91ad71a54b63072345a0d02e6f67a879f745440f493fd29b5",
+    "sources/feuillets-fr/F33_typhoide-injectable.txt": "07079460dadb4ef1773c9027abbd30621b45feb9441e7f34f2797a110ba237e3",
+    "sources/feuillets-fr/F34_typhoide-oral.txt": "3c8c539cb5094a56cc1fb9050fb5013e3a16bdd47989197b46a0a91c98524815",
+    "sources/feuillets-fr/F35_zona-inactive.txt": "54232d39960b4a122e1bbab73466c8f77aed565ce53420c07be498224aaecf9b",
+    "sources/feuillets-fr/F37_ig-hepatite-a.txt": "e8a35073ae7be6575ea48d2b5091b9c7b55a7e15fac8f7b156eb3ed3bcf26f03",
+    "sources/feuillets-fr/F38_ig-rougeole.txt": "93be8ea7dda9e9d8f4c1d3c109ee3c7c87ae072f55404300fc5ab37d642a7b5e",
+    "sources/feuillets-fr/F39_hbig.txt": "b9073c66a56538dfe0f6aa532a3866798c74443ee713058be96384c5e0cd1f27",
+    "sources/feuillets-fr/F3_dcat-hb-vpi-hib_dcat-vpi-hib.txt": "d95285f01ba2bbe1a0d50f87fdbb7bf44d82fc43ce2a4669150b78a92ff8f821",
+    "sources/feuillets-fr/F40_rig.txt": "2cca8493d5381e48fd9c49c53c99905332617082809f8d38332c56c7f9fd2932",
+    "sources/feuillets-fr/F41_tig.txt": "e200d09d7c3cb9a7222d1713881a6b9852a78654cef10608a94a83665c9679c6",
+    "sources/feuillets-fr/F42_varig.txt": "b0be5f2e4b10d37fdb232417be6197f7191e9a6eb6dadd2816a03adcba6fa9d0",
+    "sources/feuillets-fr/F43_COVID-19.txt": "f6b3fdf1706b8c3df23eb76af2bf7428b85311a16dce69b7a149bbc934ef2947",
+    "sources/feuillets-fr/F48_variole_singe.txt": "908ad30becac53063ce1e695ecca76f124266b4e4c6ced4a2485ade817792d76",
+    "sources/feuillets-fr/F49_VRS.txt": "af5f3be06ee73fff929c5cfeda93b736064e807c47696e214bdacb472bdb48f5",
+    "sources/feuillets-fr/F4_dcat‑vpi.txt": "f2fb21ef0d89d3f3363d56f06cc66e1ec9df781987816160e6bc590537280318",
+    "sources/feuillets-fr/F50_VRS-ac.txt": "740dfa0502522ad90d109a1f45d738b354704f299e3af26b062e6c87f31e3e5d",
+    "sources/feuillets-fr/F51_Chikungunya.txt": "49d01ccc6dae53c241d281570c0187d712959923f2b59a57cc804085f0cb0ca5",
+    "sources/feuillets-fr/F5_dcat.txt": "993fbf47750073901f5f0224147a3557c524d9a7a9a4c1bb4ea9172242a00370",
+    "sources/feuillets-fr/F6_dcat‑vpi.txt": "6386dcf3d10b23324028993f0eee9b110469be9a22e0ab947044994d897ad68b",
+    "sources/feuillets-fr/F7_dt.txt": "d315da585b824d21271caed3abeb05bacb46c5bdfa6bf37d373e2cf8a4b78824",
+    "sources/feuillets-fr/F8_dt‑vpi.txt": "d494b838d9724ec766cf3253eea9da758c3f16728621f8a012b174c8328aa7e2",
+    "sources/feuillets-fr/F9_conjugue-hib.txt": "929c6d3bdc34e3b3026f00f1871429db514bc619573a692c089ddd49cf5d1655",
+    "sources/fiche-saisonniere/26-278-07W.txt": "dcaf5b034c69c75b13bc4f409cc536745ededdb849c346fd10b7952e3388c96a",
+    "sources/inventaire-pdf.csv": "6dd9ad9eee0e7a5da5d19da00d63d4330e089027431f4d2a1c364c4a018025ba",
+    "corpus/pages/* (empreinte combinée)": "6c6f7b3c781e591b4cccf9a9f9dbdf043e1b2b7325a5af3e7569eaf4028b1f55",
+    "regles/produits.json": "bb143df743f78f276c7c40d2963ed2a2b8412bde6cb68b7b543356a84db7fee6",
+    "regles/concepts.json": "98be0e167a363a5b3e657003ac3a89761fd084ed63ed0f2be11f0e95db359679",
+    "regles/pistes.json": "b5d61ab261e4d3fb19df307bcd800846034a8c8895641759bb1ae10aa17da093"
+  },
+  "totaux": {
+    "fiches_indications": 40,
+    "lignes_indication": 132,
+    "codes": {
+      "G": 82,
+      "A": 20,
+      "R": 28,
+      "À clarifier": 2
+    },
+    "calendrier_regulier": 12,
+    "conditions_medicales": 13,
+    "milieux_habitudes": 17,
+    "pages": 359,
+    "passages": 1518,
+    "feuillets": 45,
+    "regles": 77
+  },
+  "legende": {
+    "source_url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-responsabilites-professionnelles-et-legales/responsabilites-du-vaccinateur-selon-des-differentes-recommandations-de-vaccination/",
+    "titre": "Signification des lettres correspondant aux différentes indications de vaccination",
+    "mise_a_jour_affichee": "21 décembre 2022",
+    "note_financement": "* L’indication peut être financée par d’autres instances (ex. : gouvernement fédéral, employeur).",
+    "codes": [
+      {
+        "code": "G",
+        "libelle": "Gratuite",
+        "signification": "Indication soutenue financièrement par le MSSS dans le cadre du PQI",
+        "action": "Le professionnel habilité doit recommander le vaccin selon cette indication"
+      },
+      {
+        "code": "R",
+        "libelle": "Recommandée",
+        "signification": "Indication recommandée par un organisme consultatif canadien en vaccination (CCNI ou québécois (CIQ)), mais non soutenue financièrement par le MSSS*",
+        "action": "Le professionnel habilité doit informer les personnes visées par cette indication sur une base individuelle. Lorsque les recommandations du CIQ et du CCNI sont différentes, la recommandation du CIQ a prépondérance"
+      },
+      {
+        "code": "A",
+        "libelle": "Autorisée",
+        "signification": "Indication autorisée en fonction de la monographie ou par le CIQ, mais non soutenue financièrement par le MSSS*",
+        "action": "Le professionnel habilité peut informer les personnes visées par cette indication"
+      }
+    ]
+  },
+  "fichiers": [
+    {
+      "nom": "fiches.json",
+      "octets": 319562,
+      "sha256": "4f0db3438157022990224c1dc2d6a6b045ad67adac57156143dd2d38bbbabe23"
+    },
+    {
+      "nom": "tableaux.json",
+      "octets": 108890,
+      "sha256": "ae2e677ff91cc6ffd8b5ea73cf9ef9dc0789aa7fc40d56fce30c1d1cef8b8926"
+    },
+    {
+      "nom": "pages.json",
+      "octets": 276638,
+      "sha256": "d9aff1b24c566674059f119548911d7b0570fe42ed90cbd9c70e2089dff1b747"
+    },
+    {
+      "nom": "passages.json",
+      "octets": 5938329,
+      "sha256": "33638a68e3d0a16986e8109a6703bd4d59bfdbc0c045a91b6afd61dc335c5041"
+    },
+    {
+      "nom": "regles.json",
+      "octets": 205382,
+      "sha256": "70f16511e0520d36aa549b6c7e54bddfe52334f5185f1ec0b531c9c47af0c89d"
+    }
+  ]
+}

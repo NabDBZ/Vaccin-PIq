@@ -1,0 +1,166 @@
+{
+  "_description": "Règles candidates pour la fiche Var (Indications). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "var-L1",
+      "indication": "var#L1",
+      "empreinte_source": "91e5249d481ca794364ee384ecea26c90e3cdf2bebe13312b9cc913c6b624a07",
+      "resume": "Enfants nés à partir du 1er avril 2009 n’ayant pas reçu 2 doses.",
+      "applicabilite": {
+        "tous": [
+          {
+            "concept": "ne_depuis_2009_04_01"
+          },
+          {
+            "non": {
+              "concept": "var_2_doses_recues"
+            }
+          }
+        ]
+      },
+      "non_encode": [
+        "La cohorte de naissance est demandée comme précision (non déduite de l’âge).",
+        "« Enfants » : aucune borne d’âge dans la ligne.",
+        "Une personne considérée comme protégée (histoire de varicelle, sérologie) : voir le paragraphe qui suit le tableau.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier l’absence de borne d’âge et l’articulation avec les critères de protection."
+      },
+      "cas_essai": [
+        {
+          "description": "10 ans, né après le 1er avril 2009, 1 seule dose",
+          "age": {
+            "valeur": 10,
+            "unite": "ans"
+          },
+          "concepts": {
+            "ne_depuis_2009_04_01": "present",
+            "var_2_doses_recues": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "10 ans, 2 doses reçues",
+          "age": {
+            "valeur": 10,
+            "unite": "ans"
+          },
+          "concepts": {
+            "ne_depuis_2009_04_01": "present",
+            "var_2_doses_recues": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "20 ans, né avant le 1er avril 2009",
+          "age": {
+            "valeur": 20,
+            "unite": "ans"
+          },
+          "concepts": {
+            "ne_depuis_2009_04_01": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "10 ans, doses non précisées",
+          "age": {
+            "valeur": 10,
+            "unite": "ans"
+          },
+          "concepts": {
+            "ne_depuis_2009_04_01": "present"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "var-L2",
+      "indication": "var#L2",
+      "empreinte_source": "fbb054081530282c12f6c229542256f5d18c92db7a279f94563ca1f0b61aa3c8",
+      "resume": "Personnes réceptives (non protégées contre la varicelle) âgées de 1 an et plus.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 1,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "non": {
+              "concept": "protege_varicelle"
+            }
+          }
+        ]
+      },
+      "non_encode": [
+        "Le CIQ recommande 2 doses pour les stagiaires et les travailleurs de la santé nouvellement embauchés.",
+        "À compter de 50 ans, il est préférable de donner le vaccin contre le zona.",
+        "Critères de protection : paragraphe qui suit le tableau (histoire de varicelle à partir de 1 an ou de zona, sérologie, preuve écrite des doses); femme enceinte exposée à évaluer par un médecin.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la définition de « réceptive » reprise dans la question du concept."
+      },
+      "cas_essai": [
+        {
+          "description": "11 mois, réceptif",
+          "age": {
+            "valeur": 11,
+            "unite": "mois"
+          },
+          "concepts": {
+            "protege_varicelle": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "1 an, réceptif",
+          "age": {
+            "valeur": 1,
+            "unite": "ans"
+          },
+          "concepts": {
+            "protege_varicelle": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, a eu la varicelle à 5 ans",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "protege_varicelle": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, protection non précisée",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-impacts-des-programmes-de-vaccination/introduction/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-impacts-des-programmes-de-vaccination/introduction/",
+  "titre": "Introduction",
+  "date_affichee": "22 juin 2023",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "57a5b196f23815f8cbc8861fc4f9758175a355e20ed7faf2be70d19fba2a2fec",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tImpacts des programmes de vaccination\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"introduction\"></a>Introduction</h2>\n<div><p>De toutes les interventions de santé, la vaccination est l’une des plus efficaces et des plus rentables. Elle a permis d’éradiquer la variole, alors que la poliomyélite est presque éradiquée. Au niveau mondial, la vaccination a permis de baisser de façon spectaculaire la morbidité et la mortalité dues à la diphtérie, au tétanos, à la coqueluche, à la rougeole, aux infections invasives à <em>Hæmophilus influenzæ</em> de type b et aux épidémies de méningites à méningocoques. L’<a href=\"https://www.who.int/fr/health-topics/vaccines-and-immunization#tab=tab_1\" target=\"_blank\">OMS <img alt=\"Ce lien s'ouvre dans une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a> estime que la vaccination permet d’éviter de 3,5 à 5 millions de décès par année.</p>\n<p>Selon l’<a href=\"http://www.phac-aspc.gc.ca/publicat/cig-gci/index-fra.php\" target=\"_blank\">ASPC <img alt=\"Ce lien s'ouvre dans une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a> (Agence de la santé publique du Canada), au cours des 50 dernières années, la vaccination a permis de sauver plus de vies au pays que toute autre intervention sanitaire.</p>\n<p>Si l’on diminue ou cesse la vaccination, il est clairement prouvé que les maladies visées reviennent, même dans les populations ayant de bonnes conditions de vie et un bon accès aux soins médicaux.</p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 22 juin 2023\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "http://www.phac-aspc.gc.ca/publicat/cig-gci/index-fra.php",
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif",
+    "https://www.who.int/fr/health-topics/vaccines-and-immunization#tab=tab_1"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-administration-des-produits-immunisants/exemples-de-questionnaires-pre-vaccination/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-administration-des-produits-immunisants/exemples-de-questionnaires-pre-vaccination/",
+  "titre": "Exemples de questionnaires pré-vaccination",
+  "date_affichee": "27 septembre 2019, 12:17",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "361157d4d15fbce62ed317d6fc2206e3ea1e36a945f37f21118382ae05f6d6ac",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tAdministration des produits immunisants\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"exemples-de-questionnaires-pre-vaccination\"></a>Exemples de questionnaires pré-vaccination</h2>\n<div><p>Les 2 questionnaires donnés en exemple ci-dessous servent à déterminer les contre-indications et les précautions avant la vaccination.</p>\n<p><a href=\"/professionnels/documents/piq/Q-prevaccination-moins-de-14-ans.pdf\" target=\"_blank\">Personnes âgées de moins de 14 ans <img alt=\"Document PDF.\" src=\"/professionnels/images/00_icones/icone_pdf.gif\"/></a></p>\n<p><a href=\"/professionnels/documents/piq/Q-prevaccination-14-ans-ou-plus.pdf\" target=\"_blank\">Personnes âgées de 14 ans et plus <img alt=\"Document PDF.\" src=\"/professionnels/images/00_icones/icone_pdf.gif\"/></a></p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 27 septembre 2019, 12:17\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/documents/piq/Q-prevaccination-14-ans-ou-plus.pdf",
+    "https://msss.gouv.qc.ca/professionnels/documents/piq/Q-prevaccination-moins-de-14-ans.pdf",
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/icone_pdf.gif"
+  ]
+}

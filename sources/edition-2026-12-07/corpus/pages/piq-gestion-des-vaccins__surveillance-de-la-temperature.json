@@ -1,0 +1,15 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-gestion-des-vaccins/surveillance-de-la-temperature/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-gestion-des-vaccins/surveillance-de-la-temperature/",
+  "titre": "Surveillance de la température",
+  "date_affichee": "22 décembre 2020",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "e4e296ad61dd47bd5d673918691327d05ca85a8dcc95659a2e97b8fdf473ec98",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tGestion des vaccins\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"surveillance-de-la-temperature\"></a>Surveillance de la température</h2>\n<div><p>Toutes les unités d’entreposage doivent être équipées d’un dispositif de surveillance de la température. Le dispositif utilisé doit posséder un certificat valide de traçabilité indiquant qu’il a été étalonné.</p>\n<p>Différents types de dispositifs de surveillance indiquent les écarts de température en tout temps. Ceux recommandés sont :</p>\n<ul>\n<li>Enregistreur de données numériques.</li>\n<li>Enregistreur de données graphiques.</li>\n<li>Thermomètre numérique minima maxima.</li>\n</ul>\n<p>Les températures actuelle, minimale et maximale doivent :</p>\n<ul>\n<li>Être lues 2 fois par jour, en début et en fin de journée, et ce, même si le réfrigérateur est relié à une centrale téléphonique ou est doté d’un système d’alarme.</li>\n<li>Être inscrites sur le <a href=\"http://publications.msss.gouv.qc.ca/msss/document-001018/\" target=\"_blank\">relevé de températures <img alt=\"Ce lien s'ouvre dans une nouvelle fenêtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a> avec la date, l’heure de lecture et les initiales de la personne responsable; le relevé doit être conservé pendant 4 ans.</li>\n</ul>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 22 décembre 2020\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "http://publications.msss.gouv.qc.ca/msss/document-001018/",
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif"
+  ]
+}

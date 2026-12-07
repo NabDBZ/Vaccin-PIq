@@ -1,0 +1,14 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-16-juin-2021/",
+  "origine": "historique des modifications",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-16-juin-2021/",
+  "titre": "Mise à jour du 16 juin 2021",
+  "date_affichee": "16 juin 2021",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "8227fa6051c061f808f33d21a92c573bcb9a7692788fad9ed59a6815efee7076",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tPrincipales modifications\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"mise-a-jour-du-16-juin-2021\"></a>Mise à jour du 16 juin 2021</h2>\n<div><p>Liste des principales modifications apportées depuis la mise à jour du 15 juin 2021.</p>\n<h2>Principales modifications selon les sections</h2>\n<table class=\"table table-texte table-hover\">\n<caption>Feuilles d'information</caption>\n<thead>\n<tr>\n<th class=\"col-md-10\">\n<p>Précisions</p>\n</th>\n<th class=\"col-md-2\">\n<p>Changements de pratique</p>\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td data-th=\"Précisions\">\n<p>Les <a href=\"https://publications.msss.gouv.qc.ca/msss/document-002057/\">feuilles d’information</a> <em>Vaccins à vecteur viral contre la COVID-19 (AstraZeneca ou Covishield)</em> et <em>Vaccins à ARN messager contre la COVID-19 (Pfizer ou Moderna)</em> ont été mises à jour afin d’inclure un paragraphe spécifique au calendrier mixte pour les personnes qui ont reçu un vaccin AstraZeneca à la 1<sup>re</sup> dose afin d’apporter les éléments nécessaires au consentement éclairé soit l’ajout des messages suivants :</p>\n<ol>\n<li>Les experts recommandent de privilégier l’administration d’un vaccin à ARNm pour les personnes qui ont reçu un vaccin à vecteur viral comme 1<sup>re</sup> dose.</li>\n<li>Le calendrier mixte (1 dose de vaccin AZ ou Covishield suivi de 1 dose de vaccin ARNm) offre une meilleure réponse immunitaire que l’administration de 2 doses de vaccin à vecteur viral.</li>\n<li>Le calendrier mixte ne semble pas causer plus de réactions que 2 doses de vaccin à ARNm, lorsque donné selon l’intervalle recommandé (8 semaines ou plus).</li>\n<li>La personne peut tout de même choisir de recevoir un vaccin AZ en 2<sup>e</sup> dose si elle le souhaite.</li>\n</ol>\n</td>\n<td data-th=\"Changements de pratique\">\n<p>Oui</p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 16 juin 2021\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://publications.msss.gouv.qc.ca/msss/document-002057/"
+  ]
+}

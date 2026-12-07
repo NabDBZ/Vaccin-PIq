@@ -1,0 +1,619 @@
+{
+  "_description": "Règles candidates pour la fiche Men-C-ACWY (Indications). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "men-c-acwy-L1",
+      "indication": "men-c-acwy#L1",
+      "empreinte_source": "597578cf83e64c7755f40f778fd7db9b689fa87ba0cc5112f1bd1a685e7d930f",
+      "resume": "Enfants âgés de 1 à 9 ans (dose prévue à l’âge de 18 mois).",
+      "applicabilite": {
+        "age": {
+          "min": {
+            "valeur": 1,
+            "unite": "ans",
+            "inclusif": true
+          },
+          "max": {
+            "valeur": 9,
+            "unite": "ans",
+            "inclusif": true
+          }
+        }
+      },
+      "exceptions": [
+        {
+          "expr": {
+            "tous": [
+              {
+                "concept": "antecedent_iim"
+              },
+              {
+                "non": {
+                  "un_parmi": [
+                    {
+                      "concept": "asplenie"
+                    },
+                    {
+                      "concept": "deficience_complement"
+                    },
+                    {
+                      "concept": "prise_eculizumab"
+                    },
+                    {
+                      "concept": "deficience_anticorps"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "libelle": "Une personne qui a eu une infection invasive à méningocoque n’a pas à être vaccinée, sauf si elle présente l’une des conditions médicales la mettant à risque accru d’infection invasive à méningocoque."
+        }
+      ],
+      "non_encode": [
+        "Note : la revaccination n’est pas requise pour les enfants adéquatement vaccinés contre le méningocoque de sérogroupe C; elle est autorisée si les parents le souhaitent, mais n’est pas gratuite (historique non encodé).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Exception tirée du paragraphe qui suit le tableau (antécédent d’IIM, sauf condition médicale à risque accru) : tant que l’antécédent n’est pas renseigné, le résultat reste « à préciser ». Confirmer que ce paragraphe doit s’appliquer à cette ligne. Vérifier aussi les bornes (1 an et plus, 9 ans révolus au plus)."
+      },
+      "cas_essai": [
+        {
+          "description": "11 mois, sans antécédent d’IIM",
+          "age": {
+            "valeur": 11,
+            "unite": "mois"
+          },
+          "concepts": {
+            "antecedent_iim": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "1 an, sans antécédent d’IIM",
+          "age": {
+            "valeur": 1,
+            "unite": "ans"
+          },
+          "concepts": {
+            "antecedent_iim": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "9 ans, sans antécédent d’IIM",
+          "age": {
+            "valeur": 9,
+            "unite": "ans"
+          },
+          "concepts": {
+            "antecedent_iim": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "10 ans, sans antécédent d’IIM",
+          "age": {
+            "valeur": 10,
+            "unite": "ans"
+          },
+          "concepts": {
+            "antecedent_iim": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "5 ans, antécédent d’IIM non précisé",
+          "age": {
+            "valeur": 5,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "men-c-acwy-L2",
+      "indication": "men-c-acwy#L2",
+      "empreinte_source": "371a1faafad547a348bd059b58c0d2525ab390cd5f37a862f64494e89e040d93",
+      "resume": "Jeunes âgés de 10 à 17 ans (dose prévue en 3e secondaire).",
+      "applicabilite": {
+        "age": {
+          "min": {
+            "valeur": 10,
+            "unite": "ans",
+            "inclusif": true
+          },
+          "max": {
+            "valeur": 17,
+            "unite": "ans",
+            "inclusif": true
+          }
+        }
+      },
+      "exceptions": [
+        {
+          "expr": {
+            "tous": [
+              {
+                "concept": "antecedent_iim"
+              },
+              {
+                "non": {
+                  "un_parmi": [
+                    {
+                      "concept": "asplenie"
+                    },
+                    {
+                      "concept": "deficience_complement"
+                    },
+                    {
+                      "concept": "prise_eculizumab"
+                    },
+                    {
+                      "concept": "deficience_anticorps"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "libelle": "Une personne qui a eu une infection invasive à méningocoque n’a pas à être vaccinée, sauf si elle présente l’une des conditions médicales la mettant à risque accru d’infection invasive à méningocoque."
+        }
+      ],
+      "non_encode": [
+        "Programme en 3e secondaire (calendrier régulier).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Exception tirée du paragraphe qui suit le tableau (antécédent d’IIM, sauf condition médicale à risque accru) : tant que l’antécédent n’est pas renseigné, le résultat reste « à préciser ». Confirmer que ce paragraphe doit s’appliquer à cette ligne. Vérifier aussi les bornes (10 ans et plus, 17 ans révolus au plus)."
+      },
+      "cas_essai": [
+        {
+          "description": "10 ans, sans antécédent d’IIM",
+          "age": {
+            "valeur": 10,
+            "unite": "ans"
+          },
+          "concepts": {
+            "antecedent_iim": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "17 ans, sans antécédent d’IIM",
+          "age": {
+            "valeur": 17,
+            "unite": "ans"
+          },
+          "concepts": {
+            "antecedent_iim": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "18 ans, sans antécédent d’IIM",
+          "age": {
+            "valeur": 18,
+            "unite": "ans"
+          },
+          "concepts": {
+            "antecedent_iim": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "14 ans, antécédent d’IIM non précisé",
+          "age": {
+            "valeur": 14,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "men-c-acwy-L3",
+      "indication": "men-c-acwy#L3",
+      "empreinte_source": "f61658ca5211ea63a03918ee194178d628635fcaab8735c92973a9d4951b3547",
+      "resume": "Personnes de 2 mois et plus à risque accru d’IIM : asplénie anatomique ou fonctionnelle, déficience en complément, en properdine, en facteur D ou H, prise d’éculizumab, déficience congénitale en anticorps.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 2,
+                "unite": "mois",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "un_parmi": [
+              {
+                "concept": "asplenie"
+              },
+              {
+                "concept": "deficience_complement"
+              },
+              {
+                "concept": "prise_eculizumab"
+              },
+              {
+                "concept": "deficience_anticorps"
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "Ces personnes doivent aussi recevoir le vaccin Men-B.",
+        "Vaccin à utiliser selon l’âge : Tableau synthèse des vaccins contre le méningocoque.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Même liste que la ligne G de la fiche Men-B; vérifier le concept d’asplénie avérée."
+      },
+      "cas_essai": [
+        {
+          "description": "1 mois, déficience en complément",
+          "age": {
+            "valeur": 1,
+            "unite": "mois"
+          },
+          "concepts": {
+            "deficience_complement": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "2 mois, déficience en complément",
+          "age": {
+            "valeur": 2,
+            "unite": "mois"
+          },
+          "concepts": {
+            "deficience_complement": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "40 ans, aucune condition de la liste",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "concepts": {
+            "asplenie": "absent",
+            "deficience_complement": "absent",
+            "prise_eculizumab": "absent",
+            "deficience_anticorps": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "40 ans, conditions non précisées",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "men-c-acwy-L4",
+      "indication": "men-c-acwy#L4",
+      "empreinte_source": "736f7341f82154f2fefe2e5a3029dfcba0d1135fd4ea1ff1c57e73f5cd8923c1",
+      "resume": "Personnes de 2 mois et plus ayant eu un contact étroit avec un cas d’IIM de sérogroupe A, C, W ou Y (ou inconnu, ou indéterminé au bout de 10 jours).",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 2,
+                "unite": "mois",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "contact_etroit_iim_acwy"
+          }
+        ]
+      },
+      "exceptions": [
+        {
+          "expr": {
+            "tous": [
+              {
+                "concept": "antecedent_iim"
+              },
+              {
+                "non": {
+                  "un_parmi": [
+                    {
+                      "concept": "asplenie"
+                    },
+                    {
+                      "concept": "deficience_complement"
+                    },
+                    {
+                      "concept": "prise_eculizumab"
+                    },
+                    {
+                      "concept": "deficience_anticorps"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "libelle": "Une personne qui a eu une infection invasive à méningocoque n’a pas à être vaccinée, sauf si elle présente l’une des conditions médicales la mettant à risque accru d’infection invasive à méningocoque."
+        }
+      ],
+      "non_encode": [
+        "Définition du contact étroit : Guide d’intervention sur les infections invasives à méningocoque.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Exception tirée du paragraphe qui suit le tableau (antécédent d’IIM, sauf condition médicale à risque accru) : tant que l’antécédent n’est pas renseigné, le résultat reste « à préciser ». Confirmer que ce paragraphe doit s’appliquer à cette ligne."
+      },
+      "cas_essai": [
+        {
+          "description": "1 mois, contact étroit",
+          "age": {
+            "valeur": 1,
+            "unite": "mois"
+          },
+          "concepts": {
+            "contact_etroit_iim_acwy": "present",
+            "antecedent_iim": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "2 mois, contact étroit",
+          "age": {
+            "valeur": 2,
+            "unite": "mois"
+          },
+          "concepts": {
+            "contact_etroit_iim_acwy": "present",
+            "antecedent_iim": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "20 ans, contact étroit, antécédent non précisé",
+          "age": {
+            "valeur": 20,
+            "unite": "ans"
+          },
+          "concepts": {
+            "contact_etroit_iim_acwy": "present"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "men-c-acwy-L5",
+      "indication": "men-c-acwy#L5",
+      "empreinte_source": "3309da6971ee904b0e268cddd8091676a592f4e14e8ef970e7d4d3ccf1aa5cc9",
+      "resume": "Personnes de 2 mois et plus : laboratoire avec cultures de N. meningitidis, population reconnue à risque accru (ex. : recrues militaires), séjour en région d’endémie ou d’épidémie de sérogroupe A, C, W ou Y.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 2,
+                "unite": "mois",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "un_parmi": [
+              {
+                "concept": "labo_neisseria"
+              },
+              {
+                "concept": "population_risque_iim"
+              },
+              {
+                "concept": "voyage_men_acwy"
+              }
+            ]
+          }
+        ]
+      },
+      "exceptions": [
+        {
+          "expr": {
+            "tous": [
+              {
+                "concept": "antecedent_iim"
+              },
+              {
+                "non": {
+                  "un_parmi": [
+                    {
+                      "concept": "asplenie"
+                    },
+                    {
+                      "concept": "deficience_complement"
+                    },
+                    {
+                      "concept": "prise_eculizumab"
+                    },
+                    {
+                      "concept": "deficience_anticorps"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "libelle": "Une personne qui a eu une infection invasive à méningocoque n’a pas à être vaccinée, sauf si elle présente l’une des conditions médicales la mettant à risque accru d’infection invasive à méningocoque."
+        }
+      ],
+      "non_encode": [
+        "Régions : Guide d’intervention santé-voyage; preuve de vaccination exigée par l’Arabie saoudite pour le hadj et la Omra.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Exception tirée du paragraphe qui suit le tableau (antécédent d’IIM, sauf condition médicale à risque accru) : tant que l’antécédent n’est pas renseigné, le résultat reste « à préciser ». Confirmer que ce paragraphe doit s’appliquer à cette ligne."
+      },
+      "cas_essai": [
+        {
+          "description": "35 ans, pèlerinage à La Mecque, sans antécédent d’IIM",
+          "age": {
+            "valeur": 35,
+            "unite": "ans"
+          },
+          "concepts": {
+            "voyage_men_acwy": "present",
+            "antecedent_iim": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "1 mois, voyage en région d’endémie",
+          "age": {
+            "valeur": 1,
+            "unite": "mois"
+          },
+          "concepts": {
+            "voyage_men_acwy": "present",
+            "antecedent_iim": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "35 ans, voyage, antécédent non précisé",
+          "age": {
+            "valeur": 35,
+            "unite": "ans"
+          },
+          "concepts": {
+            "voyage_men_acwy": "present"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "men-c-acwy-L6",
+      "indication": "men-c-acwy#L6",
+      "empreinte_source": "6801a4eae2efa70d2dd042d007b835792195682dfa66c11d67e67040f046942b",
+      "resume": "Personnes qui souhaitent réduire leur risque d’IIM des sérogroupes A, C, W et Y.",
+      "applicabilite": {
+        "concept": "souhait_protection_men_acwy"
+      },
+      "exceptions": [
+        {
+          "expr": {
+            "tous": [
+              {
+                "concept": "antecedent_iim"
+              },
+              {
+                "non": {
+                  "un_parmi": [
+                    {
+                      "concept": "asplenie"
+                    },
+                    {
+                      "concept": "deficience_complement"
+                    },
+                    {
+                      "concept": "prise_eculizumab"
+                    },
+                    {
+                      "concept": "deficience_anticorps"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "libelle": "Une personne qui a eu une infection invasive à méningocoque n’a pas à être vaccinée, sauf si elle présente l’une des conditions médicales la mettant à risque accru d’infection invasive à méningocoque."
+        }
+      ],
+      "non_encode": [
+        "Aucune borne d’âge dans la ligne.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Exception tirée du paragraphe qui suit le tableau (antécédent d’IIM, sauf condition médicale à risque accru) : tant que l’antécédent n’est pas renseigné, le résultat reste « à préciser ». Confirmer que ce paragraphe doit s’appliquer à cette ligne."
+      },
+      "cas_essai": [
+        {
+          "description": "19 ans, souhait exprimé, sans antécédent d’IIM",
+          "age": {
+            "valeur": 19,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_men_acwy": "present",
+            "antecedent_iim": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "19 ans, ne souhaite réduire aucun risque",
+          "age": {
+            "valeur": 19,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_reduire_risque": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "19 ans, souhait non précisé",
+          "age": {
+            "valeur": 19,
+            "unite": "ans"
+          },
+          "concepts": {
+            "antecedent_iim": "absent"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

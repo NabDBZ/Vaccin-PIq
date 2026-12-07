@@ -1,0 +1,15 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunisation-des-adultes/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunisation-des-adultes/",
+  "titre": "Immunisation des adultes",
+  "date_affichee": "30 juin 2026",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "a5b7207fc31ec93cf517d8644b2071e1d017b1e37968b93ac2495544a944df39",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tVaccinologie pratique\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"immunisation-des-adultes\"></a>Immunisation des adultes</h2>\n<div><p>La prévention des <abbr title=\"maladies évitables par la vaccination\">MEV</abbr> doit se poursuivre tout au long de la vie. Il existe un certain nombre de vaccins que doivent recevoir tous les adultes (voir <em>Calendriers</em>, <a href=\"/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-adultes-ages-de-18-ans-ou-plus/\">Vaccination des adultes âgés de 18 ans ou plus</a>).</p>\n<p>L’administration d’autres vaccins doit être adaptée, dans chaque cas, au risque inhérent aux maladies sous-jacentes (voir <em>Calendriers</em>, <a href=\"/professionnels/vaccination/piq-calendriers-de-vaccination/autres-vaccins-recommandes/\">Vaccination à considérer selon les conditions médicales</a>), au travail, aux voyages à l’étranger, au mode de vie et à l’âge. Les études montrent que la couverture vaccinale est généralement sous-optimale chez les adultes québécois.</p>\n<p>Plusieurs raisons expliquent ce fait, notamment :</p>\n<ul>\n<li>l’absence de recommandations de la part des professionnels de la santé;</li>\n<li>une mauvaise information sur les risques du vaccin par rapport aux bénéfices liés à la prévention de la maladie;</li>\n<li>l’absence de programmes coordonnés d’immunisation des adultes;</li>\n<li>des occasions manquées lors de consultations à la clinique, à l’hôpital ou au CLSC.</li>\n</ul>\n<p>Les professionnels de la santé doivent évaluer régulièrement le statut vaccinal des personnes dont ils ont soin et les informer sur les vaccins à recevoir.</p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 30 juin 2026\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/autres-vaccins-recommandes/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-adultes-ages-de-18-ans-ou-plus/"
+  ]
+}

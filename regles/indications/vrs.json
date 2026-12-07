@@ -1,0 +1,599 @@
+{
+  "_description": "Règles candidates pour la fiche VRS (vaccin; Indications). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "vrs-L1",
+      "indication": "vrs#L1",
+      "empreinte_source": "1e039e06c2a2c471b0299b6bb0c25077287727eea1e3ee7a610aef06cf762342",
+      "resume": "Vaccin sous-unitaire (PQI) : résidents de CHSLD ou RI-SAPA de 60 ans et plus; résidents de RPA de catégorie 3 ou 4 de 75 ans et plus; adultes ayant subi une GCSH ou une thérapie CAR-T dans les 2 années précédentes, une greffe pulmonaire, ou en prévision de celles-ci.",
+      "applicabilite": {
+        "un_parmi": [
+          {
+            "tous": [
+              {
+                "concept": "chsld"
+              },
+              {
+                "age": {
+                  "min": {
+                    "valeur": 60,
+                    "unite": "ans",
+                    "inclusif": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "tous": [
+              {
+                "concept": "rpa_categorie_3_4"
+              },
+              {
+                "age": {
+                  "min": {
+                    "valeur": 75,
+                    "unite": "ans",
+                    "inclusif": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "tous": [
+              {
+                "age": {
+                  "min": {
+                    "valeur": 18,
+                    "unite": "ans",
+                    "inclusif": true
+                  }
+                }
+              },
+              {
+                "un_parmi": [
+                  {
+                    "concept": "gcsh_moins_2_ans"
+                  },
+                  {
+                    "concept": "car_t_moins_2_ans"
+                  },
+                  {
+                    "concept": "greffe_pulmonaire"
+                  },
+                  {
+                    "concept": "prevision_gcsh_car_t_greffe_pulmonaire"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "Produit : vaccin sous-unitaire (Abrysvo ou Arexvy) distribué par le PQI.",
+        "Le délai de 2 ans s’applique à la GCSH et à la thérapie CAR-T; la greffe pulmonaire n’a pas de délai dans la ligne.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier le découpage de la branche « GCSH ou CAR-T dans les 2 années précédentes, ou greffe pulmonaire, ou en prévision »."
+      },
+      "cas_essai": [
+        {
+          "description": "59 ans, résident de CHSLD, rien d’autre",
+          "age": {
+            "valeur": 59,
+            "unite": "ans"
+          },
+          "concepts": {
+            "chsld": "present",
+            "rpa_categorie_3_4": "absent",
+            "gcsh_moins_2_ans": "absent",
+            "car_t_moins_2_ans": "absent",
+            "greffe_pulmonaire": "absent",
+            "prevision_gcsh_car_t_greffe_pulmonaire": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "60 ans, résident de CHSLD",
+          "age": {
+            "valeur": 60,
+            "unite": "ans"
+          },
+          "concepts": {
+            "chsld": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "74 ans, RPA de catégorie 3, rien d’autre",
+          "age": {
+            "valeur": 74,
+            "unite": "ans"
+          },
+          "concepts": {
+            "rpa_categorie_3_4": "present",
+            "chsld": "absent",
+            "gcsh_moins_2_ans": "absent",
+            "car_t_moins_2_ans": "absent",
+            "greffe_pulmonaire": "absent",
+            "prevision_gcsh_car_t_greffe_pulmonaire": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "75 ans, RPA de catégorie 4",
+          "age": {
+            "valeur": 75,
+            "unite": "ans"
+          },
+          "concepts": {
+            "rpa_categorie_3_4": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "80 ans, RPA de catégorie non précisée, rien d’autre",
+          "age": {
+            "valeur": 80,
+            "unite": "ans"
+          },
+          "concepts": {
+            "rpa": "present",
+            "chsld": "absent",
+            "gcsh_moins_2_ans": "absent",
+            "car_t_moins_2_ans": "absent",
+            "greffe_pulmonaire": "absent",
+            "prevision_gcsh_car_t_greffe_pulmonaire": "absent"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "17 ans, greffe pulmonaire",
+          "age": {
+            "valeur": 17,
+            "unite": "ans"
+          },
+          "concepts": {
+            "greffe_pulmonaire": "present",
+            "chsld": "absent",
+            "rpa_categorie_3_4": "absent",
+            "gcsh_moins_2_ans": "absent",
+            "car_t_moins_2_ans": "absent",
+            "prevision_gcsh_car_t_greffe_pulmonaire": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "18 ans, greffe pulmonaire",
+          "age": {
+            "valeur": 18,
+            "unite": "ans"
+          },
+          "concepts": {
+            "greffe_pulmonaire": "present"
+          },
+          "attendu": "applicable"
+        }
+      ]
+    },
+    {
+      "id": "vrs-L2",
+      "indication": "vrs#L2",
+      "empreinte_source": "0d39c54ea3f46020042ad1285a46b8420dafb8a0fda03c7d5672cac98d737a90",
+      "resume": "[Programme pilote fédéral temporaire] Vaccin ARNm (mRESVIA) : personnes de 75 ans et plus résidant en RPA de catégorie 1 ou 2 ou vivant dans la communauté.",
+      "applicabilite": {
+        "tous": [
+          {
+            "concept": "programme_pilote_vrs_en_vigueur"
+          },
+          {
+            "age": {
+              "min": {
+                "valeur": 75,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "un_parmi": [
+              {
+                "concept": "rpa_categorie_1_2"
+              },
+              {
+                "concept": "vit_dans_communaute"
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "Produit : vaccin ARNm (mRESVIA). Programme fédéral temporaire : la période de validité n’est pas donnée dans la ligne (voir le document Questions et réponses du programme).",
+        "« Vivant dans la communauté » est demandé tel quel (interprétation : hors CHSLD, RI-SAPA et RPA).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la période du programme pilote et le sens de « vivant dans la communauté »."
+      },
+      "cas_essai": [
+        {
+          "description": "75 ans, vit à domicile, programme en vigueur",
+          "age": {
+            "valeur": 75,
+            "unite": "ans"
+          },
+          "concepts": {
+            "programme_pilote_vrs_en_vigueur": "present",
+            "vit_dans_communaute": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "74 ans, vit à domicile, programme en vigueur",
+          "age": {
+            "valeur": 74,
+            "unite": "ans"
+          },
+          "concepts": {
+            "programme_pilote_vrs_en_vigueur": "present",
+            "vit_dans_communaute": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "80 ans, RPA de catégorie 2, programme non vérifié",
+          "age": {
+            "valeur": 80,
+            "unite": "ans"
+          },
+          "concepts": {
+            "rpa_categorie_1_2": "present"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "80 ans, vit à domicile, programme terminé",
+          "age": {
+            "valeur": 80,
+            "unite": "ans"
+          },
+          "concepts": {
+            "programme_pilote_vrs_en_vigueur": "absent",
+            "vit_dans_communaute": "present"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    },
+    {
+      "id": "vrs-L3",
+      "indication": "vrs#L3",
+      "empreinte_source": "8481d0a179032a09d6b3e022ebab89ce854c39a719af40a52d687be513524f4a",
+      "resume": "Personnes de 75 ans et plus avec maladies chroniques.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 75,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "un_parmi": [
+              {
+                "concept": "maladie_chronique_vrs"
+              },
+              {
+                "concept": "cardiaque_chronique"
+              },
+              {
+                "concept": "pulmonaire_chronique"
+              },
+              {
+                "concept": "renale_chronique"
+              },
+              {
+                "concept": "hepatique_chronique"
+              },
+              {
+                "concept": "diabete"
+              },
+              {
+                "concept": "metabolique_chronique"
+              },
+              {
+                "concept": "sanguin_lymphatique_chronique"
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "« Maladies chroniques » n’est pas défini dans la ligne : les maladies chroniques du tableau des conditions médicales sont retenues, plus un concept général pour les autres maladies chroniques.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier ce que recouvre « maladies chroniques » (liste retenue : cardiaques, pulmonaires, rénales, hépatiques, diabète, métaboliques, sanguines ou lymphatiques, plus un concept général)."
+      },
+      "cas_essai": [
+        {
+          "description": "75 ans, diabète",
+          "age": {
+            "valeur": 75,
+            "unite": "ans"
+          },
+          "concepts": {
+            "diabete": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "74 ans, diabète",
+          "age": {
+            "valeur": 74,
+            "unite": "ans"
+          },
+          "concepts": {
+            "diabete": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "80 ans, maladies chroniques non précisées",
+          "age": {
+            "valeur": 80,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "80 ans, aucune maladie chronique",
+          "age": {
+            "valeur": 80,
+            "unite": "ans"
+          },
+          "concepts": {
+            "maladie_chronique_vrs": "absent",
+            "cardiaque_chronique": "absent",
+            "pulmonaire_chronique": "absent",
+            "renale_chronique": "absent",
+            "hepatique_chronique": "absent",
+            "diabete": "absent",
+            "metabolique_chronique": "absent",
+            "sanguin_lymphatique_chronique": "absent"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    },
+    {
+      "id": "vrs-L4",
+      "indication": "vrs#L4",
+      "empreinte_source": "fe0651f307acf54f3a1292f8274147c1261a7a3ac9d9710f3735d5470e355996",
+      "resume": "Personnes âgées de 60 ans et plus.",
+      "applicabilite": {
+        "age": {
+          "min": {
+            "valeur": 60,
+            "unite": "ans",
+            "inclusif": true
+          }
+        }
+      },
+      "non_encode": [
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Borne simple."
+      },
+      "cas_essai": [
+        {
+          "description": "59 ans",
+          "age": {
+            "valeur": 59,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "60 ans",
+          "age": {
+            "valeur": 60,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "Âge non saisi",
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "vrs-L5",
+      "indication": "vrs#L5",
+      "empreinte_source": "e76a974fd084bace9672b5e198661d01308639d940d250381fb20fa21c7092c0",
+      "resume": "Personnes de 18 à 59 ans à risque accru de complications dues au VRS.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 18,
+                "unite": "ans",
+                "inclusif": true
+              },
+              "max": {
+                "valeur": 59,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "risque_accru_complications_vrs"
+          }
+        ]
+      },
+      "non_encode": [
+        "Le risque accru de complications n’est pas défini dans la ligne; il est demandé globalement.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier si des conditions précises (immunodépression, greffe, etc.) doivent rendre ce risque présent."
+      },
+      "cas_essai": [
+        {
+          "description": "17 ans, risque accru",
+          "age": {
+            "valeur": 17,
+            "unite": "ans"
+          },
+          "concepts": {
+            "risque_accru_complications_vrs": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "18 ans, risque accru",
+          "age": {
+            "valeur": 18,
+            "unite": "ans"
+          },
+          "concepts": {
+            "risque_accru_complications_vrs": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "59 ans, risque accru",
+          "age": {
+            "valeur": 59,
+            "unite": "ans"
+          },
+          "concepts": {
+            "risque_accru_complications_vrs": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "45 ans, risque non précisé",
+          "age": {
+            "valeur": 45,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "vrs-L6",
+      "indication": "vrs#L6",
+      "empreinte_source": "b46a1f534c70529559b809449a79730a76a7f66bf0b3c926f17bd41e62b2476a",
+      "resume": "Personnes enceintes entre la 32e et la 36e semaine de grossesse, indépendamment de la saison du VRS (sauf vaccin déjà reçu lors d’une grossesse antérieure).",
+      "applicabilite": {
+        "concept": "grossesse_32_36_semaines"
+      },
+      "exceptions": [
+        {
+          "expr": {
+            "concept": "vrs_recu_grossesse_anterieure"
+          },
+          "libelle": "Si le vaccin a déjà été reçu lors d’une grossesse antérieure, utiliser l’Ac-VRS pour protéger les nourrissons nés de grossesses subséquentes."
+        }
+      ],
+      "non_encode": [
+        "Les bornes « entre la 32e et la 36e semaine » sont laissées au libellé de la question (inclusion des semaines limites à confirmer).",
+        "Produit utilisé pendant la grossesse : voir Administration.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier les bornes de semaines de grossesse et l’exception tirée de la note (vaccin reçu lors d’une grossesse antérieure)."
+      },
+      "cas_essai": [
+        {
+          "description": "30 ans, enceinte de 33 semaines, jamais vaccinée contre le VRS",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "grossesse_32_36_semaines": "present",
+            "vrs_recu_grossesse_anterieure": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, enceinte de 33 semaines, vaccin reçu lors d’une grossesse antérieure",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "grossesse_32_36_semaines": "present",
+            "vrs_recu_grossesse_anterieure": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, enceinte de 33 semaines, antécédent non précisé",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "grossesse_32_36_semaines": "present"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "30 ans, non enceinte",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "grossesse": "absent"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    }
+  ]
+}

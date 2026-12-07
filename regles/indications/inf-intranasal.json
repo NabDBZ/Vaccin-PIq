@@ -1,0 +1,360 @@
+{
+  "_description": "Règles candidates pour la fiche Inf intranasal (Indications, saison 2026-2027). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "inf-intranasal-L1",
+      "indication": "inf-intranasal#L1",
+      "empreinte_source": "d93931898d51e44a9a809289645a66fc58b21f1f8bbab523fc7d42e8cb4dcd5b",
+      "resume": "Enfants de 2 à 17 ans présentant un trouble cardiaque ou pulmonaire chronique assez grave, un état chronique de la liste ou une condition diminuant l’évacuation des sécrétions.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 2,
+                "unite": "ans",
+                "inclusif": true
+              },
+              "max": {
+                "valeur": 17,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "un_parmi": [
+              {
+                "concept": "cardiaque_grave_suivi"
+              },
+              {
+                "concept": "pulmonaire_grave_suivi"
+              },
+              {
+                "concept": "asthme_grave_suivi"
+              },
+              {
+                "concept": "diabete"
+              },
+              {
+                "concept": "metabolique_chronique"
+              },
+              {
+                "concept": "hepatique_chronique"
+              },
+              {
+                "concept": "renale_chronique"
+              },
+              {
+                "concept": "sanguin_lymphatique_chronique"
+              },
+              {
+                "concept": "asplenie"
+              },
+              {
+                "concept": "hemoglobinopathie"
+              },
+              {
+                "concept": "thrombocythemie"
+              },
+              {
+                "concept": "hemophilie_produits_sanguins"
+              },
+              {
+                "concept": "evacuation_secretions"
+              },
+              {
+                "concept": "trisomie_21"
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "La liste de cette fiche ne comprend ni le cancer, ni le déficit immunitaire, ni l’immunodépression (contrairement à la fiche Inf injectable); les contre-indications ne sont pas encodées.",
+        "Le Flumist n’est pas disponible pour le programme public en 2026-2027 (paragraphe avant le tableau).",
+        "Troubles hématologiques : même interprétation que pour Inf injectable (thrombocythémie et hémophilie à confirmer).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la liste des conditions (sans immunodépression) et la mention de non-disponibilité du produit pour la saison."
+      },
+      "cas_essai": [
+        {
+          "description": "1 an, diabète",
+          "age": {
+            "valeur": 1,
+            "unite": "ans"
+          },
+          "concepts": {
+            "diabete": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "2 ans, diabète",
+          "age": {
+            "valeur": 2,
+            "unite": "ans"
+          },
+          "concepts": {
+            "diabete": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "17 ans, asthme assez grave pour suivi",
+          "age": {
+            "valeur": 17,
+            "unite": "ans"
+          },
+          "concepts": {
+            "asthme_grave_suivi": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "18 ans, diabète",
+          "age": {
+            "valeur": 18,
+            "unite": "ans"
+          },
+          "concepts": {
+            "diabete": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "10 ans, conditions non précisées",
+          "age": {
+            "valeur": 10,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "inf-intranasal-L2",
+      "indication": "inf-intranasal#L2",
+      "empreinte_source": "435f959aa4e8492255d1a78d16ddd3aeaae9615eb23f1c7855e5928c6901e533",
+      "resume": "Enfants de 2 à 17 ans vivant sous le même toit qu’une personne à risque élevé de complications.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 2,
+                "unite": "ans",
+                "inclusif": true
+              },
+              "max": {
+                "valeur": 17,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "menage_risque_eleve_influenza"
+          }
+        ]
+      },
+      "non_encode": [
+        "Les personnes à risque élevé sont celles de la fiche Inf injectable (renvoi de la ligne).",
+        "Flumist non disponible pour le programme public en 2026-2027.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier le renvoi à la définition de la fiche Inf injectable."
+      },
+      "cas_essai": [
+        {
+          "description": "5 ans, vit avec un grand-parent de 80 ans",
+          "age": {
+            "valeur": 5,
+            "unite": "ans"
+          },
+          "concepts": {
+            "menage_risque_eleve_influenza": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "18 ans, vit avec un grand-parent de 80 ans",
+          "age": {
+            "valeur": 18,
+            "unite": "ans"
+          },
+          "concepts": {
+            "menage_risque_eleve_influenza": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "5 ans, entourage non précisé",
+          "age": {
+            "valeur": 5,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "inf-intranasal-L3",
+      "indication": "inf-intranasal#L3",
+      "empreinte_source": "242d3804372157b5a18973ddf67f1f8dc6b79baae8d2037042d72a8ef520a83d",
+      "resume": "Enfants de 2 à 17 ans vivant dans les communautés éloignées et isolées.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 2,
+                "unite": "ans",
+                "inclusif": true
+              },
+              "max": {
+                "valeur": 17,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "communaute_eloignee_isolee"
+          }
+        ]
+      },
+      "non_encode": [
+        "Délimitation du territoire par les autorités de santé publique.",
+        "Priorité aux enfants à risque élevé : non encodée.",
+        "Flumist non disponible pour le programme public en 2026-2027.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Borne d’âge et concept partagé avec Inf injectable; vérifier."
+      },
+      "cas_essai": [
+        {
+          "description": "1 an, communauté éloignée",
+          "age": {
+            "valeur": 1,
+            "unite": "ans"
+          },
+          "concepts": {
+            "communaute_eloignee_isolee": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "2 ans, communauté éloignée",
+          "age": {
+            "valeur": 2,
+            "unite": "ans"
+          },
+          "concepts": {
+            "communaute_eloignee_isolee": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "8 ans, communauté non précisée",
+          "age": {
+            "valeur": 8,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "inf-intranasal-L4",
+      "indication": "inf-intranasal#L4",
+      "empreinte_source": "c38c1bc20f5d21192614f6a65c4cd18a65b0d46fe40fc118c78940825a0e357a",
+      "resume": "Personnes de 2 à 59 ans (en bonne santé) qui souhaitent réduire leur risque de contracter la grippe ou de la transmettre.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 2,
+                "unite": "ans",
+                "inclusif": true
+              },
+              "max": {
+                "valeur": 59,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "souhait_protection_influenza"
+          }
+        ]
+      },
+      "non_encode": [
+        "« En bonne santé » n’est pas encodé (les personnes de 2 à 17 ans présentant une condition relèvent de la ligne R).",
+        "Flumist non disponible pour le programme public en 2026-2027.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier le traitement de « en bonne santé »."
+      },
+      "cas_essai": [
+        {
+          "description": "59 ans, souhait exprimé",
+          "age": {
+            "valeur": 59,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_influenza": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "60 ans, souhait exprimé",
+          "age": {
+            "valeur": 60,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_influenza": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, souhait non précisé",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

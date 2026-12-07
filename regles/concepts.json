@@ -1,0 +1,1913 @@
+{
+ "_description": "Vocabulaire de profil relié aux lignes des tableaux transversaux du PIQ. Un concept « précision » rend son parent présent lorsqu’il est présent. Rédigé pendant le développement : à réviser cliniquement.",
+ "validation": {
+  "etat": "candidate",
+  "redige_par": "Équipe de développement (première version)",
+  "redige_le": "2026-12-07",
+  "revise_par": null,
+  "revise_le": null,
+  "note": "Créé pendant le développement; en attente de révision clinique."
+ },
+ "concepts": [
+  {
+   "id": "cardiaque_chronique",
+   "libelle": "Maladie cardiaque chronique",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-01",
+   "synonymes": [
+    "cardiomyopathie",
+    "cardiopathie cyanogène",
+    "insuffisance cardiaque",
+    "coeur"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "hepatique_chronique",
+   "libelle": "Maladie hépatique chronique",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-02",
+   "synonymes": [
+    "foie",
+    "hépatopathie",
+    "hepatite chronique"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "porteur_hb",
+   "libelle": "Porteur de l’hépatite B",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "hepatique_chronique"
+   ],
+   "synonymes": [
+    "VHB chronique",
+    "AgHBs",
+    "hépatite B chronique"
+   ],
+   "question": "La personne est-elle porteuse de l’hépatite B? (la ligne exclut HB pour les porteurs de l’hépatite B)",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "porteur_hc",
+   "libelle": "Porteur de l’hépatite C",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "hepatique_chronique"
+   ],
+   "synonymes": [
+    "VHC"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "cirrhose",
+   "libelle": "Cirrhose ou hépatopathie alcoolique",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "hepatique_chronique"
+   ],
+   "synonymes": [
+    "hepatopathie alcoolique"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "renale_chronique",
+   "libelle": "Maladie rénale chronique",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-03",
+   "synonymes": [
+    "rein",
+    "néphropathie",
+    "IRC",
+    "insuffisance rénale"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "dialyse",
+   "libelle": "Hémodialyse ou dialyse péritonéale (actuelle ou prévisible)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "renale_chronique"
+   ],
+   "synonymes": [
+    "hémodialyse",
+    "dialyse péritonéale",
+    "dialysé"
+   ],
+   "question": "La personne est-elle en hémodialyse ou en dialyse péritonéale (actuelle ou prévisible)?",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "insuffisance_renale_chronique",
+   "libelle": "Insuffisance rénale chronique",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "renale_chronique"
+   ],
+   "synonymes": [
+    "IRC"
+   ],
+   "question": "La personne présente-t-elle une insuffisance rénale chronique?",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "syndrome_nephrotique",
+   "libelle": "Syndrome néphrotique",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "renale_chronique"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "pulmonaire_chronique",
+   "libelle": "Maladie pulmonaire chronique ou diminution de l’évacuation des sécrétions respiratoires",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-04",
+   "synonymes": [
+    "poumon",
+    "bronchite chronique",
+    "emphysème"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "mpoc",
+   "libelle": "Maladie pulmonaire obstructive chronique (MPOC)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "pulmonaire_chronique"
+   ],
+   "synonymes": [
+    "MPOC",
+    "bronchite chronique",
+    "emphysème"
+   ],
+   "question": "La personne a-t-elle une maladie pulmonaire obstructive chronique (MPOC)?",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales » et fiche Zona-SU"
+  },
+  {
+   "id": "fibrose_kystique",
+   "libelle": "Fibrose kystique",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "pulmonaire_chronique"
+   ],
+   "synonymes": [
+    "mucoviscidose"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "dysplasie_bronchopulmonaire",
+   "libelle": "Dysplasie bronchopulmonaire",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "pulmonaire_chronique"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "evacuation_secretions",
+   "libelle": "Trouble cognitif, convulsif ou neuromusculaire diminuant l’évacuation des sécrétions ou augmentant le risque d’aspiration",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "pulmonaire_chronique"
+   ],
+   "synonymes": [
+    "aspiration",
+    "trouble convulsif",
+    "épilepsie",
+    "neuromusculaire"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "asthme",
+   "libelle": "Asthme bronchique",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "synonymes": [
+    "asthmatique"
+   ],
+   "question": "La personne a-t-elle de l’asthme bronchique?",
+   "source": "Fiche Zona-SU (note de la ligne A); voir aussi la ligne « Asthme assez grave… »"
+  },
+  {
+   "id": "asthme_grave_suivi",
+   "libelle": "Asthme assez grave pour suivi médical régulier ou soins hospitaliers",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-05",
+   "parents": [
+    "asthme"
+   ],
+   "question": "L’asthme est-il assez grave pour nécessiter un suivi médical régulier ou des soins hospitaliers?",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "metabolique_chronique",
+   "libelle": "Maladie métabolique chronique",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-06",
+   "synonymes": [
+    "obésité importante",
+    "erreur innée du métabolisme",
+    "tyrosinémie"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "diabete",
+   "libelle": "Diabète",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-07",
+   "synonymes": [
+    "diabétique"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "diabete_insulinodependant",
+   "libelle": "Diabète insulinodépendant",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "diabete"
+   ],
+   "synonymes": [
+    "insuline",
+    "insulinodépendant",
+    "type 1"
+   ],
+   "question": "Le diabète est-il insulinodépendant?",
+   "source": "Fiche Zona-SU (note de la ligne A)"
+  },
+  {
+   "id": "ligne_asplenie",
+   "libelle": "Asplénie anatomique ou fonctionnelle, ou condition chronique pouvant amener une asplénie fonctionnelle",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-08",
+   "synonymes": [
+    "rate",
+    "splénectomie"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "asplenie",
+   "libelle": "Asplénie anatomique ou fonctionnelle (avérée)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "ligne_asplenie"
+   ],
+   "synonymes": [
+    "splénectomie",
+    "rate absente"
+   ],
+   "question": "La personne présente-t-elle une asplénie anatomique ou fonctionnelle avérée?",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "hemoglobinopathie",
+   "libelle": "Hémoglobinopathie (ex. : anémie falciforme, thalassémie majeure, sphérocytose)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "ligne_asplenie"
+   ],
+   "synonymes": [
+    "anémie falciforme",
+    "drépanocytose",
+    "thalassémie",
+    "sphérocytose"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "thrombocythemie",
+   "libelle": "Thrombocythémie essentielle",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "ligne_asplenie"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "lupus",
+   "libelle": "Lupus érythémateux disséminé",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "ligne_asplenie"
+   ],
+   "synonymes": [
+    "LED",
+    "lupus"
+   ],
+   "question": "La personne a-t-elle un lupus érythémateux disséminé?",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "maladie_coeliaque",
+   "libelle": "Maladie cœliaque (entéropathie au gluten)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "ligne_asplenie"
+   ],
+   "synonymes": [
+    "coeliaque",
+    "gluten"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales » — situation à vérifier cliniquement"
+  },
+  {
+   "id": "mii",
+   "libelle": "Maladie intestinale inflammatoire chronique (maladie de Crohn, colite ulcéreuse)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "ligne_asplenie"
+   ],
+   "synonymes": [
+    "Crohn",
+    "colite ulcéreuse",
+    "entéropathie inflammatoire",
+    "MII"
+   ],
+   "question": "La personne a-t-elle une maladie intestinale inflammatoire chronique (Crohn, colite ulcéreuse)?",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales » et fiche Zona-SU"
+  },
+  {
+   "id": "sanguin_lymphatique_chronique",
+   "libelle": "Maladie chronique du système sanguin ou lymphatique (ex. : anémie, éléphantiasis)",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-09",
+   "synonymes": [
+    "anémie"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "hemophilie_produits_sanguins",
+   "libelle": "Hémophilie ou maladie chronique nécessitant l’administration répétée de produits sanguins",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-10",
+   "synonymes": [
+    "hémophilie",
+    "transfusions"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "immunodepression",
+   "libelle": "Immunodépression (condition amenant une immunodépression)",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-11",
+   "synonymes": [
+    "immunodéprimé",
+    "immunosupprimé",
+    "immunosuppression"
+   ],
+   "question": "La personne est-elle immunodéprimée au sens du PIQ? (voir Vaccinologie pratique › Immunodépression)",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "hemato_malin",
+   "libelle": "Trouble hématologique malin (leucémie, lymphome, autre néoplasme de la moelle ou du système lymphatique)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "immunodepression"
+   ],
+   "synonymes": [
+    "leucémie",
+    "lymphome",
+    "myélome"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "tumeur_solide",
+   "libelle": "Tumeur solide maligne (cancer non hématologique)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "immunodepression"
+   ],
+   "synonymes": [
+    "cancer"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "traitement_immunodepresseur",
+   "libelle": "Chimiothérapie, radiothérapie ou traitement immunodépresseur",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "immunodepression"
+   ],
+   "synonymes": [
+    "chimiothérapie",
+    "radiothérapie",
+    "immunosuppresseur",
+    "corticostéroïdes",
+    "biologique"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "deficience_anticorps",
+   "libelle": "Déficience congénitale en anticorps",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "immunodepression"
+   ],
+   "synonymes": [
+    "hypogammaglobulinémie",
+    "agammaglobulinémie"
+   ],
+   "question": "La personne a-t-elle une déficience congénitale en anticorps?",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "deficience_complement",
+   "libelle": "Déficience en complément, en properdine, en facteur D ou en facteur H",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "immunodepression"
+   ],
+   "synonymes": [
+    "complément",
+    "properdine",
+    "éculizumab"
+   ],
+   "question": "La personne a-t-elle une déficience en complément, en properdine, en facteur D ou en facteur H?",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "deficience_congenitale_autre",
+   "libelle": "Autre déficience immunitaire congénitale (ex. : syndrome de Di George)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "immunodepression"
+   ],
+   "synonymes": [
+    "Di George"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "autre_maladie_immunodepression",
+   "libelle": "Autre maladie entraînant une immunodépression",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "immunodepression"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "transplantation_organe",
+   "libelle": "Transplantation d’un organe plein",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "immunodepression"
+   ],
+   "synonymes": [
+    "greffe d’organe",
+    "greffé"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "car_t",
+   "libelle": "Thérapie CAR-T",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "immunodepression"
+   ],
+   "synonymes": [
+    "CAR-T",
+    "CART"
+   ],
+   "question": "La personne a-t-elle reçu une thérapie CAR-T?",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "vih",
+   "libelle": "Infection par le VIH",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "immunodepression"
+   ],
+   "synonymes": [
+    "VIH",
+    "SIDA"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "gcsh",
+   "libelle": "Greffe de cellules souches hématopoïétiques (GCSH)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "immunodepression",
+    "ligne_asplenie"
+   ],
+   "synonymes": [
+    "GCSH",
+    "greffe de moelle",
+    "greffe de cellules souches"
+   ],
+   "question": "La personne a-t-elle reçu une greffe de cellules souches hématopoïétiques (GCSH)?",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "greffe_pulmonaire",
+   "libelle": "Greffe pulmonaire",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "transplantation_organe"
+   ],
+   "synonymes": [
+    "transplantation pulmonaire"
+   ],
+   "question": "S’agit-il d’une greffe pulmonaire?",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "implant_cochleaire",
+   "libelle": "Implant cochléaire",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-12",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "ecoulement_lcr",
+   "libelle": "Écoulement chronique du liquide céphalorachidien (LCR)",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "ligne_profil": "conditions-13",
+   "synonymes": [
+    "LCR",
+    "fistule"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "arthrite_rhumatoide",
+   "libelle": "Arthrite rhumatoïde",
+   "type": "condition",
+   "groupe": "Conditions médicales",
+   "synonymes": [
+    "polyarthrite rhumatoïde"
+   ],
+   "question": "La personne a-t-elle une arthrite rhumatoïde?",
+   "source": "Fiche Zona-SU (note de la ligne A)"
+  },
+  {
+   "id": "harsah",
+   "libelle": "HARSAH (hommes ayant des relations sexuelles avec d’autres hommes)",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-01",
+   "synonymes": [
+    "HARSAH",
+    "HSH",
+    "gai"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "partenaires_multiples_its",
+   "libelle": "Plusieurs partenaires sexuels ou ITS récente (et leurs partenaires sexuels)",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-02",
+   "synonymes": [
+    "ITS",
+    "ITSS",
+    "partenaires multiples"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "drogues_injection_partage",
+   "libelle": "Drogues par injection, ou drogues dures par inhalation avec partage du matériel",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-03",
+   "synonymes": [
+    "UDI",
+    "injection",
+    "crack",
+    "cocaïne"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "drogues_deterioration",
+   "libelle": "Usage actuel et régulier de drogues dures (inhalation ou injection) avec détérioration de l’état de santé ou conditions de vie précaires",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-04",
+   "synonymes": [
+    "UDI",
+    "précarité"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "drogues_orales",
+   "libelle": "Drogues par voie orale dans des conditions non hygiéniques",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-05",
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "itinerance",
+   "libelle": "Personne itinérante (sans-abri)",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-06",
+   "synonymes": [
+    "itinérance",
+    "sans-abri",
+    "SDF"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "detenu_provincial",
+   "libelle": "Détenu d’un établissement correctionnel provincial",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-07",
+   "synonymes": [
+    "prison",
+    "détention",
+    "incarcération"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "pensionnaire_di",
+   "libelle": "Pensionnaire d’un établissement pour déficients intellectuels",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-08",
+   "synonymes": [
+    "déficience intellectuelle"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "contact_hb",
+   "libelle": "Contact sexuel ou domiciliaire d’un cas d’hépatite B aiguë ou d’un porteur du VHB",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-09",
+   "synonymes": [
+    "VHB",
+    "contact hépatite B"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "enfant_menage_vih_vhc_udi",
+   "libelle": "Enfant vivant sous le même toit qu’une personne infectée par le VIH ou le VHC ou qui utilise des drogues par injection",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-10",
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "garderie_vhb",
+   "libelle": "Fréquente le même service de garde qu’un enfant infecté par le VHB",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-11",
+   "synonymes": [
+    "garderie",
+    "CPE"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "contact_adopte_hb",
+   "libelle": "Contact domiciliaire d’un enfant adopté provenant d’un pays d’endémicité modérée ou élevée de l’hépatite B",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-12",
+   "synonymes": [
+    "adoption"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "famille_elargie_hb",
+   "libelle": "Enfant dont la famille élargie provient d’une région d’endémicité modérée ou élevée de l’hépatite B",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-13",
+   "synonymes": [
+    "immigration"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "contact_adopte_ha",
+   "libelle": "Contact domiciliaire d’un enfant adopté arrivé depuis moins de 3 mois d’un pays où l’hépatite A est endémique",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-14",
+   "synonymes": [
+    "adoption"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "communaute_ha",
+   "libelle": "Membre d’une communauté avec éclosions d’hépatite A ou où l’hépatite A est endémique",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-15",
+   "synonymes": [
+    "communauté hassidique"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "chsld",
+   "libelle": "Résident d’un CHSLD, d’une maison des aînés ou d’une RI-SAPA",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-16",
+   "synonymes": [
+    "CHSLD",
+    "soins de longue durée",
+    "maison des aînés",
+    "RI-SAPA"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "rpa",
+   "libelle": "Résident d’une RPA ou d’un autre milieu collectif avec une proportion élevée de personnes aînées et vulnérables",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "ligne_profil": "milieux-17",
+   "synonymes": [
+    "RPA",
+    "résidence privée pour aînés"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "rpa_criteres_vrs",
+   "libelle": "Répond aux critères de la fiche VRS visant certaines personnes de 75 ans ou plus en RPA",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "rpa"
+   ],
+   "question": "La personne fait-elle partie des « certaines personnes âgées de 75 ans et plus » visées par la fiche VRS (critères à lire dans la fiche)?",
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "grossesse",
+   "libelle": "Grossesse en cours",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "enceinte",
+    "femme enceinte",
+    "grossesse"
+   ],
+   "question": "La personne est-elle enceinte?",
+   "source": "Calendrier régulier — ligne « Femme enceinte »"
+  },
+  {
+   "id": "eleve_4e_primaire",
+   "libelle": "Élève en 4e année du primaire",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "4e année",
+    "primaire",
+    "programme scolaire",
+    "vaccination en milieu scolaire"
+   ],
+   "question": "La personne est-elle élève en 4e année du primaire?",
+   "source": "Fiche HA — Indications; Fiche VPH — Indications"
+  },
+  {
+   "id": "eleve_3e_secondaire",
+   "libelle": "Élève en 3e année du secondaire",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "3e secondaire",
+    "secondaire 3",
+    "programme scolaire",
+    "vaccination en milieu scolaire"
+   ],
+   "question": "La personne est-elle élève en 3e année du secondaire?",
+   "source": "Fiche HB — Indications; Fiche HAHB — Indications"
+  },
+  {
+   "id": "ne_depuis_2019_06_01",
+   "libelle": "Enfant né à partir du 1er juin 2019",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "cohorte",
+    "né après juin 2019"
+   ],
+   "question": "L’enfant est-il né le 1er juin 2019 ou après cette date?",
+   "source": "Fiche HAHB — Indications"
+  },
+  {
+   "id": "ne_depuis_2009_04_01",
+   "libelle": "Enfant né à partir du 1er avril 2009",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "cohorte",
+    "né après avril 2009"
+   ],
+   "question": "L’enfant est-il né le 1er avril 2009 ou après cette date?",
+   "source": "Fiche Var — Indications"
+  },
+  {
+   "id": "hb_serie_commencee_avant_18_ans",
+   "libelle": "1re dose de vaccin contre l’hépatite B reçue avant l’âge de 18 ans",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "série HB commencée",
+    "âge à la 1re dose"
+   ],
+   "question": "La personne a-t-elle reçu sa 1re dose de vaccin contre l’hépatite B avant l’âge de 18 ans?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "pneu_primovaccination_adequate",
+   "libelle": "Primovaccination adéquate contre le pneumocoque",
+   "type": "precision",
+   "groupe": "Précisions",
+   "question": "La personne a-t-elle reçu une primovaccination adéquate contre le pneumocoque (voir la fiche Pneu-C, Administration)?",
+   "source": "Fiche Pneu-C — Indications"
+  },
+  {
+   "id": "rota_dose_anterieure",
+   "libelle": "Dose antérieure de vaccin contre le rotavirus",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "rotavirus",
+    "série Rota commencée"
+   ],
+   "question": "Le nourrisson a-t-il déjà reçu une dose de vaccin contre le rotavirus (série entreprise avant l’âge de 20 semaines)?",
+   "source": "Fiche Rota — Indications (paragraphe qui suit le tableau)"
+  },
+  {
+   "id": "ha_vaccine_4e_primaire",
+   "libelle": "Vacciné contre l’hépatite A en 4e année du primaire",
+   "type": "precision",
+   "groupe": "Précisions",
+   "question": "La personne a-t-elle été vaccinée contre l’hépatite A en 4e année du primaire?",
+   "source": "Fiche HA — Indications"
+  },
+  {
+   "id": "protege_ha",
+   "libelle": "Considérée comme protégée contre l’hépatite A",
+   "type": "precision",
+   "groupe": "Précisions",
+   "question": "La personne est-elle considérée comme protégée contre l’hépatite A (a fait la maladie ou a été vaccinée contre l’hépatite A selon le calendrier recommandé pour son âge)?",
+   "source": "Fiche HA — Indications"
+  },
+  {
+   "id": "hib_vaccine_anterieurement",
+   "libelle": "Déjà vacciné contre Hæmophilus influenzæ de type b",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "Hib",
+    "non vacciné Hib"
+   ],
+   "question": "La personne a-t-elle déjà été vaccinée contre Hæmophilus influenzæ de type b (Hib)?",
+   "source": "Fiche Hib — Indications"
+  },
+  {
+   "id": "protege_varicelle",
+   "libelle": "Considérée comme protégée contre la varicelle",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "réceptif varicelle",
+    "immunité varicelle"
+   ],
+   "question": "La personne est-elle considérée comme protégée contre la varicelle selon les critères de la fiche Var (histoire de varicelle à partir de 1 an ou de zona, sérologie positive ou preuve écrite du nombre requis de doses)?",
+   "source": "Fiche Var — Indications; Fiche RRO-Var — Indications"
+  },
+  {
+   "id": "protege_rro",
+   "libelle": "Considérée comme protégée contre la rougeole, la rubéole et les oreillons",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "réceptif rougeole",
+    "immunité RRO"
+   ],
+   "question": "La personne est-elle considérée comme protégée contre la rougeole, la rubéole ET les oreillons (critères de protection de la fiche RRO)?",
+   "source": "Fiche RRO-Var — Indications"
+  },
+  {
+   "id": "var_2_doses_recues",
+   "libelle": "2 doses de vaccin contre la varicelle reçues",
+   "type": "precision",
+   "groupe": "Précisions",
+   "question": "La personne a-t-elle reçu 2 doses de vaccin contre la varicelle?",
+   "source": "Fiche Var — Indications"
+  },
+  {
+   "id": "dose_ac_vrs_anterieure",
+   "libelle": "Dose antérieure d’Ac-VRS",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "nirsevimab",
+    "Beyfortus",
+    "anticorps monoclonal VRS"
+   ],
+   "question": "Le nourrisson a-t-il déjà reçu une dose d’Ac-VRS?",
+   "source": "Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "vrs_recu_grossesse_anterieure",
+   "libelle": "Vaccin VRS reçu lors d’une grossesse antérieure",
+   "type": "precision",
+   "groupe": "Précisions",
+   "question": "La personne a-t-elle déjà reçu le vaccin contre le VRS lors d’une grossesse antérieure?",
+   "source": "Fiche VRS — Indications"
+  },
+  {
+   "id": "grossesse_13_semaines_plus",
+   "libelle": "Grossesse au 2e ou au 3e trimestre (13 semaines et plus)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "grossesse"
+   ],
+   "synonymes": [
+    "2e trimestre",
+    "3e trimestre"
+   ],
+   "question": "La grossesse est-elle au 2e ou au 3e trimestre (13 semaines et plus)?",
+   "source": "Fiche Inf injectable — Indications"
+  },
+  {
+   "id": "grossesse_32_36_semaines",
+   "libelle": "Grossesse entre la 32e et la 36e semaine",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "grossesse"
+   ],
+   "synonymes": [
+    "Abrysvo grossesse"
+   ],
+   "question": "La grossesse est-elle entre la 32e et la 36e semaine?",
+   "source": "Fiche VRS — Indications"
+  },
+  {
+   "id": "naissance_moins_37_semaines",
+   "libelle": "Naissance à moins de 37 semaines de grossesse",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "prématuré",
+    "prématurité"
+   ],
+   "question": "Le nourrisson est-il né à moins de 37 semaines de grossesse?",
+   "source": "Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "naissance_moins_32_semaines",
+   "libelle": "Naissance à moins de 32 semaines de grossesse",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "naissance_moins_37_semaines",
+    "condition_vulnerabilite_vrs"
+   ],
+   "synonymes": [
+    "grand prématuré"
+   ],
+   "question": "Le nourrisson est-il né à moins de 32 semaines de grossesse?",
+   "source": "Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "mere_aghbs_positive",
+   "libelle": "Nouveau-né dont la mère est AgHBs positif",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "mère porteuse hépatite B",
+    "transmission verticale"
+   ],
+   "question": "S’agit-il d’un nouveau-né dont la mère est AgHBs positif?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "mere_hb_aigue_3e_trimestre",
+   "libelle": "Nouveau-né dont la mère a souffert d’une hépatite B aiguë au cours du 3e trimestre de la grossesse",
+   "type": "situation",
+   "groupe": "Situations",
+   "question": "S’agit-il d’un nouveau-né dont la mère a souffert d’une hépatite B aiguë au cours du 3e trimestre de la grossesse?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "mere_hb_aigue_post_partum",
+   "libelle": "Nouveau-né dont la mère présente une hépatite B aiguë après l’accouchement (contagiosité non exclue à l’accouchement)",
+   "type": "situation",
+   "groupe": "Situations",
+   "question": "S’agit-il d’un nouveau-né dont la mère présente une hépatite B aiguë après l’accouchement et pour laquelle on ne peut exclure la contagiosité au moment de l’accouchement?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "mere_statut_aghbs_inconnu",
+   "libelle": "Nouveau-né dont la mère a un statut inconnu au regard de l’AgHBs",
+   "type": "situation",
+   "groupe": "Situations",
+   "question": "S’agit-il d’un nouveau-né dont la mère a un statut inconnu au regard de l’AgHBs?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "poids_naissance_moins_2000g",
+   "libelle": "Poids à la naissance inférieur à 2 000 g",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "petit poids",
+    "prématuré"
+   ],
+   "question": "Le poids du nouveau-né à la naissance est-il inférieur à 2 000 g?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "attente_transplantation_organe",
+   "libelle": "En attente d’une transplantation d’organe plein",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "prégreffe",
+    "liste d’attente greffe"
+   ],
+   "question": "La personne attend-elle une transplantation d’organe plein?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "cardiaque_grave_suivi",
+   "libelle": "Trouble cardiaque chronique assez grave pour nécessiter un suivi médical régulier ou des soins hospitaliers",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "cardiaque_chronique"
+   ],
+   "question": "Le trouble cardiaque chronique est-il assez grave pour nécessiter un suivi médical régulier ou des soins hospitaliers?",
+   "source": "Fiche Inf injectable — Indications; Fiche Inf intranasal — Indications; Fiche COVID-19 — Indications"
+  },
+  {
+   "id": "pulmonaire_grave_suivi",
+   "libelle": "Trouble pulmonaire chronique (dont la dysplasie bronchopulmonaire et la fibrose kystique) assez grave pour nécessiter un suivi médical régulier ou des soins hospitaliers",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "pulmonaire_chronique"
+   ],
+   "question": "Le trouble pulmonaire chronique (dont la dysplasie bronchopulmonaire, la fibrose kystique) est-il assez grave pour nécessiter un suivi médical régulier ou des soins hospitaliers?",
+   "source": "Fiche Inf injectable — Indications; Fiche Inf intranasal — Indications; Fiche COVID-19 — Indications"
+  },
+  {
+   "id": "trisomie_21",
+   "libelle": "Trisomie 21 (syndrome de Down)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "condition_vulnerabilite_vrs"
+   ],
+   "synonymes": [
+    "syndrome de Down",
+    "trisomie"
+   ],
+   "question": "La personne a-t-elle une trisomie 21 (syndrome de Down)?",
+   "source": "Fiche Inf injectable — Indications; Fiche Inf intranasal — Indications; Fiche COVID-19 — Indications; Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "risque_tres_eleve_iip",
+   "libelle": "Condition à risque très élevé d’infection invasive à pneumocoque (Liste des conditions de la fiche Pneu-C)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "IIP",
+    "pneumocoque risque très élevé"
+   ],
+   "question": "La personne présente-t-elle une condition à risque très élevé d’IIP selon la Liste des conditions de la fiche Pneu-C?",
+   "source": "Fiche Pneu-C — Indications"
+  },
+  {
+   "id": "risque_eleve_iip",
+   "libelle": "Condition à risque élevé d’infection invasive à pneumocoque (Liste des conditions de la fiche Pneu-C)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "IIP",
+    "pneumocoque risque élevé"
+   ],
+   "question": "La personne présente-t-elle une condition à risque élevé d’IIP selon la Liste des conditions de la fiche Pneu-C?",
+   "source": "Fiche Pneu-C — Indications"
+  },
+  {
+   "id": "gcsh_moins_2_ans",
+   "libelle": "GCSH reçue dans les 2 années précédentes",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "gcsh"
+   ],
+   "question": "La GCSH a-t-elle eu lieu dans les 2 années précédentes?",
+   "source": "Fiche VRS — Indications"
+  },
+  {
+   "id": "car_t_moins_2_ans",
+   "libelle": "Thérapie CAR-T reçue dans les 2 années précédentes",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "car_t"
+   ],
+   "question": "La thérapie CAR-T a-t-elle eu lieu dans les 2 années précédentes?",
+   "source": "Fiche VRS — Indications"
+  },
+  {
+   "id": "prevision_gcsh_car_t_greffe_pulmonaire",
+   "libelle": "En prévision d’une GCSH, d’une thérapie CAR-T ou d’une greffe pulmonaire",
+   "type": "precision",
+   "groupe": "Précisions",
+   "question": "Une GCSH, une thérapie CAR-T ou une greffe pulmonaire est-elle prévue?",
+   "source": "Fiche VRS — Indications"
+  },
+  {
+   "id": "maladie_chronique_vrs",
+   "libelle": "Maladie chronique (ligne R de la fiche VRS : personnes de 75 ans et plus avec maladies chroniques)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "maladies chroniques"
+   ],
+   "question": "La personne a-t-elle une ou des maladies chroniques (ligne « personnes âgées de 75 ans et plus avec maladies chroniques » de la fiche VRS)?",
+   "source": "Fiche VRS — Indications"
+  },
+  {
+   "id": "risque_accru_complications_vrs",
+   "libelle": "Risque accru de complications dues au VRS",
+   "type": "precision",
+   "groupe": "Précisions",
+   "question": "La personne est-elle à risque accru de complications dues au VRS (voir la fiche VRS)?",
+   "source": "Fiche VRS — Indications"
+  },
+  {
+   "id": "prise_eculizumab",
+   "libelle": "Prise d’éculizumab",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "Soliris",
+    "éculizumab",
+    "inhibiteur du complément"
+   ],
+   "question": "La personne prend-elle de l’éculizumab?",
+   "source": "Fiche Men-B — Indications; Fiche Men-C-ACWY — Indications"
+  },
+  {
+   "id": "antecedent_iim",
+   "libelle": "Antécédent d’infection invasive à méningocoque",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "méningite à méningocoque",
+    "IIM"
+   ],
+   "question": "La personne a-t-elle déjà eu une infection invasive à méningocoque?",
+   "source": "Fiche Men-B — Indications; Fiche Men-C-ACWY — Indications"
+  },
+  {
+   "id": "condition_vulnerabilite_vrs",
+   "libelle": "Condition de vulnérabilité au VRS (liste de la fiche Ac-VRS)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "vulnérabilité VRS"
+   ],
+   "question": "Le nourrisson présente-t-il l’une des conditions de vulnérabilité au VRS de la fiche Ac-VRS (naissance à moins de 32 semaines; dysplasie bronchopulmonaire; maladie pulmonaire chronique; cardiopathie congénitale ou cardiomyopathie significative sur le plan hémodynamique; hypertension artérielle pulmonaire modérée ou grave; syndrome de Down; fibrose kystique; entrave importante à l’évacuation des sécrétions des voies aériennes; greffe de moelle osseuse, de cellules souches ou d’organe solide)?",
+   "source": "Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "maladie_pulmonaire_chronique_vrs",
+   "libelle": "Maladie pulmonaire chronique (liste de vulnérabilité au VRS)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "condition_vulnerabilite_vrs",
+    "pulmonaire_chronique"
+   ],
+   "question": "Le nourrisson a-t-il une maladie pulmonaire chronique?",
+   "source": "Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "cardiopathie_hemodynamique",
+   "libelle": "Cardiopathie congénitale ou cardiomyopathie significative sur le plan hémodynamique",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "condition_vulnerabilite_vrs",
+    "cardiaque_chronique"
+   ],
+   "synonymes": [
+    "cardiopathie congénitale"
+   ],
+   "question": "Le nourrisson a-t-il une cardiopathie congénitale ou une cardiomyopathie significative sur le plan hémodynamique?",
+   "source": "Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "htap_moderee_grave",
+   "libelle": "Hypertension artérielle pulmonaire modérée ou grave",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "condition_vulnerabilite_vrs"
+   ],
+   "synonymes": [
+    "HTAP"
+   ],
+   "question": "Le nourrisson a-t-il une hypertension artérielle pulmonaire modérée ou grave?",
+   "source": "Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "entrave_evacuation_secretions_vrs",
+   "libelle": "Entrave importante à l’évacuation des sécrétions des voies aériennes (trouble neuromusculaire ou anomalie congénitale des voies aériennes supérieures)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "condition_vulnerabilite_vrs",
+    "evacuation_secretions"
+   ],
+   "question": "Le nourrisson présente-t-il une entrave importante à l’évacuation des sécrétions des voies aériennes, en raison d’un trouble neuromusculaire ou d’une anomalie congénitale des voies aériennes supérieures?",
+   "source": "Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "naissance_pendant_saison_vrs",
+   "libelle": "Nouveau-né qui naît pendant la saison du VRS",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "saison VRS",
+    "naissance en saison"
+   ],
+   "question": "S’agit-il d’un nouveau-né qui naît pendant la saison du VRS?",
+   "source": "Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "debut_saison_vrs_moins_19_mois",
+   "libelle": "Âgé de moins de 19 mois au début de la saison du VRS",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "saison VRS",
+    "âge au début de la saison"
+   ],
+   "question": "Le nourrisson était-il (ou sera-t-il) âgé de moins de 19 mois au début de la saison du VRS?",
+   "source": "Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "debut_saison_vrs_moins_6_mois",
+   "libelle": "Âgé de moins de 6 mois au début de la saison du VRS",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "debut_saison_vrs_moins_19_mois"
+   ],
+   "synonymes": [
+    "saison VRS",
+    "âge au début de la saison"
+   ],
+   "question": "Le nourrisson était-il (ou sera-t-il) âgé de moins de 6 mois au début de la saison du VRS?",
+   "source": "Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "debut_saison_vrs_6_7_mois",
+   "libelle": "Âgé de 6 ou 7 mois au début de la saison du VRS",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "debut_saison_vrs_moins_19_mois"
+   ],
+   "synonymes": [
+    "saison VRS",
+    "âge au début de la saison"
+   ],
+   "question": "Le nourrisson était-il (ou sera-t-il) âgé de 6 ou 7 mois au début de la saison du VRS?",
+   "source": "Fiche Ac-VRS — Indications"
+  },
+  {
+   "id": "rpa_categorie_3_4",
+   "libelle": "Résident d’une RPA de catégorie 3 ou 4",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "rpa"
+   ],
+   "question": "La personne réside-t-elle dans une RPA de catégorie 3 ou 4?",
+   "source": "Fiche VRS — Indications"
+  },
+  {
+   "id": "rpa_categorie_1_2",
+   "libelle": "Résident d’une RPA de catégorie 1 ou 2",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "rpa"
+   ],
+   "question": "La personne réside-t-elle dans une RPA de catégorie 1 ou 2?",
+   "source": "Fiche VRS — Indications"
+  },
+  {
+   "id": "vit_dans_communaute",
+   "libelle": "Personne vivant dans la communauté",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "domicile"
+   ],
+   "question": "La personne vit-elle dans la communauté (au sens de la ligne « Programme pilote fédéral temporaire » de la fiche VRS)?",
+   "source": "Fiche VRS — Indications"
+  },
+  {
+   "id": "programme_pilote_vrs_en_vigueur",
+   "libelle": "Programme pilote fédéral temporaire (VRS, mRESVIA) en vigueur",
+   "type": "precision",
+   "groupe": "Précisions",
+   "synonymes": [
+    "mRESVIA",
+    "programme fédéral"
+   ],
+   "question": "Le programme pilote fédéral temporaire de vaccination contre le VRS avec le vaccin ARNm (mRESVIA) est-il en vigueur à la date de la consultation?",
+   "source": "Fiche VRS — Indications"
+  },
+  {
+   "id": "communaute_eloignee_isolee",
+   "libelle": "Personne vivant dans une communauté éloignée et isolée",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "région éloignée",
+    "territoire isolé",
+    "Nunavik"
+   ],
+   "question": "La personne vit-elle dans une communauté éloignée et isolée (délimitation déterminée par les autorités de santé publique concernées)?",
+   "source": "Fiche Inf injectable — Indications; Fiche Inf intranasal — Indications; Fiche Ac-VRS — Indications; Fiche COVID-19 — Indications"
+  },
+  {
+   "id": "communaute_nunavik_terres_cries",
+   "libelle": "Personne vivant dans une communauté autochtone du Nunavik ou des Terres-Cries-de-la-Baie-James visée par la fiche Pneu-C",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "Nunavik",
+    "Eeyou Istchee",
+    "Cris",
+    "Inuit",
+    "autochtone"
+   ],
+   "question": "La personne vit-elle dans l’une des communautés autochtones du Nunavik et des Terres-Cries-de-la-Baie-James visées par la fiche Pneu-C?",
+   "source": "Fiche Pneu-C — Indications"
+  },
+  {
+   "id": "communaute_prevalence_hb",
+   "libelle": "Membre d’une communauté où la prévalence de l’hépatite B est élevée (selon les autorités de santé publique)",
+   "type": "situation",
+   "groupe": "Situations",
+   "question": "La personne fait-elle partie d’une communauté dans laquelle la prévalence de l’hépatite B est élevée, selon la recommandation des autorités de santé publique?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "contact_sexuel_recent_hb_aigue",
+   "libelle": "Contacts sexuels récents avec un sujet atteint d’hépatite B aiguë",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "contact_hb"
+   ],
+   "question": "La personne a-t-elle eu récemment des contacts sexuels avec un sujet atteint d’hépatite B aiguë?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "contact_domiciliaire_sang_hb_aigue",
+   "libelle": "Vit sous le même toit qu’un cas d’hépatite B aiguë avec exposition possible à son sang",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "contact_hb"
+   ],
+   "question": "La personne vit-elle sous le même toit qu’un cas d’hépatite B aiguë et a-t-elle possiblement été exposée au sang de ce dernier (ex. : même rasoir, même brosse à dents)?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "partenaire_sexuel_hb_chronique",
+   "libelle": "Partenaire sexuel d’une personne atteinte d’hépatite B chronique",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "contact_hb"
+   ],
+   "question": "La personne est-elle partenaire sexuel d’une personne atteinte d’hépatite B chronique?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "agression_sexuelle",
+   "libelle": "Victime d’agression sexuelle",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "agression sexuelle",
+    "viol"
+   ],
+   "question": "La personne est-elle victime d’une agression sexuelle?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "exposition_sang_vhb",
+   "libelle": "Exposition (percutanée, muqueuse ou cutanée) à du sang contaminé par le VHB ou susceptible de l’être",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "piqûre d’aiguille",
+    "exposition au sang",
+    "morsure",
+    "éclaboussure"
+   ],
+   "question": "La personne a-t-elle été exposée à du sang contaminé par le VHB ou susceptible de l’être, par voie percutanée (ex. : piqûre d’aiguille), muqueuse (ex. : éclaboussure, relation sexuelle non protégée) ou cutanée (peau lésée)?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "exposition_significative_ha_14_jours",
+   "libelle": "Exposition significative à un cas d’hépatite A dans les 14 derniers jours",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "contact hépatite A",
+    "postexposition HA"
+   ],
+   "question": "La personne a-t-elle eu une ou des expositions significatives à un cas d’hépatite A pendant sa période de contagiosité, la dernière exposition remontant à 14 jours ou moins?",
+   "source": "Fiche HA — Indications"
+  },
+  {
+   "id": "contact_etroit_iim_b",
+   "libelle": "Contact étroit d’un cas d’IIM de sérogroupe B (ou de sérogroupe non couvert, non sérogroupable ou indéterminé)",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "contact méningite",
+    "méningocoque B"
+   ],
+   "question": "La personne a-t-elle eu un contact étroit avec un cas d’infection invasive à méningocoque causée par une souche du sérogroupe B, d’un sérogroupe non contenu dans les vaccins disponibles, non sérogroupable, d’un sérogroupe qui ne sera jamais connu ou non déterminé au bout de 10 jours (selon l’épidémiologie)?",
+   "source": "Fiche Men-B — Indications"
+  },
+  {
+   "id": "contact_etroit_iim_acwy",
+   "libelle": "Contact étroit d’un cas d’IIM de sérogroupe A, C, W ou Y (ou de sérogroupe inconnu ou indéterminé)",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "contact méningite",
+    "méningocoque C"
+   ],
+   "question": "La personne a-t-elle eu un contact étroit avec un cas d’infection invasive à méningocoque causée par une souche du sérogroupe A, C, W ou Y, d’un sérogroupe qui ne sera jamais connu ou non déterminé au bout de 10 jours (selon l’épidémiologie)?",
+   "source": "Fiche Men-C-ACWY — Indications"
+  },
+  {
+   "id": "risque_eclosion_men_b",
+   "libelle": "Considérée par les autorités de santé publique à risque accru d’IIM de sérogroupe B (éclosion ou émergence)",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "éclosion méningocoque"
+   ],
+   "question": "La personne est-elle considérée par les autorités de santé publique comme à risque accru d’IIM de sérogroupe B au cours d’une éclosion ou de l’émergence de souches endémiques ou virulentes?",
+   "source": "Fiche Men-B — Indications"
+  },
+  {
+   "id": "population_risque_iim",
+   "libelle": "Population reconnue à risque accru d’IIM (ex. : recrues militaires)",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "recrue militaire",
+    "armée"
+   ],
+   "question": "La personne fait-elle partie d’une population reconnue pour présenter un risque accru d’infection invasive à méningocoque, comme les recrues militaires?",
+   "source": "Fiche Men-B — Indications; Fiche Men-C-ACWY — Indications"
+  },
+  {
+   "id": "voyage_region_hb",
+   "libelle": "Séjour prévu dans une région ciblée par le Guide d’intervention santé-voyage (hépatite B)",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "voyage",
+    "voyageur"
+   ],
+   "question": "La personne prévoit-elle séjourner dans une région ciblée par les recommandations du Guide d’intervention santé-voyage en raison de la prévalence de l’hépatite B?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "voyage_region_ha",
+   "libelle": "Séjour prévu dans une région où la prévalence de l’hépatite A est de modérée à très élevée",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "voyage",
+    "voyageur"
+   ],
+   "question": "La personne prévoit-elle séjourner, même avec un court préavis, dans une région où la prévalence de l’hépatite A est de modérée à très élevée?",
+   "source": "Fiche HA — Indications"
+  },
+  {
+   "id": "voyage_influenza",
+   "libelle": "Voyage hors du Canada vers une région où les virus de l’influenza circulent",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "voyage",
+    "voyageur",
+    "grippe"
+   ],
+   "question": "La personne quitte-t-elle le Canada pour se rendre dans une région où les virus de l’influenza circulent (régions des tropiques : à l’année; hémisphère Sud : d’avril à septembre)?",
+   "source": "Fiche Inf injectable — Indications"
+  },
+  {
+   "id": "voyage_men_b",
+   "libelle": "Séjour dans une région d’endémie ou d’épidémie d’IIM de sérogroupe B",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "voyage",
+    "voyageur"
+   ],
+   "question": "La personne séjournera-t-elle dans une région d’endémie ou d’épidémie d’infection invasive à méningocoque causée par une souche du sérogroupe B?",
+   "source": "Fiche Men-B — Indications"
+  },
+  {
+   "id": "voyage_men_acwy",
+   "libelle": "Séjour dans une région d’endémie ou d’épidémie d’IIM de sérogroupe A, C, W ou Y",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "voyage",
+    "voyageur",
+    "hadj",
+    "Omra",
+    "La Mecque",
+    "ceinture de la méningite"
+   ],
+   "question": "La personne séjournera-t-elle dans une région d’endémie ou d’épidémie d’infection invasive à méningocoque causée par une souche du sérogroupe A, C, W ou Y (ex. : La Mecque pour le hadj ou la Omra)?",
+   "source": "Fiche Men-C-ACWY — Indications"
+  },
+  {
+   "id": "travailleur_sante",
+   "libelle": "Travailleur de la santé",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "TS",
+    "personnel soignant",
+    "infirmière",
+    "médecin"
+   ],
+   "question": "La personne est-elle un travailleur de la santé?",
+   "source": "Fiche Inf injectable — Indications; Fiche COVID-19 — Indications"
+  },
+  {
+   "id": "etudiant_risque_sang",
+   "libelle": "Étudiant qui courra un risque professionnel d’exposition au sang",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "stagiaire",
+    "étudiant en soins"
+   ],
+   "question": "La personne est-elle un étudiant qui courra un risque professionnel d’être exposé au sang et aux produits sanguins ou de subir des piqûres ou des coupures accidentelles?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "benevole_risque_sang",
+   "libelle": "Bénévole à risque d’exposition au sang (avec preuve d’affiliation)",
+   "type": "situation",
+   "groupe": "Situations",
+   "question": "La personne est-elle un bénévole qui court un risque d’être exposé au sang et aux produits sanguins ou de subir des piqûres ou des coupures accidentelles, et peut-elle présenter une preuve d’affiliation?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "travailleur_communautaire_risque_sang",
+   "libelle": "Travailleur d’un organisme communautaire à risque d’exposition au sang (avec preuve d’affiliation)",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "organisme communautaire",
+    "intervenant de rue"
+   ],
+   "question": "La personne travaille-t-elle dans un organisme communautaire où elle court un risque d’être exposée au sang et aux produits sanguins ou de subir des piqûres ou des coupures accidentelles, et peut-elle présenter une preuve d’affiliation?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "travail_risque_sang",
+   "libelle": "Risque professionnel d’exposition au sang (ex. : certains travailleurs de la santé, policiers, pompiers, ambulanciers, embaumeurs)",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "policier",
+    "pompier",
+    "ambulancier",
+    "embaumeur",
+    "exposition professionnelle"
+   ],
+   "question": "La personne court-elle un risque professionnel d’être exposée au sang et aux produits sanguins ou de subir des piqûres ou des coupures accidentelles (ex. : certains travailleurs de la santé, policiers, pompiers, ambulanciers, embaumeurs, personnel des établissements pour déficients intellectuels)?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "recherche_vhb",
+   "libelle": "Travail en recherche sur le VHB",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "laboratoire",
+    "chercheur"
+   ],
+   "question": "La personne travaille-t-elle dans le domaine de la recherche sur le VHB (certaines personnes visées)?",
+   "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "recherche_vha_production",
+   "libelle": "Travail en recherche sur le VHA ou en production de vaccins HA",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "laboratoire",
+    "chercheur"
+   ],
+   "question": "La personne travaille-t-elle dans le domaine de la recherche sur le VHA ou dans celui de la production de vaccins HA (certaines personnes visées)?",
+   "source": "Fiche HA — Indications"
+  },
+  {
+   "id": "travail_primates",
+   "libelle": "Gardien de zoo, vétérinaire ou chercheur travaillant auprès de primates non humains",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "zoo",
+    "vétérinaire",
+    "singes"
+   ],
+   "question": "La personne est-elle gardien de zoo, vétérinaire ou chercheur travaillant auprès de primates non humains?",
+   "source": "Fiche HA — Indications"
+  },
+  {
+   "id": "travail_eaux_usees",
+   "libelle": "Travailleur des eaux usées",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "égouts",
+    "assainissement"
+   ],
+   "question": "La personne est-elle un travailleur des eaux usées?",
+   "source": "Fiche HA — Indications"
+  },
+  {
+   "id": "labo_neisseria",
+   "libelle": "Travail en laboratoire avec manipulation régulière de cultures positives de Neisseria meningitidis",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "laboratoire",
+    "méningocoque"
+   ],
+   "question": "La personne travaille-t-elle dans un laboratoire où elle manipule régulièrement des cultures positives de Neisseria meningitidis?",
+   "source": "Fiche Men-B — Indications; Fiche Men-C-ACWY — Indications"
+  },
+  {
+   "id": "services_essentiels",
+   "libelle": "Personne qui rend des services essentiels dans la communauté",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "services essentiels"
+   ],
+   "question": "La personne rend-elle, dans l’exercice de ses fonctions, des services essentiels dans la communauté?",
+   "source": "Fiche Inf injectable — Indications"
+  },
+  {
+   "id": "contact_risque_eleve_influenza",
+   "libelle": "Vit sous le même toit qu’une personne à risque élevé de complications de la grippe ou en prend soin à domicile (aidant naturel)",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "aidant naturel",
+    "proche aidant",
+    "contact domiciliaire"
+   ],
+   "question": "La personne vit-elle sous le même toit qu’une personne à risque élevé de complications de la grippe (y compris un enfant de moins de 6 mois) ou en prend-elle soin à domicile (aidant naturel)?",
+   "source": "Fiche Inf injectable — Indications"
+  },
+  {
+   "id": "menage_risque_eleve_influenza",
+   "libelle": "Vit sous le même toit qu’une personne à risque élevé de complications de la grippe",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "contact_risque_eleve_influenza"
+   ],
+   "question": "La personne vit-elle sous le même toit qu’une personne présentant un risque élevé de complications de la grippe?",
+   "source": "Fiche Inf injectable — Indications; Fiche Inf intranasal — Indications"
+  },
+  {
+   "id": "drogues_non_hygieniques",
+   "libelle": "Utilise des drogues par voie orale, par inhalation ou par injection dans des conditions non hygiéniques",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "drogues",
+    "UDI"
+   ],
+   "question": "La personne utilise-t-elle des drogues par voie orale, par inhalation ou par injection dans des conditions non hygiéniques?",
+   "source": "Fiche HA — Indications"
+  },
+  {
+   "id": "souhait_reduire_risque",
+   "libelle": "Souhaite réduire son risque (indications « personnes qui souhaitent réduire leur risque »)",
+   "type": "situation",
+   "groupe": "Situations",
+   "synonymes": [
+    "souhait",
+    "demande personnelle",
+    "vaccination à la demande"
+   ],
+   "question": "La personne souhaite-t-elle réduire son risque à l’égard d’une maladie évitable par la vaccination? (préciser ensuite la maladie visée)",
+   "source": "Fiches HB, Pneu-C, Inf, HA, VPH, Men-B, Men-C-ACWY, COVID-19, HAHB — lignes A"
+  },
+  {
+   "id": "souhait_protection_hb",
+   "libelle": "Souhaite réduire son risque de contracter l’hépatite B",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "souhait_reduire_risque"
+   ],
+   "question": "La personne souhaite-t-elle réduire son risque de contracter l’hépatite B?",
+   "source": "Fiche HB — Indications; Fiche HAHB — Indications"
+  },
+  {
+   "id": "souhait_protection_ha",
+   "libelle": "Souhaite réduire son risque de contracter l’hépatite A",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "souhait_reduire_risque"
+   ],
+   "question": "La personne souhaite-t-elle réduire son risque de contracter l’hépatite A?",
+   "source": "Fiche HA — Indications; Fiche HAHB — Indications"
+  },
+  {
+   "id": "souhait_transmission_ha_travail",
+   "libelle": "Souhaite réduire son risque de transmettre l’hépatite A dans le cadre de son travail (ex. : manipulateur d’aliments)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "souhait_reduire_risque"
+   ],
+   "synonymes": [
+    "manipulateur d’aliments",
+    "restauration"
+   ],
+   "question": "La personne souhaite-t-elle réduire son risque de transmettre l’hépatite A dans le cadre de son travail (ex. : manipulateur d’aliments)?",
+   "source": "Fiche HA — Indications"
+  },
+  {
+   "id": "souhait_protection_pneumocoque",
+   "libelle": "Souhaite réduire son risque de contracter une infection à pneumocoque",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "souhait_reduire_risque"
+   ],
+   "question": "La personne souhaite-t-elle réduire son risque de contracter une infection à pneumocoque?",
+   "source": "Fiche Pneu-C — Indications"
+  },
+  {
+   "id": "souhait_protection_influenza",
+   "libelle": "Souhaite réduire son risque de contracter la grippe ou de la transmettre",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "souhait_reduire_risque"
+   ],
+   "question": "La personne souhaite-t-elle réduire son risque de contracter la grippe ou de la transmettre?",
+   "source": "Fiche Inf injectable — Indications; Fiche Inf intranasal — Indications"
+  },
+  {
+   "id": "souhait_protection_vph",
+   "libelle": "Souhaite réduire son risque de nouvelles infections par des VPH inclus dans les vaccins",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "souhait_reduire_risque"
+   ],
+   "question": "La personne souhaite-t-elle réduire son risque de nouvelles infections par des VPH inclus dans les vaccins?",
+   "source": "Fiche VPH — Indications"
+  },
+  {
+   "id": "souhait_protection_men_b",
+   "libelle": "Souhaite réduire son risque d’IIM de sérogroupe B",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "souhait_reduire_risque"
+   ],
+   "question": "La personne souhaite-t-elle réduire son risque d’infection invasive à méningocoque causée par une souche du sérogroupe B?",
+   "source": "Fiche Men-B — Indications"
+  },
+  {
+   "id": "souhait_protection_men_acwy",
+   "libelle": "Souhaite réduire son risque d’IIM des sérogroupes A, C, W et Y",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "souhait_reduire_risque"
+   ],
+   "question": "La personne souhaite-t-elle réduire son risque d’infection invasive à méningocoque causée par les sérogroupes A, C, W et Y?",
+   "source": "Fiche Men-C-ACWY — Indications"
+  },
+  {
+   "id": "souhait_protection_covid",
+   "libelle": "Souhaite réduire son risque de complications dues à la COVID-19",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "souhait_reduire_risque"
+   ],
+   "question": "La personne souhaite-t-elle réduire son risque de complications dues à la COVID-19?",
+   "source": "Fiche COVID-19 — Indications"
+  }
+ ]
+}

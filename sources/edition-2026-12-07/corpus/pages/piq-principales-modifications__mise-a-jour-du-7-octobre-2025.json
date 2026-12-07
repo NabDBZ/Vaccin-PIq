@@ -1,0 +1,15 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-7-octobre-2025/",
+  "origine": "historique des modifications",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-7-octobre-2025/",
+  "titre": "Mise à jour du 7 octobre 2025",
+  "date_affichee": "07 octobre 2025",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "07bc42645d7e812bb52974f38c7186c5b941588ff121c4ded2d7523d6bfee63b",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tPrincipales modifications\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"mise-a-jour-du-7-octobre-2025\"></a>Mise à jour du 7 octobre 2025</h2>\n<div><p>Liste des principales modifications apportées depuis la mise à jour du 18 septembre 2025.</p>\n<h2>Principales modifications selon les sections</h2>\n<table class=\"table table-texte table-over\">\n<caption>Vaccins : COVID-19</caption>\n<thead>\n<tr>\n<th class=\"col-md-10\">\n<p>Précisions</p>\n</th>\n<th class=\"col-md-2\">\n<p>Changement de pratique</p>\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td data-th=\"Précisions\">\n<p>Pour la section <a href=\"/professionnels/vaccination/piq-vaccins/covid-19-vaccin-a-arn-messager-contre-la-covid-19/\">ARNm</a> :</p>\n<p>À la section <a href=\"/professionnels/vaccination/piq-vaccins/covid-19-vaccin-a-arn-messager-contre-la-covid-19/#indications\">Indications</a>, ajout des conditions visées par l’indication concernant les personnes âgées de 6 mois à 64 ans vivant avec une condition chronique</p>\n</td>\n<td data-th=\"Changement de pratique\">\n<p>Non</p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 07 octobre 2025\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/covid-19-vaccin-a-arn-messager-contre-la-covid-19/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/covid-19-vaccin-a-arn-messager-contre-la-covid-19/#indications"
+  ]
+}

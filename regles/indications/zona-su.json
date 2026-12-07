@@ -1,0 +1,84 @@
+{
+  "_description": "Règles candidates pour la fiche Zona-SU (Indications). Encodage de la recette recette-zona-su.json. À faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "zona-su-L1",
+      "indication": "zona-su#L1",
+      "empreinte_source": "667767199fc23c8ee8105a2687c5bbada3ba972eaaf310ca97cdfa9a8b5547f5",
+      "resume": "Personne immunodéprimée âgée de 18 ans ou plus.",
+      "applicabilite": { "tous": [
+        { "age": { "min": { "valeur": 18, "unite": "ans", "inclusif": true } } },
+        { "concept": "immunodepression" }
+      ] },
+      "non_encode": [
+        "La définition d’« immunodéprimée » renvoie à Vaccinologie pratique › Immunodépression; le concept est relié ici à la ligne « Conditions amenant une immunodépression » du tableau transversal.",
+        "Historique des doses, délai après un épisode de zona ou le vaccin Zona-VA (12 mois), précautions et contre-indications."
+      ],
+      "validation": { "etat": "candidate", "redige_par": "Équipe de développement (première version)", "redige_le": "2026-12-07", "revise_par": null, "revise_le": null, "note": "Créée pendant le développement; en attente de révision clinique." },
+      "cas_essai": [
+        { "description": "17 ans, immunodéprimé (recette 1)", "age": { "valeur": 17, "unite": "ans" }, "concepts": { "immunodepression": "present" }, "attendu": "non_applicable" },
+        { "description": "18 ans, immunodéprimé (recette 2)", "age": { "valeur": 18, "unite": "ans" }, "concepts": { "immunodepression": "present" }, "attendu": "applicable" },
+        { "description": "52 ans, immunodépression inconnue (recette 7)", "age": { "valeur": 52, "unite": "ans" }, "attendu": "a_preciser" },
+        { "description": "49 ans, immunodépression absente (recette 3)", "age": { "valeur": 49, "unite": "ans" }, "concepts": { "immunodepression": "absent" }, "attendu": "non_applicable" }
+      ]
+    },
+    {
+      "id": "zona-su-L2",
+      "indication": "zona-su#L2",
+      "empreinte_source": "90405badd3f72c0d407096bb62ee5720bd1e4e90ed7156341fb335132480f7ff",
+      "resume": "Personne âgée de 71 ans ou plus.",
+      "applicabilite": { "age": { "min": { "valeur": 71, "unite": "ans", "inclusif": true } } },
+      "non_encode": ["Historique des doses, antécédent de zona (délai), précautions et contre-indications."],
+      "validation": { "etat": "candidate", "redige_par": "Équipe de développement (première version)", "redige_le": "2026-12-07", "revise_par": null, "revise_le": null, "note": "Créée pendant le développement; en attente de révision clinique." },
+      "cas_essai": [
+        { "description": "70 ans (recette 5)", "age": { "valeur": 70, "unite": "ans" }, "attendu": "non_applicable" },
+        { "description": "71 ans (recette 6)", "age": { "valeur": 71, "unite": "ans" }, "attendu": "applicable" },
+        { "description": "Âge non saisi", "attendu": "a_preciser" }
+      ]
+    },
+    {
+      "id": "zona-su-L3",
+      "indication": "zona-su#L3",
+      "empreinte_source": "f916f33abda5d257cd777bf7aa51c647ccdbcd36af8810dc3429011ac19b9ce2",
+      "resume": "Personne âgée de 50 ans ou plus.",
+      "applicabilite": { "age": { "min": { "valeur": 50, "unite": "ans", "inclusif": true } } },
+      "non_encode": ["Historique des doses, antécédent de zona (délai), précautions et contre-indications."],
+      "validation": { "etat": "candidate", "redige_par": "Équipe de développement (première version)", "redige_le": "2026-12-07", "revise_par": null, "revise_le": null, "note": "Créée pendant le développement; en attente de révision clinique." },
+      "cas_essai": [
+        { "description": "49 ans (recette 3)", "age": { "valeur": 49, "unite": "ans" }, "attendu": "non_applicable" },
+        { "description": "50 ans (recette 4)", "age": { "valeur": 50, "unite": "ans" }, "attendu": "applicable" },
+        { "description": "71 ans (recette 6)", "age": { "valeur": 71, "unite": "ans" }, "attendu": "applicable" }
+      ]
+    },
+    {
+      "id": "zona-su-L4",
+      "indication": "zona-su#L4",
+      "empreinte_source": "00cf983323318573753363882ede4974464bb6dc2dda2957acd9de42ed91c8cd",
+      "resume": "Personne de 18 à 49 ans présentant au moins une des conditions médicales chroniques énumérées dans la note.",
+      "applicabilite": { "tous": [
+        { "age": { "min": { "valeur": 18, "unite": "ans", "inclusif": true }, "max": { "valeur": 49, "unite": "ans", "inclusif": true } } },
+        { "un_parmi": [
+          { "concept": "arthrite_rhumatoide" },
+          { "concept": "lupus" },
+          { "concept": "mii" },
+          { "concept": "mpoc" },
+          { "concept": "asthme" },
+          { "concept": "renale_chronique" },
+          { "concept": "diabete_insulinodependant" }
+        ] }
+      ] },
+      "non_encode": [
+        "« Asthme bronchique » est relié au concept général d’asthme (tout degré de gravité) : à confirmer.",
+        "Historique des doses, précautions et contre-indications."
+      ],
+      "validation": { "etat": "candidate", "redige_par": "Équipe de développement (première version)", "redige_le": "2026-12-07", "revise_par": null, "revise_le": null, "note": "Créée pendant le développement; en attente de révision clinique." },
+      "cas_essai": [
+        { "description": "49 ans avec asthme bronchique (recette 3)", "age": { "valeur": 49, "unite": "ans" }, "concepts": { "asthme": "present" }, "attendu": "applicable" },
+        { "description": "50 ans avec asthme bronchique (recette 4)", "age": { "valeur": 50, "unite": "ans" }, "concepts": { "asthme": "present" }, "attendu": "non_applicable" },
+        { "description": "45 ans, conditions inconnues (recette 8)", "age": { "valeur": 45, "unite": "ans" }, "attendu": "a_preciser" },
+        { "description": "46 ans, diabète dont le caractère insulinodépendant est inconnu", "age": { "valeur": 46, "unite": "ans" }, "concepts": { "diabete": "present", "arthrite_rhumatoide": "absent", "lupus": "absent", "mii": "absent", "mpoc": "absent", "asthme": "absent", "renale_chronique": "absent" }, "attendu": "a_preciser" },
+        { "description": "46 ans, diabète non insulinodépendant, aucune autre condition de la note", "age": { "valeur": 46, "unite": "ans" }, "concepts": { "diabete_insulinodependant": "absent", "arthrite_rhumatoide": "absent", "lupus": "absent", "mii": "absent", "mpoc": "absent", "asthme": "absent", "renale_chronique": "absent" }, "attendu": "non_applicable" }
+      ]
+    }
+  ]
+}

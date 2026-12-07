@@ -1,0 +1,17 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-23-decembre-2024/",
+  "origine": "historique des modifications",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-23-decembre-2024/",
+  "titre": "Mise à jour du 23 décembre 2024",
+  "date_affichee": "23 décembre 2024",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "758a95f09713a99307d527a01609e02943471ad258d89c54def9a9ff0f349018",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tPrincipales modifications\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"mise-a-jour-du-23-decembre-2024\"></a>Mise à jour du 23 décembre 2024</h2>\n<div><p>Liste des principales modifications apportées depuis la mise à jour du 26 novembre 2024.</p>\n<h2>Principales modifications selon les sections</h2>\n<table class=\"table table-texte table-over\">\n<caption>Vaccins : Voyageurs</caption>\n<thead>\n<tr>\n<th class=\"col-md-10\">\n<p>Précisions</p>\n</th>\n<th class=\"col-md-2\">\n<p>Changement de pratique</p>\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td data-th=\"Précisions\">\n<p>Pour la section <a href=\"/professionnels/vaccination/piq-vaccins/chikungunya-chik/\">CHIK</a></p>\n<ul>\n<li>Ajout de la section <a href=\"/professionnels/vaccination/piq-vaccins/chikungunya-chik/#interactions\">Interactions</a></li>\n<li>Mise à jour des données à la section <a href=\"/professionnels/vaccination/piq-vaccins/chikungunya-chik/#manifestations\">Manifestations cliniques après la vaccination</a>, plus précisément sur les manifestations cliniques observées</li>\n</ul>\n</td>\n<td data-th=\"Changement de pratique\">\n<p>Oui</p>\n</td>\n</tr>\n</tbody>\n</table>\n<table class=\"table table-texte table-over\">\n<caption>Administration des produits immunisants</caption>\n<thead>\n<tr>\n<th class=\"col-md-10\">\n<p>Précisions</p>\n</th>\n<th class=\"col-md-2\">\n<p>Changement de pratique</p>\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td data-th=\"Précisions\">\n<ul>\n<li>À la section <a href=\"/professionnels/vaccination/piq-administration-des-produits-immunisants/techniques-d-administration/\">Techniques d’administration</a>, correction d’une coquille concernant de la longueur de l’aiguille (en millimètre) pour l’administration IM chez un enfant âgé de 1 à &lt; 12 mois, qui passe de 22 mm à 25 mm</li>\n</ul>\n</td>\n<td data-th=\"Changement de pratique\">\n<p>Non</p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 23 décembre 2024\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-administration-des-produits-immunisants/techniques-d-administration/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/chikungunya-chik/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/chikungunya-chik/#interactions",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/chikungunya-chik/#manifestations"
+  ]
+}

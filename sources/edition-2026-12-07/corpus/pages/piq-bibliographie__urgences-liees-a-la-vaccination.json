@@ -1,0 +1,17 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-bibliographie/urgences-liees-a-la-vaccination/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-bibliographie/urgences-liees-a-la-vaccination/",
+  "titre": "Urgences liées à la vaccination",
+  "date_affichee": "28 septembre 2018, 15:53",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "fd28d97ddb6ec735828e9066e017f4b9f93eb62f38e0a39d3c93e57f1329c428",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tBibliographie\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"urgences-liees-a-la-vaccination\"></a>Urgences liées à la vaccination</h2>\n<div><ul>\n<li>CHENG, A. « <a href=\"https://www.cps.ca/fr/documents/position/traitement-urgent-anaphylaxie\" target=\"_blank\">Le traitement d’urgence de l’anaphylaxie chez les nourrissons et les enfants <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a> », [En ligne], <em>Paediatrics &amp; Child Health</em>, vol. 16, n<sup>o</sup> 1, 2011, p. 41-46.</li>\n<li>DÉPARTEMENT VACCINS ET PRODUITS BIOLOGIQUES. <em>Informations complémentaires sur la sécurité des vaccins – Première partie : problèmes rencontrés sur le terrain</em>, Genève, Organisation mondiale de la santé, 2001.</li>\n<li>GLOAGUEN, A., et autres. « Prise en charge de l’anaphylaxie en médecine d’urgence. Recommandations de la Société française de médecine d’urgence (SFMU) en partenariat avec la Société française d’allergologie (SFA) et le Groupe francophone de réanimation et d’urgence pédiatriques (GFRUP), et le soutien de la Société pédiatrique de pneumologie et d’allergologie (SP<sup>2</sup>A) », <em>Annales françaises de médecine d’urgence</em>, vol. 6, 2016, p. 342-364.</li>\n<li>MARKENSON, D., et autres. “<a href=\"http://circ.ahajournals.org/content/122/18_suppl_3/S934\" lang=\"en\" target=\"_blank\">2010 American Heart Association and American Red Cross Guidelines for First Aid: Part 17: First Aid <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" lang=\"fr\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>”, [En ligne], Circulation, vol. 122, n<sup>o</sup> 18, suppl. 3, 2 novembre 2010, p. S934-S946.</li>\n<li>Vanden Hoek, T.L., et autres. “<a href=\"http://circ.ahajournals.org/content/122/18_suppl_3/S829\" lang=\"en\" target=\"_blank\">2010 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care Science : Part 12: Cardiac Arrest in Special Situations <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" lang=\"fr\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>”, [En ligne], Circulation, vol. 122, n<sup>o</sup> 18, suppl. 3, 2 novembre 2010, p. S829-S861.</li>\n</ul>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 28 septembre 2018, 15:53\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "http://circ.ahajournals.org/content/122/18_suppl_3/S829",
+    "http://circ.ahajournals.org/content/122/18_suppl_3/S934",
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif",
+    "https://www.cps.ca/fr/documents/position/traitement-urgent-anaphylaxie"
+  ]
+}

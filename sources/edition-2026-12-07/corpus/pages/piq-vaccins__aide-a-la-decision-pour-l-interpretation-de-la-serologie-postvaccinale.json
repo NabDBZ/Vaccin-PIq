@@ -1,0 +1,14 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-pour-l-interpretation-de-la-serologie-postvaccinale/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-pour-l-interpretation-de-la-serologie-postvaccinale",
+  "titre": "Aide à la décision pour l'interprétation de la sérologie postvaccinale",
+  "date_affichee": "20 août 2020",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "a2dc8be0f4df0f60fd94777d804be9da3d391b809e3838cf5bd7c944786e91da",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\n\t\t\t\t\t\t\t\tVaccins\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"aide-a-la-decision-pour-l-interpretation-de-la-serologie-postvaccinale\"></a>Aide à la décision pour l'interprétation de la sérologie postvaccinale</h2>\n<div><p>L’outil interactif <a href=\"/aide-decision-app/accueil.php?situation=sero-hb\">Aide à la décision pour l’interprétation de la sérologie postvaccinale contre l’hépatite B</a> permet d’arriver aux mêmes conduites à tenir pour la vaccination contre l’hépatite B en fonction de l’interprétation de la sérologie postvaccinale en répondant à des questions simples.</p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 20 août 2020\t\t\t\t\t\t\t</p></div>\n</div>\n",
+  "liens": [
+    "https://msss.gouv.qc.ca/aide-decision-app/accueil.php?situation=sero-hb"
+  ]
+}

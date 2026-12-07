@@ -1,0 +1,15 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-pour-la-prophylaxie-antitetanique/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/aide-a-la-decision-pour-la-prophylaxie-antitetanique",
+  "titre": "Aide à la décision pour la prophylaxie antitétanique",
+  "date_affichee": "02 novembre 2018, 09:26",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "b86d2981daef09ac6ad72d39f5a16859b02134f6ce4cc0c3093e114f9ce460f2",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\n\t\t\t\t\t\t\t\tVaccins\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"aide-a-la-decision-pour-la-prophylaxie-antitetanique\"></a>Aide à la décision pour la prophylaxie antitétanique </h2>\n<div><p>Cet outil interactif permet de connaître la conduite à tenir pour la prophylaxie antitétanique dans le traitement des plaies en répondant à des questions simples. L’aide à la décision permet d’arriver aux mêmes conduites à tenir que les algorithmes et s’applique quel que soit l’âge de la personne.</p>\n<p>Accéder à l’<a href=\"http://www.msss.gouv.qc.ca/aide-decision/etape.php?situation=Tetanos\" target=\"_blank\">Aide à la décision pour la prophylaxie antitétanique <img alt=\"Ce lien ouvre dans une nouvelle fenêtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a></p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 02 novembre 2018, 09:26\t\t\t\t\t\t\t</p></div>\n</div>\n",
+  "liens": [
+    "http://www.msss.gouv.qc.ca/aide-decision/etape.php?situation=Tetanos",
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif"
+  ]
+}

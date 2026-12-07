@@ -1,0 +1,118 @@
+{
+  "_description": "Règle candidate pour la fiche Rota (Indications et paragraphe qui suit le tableau). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "rota-L1",
+      "indication": "rota#L1",
+      "empreinte_source": "4d2d6a9903dfefcd5ed98ca1bffede22081486c93c238cbad17c5ad7e790e227",
+      "resume": "Nourrissons de 2 à 7 mois; la série doit être entreprise avant 20 semaines et complétée avant 8 mois (paragraphe qui suit le tableau).",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 2,
+                "unite": "mois",
+                "inclusif": true
+              },
+              "max": {
+                "valeur": 7,
+                "unite": "mois",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "un_parmi": [
+              {
+                "age": {
+                  "max": {
+                    "valeur": 20,
+                    "unite": "semaines",
+                    "inclusif": false
+                  }
+                }
+              },
+              {
+                "concept": "rota_dose_anterieure"
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "La contrainte « entreprise avant l’âge de 20 semaines » est encodée ainsi : moins de 20 semaines, ou série déjà commencée (dose antérieure). Le respect de l’âge à la 1re dose n’est pas vérifié.",
+        "« Complétée avant l’âge de 8 mois » correspond à la borne de 7 mois révolus.",
+        "Une gastroentérite à rotavirus antérieure n’empêche pas la vaccination (paragraphe qui suit le tableau).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier l’intégration du paragraphe (20 semaines, 8 mois) dans la règle; cas de la recette : 20 semaines sans dose antérieure ne doit pas donner d’indication."
+      },
+      "cas_essai": [
+        {
+          "description": "1 mois",
+          "age": {
+            "valeur": 1,
+            "unite": "mois"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "19 semaines, sans information sur les doses",
+          "age": {
+            "valeur": 19,
+            "unite": "semaines"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "20 semaines, aucune dose antérieure",
+          "age": {
+            "valeur": 20,
+            "unite": "semaines"
+          },
+          "concepts": {
+            "rota_dose_anterieure": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "20 semaines, historique non précisé",
+          "age": {
+            "valeur": 20,
+            "unite": "semaines"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "7 mois, série commencée",
+          "age": {
+            "valeur": 7,
+            "unite": "mois"
+          },
+          "concepts": {
+            "rota_dose_anterieure": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "8 mois, série commencée",
+          "age": {
+            "valeur": 8,
+            "unite": "mois"
+          },
+          "concepts": {
+            "rota_dose_anterieure": "present"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    }
+  ]
+}

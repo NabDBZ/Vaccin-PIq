@@ -1,0 +1,170 @@
+{
+  "_description": "Règles candidates pour la fiche Hib (Indications). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "hib-L1",
+      "indication": "hib#L1",
+      "empreinte_source": "94ec725dd54ac82297f6d00b186ab188bfd109092ea4ced4fcd4bd67e0b9265a",
+      "resume": "Enfants âgés de 2 à 59 mois.",
+      "applicabilite": {
+        "age": {
+          "min": {
+            "valeur": 2,
+            "unite": "mois",
+            "inclusif": true
+          },
+          "max": {
+            "valeur": 59,
+            "unite": "mois",
+            "inclusif": true
+          }
+        }
+      },
+      "non_encode": [
+        "Le composant Hib est le plus souvent combiné (ex. : DCaT-HB-VPI-Hib).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Bornes : 2 mois et plus, 59 mois révolus au plus."
+      },
+      "cas_essai": [
+        {
+          "description": "1 mois",
+          "age": {
+            "valeur": 1,
+            "unite": "mois"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "2 mois",
+          "age": {
+            "valeur": 2,
+            "unite": "mois"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "59 mois",
+          "age": {
+            "valeur": 59,
+            "unite": "mois"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "60 mois",
+          "age": {
+            "valeur": 60,
+            "unite": "mois"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    },
+    {
+      "id": "hib-L2",
+      "indication": "hib#L2",
+      "empreinte_source": "70c31a8a1b754e1892275bcd74a9180ae2db5a2256819d4d80b43eb8408991c6",
+      "resume": "Personnes non vaccinées de 5 ans et plus à risque accru d’infection invasive à Hib : asplénie anatomique ou fonctionnelle, immunodépression, implant cochléaire.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 5,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "non": {
+              "concept": "hib_vaccine_anterieurement"
+            }
+          },
+          {
+            "un_parmi": [
+              {
+                "concept": "asplenie"
+              },
+              {
+                "concept": "immunodepression"
+              },
+              {
+                "concept": "implant_cochleaire"
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "Une infection invasive à Hib antérieure ne confère pas nécessairement l’immunité (paragraphe qui suit le tableau).",
+        "Ces personnes devraient aussi recevoir le vaccin contre le pneumocoque; le vaccin contre le méningocoque est recommandé aux personnes aspléniques.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier l’interprétation de « non vaccinées » (aucune dose de vaccin Hib antérieure)."
+      },
+      "cas_essai": [
+        {
+          "description": "4 ans, implant cochléaire, non vacciné",
+          "age": {
+            "valeur": 4,
+            "unite": "ans"
+          },
+          "concepts": {
+            "implant_cochleaire": "present",
+            "hib_vaccine_anterieurement": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "5 ans, implant cochléaire, non vacciné",
+          "age": {
+            "valeur": 5,
+            "unite": "ans"
+          },
+          "concepts": {
+            "implant_cochleaire": "present",
+            "hib_vaccine_anterieurement": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, asplénie, vaccination Hib non précisée",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "asplenie": "present"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "30 ans, asplénie, déjà vacciné",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "asplenie": "present",
+            "hib_vaccine_anterieurement": "present"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,419 @@
+{
+  "_description": "Règles candidates pour la fiche VPH (Indications). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "vph-L1",
+      "indication": "vph#L1",
+      "empreinte_source": "3ead4cf98b8acd630e78d271a38559aa70fd9a151f75a78b136c3afb7296a97b",
+      "resume": "Élèves en 4e année du primaire.",
+      "applicabilite": {
+        "concept": "eleve_4e_primaire"
+      },
+      "non_encode": [
+        "Programme gratuit réalisé annuellement en milieu scolaire avec le VPH-9.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Critère de niveau scolaire."
+      },
+      "cas_essai": [
+        {
+          "description": "9 ans, élève en 4e année",
+          "age": {
+            "valeur": 9,
+            "unite": "ans"
+          },
+          "concepts": {
+            "eleve_4e_primaire": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "9 ans, pas en 4e année",
+          "age": {
+            "valeur": 9,
+            "unite": "ans"
+          },
+          "concepts": {
+            "eleve_4e_primaire": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "9 ans, niveau non précisé",
+          "age": {
+            "valeur": 9,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "vph-L2",
+      "indication": "vph#L2",
+      "empreinte_source": "b066671e661097907922997ef4d3e9f2c5d36c44278db4c26169e1e5dd4db0a0",
+      "resume": "Jeunes âgés de 9 à 20 ans.",
+      "applicabilite": {
+        "age": {
+          "min": {
+            "valeur": 9,
+            "unite": "ans",
+            "inclusif": true
+          },
+          "max": {
+            "valeur": 20,
+            "unite": "ans",
+            "inclusif": true
+          }
+        }
+      },
+      "non_encode": [
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier les bornes (9 ans et plus, 20 ans révolus au plus)."
+      },
+      "cas_essai": [
+        {
+          "description": "8 ans",
+          "age": {
+            "valeur": 8,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "9 ans",
+          "age": {
+            "valeur": 9,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "20 ans",
+          "age": {
+            "valeur": 20,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "21 ans",
+          "age": {
+            "valeur": 21,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    },
+    {
+      "id": "vph-L3",
+      "indication": "vph#L3",
+      "empreinte_source": "0dac5ef738ebdd7e3d050eb60b51bcab16a39137e9955866c7395968301e29f8",
+      "resume": "Personnes de 21 à 45 ans immunodéprimées ou infectées par le VIH.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 21,
+                "unite": "ans",
+                "inclusif": true
+              },
+              "max": {
+                "valeur": 45,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "un_parmi": [
+              {
+                "concept": "immunodepression"
+              },
+              {
+                "concept": "vih"
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Le VIH est une précision de l’immunodépression dans le vocabulaire; vérifier."
+      },
+      "cas_essai": [
+        {
+          "description": "20 ans, VIH",
+          "age": {
+            "valeur": 20,
+            "unite": "ans"
+          },
+          "concepts": {
+            "vih": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "21 ans, VIH",
+          "age": {
+            "valeur": 21,
+            "unite": "ans"
+          },
+          "concepts": {
+            "vih": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "45 ans, immunodéprimé",
+          "age": {
+            "valeur": 45,
+            "unite": "ans"
+          },
+          "concepts": {
+            "immunodepression": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "46 ans, immunodéprimé",
+          "age": {
+            "valeur": 46,
+            "unite": "ans"
+          },
+          "concepts": {
+            "immunodepression": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, immunodépression non précisée",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "vph-L4",
+      "indication": "vph#L4",
+      "empreinte_source": "1ad22a0fc82318e9ad85fb0534a02d40888411c3adb5741bb82eeb0ddc43592f",
+      "resume": "HARSAH âgés de 26 ans et moins.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "max": {
+                "valeur": 26,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "harsah"
+          }
+        ]
+      },
+      "non_encode": [
+        "Aucune borne inférieure dans la ligne.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier « 26 ans et moins » (26 ans révolus au plus)."
+      },
+      "cas_essai": [
+        {
+          "description": "26 ans, HARSAH",
+          "age": {
+            "valeur": 26,
+            "unite": "ans"
+          },
+          "concepts": {
+            "harsah": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "27 ans, HARSAH",
+          "age": {
+            "valeur": 27,
+            "unite": "ans"
+          },
+          "concepts": {
+            "harsah": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "24 ans, HARSAH non précisé",
+          "age": {
+            "valeur": 24,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "vph-L5",
+      "indication": "vph#L5",
+      "empreinte_source": "e60d095cf8b7cfb79f8cf1892f5217dfc7670c5678f7a5866dcab206b44392e7",
+      "resume": "Personnes âgées de 21 à 45 ans.",
+      "applicabilite": {
+        "age": {
+          "min": {
+            "valeur": 21,
+            "unite": "ans",
+            "inclusif": true
+          },
+          "max": {
+            "valeur": 45,
+            "unite": "ans",
+            "inclusif": true
+          }
+        }
+      },
+      "non_encode": [
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Bornes simples."
+      },
+      "cas_essai": [
+        {
+          "description": "20 ans",
+          "age": {
+            "valeur": 20,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "21 ans",
+          "age": {
+            "valeur": 21,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "45 ans",
+          "age": {
+            "valeur": 45,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "46 ans",
+          "age": {
+            "valeur": 46,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    },
+    {
+      "id": "vph-L6",
+      "indication": "vph#L6",
+      "empreinte_source": "e1e6c825f1179a54fb988680c68094f296c1f8b73b3134141b310d288531abda",
+      "resume": "Personnes de plus de 45 ans (encodé : 46 ans et plus) qui souhaitent réduire leur risque de nouvelles infections par des VPH inclus dans les vaccins.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 46,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "souhait_protection_vph"
+          }
+        ]
+      },
+      "non_encode": [
+        "« Plus de 45 ans » est encodé comme 46 ans et plus, en continuité avec la ligne R « 21 à 45 ans » (45 ans révolus au plus).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Confirmer que « plus de 45 ans » signifie 46 ans et plus (et non le lendemain du 45e anniversaire)."
+      },
+      "cas_essai": [
+        {
+          "description": "45 ans, souhait exprimé",
+          "age": {
+            "valeur": 45,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_vph": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "46 ans, souhait exprimé",
+          "age": {
+            "valeur": 46,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_vph": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "50 ans, souhait non précisé",
+          "age": {
+            "valeur": 50,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

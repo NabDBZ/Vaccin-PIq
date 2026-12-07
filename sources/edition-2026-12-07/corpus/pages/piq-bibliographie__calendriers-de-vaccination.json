@@ -1,0 +1,16 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-bibliographie/calendriers-de-vaccination/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-bibliographie/calendriers-de-vaccination/",
+  "titre": "Calendriers de vaccination",
+  "date_affichee": "28 septembre 2018, 15:53",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "5ad24497c75fbf3347f0af035d69a09575bcdf900a9f1da920ce0b00a6a23f48",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tBibliographie\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"calendriers-de-vaccination\"></a>Calendriers de vaccination</h2>\n<div><ul>\n<li>BRUNEAU, Anne, et autres. <a href=\"http://publications.msss.gouv.qc.ca/msss/document-000319/\">Guide pour la prophylaxie et le suivi après une exposition au VIH, au VHB et au VHC</a>, [En ligne], Ministère de la Santé et des Services sociaux, 2017, 84 p.</li>\n<li>SOCIÉTÉ CANADIENNE DE PÉDIATRIE. <a href=\"http://www.enfantsneocanadiens.ca/screening/immunizations\" target=\"_blank\">Évaluation et dépistage : La vaccination : la mise à jour de l’immunisation des enfants néo-canadiens <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>, [En ligne], 2018. (Consulté le 27 février 2018).</li>\n</ul>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 28 septembre 2018, 15:53\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "http://publications.msss.gouv.qc.ca/msss/document-000319/",
+    "http://www.enfantsneocanadiens.ca/screening/immunizations",
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif"
+  ]
+}

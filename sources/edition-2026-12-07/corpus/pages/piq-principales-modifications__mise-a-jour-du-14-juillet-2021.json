@@ -1,0 +1,14 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-14-juillet-2021/",
+  "origine": "historique des modifications",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-14-juillet-2021/",
+  "titre": "Mise à jour du 14 juillet 2021",
+  "date_affichee": "14 juillet 2021, 11:31",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "7728adb1d95e2d927dda0c5b8e35c923c7f51ba864103b4b1fb981ee6c5436f8",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tPrincipales modifications\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"mise-a-jour-du-14-juillet-2021\"></a>Mise à jour du 14 juillet 2021</h2>\n<div><p>Liste des principales modifications apportées depuis la mise à jour du 12 juillet 2021.</p>\n<h2>Principales modifications selon les sections</h2>\n<table class=\"table table-texte table-hover\">\n<caption>Feuilles d’information</caption>\n<thead>\n<tr>\n<th class=\"col-md-10\">\n<p>Précisions</p>\n</th>\n<th class=\"col-md-2\">\n<p>Changements de pratique</p>\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td data-th=\"Précisions\">\n<p>La <a href=\"https://publications.msss.gouv.qc.ca/msss/document-002057/\">feuille d’information</a> <em>Vaccins à ARN messager contre la COVID-19 (Pfizer ou Moderna)</em> a été mise à jour. L’intervalle recommandé entre 2 doses de vaccin COVID-19 ARNm a été modifié à 4 semaines ou plus, la protection de certains variants après 2 doses a été ajoutée et l’information sur la réaction de myocardite ou péricardite a été ajoutée.</p>\n</td>\n<td data-th=\"Changements de pratique\">\n<p>Oui</p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 14 juillet 2021, 11:31\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://publications.msss.gouv.qc.ca/msss/document-002057/"
+  ]
+}

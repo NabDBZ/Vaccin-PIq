@@ -1,0 +1,202 @@
+{
+  "_description": "Règles candidates pour la fiche HAHB (Indications). Les lignes qui renvoient aux indications des fiches HA et HB ne sont pas encodées (voir le rapport). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "hahb-L1",
+      "indication": "hahb#L1",
+      "empreinte_source": "3945143eec8d132571fadbfd3b1175798360bbdf0581141f788f76b879b480dd",
+      "resume": "Enfants nés à partir du 1er juin 2019, à l’âge de 18 mois (encodé : 18 mois et plus).",
+      "applicabilite": {
+        "tous": [
+          {
+            "concept": "ne_depuis_2019_06_01"
+          },
+          {
+            "age": {
+              "min": {
+                "valeur": 18,
+                "unite": "mois",
+                "inclusif": true
+              }
+            }
+          }
+        ]
+      },
+      "non_encode": [
+        "La cohorte de naissance (à partir du 1er juin 2019) est demandée comme précision : l’âge seul ne permet pas de la déduire indépendamment de la date de consultation.",
+        "« À l’âge de 18 mois » est encodé comme 18 mois et plus (rattrapage possible); aucune borne supérieure dans la ligne.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la borne « 18 mois et plus » et l’absence de borne supérieure."
+      },
+      "cas_essai": [
+        {
+          "description": "17 mois, né après le 1er juin 2019",
+          "age": {
+            "valeur": 17,
+            "unite": "mois"
+          },
+          "concepts": {
+            "ne_depuis_2019_06_01": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "18 mois, né après le 1er juin 2019",
+          "age": {
+            "valeur": 18,
+            "unite": "mois"
+          },
+          "concepts": {
+            "ne_depuis_2019_06_01": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "8 ans, né avant le 1er juin 2019",
+          "age": {
+            "valeur": 8,
+            "unite": "ans"
+          },
+          "concepts": {
+            "ne_depuis_2019_06_01": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "3 ans, date de naissance non précisée",
+          "age": {
+            "valeur": 3,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "hahb-L2",
+      "indication": "hahb#L2",
+      "empreinte_source": "71bb99139ed9136ebe608580b01473d91af4d7267046c9e221f55d866d8403b2",
+      "resume": "Mise à jour du statut vaccinal en 3e année du secondaire.",
+      "applicabilite": {
+        "concept": "eleve_3e_secondaire"
+      },
+      "non_encode": [
+        "Verbe de la ligne : « Offrir ».",
+        "Le produit est offert lors de la mise à jour; les indications HA et HB propres à l’élève restent à vérifier.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Critère de niveau scolaire."
+      },
+      "cas_essai": [
+        {
+          "description": "15 ans, élève en 3e secondaire",
+          "age": {
+            "valeur": 15,
+            "unite": "ans"
+          },
+          "concepts": {
+            "eleve_3e_secondaire": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "15 ans, pas en 3e secondaire",
+          "age": {
+            "valeur": 15,
+            "unite": "ans"
+          },
+          "concepts": {
+            "eleve_3e_secondaire": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "15 ans, niveau non précisé",
+          "age": {
+            "valeur": 15,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "hahb-L5",
+      "indication": "hahb#L5",
+      "empreinte_source": "dab4d6abf5eab137a9e6473e077f5b6295a74138bf417e8ece9ee3abc7cb1ee4",
+      "resume": "Personnes qui souhaitent réduire leur risque de contracter les hépatites A et B.",
+      "applicabilite": {
+        "tous": [
+          {
+            "concept": "souhait_protection_ha"
+          },
+          {
+            "concept": "souhait_protection_hb"
+          }
+        ]
+      },
+      "non_encode": [
+        "Le souhait est demandé séparément pour l’hépatite A et l’hépatite B; les deux doivent être présents.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la combinaison des deux souhaits."
+      },
+      "cas_essai": [
+        {
+          "description": "30 ans, souhaite se protéger contre les deux",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_ha": "present",
+            "souhait_protection_hb": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, hépatite A seulement",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_ha": "present",
+            "souhait_protection_hb": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, hépatite B non précisée",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_ha": "present"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

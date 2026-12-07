@@ -1,0 +1,17 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-bibliographie/immunoglobulines-et-anticorps-monoclonaux/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-bibliographie/immunoglobulines-et-anticorps-monoclonaux/",
+  "titre": "Immunoglobulines et anticorps monoclonaux",
+  "date_affichee": "30 juin 2026",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "f3d5f7b0b8a87701ca89d1c7b2c7930b4a224c545358bd42fe7b3e694634bc21",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tBibliographie\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"immunoglobulines-et-anticorps-monoclonaux\"></a>Immunoglobulines et anticorps monoclonaux</h2>\n<div><ul>\n<li>COMITÉ SUR L’IMMUNISATION DU QUÉBEC. <a href=\"https://www.inspq.qc.ca/publications/avis-ciq-2020-162-IgIV-rougeole-chez-immunosupprimes\" target=\"_blank\">Administration des IgIV en post-exposition contre la rougeole chez les personnes immunodéprimées et les femmes enceintes considérées non protégées <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>, [En ligne] Institut national de santé publique du Québec, 22 septembre 2020, 3 p.</li>\n<li>Institut national d’excellence en santé et en services sociaux. <a href=\"https://www.inesss.qc.ca/thematiques/medicaments/medicaments-evaluation-aux-fins-dinscription/extrait-davis-au-ministre/beyfortus-vrs-6995.html?DemandePluginController%5Bonglet%5D=0&amp;cHash=00ffdd9fa17d8655f8ba588589587dc1\" target=\"_blank\">BEYFORTUS<sup>MC</sup> - Prévention des infections graves par le virus respiratoire syncytial chez l’enfant - Avis transmis au ministre en mars 2024 <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a> [En ligne], Institut national d’excellence en santé et en services sociaux, 11 avril 2024, 33 p.</li>\n<li>MONTROY, J., et autres. <a href=\"https://www.sciencedirect.com/science/article/pii/S0264410X25000039?via%3Dihub\" target=\"_blank\">\"Post-exposure prophylaxis for the prevention of measles: A systematic review\"</a>. [En ligne], Vaccine 47, 15 février 2025).</li>\n</ul>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 30 juin 2026\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif",
+    "https://www.inesss.qc.ca/thematiques/medicaments/medicaments-evaluation-aux-fins-dinscription/extrait-davis-au-ministre/beyfortus-vrs-6995.html?DemandePluginController%5Bonglet%5D=0&cHash=00ffdd9fa17d8655f8ba588589587dc1",
+    "https://www.inspq.qc.ca/publications/avis-ciq-2020-162-IgIV-rougeole-chez-immunosupprimes",
+    "https://www.sciencedirect.com/science/article/pii/S0264410X25000039?via%3Dihub"
+  ]
+}

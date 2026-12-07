@@ -1,0 +1,20 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-bibliographie/mpox/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-bibliographie/mpox/",
+  "titre": "Mpox",
+  "date_affichee": "20 juin 2025",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "419bc8e39eea0414a4084f43f49b06c7f26ff08543b9aebc9ce4e676ef3cb131",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tBibliographie\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"mpox\"></a>Mpox</h2>\n<div><ul>\n<li>CENTERS FOR DISEASE CONTROL AND PREVENTION. “<a href=\"https://www.cdc.gov/mmwr/volumes/73/wr/mm7320a3.htm?s_cid=mm7320a3_w\" target=\"_blank\">Monkeypox Virus Infections After 2 Preexposure Doses of JYNNEOS Vaccine — United States, May 2022–May 2024 <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>”, [En ligne], <em>Morbidity and Mortality Weekly Report: Recommendations and Reports</em>, vol. 73, n<sup>o</sup> 20, 23 mai 2024, p. 460-466.</li>\n<li>COMITÉ SUR L’IMMUNISATION DU QUÉBEC. <a href=\"https://www.inspq.qc.ca/publications/3612\" target=\"_blank\">Vaccination contre la mpox (variole simienne) dans un contexte d’augmentation de la circulation du clade 1 du virus en Afrique <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>, [En ligne], Institut national de santé publique du Québec, 20 février 2025, 12 p.</li>\n<li>COMITÉ SUR L’IMMUNISATION DU QUÉBEC. <a href=\"https://www.inspq.qc.ca/publications/3356\" target=\"_blank\">Administration de la deuxième dose du vaccin contre la variole simienne (mpox) <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>, [En ligne], Institut national de santé publique du Québec, 6 juillet 2023, 5 p.</li>\n<li>COMITÉ SUR L’IMMUNISATION DU QUÉBEC. <a href=\"https://www.inspq.qc.ca/publications/2867\" target=\"_blank\">Vaccination contre la variole simienne <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>, [En ligne], Institut national de santé publique du Québec, 28 septembre 2022, 18 p.</li>\n<li>INSTITUT NATIONAL DE SANTÉ PUBLIQUE DU QUÉBEC. <a href=\"https://www.inspq.qc.ca/publications/3503\" target=\"_blank\">Efficacité d’une première dose de vaccin Imvamune® contre la variole simienne au Québec <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>, [En ligne], Institut national de santé publique du Québec, 2 juillet 2024, 21 p.</li>\n<li>YEGANEH, N., et autres. “<a href=\"https://www.sciencedirect.com/science/article/pii/S0264410X24005942?via%3Dihub\" target=\"_blank\">Effectiveness of JYNNEOS vaccine against symptomatic mpox disease in adult men in Los Angeles County, August 29, 2022 to January 1, 2023 <img alt=\"Ce lien ouvre une nouvelle fenÃªtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>”, [En ligne], <em>Vaccine</em>, vol. 42, n<sup>o</sup> 20, 24 mai 2024, 6 p.</li>\n</ul>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 20 juin 2025\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif",
+    "https://www.cdc.gov/mmwr/volumes/73/wr/mm7320a3.htm?s_cid=mm7320a3_w",
+    "https://www.inspq.qc.ca/publications/2867",
+    "https://www.inspq.qc.ca/publications/3356",
+    "https://www.inspq.qc.ca/publications/3503",
+    "https://www.inspq.qc.ca/publications/3612",
+    "https://www.sciencedirect.com/science/article/pii/S0264410X24005942?via%3Dihub"
+  ]
+}

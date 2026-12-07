@@ -1,0 +1,434 @@
+{
+  "_description": "Règles candidates pour la fiche Pneu-C (Indications). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "pneu-c-L1",
+      "indication": "pneu-c#L1",
+      "empreinte_source": "a9e803fda64d847700515d4b09eecd31494e9be98ed34a2a7e0dd12df33b7783",
+      "resume": "Enfants âgés de 2 à 59 mois.",
+      "applicabilite": {
+        "age": {
+          "min": {
+            "valeur": 2,
+            "unite": "mois",
+            "inclusif": true
+          },
+          "max": {
+            "valeur": 59,
+            "unite": "mois",
+            "inclusif": true
+          }
+        }
+      },
+      "non_encode": [
+        "Produit selon l’âge (Pneu-C-20 chez les moins de 5 ans) et calendrier : voir Administration.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier les bornes : 2 mois et plus, 59 mois révolus au plus (moins de 60 mois)."
+      },
+      "cas_essai": [
+        {
+          "description": "1 mois",
+          "age": {
+            "valeur": 1,
+            "unite": "mois"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "2 mois",
+          "age": {
+            "valeur": 2,
+            "unite": "mois"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "59 mois",
+          "age": {
+            "valeur": 59,
+            "unite": "mois"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "60 mois",
+          "age": {
+            "valeur": 60,
+            "unite": "mois"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    },
+    {
+      "id": "pneu-c-L2",
+      "indication": "pneu-c#L2",
+      "empreinte_source": "8497d0d52c55a92dd8c467eec6c880769e27d4ea8523b54baf6965a7ad030cc2",
+      "resume": "Personnes âgées de 65 ans et plus.",
+      "applicabilite": {
+        "age": {
+          "min": {
+            "valeur": 65,
+            "unite": "ans",
+            "inclusif": true
+          }
+        }
+      },
+      "non_encode": [
+        "Produit (Pneu-C-21) et historique : voir Administration.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Borne simple; vérifier le produit indiqué dans Administration."
+      },
+      "cas_essai": [
+        {
+          "description": "64 ans",
+          "age": {
+            "valeur": 64,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "65 ans",
+          "age": {
+            "valeur": 65,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "Âge non saisi",
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "pneu-c-L3",
+      "indication": "pneu-c#L3",
+      "empreinte_source": "bc834cda218549e51149ed5039448ae9d2e783f9f7ac7c96b352edaa2b2a0883",
+      "resume": "Conditions à risque très élevé d’IIP (tout âge) ou à risque élevé d’IIP (50 à 64 ans, ou moins de 18 ans sans primovaccination adéquate).",
+      "applicabilite": {
+        "un_parmi": [
+          {
+            "concept": "risque_tres_eleve_iip"
+          },
+          {
+            "tous": [
+              {
+                "concept": "risque_eleve_iip"
+              },
+              {
+                "un_parmi": [
+                  {
+                    "age": {
+                      "min": {
+                        "valeur": 50,
+                        "unite": "ans",
+                        "inclusif": true
+                      },
+                      "max": {
+                        "valeur": 64,
+                        "unite": "ans",
+                        "inclusif": true
+                      }
+                    }
+                  },
+                  {
+                    "tous": [
+                      {
+                        "age": {
+                          "max": {
+                            "valeur": 18,
+                            "unite": "ans",
+                            "inclusif": false
+                          }
+                        }
+                      },
+                      {
+                        "non": {
+                          "concept": "pneu_primovaccination_adequate"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "Le classement des conditions (risque élevé ou très élevé) relève de la « Liste des conditions » de la fiche Pneu-C; il n’est pas relié aux concepts de conditions médicales et est demandé directement.",
+        "Les personnes à risque élevé de 65 ans et plus relèvent de la ligne « 65 ans et plus ».",
+        "Produit à utiliser selon le niveau de risque : voir Administration.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier si la Liste des conditions doit être reliée aux concepts existants (asplénie, immunodépression, implant cochléaire, etc.) plutôt que demandée globalement."
+      },
+      "cas_essai": [
+        {
+          "description": "30 ans, risque très élevé",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "risque_tres_eleve_iip": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "49 ans, risque élevé seulement",
+          "age": {
+            "valeur": 49,
+            "unite": "ans"
+          },
+          "concepts": {
+            "risque_tres_eleve_iip": "absent",
+            "risque_eleve_iip": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "50 ans, risque élevé seulement",
+          "age": {
+            "valeur": 50,
+            "unite": "ans"
+          },
+          "concepts": {
+            "risque_tres_eleve_iip": "absent",
+            "risque_eleve_iip": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "10 ans, risque élevé, primovaccination non précisée",
+          "age": {
+            "valeur": 10,
+            "unite": "ans"
+          },
+          "concepts": {
+            "risque_tres_eleve_iip": "absent",
+            "risque_eleve_iip": "present"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "10 ans, risque élevé, primovaccination non adéquate",
+          "age": {
+            "valeur": 10,
+            "unite": "ans"
+          },
+          "concepts": {
+            "risque_tres_eleve_iip": "absent",
+            "risque_eleve_iip": "present",
+            "pneu_primovaccination_adequate": "absent"
+          },
+          "attendu": "applicable"
+        }
+      ]
+    },
+    {
+      "id": "pneu-c-L4",
+      "indication": "pneu-c#L4",
+      "empreinte_source": "028dd7f01f60ae14ee6f282e7b5c835e12bedf127ccfe64572861868d008d916",
+      "resume": "Communautés autochtones du Nunavik et des Terres-Cries-de-la-Baie-James visées : 50 ans et plus, ou 18 à 49 ans avec une condition à risque élevé ou très élevé d’IIP.",
+      "applicabilite": {
+        "tous": [
+          {
+            "concept": "communaute_nunavik_terres_cries"
+          },
+          {
+            "un_parmi": [
+              {
+                "age": {
+                  "min": {
+                    "valeur": 50,
+                    "unite": "ans",
+                    "inclusif": true
+                  }
+                }
+              },
+              {
+                "tous": [
+                  {
+                    "age": {
+                      "min": {
+                        "valeur": 18,
+                        "unite": "ans",
+                        "inclusif": true
+                      },
+                      "max": {
+                        "valeur": 49,
+                        "unite": "ans",
+                        "inclusif": true
+                      }
+                    }
+                  },
+                  {
+                    "un_parmi": [
+                      {
+                        "concept": "risque_eleve_iip"
+                      },
+                      {
+                        "concept": "risque_tres_eleve_iip"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "La liste exacte des communautés visées figure dans la fiche (« communautés … suivantes »).",
+        "Classement du risque selon la Liste des conditions.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la liste des communautés visées et la question posée."
+      },
+      "cas_essai": [
+        {
+          "description": "50 ans, communauté visée",
+          "age": {
+            "valeur": 50,
+            "unite": "ans"
+          },
+          "concepts": {
+            "communaute_nunavik_terres_cries": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "49 ans, communauté visée, risque non précisé",
+          "age": {
+            "valeur": 49,
+            "unite": "ans"
+          },
+          "concepts": {
+            "communaute_nunavik_terres_cries": "present"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "49 ans, communauté visée, aucun risque élevé",
+          "age": {
+            "valeur": 49,
+            "unite": "ans"
+          },
+          "concepts": {
+            "communaute_nunavik_terres_cries": "present",
+            "risque_eleve_iip": "absent",
+            "risque_tres_eleve_iip": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "17 ans, communauté visée, risque très élevé",
+          "age": {
+            "valeur": 17,
+            "unite": "ans"
+          },
+          "concepts": {
+            "communaute_nunavik_terres_cries": "present",
+            "risque_tres_eleve_iip": "present"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    },
+    {
+      "id": "pneu-c-L5",
+      "indication": "pneu-c#L5",
+      "empreinte_source": "1450cdef19b89f774dacf29203d9858602a2c3aeffac6d256bb51100a2b30951",
+      "resume": "Personnes âgées de 2 mois et plus qui souhaitent réduire leur risque de contracter une infection à pneumocoque.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 2,
+                "unite": "mois",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "souhait_protection_pneumocoque"
+          }
+        ]
+      },
+      "non_encode": [
+        "Note : Pneu-C-15 et Pneu-C-20 autorisés à partir de 2 mois; Pneu-C-21 à partir de 18 ans (borne propre à une formulation, non encodée).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier que la borne propre au Pneu-C-21 doit rester hors de la règle (affichée dans la note)."
+      },
+      "cas_essai": [
+        {
+          "description": "1 mois, souhait exprimé",
+          "age": {
+            "valeur": 1,
+            "unite": "mois"
+          },
+          "concepts": {
+            "souhait_protection_pneumocoque": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "2 mois, souhait exprimé",
+          "age": {
+            "valeur": 2,
+            "unite": "mois"
+          },
+          "concepts": {
+            "souhait_protection_pneumocoque": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, souhait non précisé",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

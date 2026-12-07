@@ -1,0 +1,40 @@
+{
+  "name": "piq-consultation",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Outil de recherche documentaire par profil dans le Protocole d’immunisation du Québec (PIQ)",
+  "scripts": {
+    "import": "tsx scripts/importer.ts",
+    "comparer": "tsx scripts/comparer-editions.ts",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "demarrer": "npm run import && vite",
+    "test": "vitest run",
+    "test:e2e": "node scripts/e2e.mjs",
+    "typecheck": "tsc -b",
+    "lignes": "tsx scripts/lignes.ts"
+  },
+  "dependencies": {
+    "minisearch": "^7.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/sanitize-html": "^2.16.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.0.1",
+    "playwright": "^1.63.0",
+    "sanitize-html": "^2.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

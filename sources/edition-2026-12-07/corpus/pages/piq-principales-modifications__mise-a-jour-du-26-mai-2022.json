@@ -1,0 +1,15 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-26-mai-2022/",
+  "origine": "historique des modifications",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-26-mai-2022/",
+  "titre": "Mise à jour du 26 mai 2022",
+  "date_affichee": "26 mai 2022",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "8acfc54e560562314bd66b00c49cdb89d7070fb37176c83ed526df6b9c0c2c50",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tPrincipales modifications\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"mise-a-jour-du-26-mai-2022\"></a>Mise à jour du 26 mai 2022</h2>\n<div><p>Liste des principales modifications apportées depuis la mise à jour du 11 mai 2022.</p>\n<h2>Principales modifications selon les sections</h2>\n<table class=\"table table-texte table-hover\">\n<caption>Vaccin : Variole</caption>\n<thead>\n<tr>\n<th class=\"col-md-10\">\n<p>Précisions</p>\n</th>\n<th class=\"col-md-2\">\n<p>Changements de pratique</p>\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td data-th=\"Précisions\">\n<p>Ajout de la section <a href=\"/professionnels/vaccination/piq-vaccins/variole-vaccin-contre-variole-et-contre-variole-simienne/\">Variole : vaccin contre la variole et contre la variole simienne</a> afin d’inclure l’information sur le vaccin Imvamune de <em>Progress Therapeutics Inc.</em> qui est autorisé par Santé Canada.</p>\n</td>\n<td data-th=\"Changements de pratique\">\n<p>Oui</p>\n</td>\n</tr>\n</tbody>\n</table>\n<table class=\"table table-texte table-hover\">\n<caption>Feuille d’information</caption>\n<thead>\n<tr>\n<th class=\"col-md-10\">\n<p>Précisions</p>\n</th>\n<th class=\"col-md-2\">\n<p>Changements de pratique</p>\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td data-th=\"Précisions\">\n<p>Ajout de la <a href=\"https://publications.msss.gouv.qc.ca/msss/document-002057/\">feuille d’information</a> : <em>Vaccin contre la variole et contre la variole simienne</em></p>\n</td>\n<td data-th=\"Changements de pratique\">\n<p>Oui</p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 26 mai 2022\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/variole-vaccin-contre-variole-et-contre-variole-simienne/",
+    "https://publications.msss.gouv.qc.ca/msss/document-002057/"
+  ]
+}

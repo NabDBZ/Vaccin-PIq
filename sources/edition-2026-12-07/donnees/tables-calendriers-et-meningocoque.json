@@ -1,0 +1,4565 @@
+[
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/tableau-synthese-pour-l-utilisation-des-vaccins-contre-le-meningocoque/",
+    "titre": "Tableau synthèse des vaccins contre le méningocoque",
+    "mise_a_jour_affichee": "30 juin 2026",
+    "tableaux": [
+      {
+        "titre": "Vaccins contre le méningocoque à utiliser selon les indications",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Indications",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Men-B",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Men-C-ACWY",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Men-C-C",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tfoot",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "* Administrer le vaccin en fonction du contexte épidémiologique puis, si un autre sérogroupe non contenu dans le vaccin administré est finalement identifié, administrer un vaccin contenant ce sérogroupe OU administrer simultanément le vaccin Men-B et le vaccin Men-C-ACWY.",
+                "colspan": 4,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes présentant l’une de ces conditions :\nAsplénie anatomique ou fonctionnelle\nDéficience en complément, en properdine, en facteur D ou en facteur H\nPrise d’éculizumab\nDéficience congénitale en anticorps",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "G",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "G",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes travaillant en laboratoire et manipulant des cultures positives de Neisseria meningitidis",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "R",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "R",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes ayant eu un contact étroit avec un cas d’infection invasive à méningocoque causée par une souche du sérogroupe B",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "G",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes ayant eu un contact étroit avec un cas d’infection invasive à méningocoque causée par une souche du sérogroupe A, C, W ou Y",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "G",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes ayant eu un contact étroit avec un cas d’infection invasive à méningocoque causée par une souche d’un sérogroupe non contenu dans un des vaccins disponibles ou un méningocoque non sérogroupable",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "G",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes ayant eu un contact étroit avec un cas d’infection invasive à méningocoque dont le sérogroupe n’est pas connu au bout de 10 jours",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "G*",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": [
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/tableau-synthese-pour-l-utilisation-des-vaccins-contre-le-meningocoque/#note-1"
+                ]
+              },
+              {
+                "type": "td",
+                "texte": "G*",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": [
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/tableau-synthese-pour-l-utilisation-des-vaccins-contre-le-meningocoque/#note-1"
+                ]
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes ayant eu un contact étroit avec un cas d’infection invasive à méningocoque dont le sérogroupe ne sera jamais connu",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "G",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "G",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes faisant partie d’une population reconnue pour présenter un risque accru d’infection invasive à méningocoque (ex. : recrues militaires)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "R",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "R",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes séjournant dans une région d’endémie ou d’épidémie d’infection invasive à méningocoque causée par une souche du sérogroupe B",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "R",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes séjournant dans une région d’endémie ou d’épidémie d’infection invasive à méningocoque causée par une souche du sérogroupe A, C, W ou Y",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "R",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes se rendant en Arabie saoudite à La Mecque pour le hadj ou la Omra",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "R",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s.o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes qui souhaitent réduire leur risque d’infection invasive à méningocoque",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "A",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "A",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "A",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/introduction/",
+    "titre": "Introduction",
+    "mise_a_jour_affichee": "30 avril 2026",
+    "tableaux": [
+      {
+        "titre": "Façon de procéder pour assurer la vaccination de base selon les antécédents vaccinaux de la personne",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Situation",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Action du vaccinateur",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Tableau",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personne n’ayant jamais reçu de dose de vaccin",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Amorce de la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Calendrier selon l’âge pour amorcer la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personne ayant déjà reçu des doses de vaccins",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Mise à jour de la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Critères selon l’âge pour considérer les personnes comme adéquatement vaccinées",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/calendrier-regulier-de-vaccination/",
+    "titre": "Calendrier régulier de vaccination",
+    "mise_a_jour_affichee": "30 juin 2026",
+    "tableaux": [
+      {
+        "titre": "Calendrier régulier de vaccination",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Âge",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Vaccins",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Précisions",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tfoot",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "* Bien que l’Ac-VRS n’est pas un vaccin, il est inclus dans le calendrier régulier de vaccination des nourrissons.",
+                "colspan": 3,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Naissance",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Ac-VRS*\n(en saison)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": [
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/calendrier-regulier-de-vaccination/#note-1"
+                ]
+              },
+              {
+                "type": "td",
+                "texte": "Administrer le plus tôt possible après la naissance",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "2 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "DCaT-HB-VPI-Hib\nPneu-C-20\nRota",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "4 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "DCaT-HB-VPI-Hib\nPneu-C-20\nRota",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Pneu-C-20 : donner 1 dose additionnelle à l’âge de 6 mois aux enfants à risque accru\nDCaT-VPI-Hib : donner 1 dose à l’âge de 6 mois à certains enfants à risque (voir le vaccin DCaT-VPI-Hib, Administration)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": [
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/pneu-c-vaccin-conjugue-contre-le-pneumocoque/",
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/dcat-hb-vpi-hib-dcat-vpi-hib-et-dcat-vpi-vaccins-contre-la-diphterie-la-coqueluche-le-tetanos-l-hepatite-b-la-poliomyelite-et-haermophilus-influenzae-de-type-b/#administration"
+                ]
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "1 an",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "DCaT-VPI-Hib\nPneu-C-20\nRRO-Var",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Administrer ces 3 vaccins le jour du 1er anniversaire ou le plus tôt possible après ce jour",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "18 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "HAHB\nRRO-Var\nMen-C-ACWY",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "4 à 6 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dcaT-VPI",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "4e année du primaire",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "HA\nVPH-9",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Programmes de vaccination en milieu scolaire :\nHA pour les enfants nés avant le 1er juin 2019\nVPH-9",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "14 à 16 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dT\nMen-C-ACWY\nHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Programmes de vaccination en 3e année du secondaire :\nVaccin HB pour les enfants ayant fait leur 4e année du primaire depuis 2019-2020\nVaccin Men-C-ACWY\nVaccin dT\nMise à jour du statut vaccinal",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Femme enceinte",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dcaT",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Administrer le vaccin dcaT à chaque grossesse, peu importe les antécédents vaccinaux et l’intervalle depuis la dernière dose\nVacciner de préférence entre 26 et 32 semaines de grossesse",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "50 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dT",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Mettre à jour le statut vaccinal à cet âge\ndT : aucune dose de rappel n’est nécessaire si une dose a été administrée à partir de l’âge de 40 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "65 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Pneu-C-21\nInf",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Administrer le vaccin contre l’influenza annuellement",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "71 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Zona-SU",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-enfants-ages-de-3-mois-a-moins-de-1-an/",
+    "titre": "Vaccination de base des enfants âgés de 3 mois à moins de 1 an",
+    "mise_a_jour_affichee": "30 juin 2026",
+    "tableaux": [
+      {
+        "titre": "Calendrier pour amorcer la vaccination des enfants âgés de 3 mois à moins de 1 an à la 1re visite",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Moment propice à la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Vaccins",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Précisions",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tfoot",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Par la suite, poursuivre la vaccination avec le calendrier régulier.",
+                "colspan": 3,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "1re visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "DCaT-HB-VPI-Hib\nPneu-C-20\nRota\nAc-VRS (en saison)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Rota : la vaccination doit débuter avant l’âge de 20 semaines et être terminée avant l’âge de 8 mois\nAc-VRS : administrer aux nourrissons âgés de moins de 6 mois au début de la saison du VRS",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "4 semaines après la 1re visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "DCaT-HB-VPI-Hib\nPneu-C-20\nRota",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Pneu-C-20 : donner 1 dose additionnelle 4 semaines après la 2e visite aux enfants de 6 à 11 mois à risque accru\nDCaT-VPI-Hib : donner 1 dose 4 semaines après la 2e visite à certains enfants âgés de 6 à 11 mois à risque (voir le vaccin DCaT-VPI-Hib, Administration)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": [
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/pneu-c-vaccin-conjugue-contre-le-pneumocoque/#liste-des-conditions",
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/dcat-hb-vpi-hib-dcat-vpi-hib-et-dcat-vpi-vaccins-contre-la-diphterie-la-coqueluche-le-tetanos-l-hepatite-b-la-poliomyelite-et-haermophilus-influenzae-de-type-b/#administration"
+                ]
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Âge de 1 an",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "DCaT-VPI-Hib\nPneu-C-20\nRRO-Var",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Administrer ces 3 vaccins le jour du 1er anniversaire ou le plus tôt possible après ce jour\nPneu-C-20 : donner cette dose au moins 2 mois après la dernière dose\nDCaT-VPI-Hib : respecter un intervalle minimal de 6 mois après la dernière dose de vaccin DCaT-HB-VPI-Hib",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Âge de 18 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "HAHB\nMen-C-ACWY\nRRO-Var",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Âge de 4 à 6 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dcaT-VPI",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titre": "Critères pour considérer comme adéquatement vaccinés les enfants âgés de 3 mois à moins de 1 an",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Antigène",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Nombre de doses de vaccin requises",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Intervalle minimal",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tfoot",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "L’utilisation de vaccins combinés chez les enfants peut entraîner l’administration de doses contre l'Hæmophilus influenzæ de type b ou la poliomyélite non requises pour la protection, mais cela permet de simplifier le calendrier tout en étant sécuritaire.",
+                "colspan": 3,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Ac-VRS (en saison)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Nourrissons âgés de moins de 6 mois au début de la saison : 1 dose\nNourrissons âgés de 6 mois ou plus au début de la saison : 0 dose",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Diphtérie, coqueluche, tétanos, poliomyélite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "2 doses\n(Polio : 2 doses de vaccin trivalent à partir de l’âge de 6 semaines)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines\nSi dose additionnelle recommandée à l’âge de 6 mois, 4 semaines entre les 2e et 3e doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Hæmophilus influenzæ de type b",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "2 doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines\nSi dose additionnelle recommandée à l’âge de 6 mois, 4 semaines entre les 2e et 3e doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Hépatite B",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "2 doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Pneumocoque",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "2 doses de vaccin Pneu-C",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines\nSi dose additionnelle recommandée à l’âge de 6 mois, 4 semaines entre les 2e et 3e doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Rotavirus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Nourrissons âgés de moins de 8 mois : 2 doses\nNourrissons âgés de 8 mois ou plus : 0 dose",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-enfants-ages-de-1-a-3-ans/",
+    "titre": "Vaccination de base des enfants âgés de 1 à 3 ans",
+    "mise_a_jour_affichee": "26 novembre 2026",
+    "tableaux": [
+      {
+        "titre": "Calendrier pour amorcer la vaccination des enfants âgés de 1 à 3 ans à la 1re visite",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Moment propice à la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Vaccins",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Précisions",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tfoot",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Par la suite, poursuivre la vaccination selon le calendrier régulier.",
+                "colspan": 3,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "1re visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "DCaT-HB-VPI-Hib\nRRO-Var\nPneu-C-20\nMen-C-ACWY",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Men-C-ACWY : dose prévue à l’âge de 18 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "4 semaines après la 1re visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "DCaT-VPI\nRRO-Var",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "DCaT-VPI : à partir de l’âge de 4 ans, donner un vaccin réduit en antigènes de la diphtérie et de la coqueluche (dcaT-VPI)\nUtiliser le vaccin DCaT-VPI-Hib, car le vaccin DCaT-VPI n’est pas disponible au Québec",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "4 semaines après la 2e visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Pneu-C-20",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Pneu-C-20 : ne pas donner cette dose si la 1re dose a été donnée à l’âge de 2 ans ou plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "6 mois après la 2e visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "DCaT-VPI\nHAHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "DCaT-VPI : à partir de l’âge de 4 ans, donner un vaccin réduit en antigènes de la diphtérie et de la coqueluche (dcaT-VPI)\nUtiliser le vaccin DCaT-VPI-Hib, car le vaccin DCaT-VPI n’est pas disponible au Québec",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titre": "Critères pour considérer comme adéquatement vaccinés les enfants âgés de 1 à 3 ans",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Antigène",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Nombre de doses de vaccin requises",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Intervalle minimal",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Diphtérie, coqueluche, tétanos, poliomyélite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "3 doses\n(dont au moins 1 dose à partir de l’âge de 1 an)\n(Polio : 3 doses de vaccin trivalent à partir de l’âge de 6 semaines)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les 1re et 2e doses\n6 mois entre les 2e et 3e doses\nSi dose additionnelle recommandée à l’âge de 6 mois, 4 semaines entre les 2e et 3e doses\n6 mois entre les 3e et 4e doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Hæmophilus influenzæ de type b",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 dose à partir de l’âge de 1 an",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Hépatite A",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 dose à partir de l’âge de 1 an\n(dose prévue à l’âge de 18 mois)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Hépatite B",
+                "colspan": 1,
+                "rowspan": 2,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "3 doses\n(3e dose prévue à l’âge de 18 mois)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les doses\nException : si 3e dose donnée avant l’âge de 1 an, 8 semaines entre les 2e et 3e doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "OU 2 doses si 2 doses reçues\naprès l’âge de 1 an",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "5 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Rougeole",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "2 doses à l’âge de 1 an ou plus\n(2e dose prévue à l’âge de 18 mois)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Rubéole",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 dose",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Oreillons",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 dose",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Varicelle",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "2 doses à l’âge de 1 an ou plus (2e dose prévue à l’âge de 18 mois)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Méningocoque",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 dose d'un vaccin conjugué incluant le sérogroupe C à l’âge de 1 an ou plus (dose prévue à l’âge de 18 mois)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Pneumocoque conjugué",
+                "colspan": 1,
+                "rowspan": 3,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "3 doses de vaccin Pneu-C, soit 2 doses de vaccin Pneu-C avant l’âge de 1 an et 1 dose de vaccin Pneu-C à l'âge de 1 an ou plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les doses données\navant l’âge de 1 an et 8 semaines pour la dose donnée à partir de l’âge de 1 an",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "OU 2 doses de vaccin Pneu-C entre l’âge de 1 an et 23 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "8 semaines entre les doses données\nà l’âge de 1 an ou plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "OU 1 dose de vaccin Pneu-C à l'âge de 2 ans ou plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-enfants-ages-de-4-a-17-ans/",
+    "titre": "Vaccination de base des enfants âgés de 4 à 17 ans",
+    "mise_a_jour_affichee": "30 juin 2026",
+    "tableaux": [
+      {
+        "titre": "Calendrier pour amorcer la vaccination des enfants âgés de 4 à 17 ans à la 1re visite",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Moment propice à la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Vaccins",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Précisions",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tfoot",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Par la suite, poursuivre la vaccination selon le calendrier régulier.",
+                "colspan": 3,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "1re visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dcaT-VPI\nHib\nHB ou HAHB\nRRO-Var\nPneu-C-20\nMen-C-ACWY\nVPH-9",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Hib et Pneu C-20 : donner 1 dose aux enfants âgés de moins de 5 ans\nHB : pour les enfants nés avant le 1er juin 2019 qui n’ont pas atteint la 4e année du primaire\nHAHB : pour tous les autres\nRRO-Var : donner ce vaccin si la personne est réceptive à la varicelle. Sinon, donner le vaccin RRO\nVPH-9 : pour ceux ayant atteint ou dépassé la 4e année du primaire",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "En 4e année du primaire",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "HA\nVPH-9",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "HA et VPH-9 : programme de vaccination en milieu scolaire en 4e année du primaire",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "4 semaines après la 1re visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dcaT-VPI\nRRO-Var",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "6 mois après la 2e visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dcaT-VPI\nHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "HB : donner cette dose à ceux ayant atteint ou dépassé la 3e année du secondaire",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "10 ans après la 3e visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dT\nMen-C-ACWY",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Ces vaccins sont habituellement donnés en 3e année du secondaire\ndT : omettre cette dose si 1 dose a été administrée à l’âge de 10 ans ou plus\nMen-C-ACWY : omettre cette dose si 1 dose a été administrée à l’âge de 10 ans ou plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titre": "Critères pour considérer comme adéquatement vaccinés les enfants âgés de 4 à 17 ans",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Antigène",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Nombre de doses de vaccin requises",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Intervalle minimal",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Diphtérie, tétanos",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "3 doses, dont 1 à l’âge de 4 ans ou plus\nET\n1 dose additionnelle (généralement en 3e secondaire) sauf à ceux qui ont reçu une dose à partir de l’âge de 10 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les 1re et 2e doses\n6 mois entre les 2e et 3e doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Coqueluche",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "3 doses, dont 1 à l’âge de 4 ans ou plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les 1re et 2e doses\n6 mois entre les 2e et 3e doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Poliomyélite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "3 doses de vaccin trivalent à partir de l’âge de 6 semaines, dont 1 à l’âge de 4 ans ou plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les 1re et 2e doses\n6 mois entre les 2e et 3e doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Hæmophilus influenzæ de type b",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Enfants âgés de moins de 5 ans : 1 dose\nà l’âge de 1 an ou plus\nEnfants âgés de 5 ans et plus : 0 dose",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Rougeole",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "2 doses à l’âge de 1 an ou plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Rubéole",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 dose",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Oreillons",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 dose",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Varicelle",
+                "colspan": 1,
+                "rowspan": 2,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 dose à l’âge de 1 an ou plus si l’enfant est né avant le 1er avril 2009 et si la dose est donnée avant l’âge de 13 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "OU 2 doses à l’âge de 1 an ou plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Hépatite A",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 dose à l’âge de 1 an ou plus pour les enfants nés à partir du 1er juin 2019\nOU\n1 dose pour les enfants nés avant le 1er juin 2019 ayant atteint ou dépassé la 4e année du primaire",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Hépatite B",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "3 doses\nOU\n2 doses si les 2 doses sont reçues après l’âge de 1 an (2e dose prévue en 3e année du secondaire)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les doses\nException : si la 3e dose est donnée avant l'âge de 1 an, 8 semaines entre les 2e et 3e doses\n5 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Virus du papillome humain",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Jeunes ayant atteint ou dépassé la 4e année du primaire :\n1 dose de VPH-9\nOU\n2 doses, dont au moins 1 dose de VPH-4 ou de VPH-9",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "5 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Méningocoque",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Enfants âgés de moins de 10 ans : 1 dose d'un vaccin conjugué incluant le sérogroupe C à l’âge de 1 an ou plus\nEnfants âgés de 10 à 17 ans : 1 dose de Men-C-ACWY à partir de l’âge de 10 ans\n(dose prévue en 3e année du secondaire)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Pneumocoque",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Enfants âgés de moins de 5 ans :\n3 doses de vaccin Pneu-C, soit 2 doses avant l’âge de 1 an et 1 dose à partir de l’âge de 1 an,\nOU\n2 doses de vaccin Pneu-C\nentre l’âge de 1 an et 23 mois\nOU\n1 dose de vaccin Pneu-C entre l’âge de 2 et 4 ans\nEnfants de 5 ans et plus : 0 dose",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les doses données\navant l’âge de 1 an\n8 semaines entre les doses données entre l’âge de 1 an et 4 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-adultes-ages-de-18-ans-ou-plus/",
+    "titre": "Vaccination de base des adultes âgés de 18 ans et plus",
+    "mise_a_jour_affichee": "24 septembre 2026",
+    "tableaux": [
+      {
+        "titre": "Calendrier pour amorcer la vaccination des adultes âgés de 18 ans et plus à la 1re visite",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Moment propice à la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Vaccins",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Précisions",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "1re visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dcaT\nRRO\nou\nRRO-Var\nVPH-9",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "RRO ou RRO-Var : voir les critères pour considérer comme adéquatement vaccinés les adultes âgés de 18 ans et plus\nVPH-9 : pour les adultes de 18 à 20 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "4 semaines à 2 mois après la 1re visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dT\nRRO\nou\nRRO-Var",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "RRO ou RRO-Var : voir les critères pour considérer comme adéquatement vaccinés les adultes âgés de 18 ans et plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "6 à 12 mois après la 2e visite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dT",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Femmes enceintes",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dcaT",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Administrer le vaccin dcaT à chaque grossesse, peu importe les antécédents vaccinaux et l’intervalle depuis la dernière dose\nVacciner de préférence entre 26 et 32 semaines de grossesse",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "50 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "dT",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Mettre à jour le statut vaccinal à cet âge\ndT : aucune dose n’est nécessaire si une dose a été administrée dans les 10 années précédant l’âge de 50 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "65 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Pneu-C-21\nInf",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Administrer le vaccin contre l’influenza annuellement",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "71 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Zona-SU",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titre": "Critères pour considérer comme adéquatement vaccinés les adultes âgés de 18 ans et plus",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Antigène",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Nombre de doses de vaccin requises",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Intervalle minimal",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tfoot",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "* Pour la rougeole, la rubéole, les oreillons et la varicelle, des doses de vaccin pourraient ne pas être administrées en raison d’autres critères que le nombre de doses de vaccin reçues (ex. : année de naissance, sérologie démontrant la présence d’anticorps). Pour connaître ces autres critères de protection, voir les sections des vaccins.",
+                "colspan": 3,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Diphtérie, tétanos",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "3 doses, dont 1 dose à l’âge de 10 ans ou plus\nET\n1 dose additionnelle à l’âge de 50 ans sauf à ceux qui ont reçu une dose à partir de l’âge de 40 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les 1re et 2e doses\n6 mois entre les 2e et 3e doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Coqueluche",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 dose au cours de la vie",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Aucun intervalle depuis un vaccin dT ou dT-VPI si le composant coqueluche est requis",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Poliomyélite",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "0 à 3 doses de vaccin trivalent à partir de l’âge de 6 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les 1re et 2e doses\n6 mois entre les 2e et 3e doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Rougeole*",
+                "colspan": 1,
+                "rowspan": 2,
+                "liens": [
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-adultes-ages-de-18-ans-ou-plus/#note"
+                ]
+              },
+              {
+                "type": "td",
+                "texte": "1 dose à l’âge de 1 an ou plus si la personne est née entre 1970 et 1979 (2 doses pour les travailleurs de la santé et les voyageurs)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "OU 2 doses à l’âge de 1 an ou plus si la personne est née depuis 1980",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Rubéole*",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": [
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-adultes-ages-de-18-ans-ou-plus/#note"
+                ]
+              },
+              {
+                "type": "td",
+                "texte": "1 dose",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Oreillons*",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": [
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-adultes-ages-de-18-ans-ou-plus/#note"
+                ]
+              },
+              {
+                "type": "td",
+                "texte": "1 dose si la personne est née depuis 1970",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Varicelle*",
+                "colspan": 1,
+                "rowspan": 2,
+                "liens": [
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/vaccination-des-adultes-ages-de-18-ans-ou-plus/#note"
+                ]
+              },
+              {
+                "type": "td",
+                "texte": "1 dose à l’âge de 1 an ou plus si la personne est née avant le 1er avril 2009 et si la dose est donnée avant l'âge de 13 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "OU 2 doses à l’âge de 1 an ou plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "VPH",
+                "colspan": 1,
+                "rowspan": 2,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Adultes âgés de 18 à 20 ans :\n1 dose de VPH-9\nOU\n2 doses dont au moins 1 dose de VPH-4 ou de VPH-9",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "5 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Adultes âgés de 21 ans et plus : 0 dose",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Pneumocoque",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Personnes âgées de 65 ans et plus :\n1 dose de vaccin Pneu-C-21\nOU\n1 dose de Pneu-C-20\nOU\n1 dose de vaccin Pneu-P-23 à partir de l'âge de 65 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Pour le vaccin Pneu-P-23 : 5 ans après la dernière dose de Pneu-P reçue avant l’âge de 65 ans, le cas échéant",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Influenza",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Personnes âgées de 65 ans et plus : 1 dose annuellement",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Zona",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Personnes âgées de 71 ans et plus : 2 doses Zona-SU",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/liste-des-calendriers-des-vaccins-contre-les-hepatites/",
+    "titre": "Liste des calendriers des vaccins contre les hépatites",
+    "mise_a_jour_affichee": "20 juin 2025",
+    "tableaux": [
+      {
+        "titre": "Calendriers du vaccin HA",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Calendriers",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Indications",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Calendriers en vigueur",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 à 19 ans : 1 dose de 0,5 ml\n20 ans et plus : 2 doses (1re dose de 1 ml et 2e dose de 0,5 ml) à 0 et 6-12 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Calendriers antérieurs",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 à 19 ans : 2 doses de 0,5 ml à 0 et 6-12 mois\n1 à 18 ans : 3 doses de 0,5 ml à 0, 1 et 6 mois\n1 à 18 ans : 2 doses de 0,5 ml à 0 et 6-12 mois\n19 ans et plus : 2 doses (1re dose de 1 ml et 2e dose de 0,5 ml) à 0 et 6-12 mois\nTout âge : 3 doses de 0,5 ml à 0, 1 et 6 mois (intervalle minimal de 2 semaines entre la 1re et la 2e dose et de 5 mois entre la 2e et la 3e dose)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titre": "Calendriers du vaccin HB",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Calendriers",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Indications",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Calendriers en vigueur",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Nourrissons : 3 doses de 0,5 ml (voir le vaccin HB)\n1 à 19 ans : 2 doses de 0,5 ml à 0 et 60 mois\n20 ans et plus : 3 doses de 1 ml à 0, 1 et 6 mois\nPersonnes dont la réponse immunitaire peut être sous-optimale : 3 doses à double posologie à 0, 1 et 6 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": [
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hb-vaccin-contre-l-hepatite-b/"
+                ]
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Calendriers antérieurs",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "18 ans et plus : 4 doses de 1 ml à 0, 7, 21 jours et 12 mois\nPersonnes qui utilisent des drogues par injection : 4 doses à double posologie à 0, 7, 21 jours et 12 mois\n1 à 19 ans : 3 doses de 0,5 ml à 0, 1 et 6 mois; intervalle minimal de 4 semaines\n1 à 19 ans : 2 doses de 0,5 ml à 0 et 6 mois; intervalle minimal de 5 mois\n11 à 15 ans : 2 doses de 1 ml à 0 et 4-6 mois\n10 ans et moins : 3 doses de 0,25 ml de Recombivax HB à 0, 1 et 6 mois; intervalle minimal de 4 semaines\n1 à 17 ans : 2 doses de 1 ml à 0 et 6 mois\nMoins de 1 an : 3 doses de 0,5 ml à 0, 1 et 12 mois ou plus\nPersonnes dont la réponse immunitaire peut être sous-optimale : 4 doses à double posologie à 0, 1, 2 et 6 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titre": "Calendriers du vaccin HAHB",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Calendriers",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Indications",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Calendriers en vigueur",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 à 19 ans : 1 dose de 0,5 ml suivie de 1 dose de vaccin HB 60 mois plus tard\n20 ans et plus : 3 doses de 1 ml à 0, 1 et 6 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Calendriers antérieurs",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "1 à 19 ans : 1 dose de 0,5 ml suivie de 1 dose de vaccin HB 6 mois plus tard\n18 ans et plus : 3 doses de 1 ml à 0, 1 et 6 mois\n18 ans et plus : 4 doses de 1 ml à 0, 7, 21 jours et 12 mois\nPersonnes qui utilisent des drogues par injection : 1 dose de vaccin HAHB à double posologie au temps 0, 2 doses de vaccin HB à double posologie à 7 et 21 jours, 1 dose de vaccin HAHB à double posologie à 12 mois\n1 à 17 ans : 3 doses de 0,5 ml à 0, 1 et 6 mois\n1 à 17 ans : 2 doses de 1 ml à 0 et 6 mois\n1 à 15 ans : 2 doses de 1 ml à 0 et 6-12 mois\n4e année du primaire : 2 doses de 0,5 ml à 0 et 6 mois\nJeunes en 4e année du primaire avec une immunodépression connue : 3 doses de 0,5 ml à 0, 6 et 12 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/age-minimal-pour-amorcer-la-vaccination/",
+    "titre": "Âge minimal pour amorcer la vaccination",
+    "mise_a_jour_affichee": "24 septembre 2026",
+    "tableaux": [
+      {
+        "titre": "Âge minimal pour amorcer la vaccination selon les vaccins",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Âge minimal",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Vaccins",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Naissance",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccin contre l’hépatite B\nAnticorps monoclonal contre le VRS",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "6 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccin conjugué contre le pneumocoque\nVaccin contre la diphtérie, la coqueluche, le tétanos, Hæmophilus influenzae de type b et la poliomyélite\nVaccin contre le rotavirus\nVaccin contre le méningocoque (sauf exception de Menactra et Trumenba)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "6 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccin injectable contre l’influenza\nVaccin contre l’hépatite A\nVaccin à ARN messager contre la COVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "1 an",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccin contre la rougeole, la rubéole et les oreillons\nVaccin contre la varicelle",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "2 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccin intranasal contre l’influenza\nVaccin contre le méningocoque (Menactra seulement)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "9 ans (ou en 4e année du primaire)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccin contre les virus du papillome humain",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "10 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccin contre le méningocoque (Trumenba seulement)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "12 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccin inactivé à protéine recombinante contre la COVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "18 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccin sous-unitaire contre le zona",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/intervalles-minimaux-entre-les-doses-d-un-vaccin/",
+    "titre": "Intervalles minimaux entre les doses d'un vaccin",
+    "mise_a_jour_affichee": "26 novembre 2026",
+    "tableaux": [
+      {
+        "titre": "Intervalles minimaux selon les vaccins",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Vaccins",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Intervalles minimaux",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "DCT ou DCT-VPI\nDCaT ou DCaT-VPI",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les 1re et 2e doses, 6 mois entre les 2e et 3e doses et entre les 3e et 4e doses, le cas échéant",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "VPI",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les 1re et 2e doses\n6 mois entre les 2e et 3e doses et entre les 3e et 4e doses, le cas échéant",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "dT ou dT-VPI\ndcaT ou dcaT-VPI",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines entre les 1re et 2e doses\n6 mois entre les 2e et 3e doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Hib",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Rotavirus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Rougeole (RRO)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Varicelle",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Hépatite A",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Personne de 20 ans ou plus : 5 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Hépatite B",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Enfant de moins de 1 an : 4 semaines entre les 1re et 2e doses et 8 semaines entre les 2e et 3e doses\nCalendrier à 3 doses chez les personnes ≥ 1 an : 4 semaines\nCalendrier à 2 doses chez les 1-19 ans : 5 mois",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Méningocoque conjugué",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Pneumocoque conjugué",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines pour les doses données avant l’âge de 1 an\n8 semaines pour les doses données entre l’âge de 1 an et 4 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Influenza",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines pour un calendrier à 2 doses chez les enfants de 6 mois à 8 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "VPH",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Calendrier à 2 doses : 5 mois\nCalendrier à 3 doses : 4 semaines entre les 2 premières doses et 12 semaines entre les 2e et 3e doses",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Zona-SU",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "4 semaines",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/autres-vaccins-recommandes/",
+    "titre": "Autres vaccins recommandés",
+    "mise_a_jour_affichee": "24 septembre 2026",
+    "tableaux": [
+      {
+        "titre": "Vaccination à considérer selon les conditions médicales",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Conditions médicales",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Vaccins à considérer",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Maladies cardiaques chroniques\n(cardiomyopathie, cardiopathie cyanogène et insuffisance cardiaque)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nPneu-C\nAc-VRS (nourrissons)\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Maladies hépatiques chroniques\n(porteur de l’hépatite B, porteur de l’hépatite C, autre maladie chronique du foie telle qu’une hépatopathie alcoolique ou une cirrhose)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nPneu-C\nHA\nHB (sauf pour porteurs de l’hépatite B)\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Maladies rénales chroniques\n(hémodialyse ou dialyse péritonéale [actuelle ou prévisible], insuffisance rénale chronique et autre maladie rénale chronique, incluant le syndrome néphrotique)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nPneu-C\nHB (si hémodialyse, dialyse péritonéale ou insuffisance rénale chronique)\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Maladies pulmonaires chroniques\nAutres maladies chroniques (ex. : fibrose kystique, dysplasie bronchopulmonaire, bronchite chronique, emphysème)\nConditions amenant une diminution de l’évacuation des sécrétions respiratoires ou des risques d’aspiration (ex. : trouble cognitif, trouble convulsif, troubles neuromusculaires)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nPneu-C\nAc-VRS (nourrissons)\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Asthme assez grave pour suivi médical régulier ou soins hospitaliers",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nPneu-C (personnes âgées de 50 ans et plus)\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Maladies métaboliques chroniques\n(obésité importante et erreur innée du métabolisme [ex. : tyrosinémie héréditaire de type I])",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Diabète",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nPneu-C\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Asplénie anatomique ou fonctionnelle\nConditions chroniques pouvant amener une asplénie fonctionnelle, notamment :\nHémoglobinopathie (ex. : anémie falciforme, thalassémie majeure, sphérocytose)\nThrombocythémie essentielle (excès de plaquettes)\nLupus érythémateux disséminé\nGCSH\nMaladie cœliaque (entéropathie au gluten)\nEntéropathies inflammatoires (maladie de Crohn et colite ulcéreuse)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nPneu-C\nHib\nMen-B\nMen-C-ACWY\nHB (si GCSH)\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Maladie chronique du système sanguin ou lymphatique\n(ex. : anémie, éléphantiasis)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Hémophilie et maladie chronique nécessitant l’administration répétée de produits sanguins",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nHB\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Conditions amenant une immunodépression :\nTrouble hématologique malin (leucémie, lymphome ou tout autre néoplasme de la moelle osseuse ou du système lymphatique)\nCertaines tumeurs solides malignes (cancers non hématologiques)\nChimiothérapie, radiothérapie ou traitement immunodépresseur\nDéficience congénitale en anticorps\nDéficience en complément, en properdine, en facteur D ou en facteur H\nAutre déficience immunitaire congénitale (ex. : syndrome de Di George)\nAutre maladie entraînant une immunodépression\nTransplantation d’un organe plein\nGCSH\nThérapie CAR-T\nInfection par le VIH",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": [
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunodepression/",
+                  "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunodepression/#immunodeficience-acquise"
+                ]
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nPneu-C\nHib\nVPH (personnes de 21 à 45 ans)\nMen-B et Men-C-ACWY (si GCSH ou si déficience congénitale en anticorps ou déficience en complément, en properdine, en facteur D ou en facteur H)\nHB\nZona-SU (personnes de 18 ans et plus)\nVRS (GCSH, thérapie CAR-T ou greffe pulmonaire)\nAc-VRS (nourrissons)\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Implant cochléaire",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHib\nPneu-C",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Écoulement chronique du LCR",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nPneu-C",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titre": "Vaccination à considérer selon les milieux ou les habitudes de vie",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Milieux ou habitudes de vie",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Vaccins à considérer",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "HARSAH",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHA\nHB (sauf pour porteurs de l’hépatite B)\nVPH (hommes de 26 ans et moins)\nMpox",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes qui ont plusieurs partenaires sexuels ou qui ont eu récemment une ITS et leurs partenaires sexuels",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes qui utilisent des drogues par injection ou personnes qui utilisent des drogues dures par inhalation (ex. : crack, cocaïne) et qui partagent leur matériel de consommation (ex. : cuillère)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHA\nHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes qui utilisent actuellement et régulièrement des drogues dures par inhalation ou par injection avec détérioration de l’état de santé ou conditions de vie précaire",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHA\nHB\nPneu-C",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes qui utilisent des drogues par voie orale dans des conditions non hygiéniques",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHA",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes itinérantes (sans-abri)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nPneu-C",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Détenus des établissements correctionnels provinciaux",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHA\nHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Pensionnaires des établissements pour déficients intellectuels",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes qui ont des contacts sexuels ou qui vivent avec un cas d’hépatite B aiguë ou un porteur du VHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Enfants vivant sous le même toit qu’une personne infectée par le VIH ou le VHC ou qu’une personne qui utilise des drogues par injection",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes, enfants ou adultes, qui fréquentent le même service de garde qu’un enfant infecté par le VHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Contacts domiciliaires d’un enfant adopté qui provient d’un pays où l’endémicité de l’hépatite B est modérée ou élevée",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Enfants dont la famille élargie provenant de régions où l’endémicité de l’hépatite B est modérée ou élevée a immigré au Canada et qui risquent d’être exposés à des porteurs du VHB dans leur famille",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHB",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Contacts domiciliaires d’un enfant adopté arrivé depuis moins de 3 mois et provenant d’un pays où l’hépatite A est endémique",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHA",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Personnes faisant partie des communautés dans lesquelles surviennent des éclosions d’hépatite A (ex. : communauté hassidique) ou dans lesquelles l’hépatite A est endémique",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nHA",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Résidents des centres d'hébergement et de soins de longue durée (ex. : CHSLD, maisons des aînés) ainsi que des RI-SAPA",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nVRS (personnes âgées de 60 ans et plus)\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Résidents des RPA ou vivant dans d’autres milieux collectifs comportant une proportion élevée de personnes aînées et vulnérables",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Vaccination de base\nInf\nVRS (certaines personnes âgées de 75 ans et plus)\nCOVID-19",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/enfants-ayant-des-retards-dans-leur-vaccination-de-base/",
+    "titre": "Enfants ayant des retards dans leur vaccination de base",
+    "mise_a_jour_affichee": "30 avril 2018",
+    "tableaux": []
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/personnes-devant-recevoir-des-injections-multiples-lors-d-une-meme-visite/",
+    "titre": "Personnes devant recevoir des injections multiples lors d'une même visite",
+    "mise_a_jour_affichee": "24 septembre 2024",
+    "tableaux": []
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal/",
+    "titre": "Personnes qui ne peuvent pas prouver leur statut vaccinal",
+    "mise_a_jour_affichee": "03 novembre 2025",
+    "tableaux": [
+      {
+        "titre": "Tableau synthèse de la conduite à tenir pour la vaccination des personnes dont on ignore le statut vaccinal selon l’âge, le milieu de travail et les antécédents vaccinaux",
+        "lignes": [
+          {
+            "section": "thead",
+            "cellules": [
+              {
+                "type": "th",
+                "texte": "Âge",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Travail dans le milieu de la santé",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Preuve de vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "th",
+                "texte": "Conduite à tenir",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Moins de 18 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Non",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Amorcer la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "Moins de 18 ans",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "s. o.",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Oui",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Poursuivre la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "18 ans et plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Oui",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Non",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Amorcer la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "18 ans et plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Non",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Oui",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Poursuivre la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "18 ans et plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Non",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Non\n(histoire de vaccination durant l’enfance)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Poursuivre la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          },
+          {
+            "section": "tbody",
+            "cellules": [
+              {
+                "type": "td",
+                "texte": "18 ans et plus",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Non",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Non\n(histoire de refus de vaccination, antécédents inconnus)",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              },
+              {
+                "type": "td",
+                "texte": "Amorcer la vaccination",
+                "colspan": 1,
+                "rowspan": 1,
+                "liens": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/personnes-nouvellement-arrivees-au-quebec/",
+    "titre": "Personnes nouvellement arrivées au Québec",
+    "mise_a_jour_affichee": "30 avril 2024",
+    "tableaux": []
+  }
+]

@@ -1,0 +1,639 @@
+{
+  "_description": "Règles candidates pour la fiche HA (Indications : préexposition et postexposition). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "ha-L1",
+      "indication": "ha#L1",
+      "empreinte_source": "07f3e03f0396d9efe688acad63b2717eac57f27ecbceb0166298907fc302aafe",
+      "resume": "Élèves de la 4e année du primaire (à compter de l’année scolaire 2023-2024).",
+      "applicabilite": {
+        "concept": "eleve_4e_primaire"
+      },
+      "non_encode": [
+        "Le critère est le niveau scolaire; la date de début du programme (2023-2024) est antérieure à l’édition et n’est pas encodée.",
+        "Calendrier régulier : HA pour les enfants nés avant le 1er juin 2019 (les autres reçoivent HAHB à 18 mois).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier l’articulation avec la cohorte HAHB (enfants nés à partir du 1er juin 2019)."
+      },
+      "cas_essai": [
+        {
+          "description": "9 ans, élève en 4e année",
+          "age": {
+            "valeur": 9,
+            "unite": "ans"
+          },
+          "concepts": {
+            "eleve_4e_primaire": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "9 ans, pas en 4e année",
+          "age": {
+            "valeur": 9,
+            "unite": "ans"
+          },
+          "concepts": {
+            "eleve_4e_primaire": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "9 ans, niveau non précisé",
+          "age": {
+            "valeur": 9,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "ha-L2",
+      "indication": "ha#L2",
+      "empreinte_source": "dfdf2532cf9567c05830f9b604ae7404db3eca292f72ebf8e432f50ed8deda08",
+      "resume": "Jeunes de 9 à 17 ans qui n’ont pas été vaccinés contre l’hépatite A en 4e année du primaire.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 9,
+                "unite": "ans",
+                "inclusif": true
+              },
+              "max": {
+                "valeur": 17,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "non": {
+              "concept": "ha_vaccine_4e_primaire"
+            }
+          }
+        ]
+      },
+      "non_encode": [
+        "Une vaccination contre l’hépatite A reçue à un autre moment (ex. : HAHB) relève de l’historique vaccinal.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier les bornes (9 ans et plus, 17 ans révolus au plus)."
+      },
+      "cas_essai": [
+        {
+          "description": "8 ans, non vacciné",
+          "age": {
+            "valeur": 8,
+            "unite": "ans"
+          },
+          "concepts": {
+            "ha_vaccine_4e_primaire": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "9 ans, non vacciné",
+          "age": {
+            "valeur": 9,
+            "unite": "ans"
+          },
+          "concepts": {
+            "ha_vaccine_4e_primaire": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "17 ans, non vacciné",
+          "age": {
+            "valeur": 17,
+            "unite": "ans"
+          },
+          "concepts": {
+            "ha_vaccine_4e_primaire": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "18 ans, non vacciné",
+          "age": {
+            "valeur": 18,
+            "unite": "ans"
+          },
+          "concepts": {
+            "ha_vaccine_4e_primaire": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "12 ans, vaccination en 4e année non précisée",
+          "age": {
+            "valeur": 12,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "ha-L3",
+      "indication": "ha#L3",
+      "empreinte_source": "21c3b6a385dea187d64d334a87fae58790c2d71a527deb66c5574fc98f16bd68",
+      "resume": "Personnes de 6 mois et plus atteintes d’une maladie chronique du foie.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 6,
+                "unite": "mois",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "hepatique_chronique"
+          }
+        ]
+      },
+      "non_encode": [
+        "Administration simultanée d’Ig en postexposition pour les personnes atteintes d’une maladie chronique hépatique (paragraphe qui suit le tableau).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Le concept « maladie hépatique chronique » couvre porteur de l’hépatite B ou C, cirrhose et hépatopathie alcoolique; vérifier."
+      },
+      "cas_essai": [
+        {
+          "description": "5 mois, porteur de l’hépatite B",
+          "age": {
+            "valeur": 5,
+            "unite": "mois"
+          },
+          "concepts": {
+            "porteur_hb": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "6 mois, porteur de l’hépatite B",
+          "age": {
+            "valeur": 6,
+            "unite": "mois"
+          },
+          "concepts": {
+            "porteur_hb": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "50 ans, cirrhose",
+          "age": {
+            "valeur": 50,
+            "unite": "ans"
+          },
+          "concepts": {
+            "cirrhose": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "50 ans, maladie du foie non précisée",
+          "age": {
+            "valeur": 50,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "ha-L4",
+      "indication": "ha#L4",
+      "empreinte_source": "f47bc87e60d2b7e69147b39f3d3df28cd215cd41b53bda8d3d136a869350083c",
+      "resume": "Personnes de 6 mois et plus à risque accru d’exposition au VHA : HARSAH, drogues dans des conditions non hygiéniques, détenus (provinciaux), communautés avec éclosions ou forte prévalence, contacts domiciliaires d’un enfant adopté arrivé depuis moins de 3 mois.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 6,
+                "unite": "mois",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "un_parmi": [
+              {
+                "concept": "harsah"
+              },
+              {
+                "concept": "drogues_non_hygieniques"
+              },
+              {
+                "concept": "drogues_orales"
+              },
+              {
+                "concept": "detenu_provincial"
+              },
+              {
+                "concept": "communaute_ha"
+              },
+              {
+                "concept": "contact_adopte_ha"
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "Drogues : la fiche vise l’usage par voie orale, par inhalation ou par injection « dans des conditions non hygiéniques »; les lignes du tableau transversal sur l’injection ou l’inhalation ne sont pas reprises sans cette précision.",
+        "Détenus : seuls les détenus des établissements correctionnels de compétence provinciale sont encodés (gratuité).",
+        "Contacts d’un enfant adopté : la fiche parle d’une prévalence « modérée à très élevée »; idéalement vacciner avant l’arrivée de l’enfant.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la formulation des drogues (conditions non hygiéniques) et la limitation aux détenus provinciaux."
+      },
+      "cas_essai": [
+        {
+          "description": "5 mois, communauté avec éclosion",
+          "age": {
+            "valeur": 5,
+            "unite": "mois"
+          },
+          "concepts": {
+            "communaute_ha": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "6 mois, communauté avec éclosion",
+          "age": {
+            "valeur": 6,
+            "unite": "mois"
+          },
+          "concepts": {
+            "communaute_ha": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, utilise des drogues par injection (conditions d’hygiène non précisées), rien d’autre",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "drogues_injection_partage": "present",
+            "harsah": "absent",
+            "drogues_orales": "absent",
+            "detenu_provincial": "absent",
+            "communaute_ha": "absent",
+            "contact_adopte_ha": "absent"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "30 ans, aucune population de la liste",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "harsah": "absent",
+            "drogues_non_hygieniques": "absent",
+            "drogues_orales": "absent",
+            "detenu_provincial": "absent",
+            "communaute_ha": "absent",
+            "contact_adopte_ha": "absent"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    },
+    {
+      "id": "ha-L5",
+      "indication": "ha#L5",
+      "empreinte_source": "cfc4dddecb202ec90a6f5bd36a641489907d518c7f577ed7848eda98d304c1d6",
+      "resume": "Personnes de 6 mois et plus : séjour dans une région de prévalence modérée à très élevée, recherche sur le VHA ou production de vaccins HA, travail auprès de primates non humains, travail dans les eaux usées.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 6,
+                "unite": "mois",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "un_parmi": [
+              {
+                "concept": "voyage_region_ha"
+              },
+              {
+                "concept": "recherche_vha_production"
+              },
+              {
+                "concept": "travail_primates"
+              },
+              {
+                "concept": "travail_eaux_usees"
+              }
+            ]
+          }
+        ]
+      },
+      "non_encode": [
+        "Départ dans 2 semaines ou moins : Ig avec la 1re dose envisageables chez certains voyageurs (VIH, immunodépression) selon l’avis du médecin traitant.",
+        "Régions : Guide d’intervention santé-voyage.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier les libellés des situations professionnelles."
+      },
+      "cas_essai": [
+        {
+          "description": "5 mois, voyage au Mexique",
+          "age": {
+            "valeur": 5,
+            "unite": "mois"
+          },
+          "concepts": {
+            "voyage_region_ha": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "6 mois, voyage au Mexique",
+          "age": {
+            "valeur": 6,
+            "unite": "mois"
+          },
+          "concepts": {
+            "voyage_region_ha": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "40 ans, travailleur des eaux usées",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "concepts": {
+            "travail_eaux_usees": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "40 ans, situations non précisées",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "ha-L6",
+      "indication": "ha#L6",
+      "empreinte_source": "08af008c0f5aefe68efa1dcd3623ee4a62575d08f5a4a11857636effab60f436",
+      "resume": "Personnes qui souhaitent réduire leur risque de transmettre l’hépatite A dans le cadre de leur travail (ex. : manipulateur d’aliments).",
+      "applicabilite": {
+        "concept": "souhait_transmission_ha_travail"
+      },
+      "non_encode": [
+        "Aucune borne d’âge dans la ligne.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier le libellé du concept."
+      },
+      "cas_essai": [
+        {
+          "description": "25 ans, cuisinier qui souhaite réduire le risque de transmission",
+          "age": {
+            "valeur": 25,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_transmission_ha_travail": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "25 ans, ne souhaite réduire aucun risque",
+          "age": {
+            "valeur": 25,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_reduire_risque": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "25 ans, non précisé",
+          "age": {
+            "valeur": 25,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "ha-L7",
+      "indication": "ha#L7",
+      "empreinte_source": "378e7b4178f19b61b3ad3d62b235255ba5ad9ed80a110e12e39baaff66818720",
+      "resume": "Personnes de 1 an et plus qui souhaitent réduire leur risque de contracter l’hépatite A.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 1,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "souhait_protection_ha"
+          }
+        ]
+      },
+      "non_encode": [
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Borne de 1 an (et non 6 mois) pour cette ligne : vérifier."
+      },
+      "cas_essai": [
+        {
+          "description": "11 mois, souhait des parents",
+          "age": {
+            "valeur": 11,
+            "unite": "mois"
+          },
+          "concepts": {
+            "souhait_protection_ha": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "1 an, souhait des parents",
+          "age": {
+            "valeur": 1,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_ha": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, souhait non précisé",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "ha-L8",
+      "indication": "ha#L8",
+      "empreinte_source": "81b2d3cb74765205c59b3bc7049849db016dad03a8b0441f5134b2cb319f9506",
+      "resume": "Postexposition : 1 dose aux personnes de 6 mois et plus non protégées ayant eu une exposition significative à un cas d’hépatite A pendant sa période de contagiosité, dans les 14 jours suivant la dernière exposition.",
+      "applicabilite": {
+        "tous": [
+          {
+            "age": {
+              "min": {
+                "valeur": 6,
+                "unite": "mois",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "exposition_significative_ha_14_jours"
+          },
+          {
+            "non": {
+              "concept": "protege_ha"
+            }
+          }
+        ]
+      },
+      "non_encode": [
+        "Définitions de l’exposition significative (même toit, partage de drogues, contact sexuel, aliments contaminés non traités par la chaleur) et de la période de contagiosité (2 semaines avant l’ictère à 1 semaine après) : reprises dans la question, à vérifier par le professionnel.",
+        "Ig en plus du vaccin pour certaines personnes (immunodéprimées, VIH, maladie chronique hépatique ou rénale); Ig à la place du vaccin pour les moins de 6 mois ou en cas de contre-indication; consignes d’éclosion (DSPublique)."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier le délai de 14 jours (inclusif) et la définition de « protégée »."
+      },
+      "cas_essai": [
+        {
+          "description": "5 mois, exposition significative, non protégé",
+          "age": {
+            "valeur": 5,
+            "unite": "mois"
+          },
+          "concepts": {
+            "exposition_significative_ha_14_jours": "present",
+            "protege_ha": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "6 mois, exposition significative, non protégé",
+          "age": {
+            "valeur": 6,
+            "unite": "mois"
+          },
+          "concepts": {
+            "exposition_significative_ha_14_jours": "present",
+            "protege_ha": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, exposition significative, déjà vacciné",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "exposition_significative_ha_14_jours": "present",
+            "protege_ha": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, exposition significative, protection non précisée",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "exposition_significative_ha_14_jours": "present"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

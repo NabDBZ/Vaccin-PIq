@@ -1,0 +1,20 @@
+{
+  "_description": "Éditions importables. Chaque édition pointe vers le dossier source préservé tel que livré et déclare les totaux attendus, vérifiés par l’import. Pour une nouvelle édition : ajouter une entrée, puis « npm run import -- <id> ».",
+  "active": "2026-12-07",
+  "editions": {
+    "2026-12-07": {
+      "dossier_source": "sources/edition-2026-12-07",
+      "date_collecte": "2026-12-07",
+      "date_miroir_officiel": "2026-11-26",
+      "attendus": {
+        "lignes_indication": 132,
+        "fiches_indications": 40,
+        "codes": { "G": 82, "R": 28, "A": 20, "À clarifier": 2 },
+        "calendrier_regulier": 12,
+        "conditions_medicales": 13,
+        "milieux_habitudes": 17,
+        "pages": 359
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-12-octobre-2023/",
+  "origine": "historique des modifications",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-principales-modifications/mise-a-jour-du-12-octobre-2023/",
+  "titre": "Mise à jour du 12 octobre 2023",
+  "date_affichee": "12 octobre 2023",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "86f781ea2f9f088528b9c2982b1f41597234d463dd60144d3d59a976cc9eccea",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tPrincipales modifications\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"mise-a-jour-du-12-octobre-2023\"></a>Mise à jour du 12 octobre 2023</h2>\n<div><p>Liste des principales modifications apportées depuis la mise à jour du 5 octobre 2023.</p>\n<h2>Principales modifications selon les sections</h2>\n<table class=\"table table-texte table-over\">\n<caption>Vaccins : COVID-19</caption>\n<thead>\n<tr>\n<th class=\"col-md-10\">\n<p>Précisions</p>\n</th>\n<th class=\"col-md-2\">\n<p>Changements de pratique</p>\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td data-th=\"Précisions\">\n<p>Dans toute la section <a href=\"/professionnels/vaccination/piq-vaccins/covid-19-vaccin-a-arn-messager-contre-la-covid-19/\">COVID-19 ARNm</a> :</p>\n<ul>\n<li>Retrait des notions concernant l’utilisation des vaccins bivalents</li>\n<li>Retrait de la section ARNm (archive) contenant les informations sur les formulations bivalentes</li>\n</ul>\n</td>\n<td data-th=\"Changements de pratique\">\n<p>Oui</p>\n</td>\n</tr>\n</tbody>\n</table>\n<table class=\"table table-texte table-over\">\n<caption>Programmes et noms commerciaux des vaccins</caption>\n<thead>\n<tr>\n<th class=\"col-md-10\">\n<p>Précisions</p>\n</th>\n<th class=\"col-md-2\">\n<p>Changements de pratique</p>\n</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td data-th=\"Précisions\">\n<p>Pour la section <a href=\"/professionnels/vaccination/piq-programmes-et-noms-commerciaux-des-vaccins/noms-commerciaux-et-dates-d-homologation/\">Noms commerciaux et dates d’homologation de certains vaccins au Canada ainsi que dates des contrats publics</a> :</p>\n<ul>\n<li>Mise à jour de l’information sur les vaccins contre la COVID-19</li>\n</ul>\n</td>\n<td data-th=\"Changements de pratique\">\n<p>Non</p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 12 octobre 2023\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-programmes-et-noms-commerciaux-des-vaccins/noms-commerciaux-et-dates-d-homologation/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/covid-19-vaccin-a-arn-messager-contre-la-covid-19/"
+  ]
+}

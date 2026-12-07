@@ -1,0 +1,15 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-manifestations-cliniques-apres-la-vaccination/programme-d-indemnisation-des-victimes-d-une-vaccination/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-manifestations-cliniques-apres-la-vaccination/programme-d-indemnisation-des-victimes-d-une-vaccination/",
+  "titre": "Programme d'indemnisation des victimes d'une vaccination",
+  "date_affichee": "30 avril 2018, 15:50",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "eb0facd345716bd877336adb047a7ad2a1107864293cd40d94c3ce41726eba70",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tManifestations cliniques\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"programme-d-indemnisation-des-victimes-d-une-vaccination\"></a>Programme d'indemnisation des victimes d'une vaccination</h2>\n<div><p>Le Programme d’indemnisation des victimes d’une vaccination existe en vertu de la <abbr title=\"Loi sur la santé publique\">LSP</abbr>.</p>\n<p>Ce programme permet à la victime d’un préjudice corporel causé par une vaccination d’être indemnisée par le ministre de la Santé et des Services sociaux.</p>\n<p>La vaccination doit avoir eu lieu au Québec, et il doit s’agir d’un vaccin ou d’immunoglobulines contre des maladies ou des infections déterminées par règlement.</p>\n<p>L’indemnisation se fait sans égard à la responsabilité de quiconque.</p>\n<p>Une demande d’indemnité doit être présentée dans les 3 ans qui suivent la date de la vaccination, la date de début de la manifestation ou la date du décès, s’il s’agit d’une demande d’indemnité de décès.</p>\n<p>Pour des détails sur le programme et des statistiques sur son utilisation, consulter <a href=\"https://www.quebec.ca/sante/conseils-et-prevention/vaccination/indemnisation-des-victimes-vaccination/\" target=\"_blank\">Québec.ca <img alt=\"Ce lien ouvre une nouvelle fenêtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\" title=\"Ce lien ouvre une nouvelle fenêtre.\"/></a>.</p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 30 avril 2018, 15:50\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif",
+    "https://www.quebec.ca/sante/conseils-et-prevention/vaccination/indemnisation-des-victimes-vaccination/"
+  ]
+}

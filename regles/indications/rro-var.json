@@ -1,0 +1,75 @@
+{
+  "_description": "Règle candidate pour la fiche RRO-Var (Indications). La ligne du 1er anniversaire n’est pas encodée (voir le rapport). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "rro-var-L2",
+      "indication": "rro-var#L2",
+      "empreinte_source": "77a3f31df55e345b563d14d48b71198e4f4ef2b74650b9e04b0eb2faafcf4ebe",
+      "resume": "Personnes non protégées contre la varicelle et contre au moins une des 3 autres maladies (rougeole, rubéole ou oreillons).",
+      "applicabilite": {
+        "tous": [
+          {
+            "non": {
+              "concept": "protege_varicelle"
+            }
+          },
+          {
+            "non": {
+              "concept": "protege_rro"
+            }
+          }
+        ]
+      },
+      "non_encode": [
+        "Les critères de protection sont ceux des fiches RRO et Var (renvoi de la ligne).",
+        "Aucune borne d’âge dans la ligne; l’âge d’homologation du produit n’est pas encodé.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier les critères de protection et la nécessité d’une borne d’âge propre au produit."
+      },
+      "cas_essai": [
+        {
+          "description": "3 ans, non protégé contre la varicelle ni contre la rougeole",
+          "age": {
+            "valeur": 3,
+            "unite": "ans"
+          },
+          "concepts": {
+            "protege_varicelle": "absent",
+            "protege_rro": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "3 ans, protégé contre la varicelle",
+          "age": {
+            "valeur": 3,
+            "unite": "ans"
+          },
+          "concepts": {
+            "protege_varicelle": "present",
+            "protege_rro": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "3 ans, non protégé contre la varicelle, protection RRO non précisée",
+          "age": {
+            "valeur": 3,
+            "unite": "ans"
+          },
+          "concepts": {
+            "protege_varicelle": "absent"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

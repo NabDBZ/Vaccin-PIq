@@ -1,0 +1,698 @@
+{
+  "_description": "Règles candidates pour la fiche Inf injectable (Indications, saison 2026-2027). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "inf-injectable-L1",
+      "indication": "inf-injectable#L1",
+      "empreinte_source": "0c2fbac911ecf082b9f0118ee69072e01e88c1cac868edead14a180208301de1",
+      "resume": "Personnes à risque élevé de complications : 75 ans et plus; 6 mois à 74 ans avec une condition de la liste; résidents de CHSLD, de RI-SAPA, de RPA ou d’autres milieux collectifs d’aînés; femmes enceintes en bonne santé au 2e ou 3e trimestre.",
+      "applicabilite": {
+        "un_parmi": [
+          {
+            "age": {
+              "min": {
+                "valeur": 75,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "tous": [
+              {
+                "age": {
+                  "min": {
+                    "valeur": 6,
+                    "unite": "mois",
+                    "inclusif": true
+                  },
+                  "max": {
+                    "valeur": 74,
+                    "unite": "ans",
+                    "inclusif": true
+                  }
+                }
+              },
+              {
+                "un_parmi": [
+                  {
+                    "concept": "cardiaque_grave_suivi"
+                  },
+                  {
+                    "concept": "pulmonaire_grave_suivi"
+                  },
+                  {
+                    "concept": "asthme_grave_suivi"
+                  },
+                  {
+                    "concept": "diabete"
+                  },
+                  {
+                    "concept": "metabolique_chronique"
+                  },
+                  {
+                    "concept": "hepatique_chronique"
+                  },
+                  {
+                    "concept": "renale_chronique"
+                  },
+                  {
+                    "concept": "sanguin_lymphatique_chronique"
+                  },
+                  {
+                    "concept": "asplenie"
+                  },
+                  {
+                    "concept": "hemoglobinopathie"
+                  },
+                  {
+                    "concept": "thrombocythemie"
+                  },
+                  {
+                    "concept": "hemophilie_produits_sanguins"
+                  },
+                  {
+                    "concept": "evacuation_secretions"
+                  },
+                  {
+                    "concept": "trisomie_21"
+                  },
+                  {
+                    "concept": "tumeur_solide"
+                  },
+                  {
+                    "concept": "hemato_malin"
+                  },
+                  {
+                    "concept": "immunodepression"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "concept": "chsld"
+          },
+          {
+            "concept": "rpa"
+          },
+          {
+            "concept": "grossesse_13_semaines_plus"
+          }
+        ]
+      },
+      "exceptions": [
+        {
+          "expr": {
+            "age": {
+              "max": {
+                "valeur": 6,
+                "unite": "mois",
+                "inclusif": false
+              }
+            }
+          },
+          "libelle": "Les enfants âgés de moins de 6 mois sont considérés comme étant à risque élevé de complications, mais le vaccin n’est pas indiqué pour eux."
+        }
+      ],
+      "non_encode": [
+        "Troubles cardiaques ou pulmonaires chroniques : seule la forme « assez grave pour nécessiter un suivi médical régulier ou des soins hospitaliers » est retenue (concepts de précision).",
+        "Troubles hématologiques : retenus l’anémie (maladie chronique du système sanguin ou lymphatique), l’asplénie, l’hémoglobinopathie, la thrombocythémie essentielle et l’hémophilie; l’inclusion des deux dernières est une interprétation à confirmer.",
+        "Obésité importante (à titre indicatif, IMC ≥ 40) et erreurs innées du métabolisme : regroupées dans « maladie métabolique chronique ».",
+        "Femmes enceintes présentant l’une des conditions : couvertes par la branche des conditions (quel que soit le stade de la grossesse).",
+        "Voyageurs présentant l’une des conditions : couverts par la branche des conditions; la circulation du virus à destination (tropiques, hémisphère Sud d’avril à septembre) n’est pas encodée.",
+        "Période de la campagne annuelle et produit (Fluad pour certaines clientèles) : voir Administration.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la liste des conditions retenues (gravité des troubles cardiaques et pulmonaires, troubles hématologiques, trisomie 21) et l’exception des moins de 6 mois appliquée à toutes les branches."
+      },
+      "cas_essai": [
+        {
+          "description": "75 ans",
+          "age": {
+            "valeur": 75,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "74 ans, aucune condition ni milieu",
+          "age": {
+            "valeur": 74,
+            "unite": "ans"
+          },
+          "concepts": {
+            "cardiaque_grave_suivi": "absent",
+            "pulmonaire_grave_suivi": "absent",
+            "asthme_grave_suivi": "absent",
+            "diabete": "absent",
+            "metabolique_chronique": "absent",
+            "hepatique_chronique": "absent",
+            "renale_chronique": "absent",
+            "sanguin_lymphatique_chronique": "absent",
+            "asplenie": "absent",
+            "hemoglobinopathie": "absent",
+            "thrombocythemie": "absent",
+            "hemophilie_produits_sanguins": "absent",
+            "evacuation_secretions": "absent",
+            "trisomie_21": "absent",
+            "tumeur_solide": "absent",
+            "hemato_malin": "absent",
+            "immunodepression": "absent",
+            "chsld": "absent",
+            "rpa": "absent",
+            "grossesse_13_semaines_plus": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "74 ans, diabète",
+          "age": {
+            "valeur": 74,
+            "unite": "ans"
+          },
+          "concepts": {
+            "diabete": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "40 ans, maladie cardiaque chronique de gravité non précisée, rien d’autre",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "concepts": {
+            "cardiaque_chronique": "present",
+            "pulmonaire_grave_suivi": "absent",
+            "asthme_grave_suivi": "absent",
+            "diabete": "absent",
+            "metabolique_chronique": "absent",
+            "hepatique_chronique": "absent",
+            "renale_chronique": "absent",
+            "sanguin_lymphatique_chronique": "absent",
+            "asplenie": "absent",
+            "hemoglobinopathie": "absent",
+            "thrombocythemie": "absent",
+            "hemophilie_produits_sanguins": "absent",
+            "evacuation_secretions": "absent",
+            "trisomie_21": "absent",
+            "tumeur_solide": "absent",
+            "hemato_malin": "absent",
+            "immunodepression": "absent",
+            "chsld": "absent",
+            "rpa": "absent",
+            "grossesse_13_semaines_plus": "absent"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "5 mois, résident de CHSLD",
+          "age": {
+            "valeur": 5,
+            "unite": "mois"
+          },
+          "concepts": {
+            "chsld": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, enceinte de 20 semaines, en bonne santé",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "grossesse_13_semaines_plus": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, enceinte, stade non précisé, aucune condition",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "grossesse": "present",
+            "cardiaque_grave_suivi": "absent",
+            "pulmonaire_grave_suivi": "absent",
+            "asthme_grave_suivi": "absent",
+            "diabete": "absent",
+            "metabolique_chronique": "absent",
+            "hepatique_chronique": "absent",
+            "renale_chronique": "absent",
+            "sanguin_lymphatique_chronique": "absent",
+            "asplenie": "absent",
+            "hemoglobinopathie": "absent",
+            "thrombocythemie": "absent",
+            "hemophilie_produits_sanguins": "absent",
+            "evacuation_secretions": "absent",
+            "trisomie_21": "absent",
+            "tumeur_solide": "absent",
+            "hemato_malin": "absent",
+            "immunodepression": "absent",
+            "chsld": "absent",
+            "rpa": "absent"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "inf-injectable-L2",
+      "indication": "inf-injectable#L2",
+      "empreinte_source": "5e7d27dcae1a49d518ad2e5adfa4404fde835a09d172e71259a31c60c5a8ae43",
+      "resume": "Personnes âgées de 65 à 74 ans (en bonne santé).",
+      "applicabilite": {
+        "age": {
+          "min": {
+            "valeur": 65,
+            "unite": "ans",
+            "inclusif": true
+          },
+          "max": {
+            "valeur": 74,
+            "unite": "ans",
+            "inclusif": true
+          }
+        }
+      },
+      "non_encode": [
+        "« En bonne santé » n’est pas encodé : les personnes de 65 à 74 ans présentant une condition relèvent de la ligne G des personnes à risque élevé; l’âge suffit donc à établir une indication G.",
+        "Verbe de la ligne : « Offrir ».",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Confirmer que « en bonne santé » peut rester hors de la règle sans déformer la ligne."
+      },
+      "cas_essai": [
+        {
+          "description": "64 ans",
+          "age": {
+            "valeur": 64,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "65 ans",
+          "age": {
+            "valeur": 65,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "74 ans",
+          "age": {
+            "valeur": 74,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "75 ans",
+          "age": {
+            "valeur": 75,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    },
+    {
+      "id": "inf-injectable-L3",
+      "indication": "inf-injectable#L3",
+      "empreinte_source": "cb95294f0848ef5f173d2905151af49a9d9c96ab08bf59ec797bffe571fa080e",
+      "resume": "Personnes susceptibles de transmettre la grippe aux personnes à risque élevé : travailleurs de la santé; personnes vivant sous le même toit qu’une personne à risque élevé et aidants naturels.",
+      "applicabilite": {
+        "un_parmi": [
+          {
+            "concept": "travailleur_sante"
+          },
+          {
+            "concept": "contact_risque_eleve_influenza"
+          }
+        ]
+      },
+      "exceptions": [
+        {
+          "expr": {
+            "age": {
+              "max": {
+                "valeur": 6,
+                "unite": "mois",
+                "inclusif": false
+              }
+            }
+          },
+          "libelle": "Les enfants âgés de moins de 6 mois sont considérés comme étant à risque élevé de complications, mais le vaccin n’est pas indiqué pour eux."
+        }
+      ],
+      "non_encode": [
+        "Priorité aux travailleurs de la santé qui donnent des soins directs (note du CIQ) : non encodée.",
+        "Les personnes à risque élevé de l’entourage comprennent les enfants de moins de 6 mois (note de la ligne G des personnes à risque élevé).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier le libellé du concept d’entourage (même toit ou aidant naturel) et l’exception des moins de 6 mois reprise de la note de la ligne des personnes à risque élevé."
+      },
+      "cas_essai": [
+        {
+          "description": "35 ans, travailleur de la santé",
+          "age": {
+            "valeur": 35,
+            "unite": "ans"
+          },
+          "concepts": {
+            "travailleur_sante": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "3 ans, vit avec un nourrisson de 2 mois",
+          "age": {
+            "valeur": 3,
+            "unite": "ans"
+          },
+          "concepts": {
+            "menage_risque_eleve_influenza": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "4 mois, vit avec une personne à risque élevé",
+          "age": {
+            "valeur": 4,
+            "unite": "mois"
+          },
+          "concepts": {
+            "menage_risque_eleve_influenza": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "40 ans, entourage non précisé, pas travailleur de la santé",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "concepts": {
+            "travailleur_sante": "absent"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "inf-injectable-L4",
+      "indication": "inf-injectable#L4",
+      "empreinte_source": "a53b1d139b8422a1abe0dcbd462f3a925ff9753c93f536e1bb45f3515ed83a3f",
+      "resume": "Personnes vivant dans les communautés éloignées et isolées.",
+      "applicabilite": {
+        "concept": "communaute_eloignee_isolee"
+      },
+      "exceptions": [
+        {
+          "expr": {
+            "age": {
+              "max": {
+                "valeur": 6,
+                "unite": "mois",
+                "inclusif": false
+              }
+            }
+          },
+          "libelle": "Les enfants âgés de moins de 6 mois sont considérés comme étant à risque élevé de complications, mais le vaccin n’est pas indiqué pour eux."
+        }
+      ],
+      "non_encode": [
+        "La délimitation d’un territoire isolé ou éloigné est déterminée par les autorités de santé publique concernées.",
+        "Priorité aux personnes à risque élevé de complications : non encodée.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier l’exception des moins de 6 mois reprise de la note de la ligne des personnes à risque élevé."
+      },
+      "cas_essai": [
+        {
+          "description": "30 ans, communauté éloignée et isolée",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "communaute_eloignee_isolee": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, hors communauté éloignée",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "communaute_eloignee_isolee": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "Communauté éloignée, âge non saisi",
+          "concepts": {
+            "communaute_eloignee_isolee": "present"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "inf-injectable-L5",
+      "indication": "inf-injectable#L5",
+      "empreinte_source": "1a2a9a9b446fea694f45ce65668f740adb47a67567fc4178e0a3b1c30f38920d",
+      "resume": "Personnes qui rendent des services essentiels dans la communauté.",
+      "applicabilite": {
+        "concept": "services_essentiels"
+      },
+      "exceptions": [
+        {
+          "expr": {
+            "age": {
+              "max": {
+                "valeur": 6,
+                "unite": "mois",
+                "inclusif": false
+              }
+            }
+          },
+          "libelle": "Les enfants âgés de moins de 6 mois sont considérés comme étant à risque élevé de complications, mais le vaccin n’est pas indiqué pour eux."
+        }
+      ],
+      "non_encode": [
+        "La fiche ne définit pas les services essentiels dans cette ligne.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier si une définition des services essentiels doit être affichée."
+      },
+      "cas_essai": [
+        {
+          "description": "45 ans, policier",
+          "age": {
+            "valeur": 45,
+            "unite": "ans"
+          },
+          "concepts": {
+            "services_essentiels": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "45 ans, aucun service essentiel",
+          "age": {
+            "valeur": 45,
+            "unite": "ans"
+          },
+          "concepts": {
+            "services_essentiels": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "45 ans, non précisé",
+          "age": {
+            "valeur": 45,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "inf-injectable-L6",
+      "indication": "inf-injectable#L6",
+      "empreinte_source": "ec315937a730191c699777eefe6cf8723b8c943234bb45fb21e2c7a6aa17795c",
+      "resume": "Voyageurs (en bonne santé) qui quittent le Canada pour une région où les virus de l’influenza circulent.",
+      "applicabilite": {
+        "concept": "voyage_influenza"
+      },
+      "exceptions": [
+        {
+          "expr": {
+            "age": {
+              "max": {
+                "valeur": 6,
+                "unite": "mois",
+                "inclusif": false
+              }
+            }
+          },
+          "libelle": "Les enfants âgés de moins de 6 mois sont considérés comme étant à risque élevé de complications, mais le vaccin n’est pas indiqué pour eux."
+        }
+      ],
+      "non_encode": [
+        "« En bonne santé » : les voyageurs présentant une condition relèvent de la ligne G des personnes à risque élevé.",
+        "Renvoi au Guide d’intervention santé-voyage.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier que la ligne R peut s’afficher aussi pour un voyageur présentant une condition (qui a déjà la ligne G)."
+      },
+      "cas_essai": [
+        {
+          "description": "28 ans, voyage en Thaïlande",
+          "age": {
+            "valeur": 28,
+            "unite": "ans"
+          },
+          "concepts": {
+            "voyage_influenza": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "28 ans, pas de voyage",
+          "age": {
+            "valeur": 28,
+            "unite": "ans"
+          },
+          "concepts": {
+            "voyage_influenza": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "5 mois, voyage",
+          "age": {
+            "valeur": 5,
+            "unite": "mois"
+          },
+          "concepts": {
+            "voyage_influenza": "present"
+          },
+          "attendu": "non_applicable"
+        }
+      ]
+    },
+    {
+      "id": "inf-injectable-L7",
+      "indication": "inf-injectable#L7",
+      "empreinte_source": "800c9b22c72cfb559910354f359342c88e0fdbe6021a510a01eb2dfae8eda31a",
+      "resume": "Personnes qui souhaitent réduire leur risque de contracter la grippe ou de la transmettre.",
+      "applicabilite": {
+        "concept": "souhait_protection_influenza"
+      },
+      "exceptions": [
+        {
+          "expr": {
+            "age": {
+              "max": {
+                "valeur": 6,
+                "unite": "mois",
+                "inclusif": false
+              }
+            }
+          },
+          "libelle": "Les enfants âgés de moins de 6 mois sont considérés comme étant à risque élevé de complications, mais le vaccin n’est pas indiqué pour eux."
+        }
+      ],
+      "non_encode": [
+        "Aucune borne d’âge dans la ligne; l’exception des moins de 6 mois est reprise de la note de la ligne des personnes à risque élevé.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier l’exception des moins de 6 mois."
+      },
+      "cas_essai": [
+        {
+          "description": "30 ans, souhait exprimé",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_influenza": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "5 mois, souhait des parents",
+          "age": {
+            "valeur": 5,
+            "unite": "mois"
+          },
+          "concepts": {
+            "souhait_protection_influenza": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, souhait non précisé",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

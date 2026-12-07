@@ -1,0 +1,15 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunisation-des-travailleurs-de-la-sante/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/immunisation-des-travailleurs-de-la-sante/",
+  "titre": "Immunisation des travailleurs de la santé",
+  "date_affichee": "03 novembre 2025",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "c300d38b5e8fbd12c0229ca31190d357f42c8b9a7c8e0c5ede50a3776e008ac7",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tVaccinologie pratique\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"immunisation-des-travailleurs-de-la-sante\"></a>Immunisation des travailleurs de la santé</h2>\n<div><p>Les travailleurs de la santé risquent d’être exposés à des microbes circulant dans les établissements de santé ou parmi leur clientèle.</p>\n<p>Ils risquent aussi de transmettre une infection. Le risque de transmission d’infection est variable selon les tâches effectuées, le degré de contact avec les usagers et le mode de transmission des agents infectieux.</p>\n<p>Il faut vérifier et maintenir à jour régulièrement le statut vaccinal des travailleurs de la santé. Pour plus d’information, voir le document <a href=\"https://publications.msss.gouv.qc.ca/msss/document-000254/\" target=\"_blank\">Immunisation des travailleurs de la santé, des stagiaires et de leurs professeurs <img alt=\"Ce lien s'ouvre dans une nouvelle fenêtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a>.</p>\n<p>Dans le contexte du programme de vaccination contre la grippe ou contre la COVID-19, un travailleur de la santé est défini de la façon suivante : toute personne qui donne des soins de santé ou qui entre en contact étroit avec des personnes à risque élevé, telles que définies par le PIQ, soit dans un hôpital, en CHSLD, en clinique médicale ou dentaire, en CLSC, ou dans un autre milieu de vie ou de soins (ex. : médecin, infirmière, ambulancier, pharmacien, professionnel dentaire, étudiant en soins infirmiers ou en médecine, technicien de laboratoire, bénévole [liste non exhaustive]). Le terme inclut les stagiaires de la santé et leurs professeurs. En plus des travailleurs mentionnés précédemment, ce terme regroupe aussi les premiers répondants qui donnent des soins.</p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 03 novembre 2025\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif",
+    "https://publications.msss.gouv.qc.ca/msss/document-000254/"
+  ]
+}

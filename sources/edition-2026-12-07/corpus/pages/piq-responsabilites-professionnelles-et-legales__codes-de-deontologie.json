@@ -1,0 +1,20 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-responsabilites-professionnelles-et-legales/codes-de-deontologie/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-responsabilites-professionnelles-et-legales/codes-de-deontologie/",
+  "titre": "Codes de déontologie",
+  "date_affichee": "20 août 2020",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "5376e75474718903c9291390b951f2d6620140277470e924995b877c83da3276",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tResponsabilités professionnelles et légales\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"codes-de-deontologie\"></a>Codes de déontologie</h2>\n<div><p>Les codes de déontologie s’appliquent aux professionnels quel que soit leur milieu de travail, c’est-à-dire en établissement ou hors établissement.</p>\n<p>Dans son exercice professionnel, tout professionnel de la santé qui prescrit la vaccination ou y procède doit se conformer à des normes de pratique. Au Québec, les différents ordres professionnels considèrent qu’en matière de vaccination le PIQ constitue la norme de pratique.</p>\n<p>Pour obtenir plus d’information, consulter les sites Internet des ordres professionnels :</p>\n<ul>\n<li><a href=\"http://www.cmq.org/page/fr/code-de-deontologie-des-medecins.aspx\" target=\"_blank\">Collège des médecins du Québec <img alt=\"Ce lien s'ouvre dans une nouvelle fenêtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a></li>\n<li><a href=\"https://www.oiiq.org/pratique-professionnelle/encadrement-de-la-pratique/lois-et-reglements\" target=\"_blank\">Ordre des infirmières et infirmiers du Québec <img alt=\"Ce lien s'ouvre dans une nouvelle fenêtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a></li>\n<li><a href=\"https://www.oiiaq.org/ordre/lois-et-reglements\" target=\"_blank\">Ordre des infirmières et infirmiers auxiliaires du Québec <img alt=\"Ce lien s'ouvre dans une nouvelle fenêtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a></li>\n<li><a href=\"https://www.opq.org/fr-CA/l-ordre/reglementation/\" target=\"_blank\">Ordre des pharmaciens du Québec <img alt=\"Ce lien s'ouvre dans une nouvelle fenêtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a></li>\n<li><a href=\"https://www.opiq.qc.ca/publications-medias/lois-et-reglements/\" target=\"_blank\">Ordre professionnel des inhalothérapeutes du Québec <img alt=\"Ce lien s'ouvre dans une nouvelle fenêtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a></li>\n<li><a href=\"http://www.osfq.org/quest-ce-quune-sage-femme/lois-et-reglements/\" target=\"_blank\">Ordre des sages-femmes du Québec <img alt=\"Ce lien s'ouvre dans une nouvelle fenêtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\"/></a></li>\n</ul>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 20 août 2020\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "http://www.cmq.org/page/fr/code-de-deontologie-des-medecins.aspx",
+    "http://www.osfq.org/quest-ce-quune-sage-femme/lois-et-reglements/",
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif",
+    "https://www.oiiaq.org/ordre/lois-et-reglements",
+    "https://www.oiiq.org/pratique-professionnelle/encadrement-de-la-pratique/lois-et-reglements",
+    "https://www.opiq.qc.ca/publications-medias/lois-et-reglements/",
+    "https://www.opq.org/fr-CA/l-ordre/reglementation/"
+  ]
+}

@@ -1,0 +1,66 @@
+FICHE INDICATIVE
+concernant la vaccination contre la grippe, contre la COVID-19  
+et contre le virus respiratoire syncytial (VRS)
+26-278-07W © Gouvernement du Québec, 2026
+| Septembre 2026 |
+Cette fiche mentionne les indications de vaccination : 1) gratuite (G) et 2) recommandée, mais non gratuite (R) pour la campagne automne-hiver 
+2026-2027.
+Le Protocole d’immunisation du Québec (PIQ) demeure l’outil de référence en matière de vaccination et a préséance sur tout autre outil. 
+Pour plus de détails, voir, dans le PIQ, la section Vaccins ainsi que la section Calendriers de vaccination, Autres vaccins recommandés.
+POPULATIONS ET CONDITIONS CIBLÉES GRIPPE COVID-19 VRS
+CONDITION DE SANTÉ
+Femmes enceintes en bonne santé < 13 semaines de grossesse s. o. G s. o.
+Femmes enceintes en bonne santé ≥ 13 semaines de grossesse G G s. o.
+Personnes âgées de 6 mois à 74 ans, incluant les femmes enceintes (quel que soit le stade de la grossesse), 
+présentant l’une des conditions énumérées ci-dessous :
+Asplénie anatomique ou fonctionnelle G G s. o.
+Conditions amenant une immunodépression  
+(ex. : déficit immunitaire, leucémie, traitement immunodépresseur, greffe 
+d’organe ou de moelle osseuse, infection par le VIH)
+G G s. o.
+Personnes ayant subi une greffe de cellules souches hématopoïétiques 
+(GCSH) ou une thérapie cellulaire de type CAR-T dans les 2 années 
+précédentes ou une greffe pulmonaire, ou bien en prévision de ces dernières
+G G G (≥ 18 ans)
+Insuffisance rénale chronique ou syndrome néphrotique G G s. o.
+Maladie cardiaque ou pulmonaire chronique assez grave pour nécessiter 
+un suivi médical régulier ou des soins hospitaliers G G s. o.
+Asthme assez grave pour nécessiter un suivi médical régulier 
+ou des soins hospitaliers G G s. o.
+Conditions entraînant une diminution de l’ évacuation des sécrétions 
+respiratoires ou des risques d’aspiration (ex. : trouble cognitif, 
+lésion médullaire, trouble convulsif, troubles neuromusculaires, trisomie 21)
+G G s. o.
+Diabète G G s. o.
+Maladie hépatique chronique G G s. o.
+Anémie G G s. o.
+Hémophilie G G s. o.
+Erreurs innées du métabolisme (ex : tyrosinémie hériditaire de type I) G G s. o.
+Obésité importante (IMC ≥ 40) G G s. o.
+Cancer G G s. o.
+ÂGE OU 
+MILIEU DE VIE
+Résidents des centres d’hébergement et de soins de longue durée  
+(ex. : CHSLD, maison des aînés) ou en ressources intermédiaires (RI-SAPA) G G G (≥ 60 ans)
+Résidents des résidences privées pour aînés (catégories 3 et 4) G G G (≥ 75 ans)
+Résidents des résidences privées pour aînés (catégories 1 et 2) G G G* (≥ 75 ans)
+Milieux collectifs comportant une proportion élevée de personnes aînées 
+et vulnérables G G s. o.
+Personnes vivant en région éloignée et isolée G G (≥ 18 ans) s. o.
+Personnes âgées de 65 à 74 ans G G s. o.
+Personnes âgées de 75 ans et plus G G G*
+AUTRES
+Voyageurs qui présentent l’une des conditions susmentionnées et qui se rendront 
+dans une région où les virus de l’influenza circulent G s. o. s. o.
+Travailleurs de la santé G G s. o.
+Personnes qui vivent sous le même toit ou aidants naturels de personnes faisant 
+partie des groupes à risque (condition de santé, milieu de vie ou personnes âgées 
+de 75 ans et plus), incluant l’entourage des enfants âgés de moins de 6 mois
+G s. o. s. o.
+Personnes qui, dans l’exercice de leurs fonctions, rendent des services essentiels 
+dans la communauté R s. o. s. o.
+Voyageurs en bonne santé qui quittent le Canada pour se rendre dans une 
+région où les virus de l’influenza circulent R s. o. s. o.
+* Dans le cadre d’un programme pilote fédéral de vaccination contre le VRS (offre temporaire) avec le vaccin mRESVIA.
+Source : Protocole d’immunisation du Québec (PIQ). 
+msss.gouv.qc.ca/professionnels/vaccination

@@ -1,0 +1,14 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/maladies-chroniques/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccinologie-pratique/maladies-chroniques/",
+  "titre": "Maladies chroniques",
+  "date_affichee": "30 juin 2026",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "1984bb960f735243754d56f1dde65978f909019bbe62827df4d2c5a0088ef5b7",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tVaccinologie pratique\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"maladies-chroniques\"></a>Maladies chroniques</h2>\n<div><p>Les personnes souffrant de maladies chroniques ne sont pas plus exposées aux maladies évitables par la vaccination, mais risquent, si elles les contractent, de présenter une morbidité et une mortalité plus élevées.</p>\n<p>En plus de la mise à jour de la vaccination de base, des vaccins additionnels peuvent être recommandés selon la condition médicale, particulièrement le vaccin <abbr title=\"vaccin contre l'influenza\">Inf</abbr> et le vaccin <abbr title=\"vaccin conjugué contre le pneumocoque\">Pneu-C</abbr> (voir Calendriers de vaccination, <a href=\"/professionnels/vaccination/piq-calendriers-de-vaccination/autres-vaccins-recommandes/#vaccins-selon-les-conditions-medicales\">Vaccination à considérer selon les conditions médicales</a>).</p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 30 juin 2026\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/autres-vaccins-recommandes/#vaccins-selon-les-conditions-medicales"
+  ]
+}

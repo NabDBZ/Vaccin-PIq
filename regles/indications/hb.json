@@ -1,0 +1,781 @@
+{
+  "_description": "Règles candidates pour la fiche HB (Indications : préexposition et postexposition). Première version rédigée par l’agent de structuration; à faire réviser cliniquement avant validation.",
+  "regles": [
+    {
+      "id": "hb-L1",
+      "indication": "hb#L1",
+      "empreinte_source": "5ae8c9f8beb889938ece9aa512ba69812ea6f55ce2450715b8228e54da1ff774",
+      "resume": "Nourrissons (encodé provisoirement comme moins de 2 ans, convention de regles/pistes.json).",
+      "applicabilite": {
+        "age": {
+          "max": {
+            "valeur": 2,
+            "unite": "ans",
+            "inclusif": false
+          }
+        }
+      },
+      "non_encode": [
+        "« Nourrissons » n’a pas de borne d’âge dans la fiche; la borne « moins de 2 ans » reprend la convention provisoire de regles/pistes.json.",
+        "La vaccination des nourrissons se fait avec DCaT-HB-VPI-Hib et HAHB (voir Administration); le produit et le calendrier ne sont pas encodés.",
+        "Réceptivité : une personne connue pour avoir des marqueurs d’infection par le VHB ou d’immunité n’est pas considérée comme réceptive (paragraphe avant le tableau).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la définition de « nourrissons » (borne provisoire : moins de 2 ans) et l’articulation avec la ligne des jeunes de moins de 18 ans."
+      },
+      "cas_essai": [
+        {
+          "description": "23 mois",
+          "age": {
+            "valeur": 23,
+            "unite": "mois"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "2 ans (jour du 2e anniversaire ou après)",
+          "age": {
+            "valeur": 2,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "Âge non saisi",
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "hb-L2",
+      "indication": "hb#L2",
+      "empreinte_source": "d338d28ac49ab3e8cad4f4b076b2587760ba80c4283531611abc12f6b46eb583",
+      "resume": "Élèves en 3e année du secondaire.",
+      "applicabilite": {
+        "concept": "eleve_3e_secondaire"
+      },
+      "non_encode": [
+        "Le critère est le niveau scolaire, non l’âge; il est demandé comme situation.",
+        "Programme réalisé en milieu scolaire par le réseau des CISSS et des CIUSSS (voir Administration).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier que le niveau scolaire (et non un âge) est le bon critère de sélection."
+      },
+      "cas_essai": [
+        {
+          "description": "15 ans, élève en 3e secondaire",
+          "age": {
+            "valeur": 15,
+            "unite": "ans"
+          },
+          "concepts": {
+            "eleve_3e_secondaire": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "15 ans, pas en 3e secondaire",
+          "age": {
+            "valeur": 15,
+            "unite": "ans"
+          },
+          "concepts": {
+            "eleve_3e_secondaire": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "15 ans, niveau scolaire non précisé",
+          "age": {
+            "valeur": 15,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "hb-L3",
+      "indication": "hb#L3",
+      "empreinte_source": "76cd5e83b2be7c027d810a65b120a2f380f1680f89f45a570feea7cecfd3266f",
+      "resume": "Jeunes de moins de 18 ans au moment de leur 1re dose : moins de 18 ans aujourd’hui, ou 18 ans et plus avec une 1re dose reçue avant 18 ans.",
+      "applicabilite": {
+        "un_parmi": [
+          {
+            "age": {
+              "max": {
+                "valeur": 18,
+                "unite": "ans",
+                "inclusif": false
+              }
+            }
+          },
+          {
+            "concept": "hb_serie_commencee_avant_18_ans"
+          }
+        ]
+      },
+      "non_encode": [
+        "Le critère porte sur l’âge à la 1re dose : une personne de moins de 18 ans aujourd’hui le satisfait nécessairement; à 18 ans ou plus, il faut savoir si la 1re dose a été reçue avant 18 ans.",
+        "Réceptivité (marqueurs d’infection ou d’immunité) non encodée.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier l’interprétation « âge au moment de la 1re dose » (série commencée avant 18 ans et à compléter après)."
+      },
+      "cas_essai": [
+        {
+          "description": "17 ans",
+          "age": {
+            "valeur": 17,
+            "unite": "ans"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "18 ans, âge à la 1re dose inconnu",
+          "age": {
+            "valeur": 18,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "18 ans, aucune dose reçue avant 18 ans",
+          "age": {
+            "valeur": 18,
+            "unite": "ans"
+          },
+          "concepts": {
+            "hb_serie_commencee_avant_18_ans": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "19 ans, 1re dose reçue à 17 ans",
+          "age": {
+            "valeur": 19,
+            "unite": "ans"
+          },
+          "concepts": {
+            "hb_serie_commencee_avant_18_ans": "present"
+          },
+          "attendu": "applicable"
+        }
+      ]
+    },
+    {
+      "id": "hb-L4",
+      "indication": "hb#L4",
+      "empreinte_source": "bc67372c5d0230bad9a5b814d694dfb04525ed29389a538500de237f5e7adf59",
+      "resume": "Personnes à risque accru de contracter l’hépatite B ou de présenter des complications (liste de la ligne).",
+      "applicabilite": {
+        "un_parmi": [
+          {
+            "concept": "porteur_hc"
+          },
+          {
+            "concept": "cirrhose"
+          },
+          {
+            "tous": [
+              {
+                "concept": "hepatique_chronique"
+              },
+              {
+                "non": {
+                  "concept": "porteur_hb"
+                }
+              }
+            ]
+          },
+          {
+            "concept": "immunodepression"
+          },
+          {
+            "concept": "attente_transplantation_organe"
+          },
+          {
+            "concept": "dialyse"
+          },
+          {
+            "concept": "insuffisance_renale_chronique"
+          },
+          {
+            "concept": "hemophilie_produits_sanguins"
+          },
+          {
+            "concept": "harsah"
+          },
+          {
+            "concept": "partenaires_multiples_its"
+          },
+          {
+            "concept": "drogues_injection_partage"
+          },
+          {
+            "concept": "detenu_provincial"
+          },
+          {
+            "concept": "pensionnaire_di"
+          },
+          {
+            "concept": "contact_hb"
+          },
+          {
+            "concept": "enfant_menage_vih_vhc_udi"
+          },
+          {
+            "concept": "garderie_vhb"
+          },
+          {
+            "concept": "etudiant_risque_sang"
+          },
+          {
+            "concept": "contact_adopte_hb"
+          },
+          {
+            "concept": "famille_elargie_hb"
+          },
+          {
+            "concept": "communaute_prevalence_hb"
+          },
+          {
+            "concept": "benevole_risque_sang"
+          },
+          {
+            "concept": "travailleur_communautaire_risque_sang"
+          }
+        ]
+      },
+      "non_encode": [
+        "Maladie chronique du foie : la branche exclut le porteur de l’hépatite B (il n’est pas réceptif; le tableau des conditions médicales indique « HB (sauf pour porteurs de l’hépatite B) »).",
+        "Dialyse « prévisible (ex. : insuffisance rénale chronique) » : l’insuffisance rénale chronique est retenue comme branche, comme dans le qualificatif du tableau des conditions médicales.",
+        "Détenus : seuls les détenus des établissements correctionnels de compétence provinciale sont encodés (le vaccin est gratuit dans ce cas); les autres établissements correctionnels restent à lire dans la fiche.",
+        "La ligne du tableau transversal « usage actuel et régulier de drogues dures… avec détérioration » n’est pas reprise : la fiche vise l’injection, ou l’inhalation de drogues dures avec partage du matériel.",
+        "Réceptivité : une personne connue pour avoir des marqueurs d’infection (anti-HBc ou AgHBs positif) ou d’immunité (anti-HBs ≥ 10 UI/L après 1 an) n’est pas considérée comme réceptive. Non encodé comme exception, car la fiche précise qu’il est inoffensif de vacciner une personne dont le statut est inconnu.",
+        "Renvoi au Guide d’intervention santé-voyage pour la prévalence de l’hépatite B selon les régions.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier la correspondance de chaque population de la liste avec les concepts du vocabulaire, notamment la branche « maladie chronique du foie » (sauf porteur de l’hépatite B), l’insuffisance rénale chronique et la limitation aux détenus provinciaux."
+      },
+      "cas_essai": [
+        {
+          "description": "30 ans, HARSAH",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "harsah": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "40 ans, maladie hépatique chronique, statut de porteur de l’hépatite B inconnu",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "concepts": {
+            "hepatique_chronique": "present"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "40 ans, porteur de l’hépatite B, aucune autre population de la liste",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "concepts": {
+            "porteur_hb": "present",
+            "porteur_hc": "absent",
+            "cirrhose": "absent",
+            "immunodepression": "absent",
+            "attente_transplantation_organe": "absent",
+            "dialyse": "absent",
+            "insuffisance_renale_chronique": "absent",
+            "hemophilie_produits_sanguins": "absent",
+            "harsah": "absent",
+            "partenaires_multiples_its": "absent",
+            "drogues_injection_partage": "absent",
+            "detenu_provincial": "absent",
+            "pensionnaire_di": "absent",
+            "contact_hb": "absent",
+            "enfant_menage_vih_vhc_udi": "absent",
+            "garderie_vhb": "absent",
+            "etudiant_risque_sang": "absent",
+            "contact_adopte_hb": "absent",
+            "famille_elargie_hb": "absent",
+            "communaute_prevalence_hb": "absent",
+            "benevole_risque_sang": "absent",
+            "travailleur_communautaire_risque_sang": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "40 ans, porteur de l’hépatite C",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "concepts": {
+            "porteur_hc": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "55 ans, syndrome néphrotique sans dialyse ni insuffisance rénale chronique, aucune autre population",
+          "age": {
+            "valeur": 55,
+            "unite": "ans"
+          },
+          "concepts": {
+            "syndrome_nephrotique": "present",
+            "porteur_hc": "absent",
+            "cirrhose": "absent",
+            "hepatique_chronique": "absent",
+            "porteur_hb": "absent",
+            "immunodepression": "absent",
+            "attente_transplantation_organe": "absent",
+            "dialyse": "absent",
+            "insuffisance_renale_chronique": "absent",
+            "hemophilie_produits_sanguins": "absent",
+            "harsah": "absent",
+            "partenaires_multiples_its": "absent",
+            "drogues_injection_partage": "absent",
+            "detenu_provincial": "absent",
+            "pensionnaire_di": "absent",
+            "contact_hb": "absent",
+            "enfant_menage_vih_vhc_udi": "absent",
+            "garderie_vhb": "absent",
+            "etudiant_risque_sang": "absent",
+            "contact_adopte_hb": "absent",
+            "famille_elargie_hb": "absent",
+            "communaute_prevalence_hb": "absent",
+            "benevole_risque_sang": "absent",
+            "travailleur_communautaire_risque_sang": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "8 ans, enfant adopté à venir d’un pays de prévalence élevée (contact domiciliaire)",
+          "age": {
+            "valeur": 8,
+            "unite": "ans"
+          },
+          "concepts": {
+            "contact_adopte_hb": "present"
+          },
+          "attendu": "applicable"
+        }
+      ]
+    },
+    {
+      "id": "hb-L5",
+      "indication": "hb#L5",
+      "empreinte_source": "0361e1353cd31495293daa49f339568ae291756a6677075ce452012920bdf610",
+      "resume": "Voyage dans une région ciblée (prévalence de l’hépatite B), risque professionnel d’exposition au sang, recherche sur le VHB.",
+      "applicabilite": {
+        "un_parmi": [
+          {
+            "concept": "voyage_region_hb"
+          },
+          {
+            "concept": "travail_risque_sang"
+          },
+          {
+            "concept": "recherche_vhb"
+          }
+        ]
+      },
+      "non_encode": [
+        "Les régions ciblées sont celles du Guide d’intervention santé-voyage (information variable dans le temps).",
+        "« Certaines personnes » travaillant en recherche sur le VHB : la sélection reste au jugement du professionnel.",
+        "Réceptivité non encodée.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier les exemples de travailleurs à risque d’exposition au sang repris dans la question du concept."
+      },
+      "cas_essai": [
+        {
+          "description": "35 ans, ambulancier",
+          "age": {
+            "valeur": 35,
+            "unite": "ans"
+          },
+          "concepts": {
+            "travail_risque_sang": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "35 ans, aucun des critères",
+          "age": {
+            "valeur": 35,
+            "unite": "ans"
+          },
+          "concepts": {
+            "voyage_region_hb": "absent",
+            "travail_risque_sang": "absent",
+            "recherche_vhb": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "35 ans, voyage non précisé, travail sans risque",
+          "age": {
+            "valeur": 35,
+            "unite": "ans"
+          },
+          "concepts": {
+            "travail_risque_sang": "absent",
+            "recherche_vhb": "absent"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "hb-L6",
+      "indication": "hb#L6",
+      "empreinte_source": "453c99db3adc8bc6e5db373935b64c66a1f16eb9c2c785b68a7156edc5a0ca6f",
+      "resume": "Personnes qui souhaitent réduire leur risque de contracter l’hépatite B.",
+      "applicabilite": {
+        "concept": "souhait_protection_hb"
+      },
+      "non_encode": [
+        "Aucune borne d’âge dans la ligne.",
+        "Réceptivité non encodée.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier que le souhait doit être demandé par maladie (concept propre à l’hépatite B, regroupé sous « souhaite réduire son risque »)."
+      },
+      "cas_essai": [
+        {
+          "description": "30 ans, souhaite se protéger contre l’hépatite B",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_hb": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, ne souhaite réduire aucun risque",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_reduire_risque": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, souhait non précisé",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "hb-L7",
+      "indication": "hb#L7",
+      "empreinte_source": "97014433c4497da56760254566f2befebbcd51d12488aeb7d82e335292a86d4f",
+      "resume": "Postexposition (vaccin et HBIg) : nouveau-nés de mère AgHBs positif ou ayant une hépatite B aiguë (3e trimestre ou après l’accouchement), nouveau-nés de moins de 2 000 g de mère au statut inconnu, contacts sexuels récents ou domiciliaires avec exposition au sang d’un cas aigu, victimes d’agression sexuelle.",
+      "applicabilite": {
+        "un_parmi": [
+          {
+            "concept": "mere_aghbs_positive"
+          },
+          {
+            "concept": "mere_hb_aigue_3e_trimestre"
+          },
+          {
+            "concept": "mere_hb_aigue_post_partum"
+          },
+          {
+            "tous": [
+              {
+                "concept": "mere_statut_aghbs_inconnu"
+              },
+              {
+                "concept": "poids_naissance_moins_2000g"
+              }
+            ]
+          },
+          {
+            "concept": "contact_sexuel_recent_hb_aigue"
+          },
+          {
+            "concept": "contact_domiciliaire_sang_hb_aigue"
+          },
+          {
+            "concept": "agression_sexuelle"
+          }
+        ]
+      },
+      "non_encode": [
+        "« Personnes réceptives » : statut immunitaire non encodé.",
+        "Consigne pour le nouveau-né de mère au statut inconnu : rechercher l’AgHBs chez la mère et administrer d’emblée, sauf si la mère se révèle AgHBs négatif dans les 12 heures suivant la naissance.",
+        "Le délai depuis le contact sexuel (« récemment ») n’est pas encodé.",
+        "Administration simultanée des HBIg : voir la fiche HBIg.",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier le découpage des situations du nouveau-né (statut maternel et poids de naissance) et le libellé des expositions."
+      },
+      "cas_essai": [
+        {
+          "description": "Nouveau-né de mère AgHBs positif",
+          "age": {
+            "valeur": 0,
+            "unite": "jours"
+          },
+          "concepts": {
+            "mere_aghbs_positive": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "Nouveau-né de 1 950 g, mère au statut AgHBs inconnu",
+          "age": {
+            "valeur": 0,
+            "unite": "jours"
+          },
+          "concepts": {
+            "mere_statut_aghbs_inconnu": "present",
+            "poids_naissance_moins_2000g": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "Nouveau-né de mère au statut inconnu, poids non précisé",
+          "age": {
+            "valeur": 0,
+            "unite": "jours"
+          },
+          "concepts": {
+            "mere_statut_aghbs_inconnu": "present"
+          },
+          "attendu": "a_preciser"
+        },
+        {
+          "description": "Nouveau-né de 2 000 g, mère au statut inconnu, aucune autre situation",
+          "age": {
+            "valeur": 0,
+            "unite": "jours"
+          },
+          "concepts": {
+            "mere_statut_aghbs_inconnu": "present",
+            "poids_naissance_moins_2000g": "absent",
+            "mere_aghbs_positive": "absent",
+            "mere_hb_aigue_3e_trimestre": "absent",
+            "mere_hb_aigue_post_partum": "absent",
+            "contact_sexuel_recent_hb_aigue": "absent",
+            "contact_domiciliaire_sang_hb_aigue": "absent",
+            "agression_sexuelle": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "25 ans, victime d’agression sexuelle",
+          "age": {
+            "valeur": 25,
+            "unite": "ans"
+          },
+          "concepts": {
+            "agression_sexuelle": "present"
+          },
+          "attendu": "applicable"
+        }
+      ]
+    },
+    {
+      "id": "hb-L8",
+      "indication": "hb#L8",
+      "empreinte_source": "f33378ab93d83940d5f907a0154589bd2d2b274a34210ce7bc51dd897af560e4",
+      "resume": "Postexposition (vaccin, avec ou sans HBIg) : nouveau-nés de 2 000 g ou plus de mère au statut AgHBs inconnu; partenaires sexuels de personnes atteintes d’hépatite B chronique.",
+      "applicabilite": {
+        "un_parmi": [
+          {
+            "tous": [
+              {
+                "concept": "mere_statut_aghbs_inconnu"
+              },
+              {
+                "non": {
+                  "concept": "poids_naissance_moins_2000g"
+                }
+              }
+            ]
+          },
+          {
+            "concept": "partenaire_sexuel_hb_chronique"
+          }
+        ]
+      },
+      "non_encode": [
+        "« Personnes réceptives » : statut immunitaire non encodé.",
+        "Nouveau-né : rechercher l’AgHBs chez la mère; administrer d’emblée le vaccin, sauf si la mère se révèle AgHBs négatif dans les 12 heures; si elle se révèle AgHBs positif, administrer les HBIg.",
+        "Partenaires sexuels : vaccin seul (voir Préexposition); ajout des HBIg envisagé pour les nouveaux partenaires avec exposition sexuelle récente (moins de 14 jours).",
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier que « poids égal ou supérieur à 2 000 g » est bien encodé comme la négation de « moins de 2 000 g »."
+      },
+      "cas_essai": [
+        {
+          "description": "Nouveau-né de 3 200 g, mère au statut inconnu",
+          "age": {
+            "valeur": 0,
+            "unite": "jours"
+          },
+          "concepts": {
+            "mere_statut_aghbs_inconnu": "present",
+            "poids_naissance_moins_2000g": "absent"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "Nouveau-né de 1 900 g, mère au statut inconnu, pas de partenaire",
+          "age": {
+            "valeur": 0,
+            "unite": "jours"
+          },
+          "concepts": {
+            "mere_statut_aghbs_inconnu": "present",
+            "poids_naissance_moins_2000g": "present",
+            "partenaire_sexuel_hb_chronique": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "40 ans, partenaire sexuel d’une personne atteinte d’hépatite B chronique",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "concepts": {
+            "partenaire_sexuel_hb_chronique": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "40 ans, aucune situation précisée",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    },
+    {
+      "id": "hb-L9",
+      "indication": "hb#L9",
+      "empreinte_source": "e4b6dbc79e2bec3a462e339f8729ecabadd27ae6a88a0317137c80a28aed4300",
+      "resume": "Postexposition (envisager le vaccin, avec ou sans HBIg) : exposition percutanée, muqueuse ou cutanée à du sang contaminé par le VHB ou susceptible de l’être.",
+      "applicabilite": {
+        "concept": "exposition_sang_vhb"
+      },
+      "non_encode": [
+        "Le verbe de la ligne est « Envisager ».",
+        "La conduite dépend du statut immunitaire ou vaccinal de la personne exposée et du statut de la source : voir l’algorithme postexposition à l’hépatite B et le Guide pour la prophylaxie après une exposition au VIH, au VHB et au VHC.",
+        "Aucune intervention n’est nécessaire si la personne a une immunité naturelle ou un anti-HBs ≥ 10 UI/L obtenu à 1 an ou plus."
+      ],
+      "validation": {
+        "etat": "candidate",
+        "redige_par": "Agent de structuration (première version)",
+        "redige_le": "2026-12-07",
+        "revise_par": null,
+        "revise_le": null,
+        "note": "Vérifier qu’un seul concept d’exposition suffit, la conduite détaillée relevant de l’algorithme."
+      },
+      "cas_essai": [
+        {
+          "description": "30 ans, piqûre d’aiguille",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "exposition_sang_vhb": "present"
+          },
+          "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, aucune exposition",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "exposition_sang_vhb": "absent"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, exposition non précisée",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "attendu": "a_preciser"
+        }
+      ]
+    }
+  ]
+}

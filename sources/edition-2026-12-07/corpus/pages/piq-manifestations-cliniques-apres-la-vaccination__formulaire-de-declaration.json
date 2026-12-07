@@ -1,0 +1,15 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-manifestations-cliniques-apres-la-vaccination/formulaire-de-declaration/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-manifestations-cliniques-apres-la-vaccination/formulaire-de-declaration/",
+  "titre": "Formulaire de déclaration",
+  "date_affichee": "30 avril 2018, 15:50",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "9a253f6983380e89d8d20bd6b5fece97dbc8bea111465b0a6324e8ae2766ac69",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tManifestations cliniques\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"formulaire-de-declaration\"></a>Formulaire de déclaration</h2>\n<div><p>Le formulaire <em>Déclaration de manifestations cliniques après une vaccination</em> ainsi que les coordonnées régionales pour la déclaration sont disponibles dans toutes les <abbr title=\"Directions de santé publique\">DSPublique</abbr> du Québec.</p>\n<p>Une version Web dynamique permettant la saisie à l’écran de même qu’une version statique sont publiées sur le site Internet du <a href=\"http://www.msss.gouv.qc.ca/professionnels/vaccination/mci/declarer-une-mci/\" target=\"_blank\">MSSS <img alt=\"Ce lien ouvre une nouvelle fenêtre.\" src=\"/professionnels/images/00_icones/lien_externe.gif\" title=\"Ce lien ouvre une nouvelle fenêtre.\"/></a>.</p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 30 avril 2018, 15:50\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "http://www.msss.gouv.qc.ca/professionnels/vaccination/mci/declarer-une-mci/",
+    "https://msss.gouv.qc.ca/professionnels/images/00_icones/lien_externe.gif"
+  ]
+}

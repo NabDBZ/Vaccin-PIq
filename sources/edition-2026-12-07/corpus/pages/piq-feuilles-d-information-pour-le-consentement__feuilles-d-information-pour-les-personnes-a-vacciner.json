@@ -1,0 +1,16 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-feuilles-d-information-pour-le-consentement/feuilles-d-information-pour-les-personnes-a-vacciner/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-feuilles-d-information-pour-le-consentement/feuilles-d-information-pour-les-personnes-a-vacciner/",
+  "titre": "Feuilles d'information pour les personnes à vacciner",
+  "date_affichee": "03 avril 2025",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "a457149c318cd5de1a8fa91b18a01bf83c2520be9e8bc248e3331c9e6a431bab",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tFeuilles d'information\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"feuilles-d-information-pour-les-personnes-a-vacciner\"></a>Feuilles d'information pour les personnes à vacciner</h2>\n<div><p>Les <a href=\"https://publications.msss.gouv.qc.ca/msss/document-002057/\" target=\"_blank\">feuilles d’information pour les personnes à vacciner</a> contiennent les renseignements à transmettre aux personnes à vacciner pour les aider à prendre une décision éclairée. Ces feuilles sont conçues pour être imprimées et existent aussi en <a href=\"https://publications.msss.gouv.qc.ca/msss/en/document-002058/\" target=\"_blank\">version anglaise</a>.</p>\n<h2>Feuillets d’information et autres outils en version imprimée</h2>\n<p>Certains feuillets d’information peuvent aussi être commandés en version imprimée. Chacun des feuillets vient en tablette de 50 exemplaires, en couleurs, dans un format de 17,7 cm sur 23 cm (7 po sur 9 po).</p>\n<p>Pour commander, il suffit d’aller sur le <a href=\"https://publications.msss.gouv.qc.ca/msss/sujets/vaccination-immunisation\" target=\"_blank\">site Web du MSSS</a>. D’autres outils de promotion de la vaccination peuvent aussi y être commandés. Il faut cliquer sur le lien de l’outil à commander, puis sur le bouton <em>Commander ce document</em>. L’article s’affichera dans le panier de commande. Il est possible d’ajouter plusieurs articles au panier en appuyant sur <em>Retour à la liste des publications</em>.</p>\n<p>Une fois tous les articles ajoutés au panier, il faut cliquer sur le panier afin de compléter la commande, d’ajuster les quantités requises de chaque outil et de remplir la section de l’adresse de livraison. À noter que les feuillets d’information doivent être commandés en nombre de tablettes, et non en nombre de feuilles.</p>\n<p>Pour toute question concernant les commandes, écrire au MSSS à l'adresse <a href=\"mailto:diffusion@msss.gouv.qc.ca\">diffusion@msss.gouv.qc.ca</a>.</p>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 03 avril 2025\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://publications.msss.gouv.qc.ca/msss/document-002057/",
+    "https://publications.msss.gouv.qc.ca/msss/en/document-002058/",
+    "https://publications.msss.gouv.qc.ca/msss/sujets/vaccination-immunisation"
+  ]
+}

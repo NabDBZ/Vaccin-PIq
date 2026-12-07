@@ -1,0 +1,16 @@
+{
+  "url": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-administration-des-produits-immunisants/preparation-avant-la-vaccination/",
+  "origine": "lien de navigation repéré",
+  "url_finale": "https://msss.gouv.qc.ca/professionnels/vaccination/piq-administration-des-produits-immunisants/preparation-avant-la-vaccination/",
+  "titre": "Préparation avant la vaccination",
+  "date_affichee": "30 juin 2026",
+  "date_collecte": "2026-12-07",
+  "mode_extraction": "bloc HTML",
+  "sha256_html": "18dad39441278c474d7e4e9a81fffcb9858e53889298398ef7fba1ae3f027fcb",
+  "contenu_html": "<div class=\"contenu-page-publication\">\n\n<h1 class=\"col-lg-12 col-md-12 col-sm-12 col-xs-12\">\r\n\t\t\t\t\t\t\t\tAdministration des produits immunisants\t\t\t\t\t\t\t</h1>\n\n\n\n\n<div class=\"col-xs-12 col-sm-12 col-md-12 col-lg-12\">\n\n\n\n\n<h2 class=\"commeH1\"><a id=\"preparation-avant-la-vaccination\"></a>Préparation avant la vaccination</h2>\n<div><p>Vérifier le dossier, le registre vaccinal et le carnet de vaccination de la personne.</p>\n<p>Déterminer les vaccins à administrer tout en tenant compte des contre-indications et des précautions de la vaccination (voir <a href=\"/professionnels/vaccination/piq-administration-des-produits-immunisants/exemples-de-questionnaires-pre-vaccination/\">Exemples de questionnaires pré-vaccination</a>).</p>\n<p>Prendre connaissance dans le PIQ des caractéristiques du produit à administrer.</p>\n<p>Pour l’administration des immunoglobulines, se référer aux règles en vigueur dans l’établissement.</p>\n<p>Préparer le matériel requis pour procéder à la vaccination :</p>\n<ul>\n<li>dossier et carnet de vaccination de la personne;</li>\n<li>seringues et aiguilles stériles;</li>\n<li>tampons antiseptiques;</li>\n<li>tampons d’ouate ou compresses;</li>\n<li>produits immunisants;</li>\n<li>2 ampoules d’adrénaline (1:1 000);</li>\n<li>contenant pour déchets non anatomiques (voir <em>Gestion des vaccins,</em> <a href=\"/professionnels/vaccination/piq-gestion-des-vaccins/elimination-des-produits-et-du-materiel-ayant-servi-a-la-vaccination/\">Élimination des produits et du matériel ayant servi à la vaccination</a>);</li>\n<li>matériel d’urgence pour la réanimation cardiorespiratoire (voir <em>Urgences liées à la vaccination,</em> <a href=\"/professionnels/vaccination/piq-urgences-liees-a-la-vaccination/protocole-d-intervention-dans-le-cas-d-anaphylaxie-en-milieu-non-hospitalier/\">Protocole d’intervention dans le cas d’anaphylaxie en milieu non hospitalier</a>).</li>\n</ul>\n</div>\n\n</div>\n<div class=\"publication col-md-12\">\n\n</div>\n<div class=\"col-md-12 mise-a-jour\">\n\n<p class=\"date_maj\">Dernière mise à jour : 30 juin 2026\t\t\t\t\t\t\t</p></div>\n</div>",
+  "liens": [
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-administration-des-produits-immunisants/exemples-de-questionnaires-pre-vaccination/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-gestion-des-vaccins/elimination-des-produits-et-du-materiel-ayant-servi-a-la-vaccination/",
+    "https://msss.gouv.qc.ca/professionnels/vaccination/piq-urgences-liees-a-la-vaccination/protocole-d-intervention-dans-le-cas-d-anaphylaxie-en-milieu-non-hospitalier/"
+  ]
+}
