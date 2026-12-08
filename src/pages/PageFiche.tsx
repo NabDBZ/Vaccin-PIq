@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import type { NatureProduit } from '../contrat/types';
 import { useConsultation } from '../etat/consultation';
 import { useDonnees } from '../etat/donnees';
+import { ArrowLeft, FileQuestion, Search } from 'lucide-react';
 import { BadgeNature, HtmlSource, Legende, LienOfficiel, ResumeCodes, libelleNature } from '../composants/communs';
 import { CarteProduit } from '../composants/Resultats';
 import { useResultat } from './PageProfil';
@@ -32,9 +33,19 @@ export function PageFiche() {
   return (
     <article className="page-fiche">
       <p className="fil">
-        {profilSaisi ? <Link to="/">← Retour aux résultats (profil conservé)</Link> : <Link to="/fiches">← Liste des fiches</Link>}
+        {profilSaisi ? (
+          <Link to="/">
+            <ArrowLeft aria-hidden="true" size={16} strokeWidth={2} />
+            Retour aux résultats (profil conservé)
+          </Link>
+        ) : (
+          <Link to="/fiches">
+            <ArrowLeft aria-hidden="true" size={16} strokeWidth={2} />
+            Liste des fiches
+          </Link>
+        )}
       </p>
-      <header className="entete-page">
+      <header className="entete-page entete-fiche">
         <p className="surtitre">
           <BadgeNature nature={fiche.nature} />
           <ResumeCodes indications={fiche.indications} />
@@ -146,11 +157,13 @@ export function PageListeFiches() {
     .filter((g) => g.fiches.length > 0);
   return (
     <div className="page-liste-fiches">
+      <header className="entete-section">
       <h1>Fiches avec lignes d’indication</h1>
       <p className="chapeau">
         {donnees.fiches.length} fiches, {donnees.edition.totaux.lignes_indication} lignes d’indication (édition {donnees.edition.id}). Ouvrir une
         fiche ne demande aucun profil.
       </p>
+      </header>
       <nav className="sommaire-fiche" aria-label="Types de produits">
         <ul>
           {groupes.map((g) => (
@@ -166,7 +179,7 @@ export function PageListeFiches() {
       {groupes.map((g) => (
         <section key={g.n} aria-labelledby={`type-${g.n.replace(/\s+/g, '-')}`} className="groupe-fiches">
           <h2 id={`type-${g.n.replace(/\s+/g, '-')}`}>
-            {libelleNature(g.n)} <span className="compte-groupe-fiches">{g.fiches.length}</span>
+            {libelleNature(g.n)} <span className="compte-groupe-fiches">{g.fiches.length} fiche{g.fiches.length > 1 ? 's' : ''}</span>
           </h2>
           <ul className="liste-fiches">
             {g.fiches.map((f) => {
@@ -199,9 +212,17 @@ export function PageListeFiches() {
 export function PageIntrouvable() {
   return (
     <div className="page-introuvable">
+      <FileQuestion className="icone-vide" aria-hidden="true" strokeWidth={1.75} />
       <h1>Page introuvable</h1>
-      <p>
-        <Link to="/">Retour à la recherche par profil</Link> · <Link to="/recherche">Rechercher dans le PIQ</Link>
+      <p>Cette adresse ne correspond à aucune page de l’outil.</p>
+      <p className="actions-page">
+        <Link to="/" className="bouton">
+          Retour à la consultation
+        </Link>
+        <Link to="/recherche" className="bouton secondaire">
+          <Search aria-hidden="true" strokeWidth={2} />
+          Rechercher dans le PIQ
+        </Link>
       </p>
     </div>
   );

@@ -4,6 +4,7 @@ import type { CategoriePage } from '../contrat/types';
 import { useConsultation } from '../etat/consultation';
 import { useDonnees } from '../etat/donnees';
 import { fichesCorrespondantes } from '../moteur/recherche';
+import { ArrowRight, FileText, Search, SearchX } from 'lucide-react';
 import { BadgeNature, LienOfficiel, ResumeCodes } from '../composants/communs';
 
 export const LIBELLES_CATEGORIE: Record<CategoriePage, string> = {
@@ -58,10 +59,14 @@ export function PageRecherche() {
 
   return (
     <div className="page-recherche">
-      <h1>Rechercher dans le PIQ</h1>
+      <header className="entete-section">
+        <h1>Rechercher dans le PIQ</h1>
+        <p className="chapeau">Tout le texte du protocole, des fiches aux feuillets, consultable hors ligne.</p>
+      </header>
       <form role="search" onSubmit={lancer} className={`formulaire-recherche ${recherche.texte ? 'a-requete' : ''}`}>
         <label htmlFor="champ-recherche">Nom de vaccin, sigle, maladie ou situation</label>
         <div className="ligne-recherche">
+          <Search className="loupe" aria-hidden="true" strokeWidth={2} />
           <input
             id="champ-recherche"
             type="search"
@@ -80,7 +85,7 @@ export function PageRecherche() {
           Sans égard à la casse ni aux accents; sigles et synonymes développés (HB → hépatite B, Inf → influenza). Recherche locale : la requête
           n’est ni enregistrée ni transmise.
         </p>
-        <label className="case option-elargie">
+        <label className="case-a-cocher option-elargie">
           <input type="checkbox" checked={recherche.elargie} onChange={(e) => setRecherche({ elargie: e.target.checked })} />
           <span>
             Recherche élargie <span className="aide-en-ligne">(n’importe lequel des mots, orthographe approchée)</span>
@@ -125,6 +130,7 @@ export function PageRecherche() {
               <ul>
                 {fiches.map((f) => (
                   <li key={f.id}>
+                    <FileText className="icone-fiche" aria-hidden="true" strokeWidth={1.75} />
                     <Link to={`/fiches/${f.id}`} className="titre-fiche-directe">
                       {f.titre}
                     </Link>
@@ -141,10 +147,11 @@ export function PageRecherche() {
 
           {res.resultats.length === 0 && (
             <div className="etat-vide-recherche" role="status">
+              <SearchX className="icone-vide" aria-hidden="true" strokeWidth={1.75} />
               <p className="titre-vide">
                 <strong>Aucun passage trouvé avec ces critères.</strong>
               </p>
-              <p>Pour élargir :</p>
+              <p>Vérifier l’orthographe, essayer un sigle ou un synonyme, ou élargir la recherche :</p>
               <ul className="actions-vides">
                 {!recherche.elargie && (
                   <li>
@@ -213,7 +220,10 @@ export function PageRecherche() {
                     </p>
                   ))}
                   <p className="liens">
-                    <Link to={lien}>Afficher le passage</Link>
+                    <Link to={lien}>
+                      Afficher le passage
+                      <ArrowRight aria-hidden="true" size={16} strokeWidth={2} />
+                    </Link>
                     <LienOfficiel href={r.passage.url_officielle}>{libelleLienOfficiel(r.passage)}</LienOfficiel>
                     {!r.passage.ancre_exacte && r.passage.categorie !== 'feuillet' && (
                       <span className="aide reperer">Repérer le titre « {r.passage.rubrique.at(-1)} » dans la page.</span>
@@ -238,23 +248,27 @@ export function PageRecherche() {
 
       {!recherche.texte && donnees && (
         <div className="accueil-recherche">
-          <section aria-labelledby="titre-exemples">
-            <h2 id="titre-exemples">Exemples de recherche</h2>
+          <section aria-labelledby="titre-exemples" className="bloc-exemples">
+            <h2 id="titre-exemples">Essayer une recherche</h2>
             <ul className="puces exemples">
               {EXEMPLES.map((q) => (
                 <li key={q}>
                   <button type="button" className="puce" onClick={() => essayer(q)}>
+                    <Search aria-hidden="true" size={14} strokeWidth={2} />
                     {q}
                   </button>
                 </li>
               ))}
             </ul>
           </section>
-          <section aria-labelledby="titre-acces-fiches">
-            <h2 id="titre-acces-fiches">Accès direct aux fiches</h2>
-            <p className="aide">
-              {donnees.fiches.length} fiches avec lignes d’indication, par sigle. <Link to="/fiches">Voir la liste détaillée par type de produit</Link>.
-            </p>
+          <section aria-labelledby="titre-acces-fiches" className="bloc-sigles">
+            <div className="titre-bloc">
+              <h2 id="titre-acces-fiches">Accès direct aux fiches</h2>
+              <Link to="/fiches" className="lien-titre">
+                Liste détaillée par type de produit
+              </Link>
+            </div>
+            <p className="aide">{donnees.fiches.length} fiches avec lignes d’indication, par sigle.</p>
             <ul className="grille-sigles">
               {fichesTriees.map((f) => (
                 <li key={f.id}>

@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDonnees } from '../etat/donnees';
+import { ArrowLeft, ArrowRight, FileQuestion, TriangleAlert } from 'lucide-react';
 import { HtmlSource, LienOfficiel } from '../composants/communs';
 import { LIBELLES_CATEGORIE } from './PageRecherche';
 
@@ -12,6 +13,7 @@ export function PagePassage() {
   if (!p)
     return (
       <div className="page-introuvable">
+        <FileQuestion className="icone-vide" aria-hidden="true" strokeWidth={1.75} />
         <h1>Passage introuvable</h1>
         <p>
           <Link to="/recherche">Rechercher dans le PIQ</Link>
@@ -31,13 +33,13 @@ export function PagePassage() {
         <span className="sep-fil" aria-hidden="true">
           ·
         </span>
-        <Link to="/">Résultats du profil</Link>
+        <Link to="/">Consultation par profil</Link>
         <span className="sep-fil" aria-hidden="true">
           ·
         </span>
         <Link to="/recherche">Recherche</Link>
       </p>
-      <header className="entete-page">
+      <header className="entete-page entete-passage">
         <p className="surtitre">
           <span className={`badge categorie cat-${p.categorie}`}>{LIBELLES_CATEGORIE[p.categorie]}</span>
         </p>
@@ -78,17 +80,13 @@ export function PagePassage() {
       </header>
       {p.categorie === 'historique' && (
         <p className="avis avis-attention">
-          <span className="avis-icone" aria-hidden="true">
-            !
-          </span>
+          <TriangleAlert className="avis-icone" aria-hidden="true" strokeWidth={2} />
           <span>Bulletin historique : il décrit un changement passé. Vérifier la fiche courante.</span>
         </p>
       )}
       {p.categorie === 'feuillet' && (
         <p className="avis avis-attention">
-          <span className="avis-icone" aria-hidden="true">
-            !
-          </span>
+          <TriangleAlert className="avis-icone" aria-hidden="true" strokeWidth={2} />
           <span>
             Texte extrait d’un feuillet destiné aux personnes à vacciner : les tableaux sont aplatis. Lire le PDF officiel; l’indication
             professionnelle se vérifie dans le PIQ.
@@ -100,7 +98,10 @@ export function PagePassage() {
         <nav className="voisins" aria-label="Passages voisins de la même page">
           {precedent ? (
             <Link to={`/passages/${encodeURIComponent(precedent.id)}`} className="voisin precedent">
-              <span className="voisin-sens">← Passage précédent</span>
+              <span className="voisin-sens">
+                <ArrowLeft aria-hidden="true" size={16} strokeWidth={2} />
+                Passage précédent
+              </span>
               <span className="voisin-titre">{precedent.rubrique.at(-1)}</span>
             </Link>
           ) : (
@@ -108,7 +109,10 @@ export function PagePassage() {
           )}
           {suivant && (
             <Link to={`/passages/${encodeURIComponent(suivant.id)}`} className="voisin suivant">
-              <span className="voisin-sens">Passage suivant →</span>
+              <span className="voisin-sens">
+                Passage suivant
+                <ArrowRight aria-hidden="true" size={16} strokeWidth={2} />
+              </span>
               <span className="voisin-titre">{suivant.rubrique.at(-1)}</span>
             </Link>
           )}

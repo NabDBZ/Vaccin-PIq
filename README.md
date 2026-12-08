@@ -53,6 +53,10 @@ La synthèse contient le profil saisi : elle est produite seulement à la demand
 
 Les codes G, R et A sont conservés **par ligne d’indication**, tels qu’ils figurent dans la source, avec la légende officielle. Les deux lignes discordantes de la fiche d’encéphalite japonaise (L2, L3) affichent « Code à clarifier » avec les valeurs brutes et leur lien. L’absence de code ne permet de conclure ni à la non-gratuité ni à l’absence d’indication.
 
+## Design de l’interface
+
+Direction « Sarcelle clinique » : référence dans `docs/DESIGN.md` (intention, parcours cible, gabarit, système, répartition des fichiers, contrat avec les tests), fondée sur trois recherches dans `docs/recherche/` (santé et services publics, ergonomie et accessibilité, direction visuelle). Les jetons (couleurs, typographie, espacements) sont dans `src/styles/tokens.css`; la police Source Sans 3 et les icônes Lucide sont des dépendances locales (aucune requête externe).
+
 ## Organisation du dépôt
 
 ```

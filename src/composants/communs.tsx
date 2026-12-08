@@ -1,4 +1,5 @@
 import { useId, useMemo, type ReactNode } from 'react';
+import { Check, ExternalLink, Minus, X } from 'lucide-react';
 import type { CodePIQ, Edition, Etat3, Indication, NatureProduit } from '../contrat/types';
 
 export function LienOfficiel({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
@@ -6,7 +7,7 @@ export function LienOfficiel({ href, children, className }: { href: string; chil
     <a href={href} target="_blank" rel="noopener noreferrer" className={className ?? 'lien-officiel'}>
       {children}
       <span className="sr-only"> (site officiel, nouvel onglet)</span>
-      <span aria-hidden="true" className="fleche-externe">{'\u00a0↗'}</span>
+      <ExternalLink aria-hidden="true" className="fleche-externe" size={14} strokeWidth={2} />
     </a>
   );
 }
@@ -70,7 +71,7 @@ export function ResumeCodes({ indications }: { indications: Indication[] }) {
             title={`${nb} ligne${nb > 1 ? 's' : ''} : ${mot}`}
           >
             <span className="lettre" aria-hidden="true">
-              {c === 'À clarifier' ? '!' : c}
+              {c === 'À clarifier' ? '?' : c}
             </span>
             <span aria-hidden="true">{nb}</span>
             <span className="sr-only">
@@ -99,10 +100,10 @@ export function QuestionTroisEtats({
   idAncre?: string;
 }) {
   const nom = useId();
-  const options: { v: Etat3; l: string }[] = [
-    { v: 'present', l: 'Présent' },
-    { v: 'absent', l: 'Absent' },
-    { v: 'inconnu', l: 'Inconnu' },
+  const options: { v: Etat3; l: string; I: typeof Check }[] = [
+    { v: 'present', l: 'Présent', I: Check },
+    { v: 'absent', l: 'Absent', I: X },
+    { v: 'inconnu', l: 'Inconnu', I: Minus },
   ];
   return (
     <fieldset className="question-3" id={idAncre}>
@@ -111,6 +112,7 @@ export function QuestionTroisEtats({
         {options.map((o) => (
           <label key={o.v} className={`option-3 ${valeur === o.v ? 'choisie' : ''} etat-${o.v}`}>
             <input type="radio" name={nom} value={o.v} checked={valeur === o.v} onChange={() => onChange(o.v)} />
+            <o.I aria-hidden="true" strokeWidth={2} />
             {o.l}
           </label>
         ))}
@@ -125,45 +127,47 @@ export function Legende({ edition, ouverte = false }: { edition: Edition; ouvert
   return (
     <details className="legende" open={ouverte}>
       <summary>
+        <span className="legende-titre">Légende officielle des codes</span>
         <span className="legende-apercu" aria-hidden="true">
           {l.codes.map((c) => (
-            <span key={c.code} className={`lettre-seule code-${c.code}`}>
-              {c.code}
+            <span key={c.code}>
+              <span className={`lettre-seule code-${c.code}`}>{c.code}</span>
+              {c.libelle}
             </span>
           ))}
         </span>
-        Légende officielle des codes G, R et A
       </summary>
       <div className="legende-corps">
-        <dl className="legende-codes">
+        <ul className="legende-codes">
           {l.codes.map((c) => (
-            <div key={c.code} className="legende-code">
-              <dt>
-                <span className={`badge code code-${c.code}`}>
-                  <span className="lettre" aria-hidden="true">
-                    {c.code}
-                  </span>{' '}
-                  {c.libelle}
-                </span>
-              </dt>
-              <dd>
-                <p>{c.signification}</p>
+            <li key={c.code} className="legende-code">
+              <span className={`legende-lettre code-${c.code}`} aria-hidden="true">
+                {c.code}
+              </span>
+              <div>
+                <p>
+                  <span className="sr-only">Code {c.code} : </span>
+                  <span className="legende-libelle">{c.libelle}.</span> {c.signification}
+                </p>
                 <p className="legende-action">
                   <span className="sr-only">Action : </span>
                   {c.action}
                 </p>
-              </dd>
-            </div>
+              </div>
+            </li>
           ))}
-          <div className="legende-code">
-            <dt>
-              <span className="badge code code-clarifier">Code à clarifier</span>
-            </dt>
-            <dd>
-              <p>Le pictogramme et son libellé accessible divergent dans la source : lire la ligne dans le PIQ officiel.</p>
-            </dd>
-          </div>
-        </dl>
+          <li className="legende-code">
+            <span className="legende-lettre code-clarifier" aria-hidden="true">
+              ?
+            </span>
+            <div>
+              <p>
+                <span className="legende-libelle">Code à clarifier.</span> Le pictogramme et son libellé accessible divergent dans la source :
+                lire la ligne dans le PIQ officiel.
+              </p>
+            </div>
+          </li>
+        </ul>
         <p className="note">{l.note_financement}</p>
         <p className="note">
           Le code s’applique à <strong>une ligne d’indication</strong> : un même produit peut porter plusieurs codes selon l’âge, le

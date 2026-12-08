@@ -1,6 +1,17 @@
-import { useId, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { Critere, EvaluationRegle, Fiche, Indication, Piste, Profil, ResultatProduit } from '../contrat/types';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  ClipboardList,
+  FlaskConical,
+  Info,
+  SearchX,
+  SlidersHorizontal,
+} from 'lucide-react';
+import type { Critere, Edition, EvaluationRegle, Fiche, Indication, Piste, Profil, ResultatProduit } from '../contrat/types';
 import { intervalleNaissance, versJour, aAtteint } from '../moteur/age';
 import type { ResultatConsultation } from '../moteur/moteur';
 import { Vocabulaire } from '../moteur/logique';
@@ -16,7 +27,45 @@ export const LIBELLES_NIVEAU = {
 
 type Niveau = keyof typeof LIBELLES_NIVEAU;
 const NIVEAUX: Niveau[] = ['indication', 'a_preciser', 'piste'];
-const ICONES_NIVEAU: Record<Niveau, string> = { indication: '✓', a_preciser: '?', piste: '→' };
+
+/** Icônes de forme distincte par niveau (hors badges : celles des badges viennent de base.css). */
+type IconeProps = { size?: number; strokeWidth?: number; className?: string; 'aria-hidden'?: boolean | 'true' };
+const ICONES_NIVEAU: Record<Niveau, ComponentType<IconeProps>> = { indication: Check, a_preciser: QuestionMark, piste: ArrowRight };
+
+/** Point d’interrogation au même trait que Lucide (l’icône `CircleHelp` contient déjà un cercle). */
+function QuestionMark(props: IconeProps) {
+  const { size = 24, strokeWidth = 2, ...reste } = props;
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...reste}
+    >
+      <path d="M8.5 8.5a3.5 3.5 0 1 1 5.2 3.06c-.98.55-1.7 1.3-1.7 2.44v.5" />
+      <path d="M12 18.5h.01" />
+    </svg>
+  );
+}
+
+/** Texte court des compteurs (« 4 indications correspondant aux critères »). */
+const MOTS_COMPTEUR: Record<Niveau, [string, string]> = {
+  indication: ['Indication correspondant aux critères', 'Indications correspondant aux critères'],
+  a_preciser: ['À préciser', 'À préciser'],
+  piste: ['À consulter pour ce profil', 'À consulter pour ce profil'],
+};
+
+const AIDES_NIVEAU: Record<Niveau, string> = {
+  indication: 'Au moins une ligne du PIQ correspond aux critères saisis. Lire la ligne et vérifier le dossier.',
+  a_preciser: 'Une donnée manque pour conclure : répondre à la question de chaque produit.',
+  piste: 'Le calendrier ou un tableau transversal associe ces produits au profil. Lire les lignes de la fiche pour l’indication et son code.',
+};
 
 const LIBELLES_ETAT: Record<EvaluationRegle['etat'], string> = {
   applicable: 'Indication correspondant aux critères',
@@ -79,6 +128,16 @@ function allerA(id: string) {
   };
 }
 
+/** Pastille ronde d’icône de niveau (titres de groupe, compteurs). */
+function IconeNiveau({ niveau, taille = 16 }: { niveau: Niveau; taille?: number }) {
+  const Icone = ICONES_NIVEAU[niveau];
+  return (
+    <span className={`rond-niveau niveau-${niveau}`} aria-hidden="true">
+      <Icone size={taille} strokeWidth={2.5} aria-hidden="true" />
+    </span>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Panneau des résultats                                               */
 /* ------------------------------------------------------------------ */
@@ -94,16 +153,12 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
 
   return (
     <section className="panneau-resultats" aria-labelledby="titre-resultats">
-      <h2 id="titre-resultats">Passages à examiner</h2>
-
       {c.modeEssai && (
         <div className="bandeau-essai" role="note">
-          <span className="icone-bandeau" aria-hidden="true">
-            !
-          </span>
+          <FlaskConical className="icone-bandeau" size={18} strokeWidth={1.75} aria-hidden="true" />
           <p>
-            <strong>Mode d’essai.</strong> {reglesCandidates} règles candidates, <strong>non validées cliniquement</strong>, sont exercées
-            pour illustrer le niveau « Indication correspondant aux critères ».
+            <strong>Mode d’essai.</strong> {reglesCandidates} règles candidates, non validées cliniquement, alimentent le niveau
+            « Indication correspondant aux critères ».
             {c.demo && <span className="demo"> Profil fictif : {c.demo}.</span>}
           </p>
           <button type="button" className="bouton-bandeau" onClick={() => c.setModeEssai(false)}>
@@ -113,9 +168,10 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
       )}
       {!c.modeEssai && saisi && (
         <div className="bandeau-info" role="note">
+          <Info className="icone-bandeau" size={18} strokeWidth={1.75} aria-hidden="true" />
           <p>
-            Niveau « À consulter pour ce profil » seulement : aucune règle d’indication n’est encore validée cliniquement ({reglesCandidates}{' '}
-            règles candidates).
+            Aucune règle d’indication n’est encore validée cliniquement : seuls les niveaux « À consulter » et « À préciser » sont
+            affichés ({reglesCandidates} règles candidates disponibles).
           </p>
           <button type="button" className="bouton-bandeau" onClick={() => c.setModeEssai(true)}>
             Activer le mode d’essai
@@ -124,44 +180,69 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
       )}
 
       {!saisi ? (
-        <div className="etat-vide">
-          <p>Saisir un âge ou ajouter une condition, un milieu ou une situation pour afficher les passages du PIQ à examiner.</p>
-          <p>
-            On peut aussi <Link to="/recherche">chercher directement dans le PIQ</Link> ou ouvrir une fiche sans saisir de profil.
+        <div className="accueil-resultats">
+          <h2 id="titre-resultats" className="sr-only">
+            Passages à examiner
+          </h2>
+          <ClipboardList className="icone-vide" size={32} strokeWidth={1.75} aria-hidden="true" />
+          <p className="titre-vide">Saisir un âge ou ajouter une condition</p>
+          <p className="aide-vide">
+            Les passages du PIQ à examiner s’affichent ici dès la saisie, regroupés par niveau de correspondance.
+          </p>
+          <ol className="etapes-accueil">
+            <li>
+              <span className="num">1</span> Âge ou date de naissance
+            </li>
+            <li>
+              <span className="num">2</span> Conditions, milieux ou situations
+            </li>
+            <li>
+              <span className="num">3</span> Précisions demandées, s’il y a lieu
+            </li>
+          </ol>
+          <p className="aide-vide">
+            On peut aussi <Link to="/recherche">chercher directement dans le PIQ</Link> ou <Link to="/fiches">ouvrir une fiche</Link>{' '}
+            sans saisir de profil.
           </p>
         </div>
       ) : (
         <>
-          <div className="synthese">
-            <p className="compte" aria-live="polite" aria-atomic="true">
-              {visibles.length === total ? (
-                <>
-                  <strong>{pluriel(total, 'produit')}</strong>
-                  <span className="sr-only">
-                    {' '}
-                    : {parNiveau('indication').length} avec indication correspondant aux critères, {parNiveau('a_preciser').length} à préciser,{' '}
-                    {parNiveau('piste').length} à consulter.
-                  </span>
-                </>
-              ) : (
-                <>
-                  <strong>
-                    {visibles.length} sur {pluriel(total, 'produit')}
-                  </strong>{' '}
-                  affiché{visibles.length > 1 ? 's' : ''} avec les filtres de lecture.
-                </>
-              )}
-            </p>
+          <div className="en-bref">
+            <div className="tete-en-bref">
+              <h2 id="titre-resultats">
+                <span className="surtitre">En bref</span>
+                <span className="sr-only"> — </span>
+                Passages à examiner
+              </h2>
+              <p className="compte" aria-live="polite" aria-atomic="true">
+                {visibles.length === total ? (
+                  <>
+                    <strong>{pluriel(total, 'produit')}</strong>
+                    <span className="sr-only">
+                      {' '}
+                      : {parNiveau('indication').length} avec indication correspondant aux critères, {parNiveau('a_preciser').length} à
+                      préciser, {parNiveau('piste').length} à consulter.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <strong>
+                      {visibles.length} sur {pluriel(total, 'produit')}
+                    </strong>{' '}
+                    (filtres de lecture)
+                  </>
+                )}
+              </p>
+            </div>
             <nav className="comptes-niveaux" aria-label="Aller à un niveau de correspondance">
               <ul>
                 {NIVEAUX.map((n) => {
                   const nb = parNiveau(n).length;
                   const contenu = (
                     <>
-                      <span className="icone" aria-hidden="true">
-                        {ICONES_NIVEAU[n]}
-                      </span>
-                      <span className="nb">{nb}</span> <span className="mot">{LIBELLES_NIVEAU[n]}</span>
+                      <IconeNiveau niveau={n} taille={15} />
+                      <span className="nb">{nb}</span>
+                      <span className="mot">{MOTS_COMPTEUR[n][nb > 1 ? 1 : 0]}</span>
                     </>
                   );
                   return (
@@ -178,19 +259,27 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
                 })}
               </ul>
             </nav>
-            <div className="barre-outils">
+            <div className="pied-en-bref">
+              <LegendeCompacte edition={donnees.edition} />
               <Filtres resultat={resultat} />
-              <Legende edition={donnees.edition} />
             </div>
+            <p className="rappel">
+              <Info size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>
+                <strong>Outil de recherche documentaire.</strong> Une indication documentée ne suffit pas à déterminer qu’une dose est due
+                aujourd’hui : vérifier l’historique vaccinal, les intervalles, les contre-indications et les précautions.
+              </span>
+            </p>
           </div>
 
           {total === 0 && resultat.vaccinationDeBase.length === 0 && (
             <div className="etat-vide" role="status">
-              <p>
-                <strong>Aucun passage trouvé avec ces critères.</strong> Cela ne signifie pas qu’aucun vaccin n’est indiqué : les tableaux
-                et règles importés ne couvrent pas toutes les situations.
+              <SearchX className="icone-vide" size={32} strokeWidth={1.75} aria-hidden="true" />
+              <p className="titre-vide">Aucun passage trouvé avec ces critères.</p>
+              <p className="aide-vide">
+                Cela ne signifie pas qu’aucun vaccin n’est indiqué : les tableaux et règles importés ne couvrent pas toutes les situations.
               </p>
-              <ul>
+              <ul className="liens-vide">
                 <li>
                   <Link
                     to="/recherche"
@@ -212,8 +301,10 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
           )}
           {total > 0 && visibles.length === 0 && (
             <div className="etat-vide" role="status">
-              <p>Aucun résultat avec ces filtres de lecture. Le profil est conservé.</p>
-              <button type="button" className="bouton" onClick={() => c.setFiltres({ natures: [], niveaux: [], codes: [] })}>
+              <SlidersHorizontal className="icone-vide" size={32} strokeWidth={1.75} aria-hidden="true" />
+              <p className="titre-vide">Aucun résultat avec ces filtres de lecture.</p>
+              <p className="aide-vide">Le profil est conservé ; seuls les filtres masquent les produits.</p>
+              <button type="button" className="bouton secondaire petit" onClick={() => c.setFiltres({ natures: [], niveaux: [], codes: [] })}>
                 Effacer les filtres de lecture
               </button>
             </div>
@@ -224,18 +315,13 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
             if (!liste.length) return null;
             return (
               <section key={n} className={`groupe-niveau niveau-${n}`} aria-labelledby={`niveau-${n}`}>
-                <h3 id={`niveau-${n}`} tabIndex={-1}>
-                  <span className="icone" aria-hidden="true">
-                    {ICONES_NIVEAU[n]}
-                  </span>
-                  {LIBELLES_NIVEAU[n]} <span className="compte-groupe">({liste.length})</span>
-                </h3>
-                {n === 'piste' && (
-                  <p className="aide">
-                    Le calendrier ou un tableau transversal associe ces produits à l’âge ou à la condition sélectionnée. Lire les lignes de la
-                    fiche pour l’indication et son code.
-                  </p>
-                )}
+                <header className="tete-groupe">
+                  <h3 id={`niveau-${n}`} tabIndex={-1}>
+                    <IconeNiveau niveau={n} taille={16} />
+                    <span className="mot">{LIBELLES_NIVEAU[n]}</span> <span className="compte-groupe">({liste.length})</span>
+                  </h3>
+                  <p className="aide-groupe">{AIDES_NIVEAU[n]}</p>
+                </header>
                 {liste.map((p) => (
                   <CarteProduit key={p.fiche.id} resultat={p} voc={voc} />
                 ))}
@@ -244,15 +330,30 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
           })}
 
           <VaccinationDeBase pistes={resultat.vaccinationDeBase} profil={profil} />
-
-          <p className="rappel">
-            <strong>Outil de recherche documentaire.</strong> Une indication documentée ne suffit pas à déterminer qu’une dose est due
-            aujourd’hui : vérifier l’historique vaccinal, les intervalles, les contre-indications et les précautions dans le PIQ. Le
-            clinicien prend la décision.
-          </p>
         </>
       )}
     </section>
+  );
+}
+
+/** Légende G/R/A toujours visible (carré-lettre + mot), détail officiel repliable. */
+function LegendeCompacte({ edition }: { edition: Edition }) {
+  return (
+    <div className="legende-compacte">
+      <p className="codes-legende">
+        <span className="sr-only">Codes du PIQ : </span>
+        {edition.legende.codes.map((c) => (
+          <span key={c.code} className={`code-legende code-${c.code}`}>
+            <span className={`lettre-seule code-${c.code}`} aria-hidden="true">
+              {c.code}
+            </span>
+            <span className="sr-only">{c.code} : </span>
+            {c.libelle}
+          </span>
+        ))}
+      </p>
+      <Legende edition={edition} />
+    </div>
   );
 }
 
@@ -266,47 +367,50 @@ function Filtres({ resultat }: { resultat: ResultatConsultation }) {
   const natures = [...new Set(resultat.produits.map((p) => p.fiche.nature))];
   const actifs = f.natures.length + f.niveaux.length + f.codes.length;
   return (
-    <details className="filtres" open={actifs > 0}>
+    <details className="filtres avec-chevron" open={actifs > 0}>
       <summary>
+        <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden="true" />
         Filtres de lecture{actifs ? ` (${actifs} actif${actifs > 1 ? 's' : ''})` : ''}
         <span className="sr-only"> — modifient l’affichage seulement</span>
       </summary>
-      <p className="aide">Les filtres modifient l’affichage seulement; le profil est conservé.</p>
-      <div className="groupes-filtres">
-        <fieldset>
-          <legend>Type de produit</legend>
-          {natures.map((n) => (
-            <label key={n}>
-              <input type="checkbox" checked={f.natures.includes(n)} onChange={() => basculer('natures', n)} /> {libelleNature(n)} (
-              {resultat.produits.filter((p) => p.fiche.nature === n).length})
-            </label>
-          ))}
-        </fieldset>
-        <fieldset>
-          <legend>Niveau de correspondance</legend>
-          {NIVEAUX.map((n) => (
-            <label key={n}>
-              <input type="checkbox" checked={f.niveaux.includes(n)} onChange={() => basculer('niveaux', n)} /> {LIBELLES_NIVEAU[n]} (
-              {resultat.produits.filter((p) => p.niveau === n).length})
-            </label>
-          ))}
-        </fieldset>
-        <fieldset>
-          <legend>Code présent dans la fiche</legend>
-          {['G', 'R', 'A', 'À clarifier'].map((code) => (
-            <label key={code}>
-              <input type="checkbox" checked={f.codes.includes(code)} onChange={() => basculer('codes', code)} /> {code}
-              {code !== 'À clarifier' && ` (${LIBELLES_CODE[code]})`}
-            </label>
-          ))}
-          <p className="aide">Un produit peut porter plusieurs codes; vérifier la ligne visée.</p>
-        </fieldset>
+      <div className="corps-filtres">
+        <p className="aide">Les filtres modifient l’affichage seulement ; le profil est conservé.</p>
+        <div className="groupes-filtres">
+          <fieldset>
+            <legend>Type de produit</legend>
+            {natures.map((n) => (
+              <label key={n}>
+                <input type="checkbox" checked={f.natures.includes(n)} onChange={() => basculer('natures', n)} /> {libelleNature(n)} (
+                {resultat.produits.filter((p) => p.fiche.nature === n).length})
+              </label>
+            ))}
+          </fieldset>
+          <fieldset>
+            <legend>Niveau de correspondance</legend>
+            {NIVEAUX.map((n) => (
+              <label key={n}>
+                <input type="checkbox" checked={f.niveaux.includes(n)} onChange={() => basculer('niveaux', n)} /> {LIBELLES_NIVEAU[n]} (
+                {resultat.produits.filter((p) => p.niveau === n).length})
+              </label>
+            ))}
+          </fieldset>
+          <fieldset>
+            <legend>Code présent dans la fiche</legend>
+            {['G', 'R', 'A', 'À clarifier'].map((code) => (
+              <label key={code}>
+                <input type="checkbox" checked={f.codes.includes(code)} onChange={() => basculer('codes', code)} /> {code}
+                {code !== 'À clarifier' && ` (${LIBELLES_CODE[code]})`}
+              </label>
+            ))}
+            <p className="aide">Un produit peut porter plusieurs codes ; vérifier la ligne visée.</p>
+          </fieldset>
+        </div>
+        {actifs > 0 && (
+          <button type="button" className="bouton secondaire petit" onClick={() => c.setFiltres({ natures: [], niveaux: [], codes: [] })}>
+            Effacer les filtres de lecture
+          </button>
+        )}
       </div>
-      {actifs > 0 && (
-        <button type="button" className="bouton secondaire petit" onClick={() => c.setFiltres({ natures: [], niveaux: [], codes: [] })}>
-          Effacer les filtres de lecture
-        </button>
-      )}
     </details>
   );
 }
@@ -322,12 +426,12 @@ function VaccinationDeBase({ pistes, profil }: { pistes: Piste[]; profil: Profil
         <ul className="motifs-base">
           {lignes.map((p) => (
             <li key={p.ligne_id}>
-              <span className="icone" aria-hidden="true">
-                →
-              </span>{' '}
-              <span className="sr-only">À consulter pour ce profil : </span>
-              {p.origine === 'calendrier' ? 'Calendrier régulier' : 'Tableau des populations'} › <strong>{p.libelle_ligne}</strong> :
-              « Vaccination de base »{motifUtile(p) && <span className="motif"> (motif : {p.motif})</span>}
+              <ArrowRight className="fleche-motif" size={16} strokeWidth={2} aria-hidden="true" />
+              <span>
+                <span className="sr-only">À consulter pour ce profil : </span>
+                {p.origine === 'calendrier' ? 'Calendrier régulier' : 'Tableau des populations'} › <strong>{p.libelle_ligne}</strong> :
+                « Vaccination de base »{motifUtile(p) && <span className="motif"> (motif : {p.motif})</span>}
+              </span>
             </li>
           ))}
         </ul>
@@ -355,7 +459,7 @@ function VaccinationDeBase({ pistes, profil }: { pistes: Piste[]; profil: Profil
 }
 
 /* ------------------------------------------------------------------ */
-/* Carte produit                                                       */
+/* Carte produit (rangée dans un groupe, carte autonome ailleurs)      */
 /* ------------------------------------------------------------------ */
 
 const sansAccents = (s: string) =>
@@ -393,6 +497,41 @@ interface QuestionCarte {
   critere: Critere;
   ancres: string[];
   origines: string[];
+}
+
+const listeReperes = (es: EvaluationRegle[]) => {
+  const r = [...new Set(es.map((e) => e.indication.repere))].sort((a, b) => ordreRepere(a) - ordreRepere(b));
+  return `${r.length > 1 ? 'lignes' : 'ligne'} ${r.join(', ')}`;
+};
+
+/** Phrase « Pourquoi » quand le produit ressort par une règle d’indication (sans motif de tableau). */
+function PourquoiRegles({ enAvant }: { enAvant: EvaluationRegle[] }) {
+  const applicables = enAvant.filter((e) => e.etat === 'applicable');
+  const aPreciser = enAvant.filter((e) => e.etat === 'a_preciser');
+  const alertes = enAvant.filter(estAlerte);
+  const morceaux: ReactNode[] = [];
+  if (applicables.length)
+    morceaux.push(
+      <span key="a">
+        les critères de la {listeReperes(applicables)} correspondent au profil saisi
+        {applicables.some((e) => e.mode_essai) && ' (règle candidate)'}
+      </span>,
+    );
+  if (aPreciser.length) morceaux.push(<span key="p">une donnée manque pour conclure sur la {listeReperes(aPreciser)}</span>);
+  if (alertes.length) morceaux.push(<span key="x">la {listeReperes(alertes)} demande une vérification dans le PIQ</span>);
+  if (!morceaux.length) return null;
+  return (
+    <p className="pourquoi">
+      <span className="etiquette">Pourquoi</span>{' '}
+      {morceaux.map((m, k) => (
+        <span key={k}>
+          {k > 0 && ' ; '}
+          {m}
+        </span>
+      ))}
+      .
+    </p>
+  );
 }
 
 export function CarteProduit({ resultat, voc, detail = false }: { resultat: ResultatProduit; voc: Vocabulaire; detail?: boolean }) {
@@ -441,6 +580,7 @@ export function CarteProduit({ resultat, voc, detail = false }: { resultat: Resu
   const lignesCodes = enAvant.length ? enAvant.map((e) => e.indication) : fiche.indications;
   const aUnNiveau = pistes.length > 0 || evaluations.length > 0;
   const datesTableaux = [...new Set(pistes.map((p) => p.mise_a_jour_affichee))].filter((d) => d && d !== fiche.mise_a_jour_affichee);
+  const aPreciser = pistesAPreciser.length > 0 || questions.size > 0;
 
   const ligneDe = (i: Indication) => {
     const e = evaluees.get(i.id);
@@ -448,75 +588,69 @@ export function CarteProduit({ resultat, voc, detail = false }: { resultat: Resu
   };
 
   return (
-    <article className={`carte carte-produit niveau-${resultat.niveau}${detail ? ' detail' : ''}`} aria-labelledby={`produit-${fiche.id}`}>
+    <article
+      className={`carte carte-produit niveau-${resultat.niveau}${aUnNiveau ? '' : ' sans-niveau'}${detail ? ' detail' : ''}`}
+      aria-labelledby={`produit-${fiche.id}`}
+    >
       <header className="entete-carte">
-        <div className="titre-carte">
-          <h4 id={`produit-${fiche.id}`}>
-            <span className="sigle">{fiche.sigle}</span>
-            {nomCourt && <span className="titre-fiche"> — {nomCourt}</span>}
-          </h4>
-          {aUnNiveau && (
-            <span className={`etat-carte niveau-${resultat.niveau}`}>
-              <span className="icone" aria-hidden="true">
-                {ICONES_NIVEAU[resultat.niveau]}
-              </span>
-              <span className="mot">{LIBELLES_NIVEAU[resultat.niveau]}</span>
+        <h4 id={`produit-${fiche.id}`}>
+          <span className="sigle">{fiche.sigle}</span>
+          {nomCourt && (
+            <span className="titre-fiche">
+              <span className="sr-only"> — </span>
+              {nomCourt}
             </span>
           )}
-        </div>
+        </h4>
+        {aUnNiveau && <span className={`badge etat-carte niveau-${resultat.niveau}`}>{LIBELLES_NIVEAU[resultat.niveau]}</span>}
         <p className="meta-carte">
-          <span className={`nature-texte nature-${fiche.nature.replace(/\s+/g, '-')}`}>{libelleNature(fiche.nature)}</span>
           <span className="codes-carte">
-            <span className="etiquette-codes" aria-hidden="true">
-              {enAvant.length ? 'Codes retenus' : 'Codes de la fiche'}
-            </span>
             <span className="sr-only">{enAvant.length ? 'Codes des lignes mises en avant : ' : 'Codes présents dans la fiche : '}</span>
             <ResumeCodes indications={lignesCodes} />
           </span>
+          <span className="nature-texte">{libelleNature(fiche.nature)}</span>
           <span className="date-fiche">
-            Fiche mise à jour le {fiche.mise_a_jour_affichee}
+            Fiche du {fiche.mise_a_jour_affichee}
             {datesTableaux.length > 0 && ` · tableau du ${datesTableaux.join(', ')}`}
           </span>
         </p>
       </header>
 
-      {pistes.length > 0 && (
-        <div className="rangee pourquoi">
-          <h5 className="etiquette">Pourquoi</h5>
+      {pistes.length > 0 ? (
+        <div className="pourquoi">
+          <span className="etiquette">Pourquoi</span>
           <ul>
             {pistes.map((p, k) => (
               <MotifPiste key={k} piste={p} />
             ))}
           </ul>
         </div>
+      ) : (
+        <PourquoiRegles enAvant={enAvant} />
       )}
 
-      {(pistesAPreciser.length > 0 || questions.size > 0) && (
-        <div className="rangee a-preciser-carte">
-          <h5 className="etiquette">
-            <span className="icone" aria-hidden="true">
-              ?
-            </span>{' '}
-            À préciser
-          </h5>
-          <div className="contenu">
-            {pistesAPreciser
-              .filter((p) => p.produit.precision)
-              .map((p, k) => (
-                <p key={k} className="precision-tableau">
-                  Le tableau précise : « {p.produit.texte_source} ». Aucun statut n’est attribué à partir de la seule case cochée.
-                </p>
-              ))}
-            {[...questions.values()].map((q) => (
-              <QuestionCarteVue key={q.critere.cle} q={q} voc={voc} />
-            ))}
-            {textesManquants.map((t, k) => (
-              <p key={k} className="manquant-texte" id={t.ancre}>
-                <strong>Donnée manquante :</strong> {t.critere.libelle}
-                {t.critere.question ? ` — ${t.critere.question}` : ' — à lire dans la fiche.'}
+      {aPreciser && (
+        <div className="a-preciser-carte">
+          <p className="etiquette-preciser">
+            <QuestionMark size={16} strokeWidth={2.5} aria-hidden="true" />
+            Question à préciser
+          </p>
+          {pistesAPreciser
+            .filter((p) => p.produit.precision)
+            .map((p, k) => (
+              <p key={k} className="precision-tableau">
+                Le tableau précise : « {p.produit.texte_source} ». Aucun statut n’est attribué à partir de la seule case cochée.
               </p>
             ))}
-          </div>
+          {[...questions.values()].map((q) => (
+            <QuestionCarteVue key={q.critere.cle} q={q} voc={voc} />
+          ))}
+          {textesManquants.map((t, k) => (
+            <p key={k} className="manquant-texte" id={t.ancre}>
+              <strong>Donnée manquante :</strong> {t.critere.libelle}
+              {t.critere.question ? ` — ${t.critere.question}` : ' — à lire dans la fiche.'}
+            </p>
+          ))}
         </div>
       )}
 
@@ -533,7 +667,11 @@ export function CarteProduit({ resultat, voc, detail = false }: { resultat: Resu
 
       <footer className="actions">
         <LienOfficiel href={fiche.url_indications}>Ouvrir la rubrique officielle « Indications »</LienOfficiel>
-        {!detail && <Link to={`/fiches/${fiche.id}`}>Afficher le passage local (tableau, notes, paragraphes)</Link>}
+        {!detail && (
+          <Link to={`/fiches/${fiche.id}`}>
+            Afficher le passage local<span className="detail-lien">{' '}(tableau, notes, paragraphes)</span>
+          </Link>
+        )}
       </footer>
     </article>
   );
@@ -556,10 +694,12 @@ function AutresLignes({
     nb('non_applicable') && `${nb('non_applicable')} non remplie${nb('non_applicable') > 1 ? 's' : ''}`,
   ].filter(Boolean);
   return (
-    <details className="autres-lignes">
+    <details className="autres-lignes avec-chevron">
       <summary>
-        {avecTete ? 'Autres lignes de la fiche' : 'Lignes de la fiche'} ({lignes.length})
-        {details.length > 0 && <span className="resume-autres"> — {details.join(', ')}</span>}
+        <span>
+          {avecTete ? 'Autres lignes de la fiche' : 'Lignes de la fiche'} ({lignes.length})
+          {details.length > 0 && <span className="resume-autres"> — {details.join(', ')}</span>}
+        </span>
       </summary>
       <ul className="liste-lignes">{lignes.map(rendre)}</ul>
     </details>
@@ -571,9 +711,6 @@ function MotifPiste({ piste }: { piste: Piste }) {
   const tableau = LIBELLES_TABLEAU[piste.origine];
   return (
     <li className="motif-piste">
-      <span className="icone" aria-hidden="true">
-        →
-      </span>{' '}
       <LienOfficiel href={piste.source_url} className="lien-discret">
         {tableau}
       </LienOfficiel>{' '}
@@ -582,7 +719,8 @@ function MotifPiste({ piste }: { piste: Piste }) {
       {motifUtile(piste) && <span className="motif"> (motif : {piste.motif})</span>}
       {q && piste.produit.precision && q.valeur === 'vrai' && (
         <span className="qualif qualif-vrai">
-          <span aria-hidden="true">✓ </span>Précision du tableau remplie selon les réponses.
+          <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+          Précision du tableau remplie selon les réponses.
         </span>
       )}
       {q && piste.produit.precision && q.valeur === 'faux' && (
@@ -600,7 +738,7 @@ function decrireOrigines(origines: string[]) {
   const tableaux = origines.filter((o) => o.startsWith('tableau'));
   const lignes = origines.filter((o) => !o.startsWith('tableau'));
   const l = lignes.length ? `${lignes.length > 1 ? 'lignes' : 'ligne'} ${lignes.join(', ')}` : '';
-  return [...tableaux, l].filter(Boolean).join('; ');
+  return [...tableaux, l].filter(Boolean).join(' ; ');
 }
 
 function QuestionCarteVue({ q, voc }: { q: QuestionCarte; voc: Vocabulaire }) {
@@ -656,17 +794,16 @@ const MENTION_PROGRAMME = /programme|fédéral|temporaire|campagne|saison|employ
 function mentionsPayeur(i: Indication): string[] {
   const m: string[] = [];
   if (i.code_piq === 'G') m.push('Soutenue financièrement par le MSSS (PQI)');
-  if (i.code_piq === 'R' || i.code_piq === 'A') m.push('Non soutenue financièrement par le MSSS; autre payeur possible (non documenté ici)');
+  if (i.code_piq === 'R' || i.code_piq === 'A') m.push('Non soutenue financièrement par le MSSS ; autre payeur possible (non documenté ici)');
   if (MENTION_PROGRAMME.test(i.texte)) m.push('Le texte mentionne un programme, une période ou une saison : lire le libellé exact');
   return m;
 }
 
 function Bascule({ ouvert, onClick, controle, children }: { ouvert: boolean; onClick: () => void; controle: string; children: ReactNode }) {
+  const Chevron = ouvert ? ChevronDown : ChevronRight;
   return (
     <button type="button" className="bascule" aria-expanded={ouvert} aria-controls={controle} onClick={onClick}>
-      <span className="chevron" aria-hidden="true">
-        {ouvert ? '▾' : '▸'}
-      </span>
+      <Chevron className="chevron" size={16} strokeWidth={2} aria-hidden="true" />
       {children}
     </button>
   );
@@ -704,7 +841,7 @@ export function LigneIndication({
   replier?: boolean;
 }) {
   const id = useId();
-  const long = i.texte.length > 220 || i.texte.split('\n').length > 3;
+  const long = i.texte.length > 200 || i.texte.split('\n').length > 3;
   const [texteOuvert, setTexteOuvert] = useState(detail);
   const [regleOuverte, setRegleOuverte] = useState(detail);
   const aRepondre = e ? e.manquants.filter((m) => !posees?.has(m.cle)) : [];
@@ -715,9 +852,11 @@ export function LigneIndication({
   return (
     <li className={`ligne-indication ${e ? `etat-${e.etat}` : 'etat-sans-regle'}`}>
       <div className="entete-ligne">
-        <BadgeCode indication={i} compact={!detail} />
-        <span className="repere">Ligne {i.repere}</span>
-        {i.sous_section && <span className="sous-section">{i.sous_section}</span>}
+        <span className="ident-ligne">
+          <span className="repere">Ligne {i.repere}</span>
+          <BadgeCode indication={i} compact={!detail} />
+          {i.sous_section && <span className="sous-section">{i.sous_section}</span>}
+        </span>
         {e ? (
           <span className={`badge etat etat-${e.etat}`}>
             <span className="libelle-etat">
@@ -750,7 +889,7 @@ export function LigneIndication({
                   ✓
                 </span>
                 <span className="sr-only">Critère concordant : </span>
-                {s.libelle}
+                <span>{s.libelle}</span>
               </li>
             ))}
             {e.manquants.length > 0 && (
@@ -770,13 +909,13 @@ export function LigneIndication({
                   ✗
                 </span>
                 <span className="sr-only">Critère non rempli : </span>
-                Cette ligne exige : {s.libelle.replace(/^Exclusion : /, 'absence de ')}
+                <span>Cette ligne exige : {s.libelle.replace(/^Exclusion : /, 'absence de ')}</span>
               </li>
             ))}
           </ul>
         )}
         {e && e.manquants.length > 0 && aRepondre.length < e.manquants.length && (
-          <p className="renvoi-question">Question liée au profil posée en tête de carte.</p>
+          <p className="renvoi-question">Question liée au profil posée plus haut, dans ce produit.</p>
         )}
         {e && aRepondre.length > 0 && questionsOuvertes && (
           <div id={`${id}-questions`} className="questions-ligne">

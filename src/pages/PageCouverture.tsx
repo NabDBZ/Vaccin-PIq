@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useDonnees } from '../etat/donnees';
+import { Info } from 'lucide-react';
 import { Legende, LienOfficiel } from '../composants/communs';
 import { libelleBornes } from '../moteur/age';
 import type { Expr } from '../contrat/types';
@@ -40,11 +41,13 @@ export function PageCouverture() {
   ];
   return (
     <div className="page-couverture">
-      <h1>Couverture et versions des données</h1>
-      <p className="chapeau">
-        Édition locale <strong>{edition.id}</strong>, corpus collecté le {edition.date_collecte}. Ce que l’outil contient, ce qu’il ne couvre pas
-        et l’état de validation des règles.
-      </p>
+      <header className="entete-section">
+        <h1>Couverture et versions des données</h1>
+        <p className="chapeau">
+          Édition locale <strong>{edition.id}</strong>, corpus collecté le {edition.date_collecte}. Ce que l’outil contient, ce qu’il ne
+          couvre pas et l’état de validation des règles.
+        </p>
+      </header>
       <ul className="tuiles-chiffres" aria-label="Chiffres clés de l’édition">
         {tuiles.map((x) => (
           <li key={x.libelle} className="tuile-chiffre">
@@ -149,10 +152,8 @@ export function PageCouverture() {
           </tbody>
         </table>
         </div>
-        <p className="avis avis-attention">
-          <span className="avis-icone" aria-hidden="true">
-            !
-          </span>
+        <p className="avis avis-info">
+          <Info className="avis-icone" aria-hidden="true" strokeWidth={2} />
           <span>
           Non couverts par les règles : algorithmes de postexposition (images et outils interactifs), historique des doses et
           intervalles, contre-indications et précautions, exigences des pays pour les voyageurs, campagnes saisonnières en dehors du

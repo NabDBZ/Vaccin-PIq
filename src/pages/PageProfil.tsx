@@ -1,16 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent as ClavierReact, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { Check, ChevronDown, CircleQuestionMark, FlaskConical, Minus, Pencil, Plus, X } from 'lucide-react';
 import { useConsultation } from '../etat/consultation';
 import { useDonnees } from '../etat/donnees';
 import { consulter } from '../moteur/moteur';
 import { Vocabulaire } from '../moteur/logique';
 import { decrireAge } from '../moteur/age';
-import { PanneauProfil } from '../composants/PanneauProfil';
+import { ICONE, PanneauProfil } from '../composants/PanneauProfil';
 import { CarteProduit, PanneauResultats, ancreQuestion } from '../composants/Resultats';
 import type { ResultatProduit } from '../contrat/types';
 import { VueCalendrier } from '../composants/Calendrier';
 import { ActionsSynthese, DocumentSynthese } from '../composants/Synthese';
 import { construireSynthese } from '../moteur/synthese';
 import type { VueResultats } from '../etat/consultation';
+import { PROFILS_DEMO } from '../demo/profils';
 
 /** Secondaire : aucun lien avec le profil autre que l’âge (ni critère rempli, ni donnée manquante liée à une condition présente). */
 export function estSecondaire(p: ResultatProduit, proches: Set<string> = new Set()): boolean {
@@ -28,6 +31,71 @@ export function useResultat() {
   return { donnees, voc, resultat };
 }
 
+/** Raccourcis de l’accueil : conditions fréquentes en vaccination (ids de regles/concepts.json, libellé court). */
+const RACCOURCIS: { id: string; court: string }[] = [
+  { id: 'grossesse', court: 'Grossesse en cours' },
+  { id: 'diabete', court: 'Diabète' },
+  { id: 'renale_chronique', court: 'Maladie rénale chronique' },
+  { id: 'immunodepression', court: 'Immunodépression' },
+  { id: 'asthme', court: 'Asthme' },
+  { id: 'cardiaque_chronique', court: 'Maladie cardiaque chronique' },
+  { id: 'chsld', court: 'Résidence en CHSLD' },
+  { id: 'travailleur_sante', court: 'Travailleur de la santé' },
+];
+
+/** Profils fictifs mis en avant sur l’accueil (la liste complète reste dans le pied du profil). */
+const DEMOS_ACCUEIL = ['age-71', 'renal-46', 'diabete-46', 'grossesse-30', 'nourrisson-20-sem'];
+
+/** Dernier numéro de consultation pour lequel le focus a été placé dans « Âge » (premier rendu, puis chaque « Nouveau profil »). */
+let numeroFocalise: number | null = null;
+
+function lienEvitement(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('a.lien-evitement, a[href="#contenu"]');
+}
+
+/** Focus dans « Âge » à l’arrivée et après « Nouveau profil », sans voler le premier arrêt du lien d’évitement. */
+function useFocusAge(numero: number) {
+  useEffect(() => {
+    const premier = numeroFocalise === null;
+    const nouveau = !premier && numeroFocalise !== numero;
+    if (!premier && !nouveau) return;
+    // Attendre que le panneau soit déplié (petit écran) avant de placer le focus.
+    let essais = 0;
+    let id = requestAnimationFrame(placer);
+    function placer() {
+      const age = document.getElementById('age-valeur') ?? document.getElementById('date-naissance');
+      if ((!age || !age.getClientRects().length) && essais++ < 10) {
+        id = requestAnimationFrame(placer);
+        return;
+      }
+      numeroFocalise = numero;
+      if (!age) return;
+      const actif = document.activeElement;
+      // Arrivée : seulement si personne n’a encore déplacé le focus (ex. vers le lien d’évitement).
+      if (premier && actif && actif !== document.body && actif.id !== 'contenu') return;
+      age.focus();
+      if (!premier) return;
+      // Premier Tab depuis ce focus automatique : aller au lien d’évitement, comme sur une page sans focus initial.
+      const evitement = lienEvitement();
+      if (!evitement) return;
+      const surTouche = (e: KeyboardEvent) => {
+        nettoyer();
+        if (e.key === 'Tab' && !e.shiftKey) {
+          e.preventDefault();
+          evitement.focus();
+        }
+      };
+      const nettoyer = () => {
+        age.removeEventListener('keydown', surTouche);
+        age.removeEventListener('blur', nettoyer);
+      };
+      age.addEventListener('keydown', surTouche);
+      age.addEventListener('blur', nettoyer);
+    }
+    return () => cancelAnimationFrame(id);
+  }, [numero]);
+}
+
 export function PageProfil() {
   const { donnees, voc, resultat } = useResultat();
   const c = useConsultation();
@@ -35,6 +103,11 @@ export function PageProfil() {
   const [complet, setComplet] = useState(true);
   // Nouveau profil : le panneau se déplie de nouveau sur petit écran.
   useEffect(() => setPanneauReplie(false), [c.numero]);
+  // Profil fictif chargé : sur petit écran, replier le panneau pour montrer les résultats.
+  useEffect(() => {
+    if (c.demo) setPanneauReplie(true);
+  }, [c.demo]);
+  useFocusAge(c.numero);
   const presents = useMemo(
     () => Object.entries(c.profil.concepts).filter(([, e]) => e === 'present').map(([id]) => id),
     [c.profil.concepts],
@@ -97,7 +170,7 @@ export function PageProfil() {
 
   return (
     <div className="mise-en-page-profil" key={c.numero}>
-      <h1 className="sr-only">Recherche par profil</h1>
+      <h1 className="sr-only">Consultation par profil</h1>
       <div className="resume-mobile">
         <p className="resume-texte">
           <span className="resume-etiquette">Profil</span>{' '}
@@ -123,22 +196,42 @@ export function PageProfil() {
           aria-controls="panneau-profil"
           onClick={() => setPanneauReplie((v) => !v)}
         >
+          {panneauReplie ? <Pencil {...ICONE} /> : <ChevronDown {...ICONE} className="chevron-haut" />}
           {panneauReplie ? 'Modifier' : 'Masquer'}
           <span className="sr-only"> le profil</span>
         </button>
       </div>
-      <PanneauProfil id="panneau-profil" questionsEnAttente={questions} replieMobile={panneauReplie} onVoirResultats={voirResultats} />
+      <PanneauProfil
+        id="panneau-profil"
+        questionsEnAttente={questions}
+        replieMobile={panneauReplie}
+        onVoirResultats={voirResultats}
+        nResultats={saisi ? principaux.produits.length : undefined}
+      />
       <div className="colonne-resultats" id="colonne-resultats" tabIndex={-1}>
-        <BarreVues nProduits={principaux.produits.length} saisi={saisi}>
-          {saisi && <ActionsSynthese s={synthese} complet={complet} setComplet={setComplet} onVoir={c.vue === 'synthese' ? undefined : () => c.setVue('synthese')} />}
-        </BarreVues>
-        <div role="tabpanel" id={`vue-${c.vue}`} aria-labelledby={`onglet-${c.vue}`}>
-          {c.vue === 'produits' && (
-            <>
-              <PanneauResultats donnees={donnees} resultat={principaux} voc={voc} />
-              {secondaires.length > 0 && <Secondaires produits={secondaires} voc={voc} modeEssai={c.modeEssai} />}
-            </>
-          )}
+        <div className="barre-contexte">
+          <PucesProfil voc={voc} nQuestions={questions.length} />
+          <BarreVues nProduits={principaux.produits.length} saisi={saisi}>
+            {saisi && (
+              <ActionsSynthese
+                s={synthese}
+                complet={complet}
+                setComplet={setComplet}
+                onVoir={c.vue === 'synthese' ? undefined : () => c.setVue('synthese')}
+              />
+            )}
+          </BarreVues>
+        </div>
+        <div role="tabpanel" id={`vue-${c.vue}`} aria-labelledby={`onglet-${c.vue}`} className="vue-resultats">
+          {c.vue === 'produits' &&
+            (saisi ? (
+              <>
+                <PanneauResultats donnees={donnees} resultat={principaux} voc={voc} />
+                {secondaires.length > 0 && <Secondaires produits={secondaires} voc={voc} modeEssai={c.modeEssai} />}
+              </>
+            ) : (
+              <Accueil voc={voc} />
+            ))}
           {c.vue === 'calendrier' && <VueCalendrier donnees={donnees} resultat={principaux} voc={voc} />}
           {c.vue === 'synthese' && (
             <section className="vue-synthese" aria-labelledby="titre-synthese">
@@ -162,11 +255,192 @@ export function PageProfil() {
   );
 }
 
+/** État initial utile : consigne, conditions fréquentes, profils fictifs. */
+function Accueil({ voc }: { voc: Vocabulaire }) {
+  const c = useConsultation();
+  const [annonce, setAnnonce] = useState('');
+  const raccourcis = RACCOURCIS.filter((r) => voc.parId.has(r.id));
+  const demos = DEMOS_ACCUEIL.map((id) => PROFILS_DEMO.find((p) => p.id === id)).filter((p) => !!p);
+  const apres = () =>
+    requestAnimationFrame(() => document.getElementById('colonne-resultats')?.focus({ preventScroll: true }));
+  return (
+    <section className="accueil" aria-labelledby="titre-accueil">
+      <h2 id="titre-accueil">Nouvelle consultation</h2>
+      <p className="consigne">
+        Saisir un âge ou ajouter une condition : les passages du PIQ à examiner s’affichent aussitôt, sans bouton à valider.
+      </p>
+
+      <div className="accueil-bloc">
+        <h3 id="titre-raccourcis">Conditions fréquentes</h3>
+        <p className="aide-accueil">Un clic ajoute la condition au profil comme « présente ».</p>
+        <ul className="raccourcis" aria-labelledby="titre-raccourcis">
+          {raccourcis.map((r) => (
+            <li key={r.id}>
+              <button
+                type="button"
+                className="raccourci"
+                title={voc.libelle(r.id)}
+                onClick={() => {
+                  c.setConcept(r.id, 'present');
+                  setAnnonce(`${voc.libelle(r.id)} : ajouté comme présent.`);
+                  apres();
+                }}
+              >
+                <Plus {...ICONE} />
+                <span>{r.court}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="accueil-bloc">
+        <h3 id="titre-demos">
+          <FlaskConical {...ICONE} size={18} />
+          Essayer un profil fictif
+        </h3>
+        <p className="aide-accueil">Active le mode d’essai (règles candidates, non validées). Liste complète au bas du profil.</p>
+        <ul className="demos-accueil" aria-labelledby="titre-demos">
+          {demos.map((p) => (
+            <li key={p.id}>
+              <button
+                type="button"
+                className="demo-accueil"
+                onClick={() => {
+                  c.chargerDemo(p.libelle, p.profil);
+                  apres();
+                }}
+              >
+                {p.libelle}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <p className="accueil-pied">
+        Sans profil : <Link to="/recherche">chercher dans le texte du PIQ</Link> ou <Link to="/fiches">ouvrir une fiche</Link>.
+      </p>
+      <p className="sr-only" role="status" aria-live="polite">
+        {annonce}
+      </p>
+    </section>
+  );
+}
+
+/** Puces du profil dans la barre de contexte : âge et éléments précisés, retirables d’un clic. */
+function PucesProfil({ voc, nQuestions }: { voc: Vocabulaire; nQuestions: number }) {
+  const c = useConsultation();
+  const { profil } = c;
+  const ageDecrit = decrireAge(profil.age, profil.date_reference);
+  const elements = Object.entries(profil.concepts);
+  const MAX = 5;
+  const visibles = elements.slice(0, MAX);
+  const reste = elements.length - visibles.length;
+
+  /** Après un retrait : focus sur la puce suivante, sinon sur l’onglet actif. */
+  const refocaliser = (i: number) =>
+    requestAnimationFrame(() => {
+      const boutons = document.querySelectorAll<HTMLButtonElement>('.puces-profil .retirer-puce');
+      (boutons[Math.min(i, boutons.length - 1)] ?? document.getElementById(`onglet-${c.vue}`))?.focus();
+    });
+
+  const allerPanneau = (selecteur: string) => {
+    document.getElementById('panneau-profil')?.classList.remove('replie-mobile');
+    const el = document.querySelector<HTMLElement>(selecteur);
+    el?.scrollIntoView({ block: 'nearest' });
+    el?.focus({ preventScroll: true });
+  };
+
+  return (
+    <div className="puces-profil" role="group" aria-label="Profil consulté">
+      <span className="etiquette-puces" aria-hidden="true">
+        Profil
+      </span>
+      {!ageDecrit && !elements.length ? (
+        <span className="puces-vide">Aucun critère saisi</span>
+      ) : (
+        <ul>
+          {ageDecrit && (
+            <Puce
+              libelle={ageDecrit}
+              classe="puce-age"
+              onRetirer={() => {
+                c.setAge({ valeur: null, date_naissance: null });
+                requestAnimationFrame(() => document.getElementById('age-valeur')?.focus());
+              }}
+              nomRetrait={`Retirer l’âge (${ageDecrit})`}
+            />
+          )}
+          {visibles.map(([id, etat], i) => (
+            <Puce
+              key={id}
+              libelle={voc.parId.get(id)?.libelle ?? id}
+              classe={`puce-${etat}`}
+              icone={etat === 'present' ? <Check {...ICONE} size={14} /> : <Minus {...ICONE} size={14} />}
+              etat={etat === 'present' ? 'présent' : 'absent'}
+              onRetirer={() => {
+                c.retirerConcept(id);
+                refocaliser(i + (ageDecrit ? 1 : 0));
+              }}
+              nomRetrait={`Retirer : ${voc.libelle(id)} (${etat === 'present' ? 'présent' : 'absent'})`}
+            />
+          ))}
+          {reste > 0 && (
+            <li>
+              <button type="button" className="puce-plus" onClick={() => allerPanneau('.selection')}>
+                +{reste} autre{reste > 1 ? 's' : ''}
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
+      {nQuestions > 0 && (
+        <button type="button" className="puce-precisions" onClick={() => allerPanneau('#precisions-profil .reponse-precision')}>
+          <CircleQuestionMark {...ICONE} size={14} />
+          {nQuestions} précision{nQuestions > 1 ? 's' : ''} demandée{nQuestions > 1 ? 's' : ''}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Puce({
+  libelle,
+  classe,
+  icone,
+  etat,
+  onRetirer,
+  nomRetrait,
+}: {
+  libelle: string;
+  classe: string;
+  icone?: ReactNode;
+  etat?: string;
+  onRetirer: () => void;
+  nomRetrait: string;
+}) {
+  return (
+    <li className={`puce-contexte ${classe}`}>
+      {icone}
+      <span className="puce-texte" title={libelle}>
+        {libelle}
+      </span>
+      {etat === 'absent' && <span className="puce-etat">absent</span>}
+      {etat === 'présent' && <span className="sr-only"> (présent)</span>}
+      <button type="button" className="retirer-puce" aria-label={nomRetrait} title="Retirer" onClick={onRetirer}>
+        <X {...ICONE} size={14} />
+      </button>
+    </li>
+  );
+}
+
 function Secondaires({ produits, voc, modeEssai }: { produits: ResultatProduit[]; voc: Vocabulaire; modeEssai: boolean }) {
   const n = produits.length;
   return (
     <details className="secondaires">
       <summary>
+        <ChevronDown {...ICONE} size={18} className="chevron" />
         <span className="titre-secondaires">Autres indications possibles selon des renseignements non fournis</span>
         <span className="meta-secondaires">
           <span className="compte">
@@ -180,9 +454,11 @@ function Secondaires({ produits, voc, modeEssai }: { produits: ResultatProduit[]
         pas (ex. immunodépression, exposition), sans lien avec les éléments sélectionnés. Préciser le profil pour les confirmer
         ou les écarter.
       </p>
-      {produits.map((p) => (
-        <CarteProduit key={p.fiche.id} resultat={p} voc={voc} />
-      ))}
+      <div className="corps-secondaires">
+        {produits.map((p) => (
+          <CarteProduit key={p.fiche.id} resultat={p} voc={voc} />
+        ))}
+      </div>
     </details>
   );
 }
@@ -194,9 +470,9 @@ const VUES: { id: VueResultats; libelle: string }[] = [
 ];
 
 /** Onglets de la colonne de résultats (état en mémoire, jamais dans l’URL) et actions d’export. */
-function BarreVues({ nProduits, saisi, children }: { nProduits: number; saisi: boolean; children?: React.ReactNode }) {
+function BarreVues({ nProduits, saisi, children }: { nProduits: number; saisi: boolean; children?: ReactNode }) {
   const c = useConsultation();
-  const auClavier = (e: React.KeyboardEvent, i: number) => {
+  const auClavier = (e: ClavierReact, i: number) => {
     const suivant = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? VUES.length - 1 : null;
     if (suivant === null) return;
     e.preventDefault();
