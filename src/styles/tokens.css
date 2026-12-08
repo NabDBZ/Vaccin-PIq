@@ -1,58 +1,72 @@
-/* Jetons de design communs — SEULE source des couleurs, tailles et espacements.
- * Tous les lots les utilisent; aucun lot ne crée de couleur hors de ce fichier.
- * Contrastes vérifiés WCAG 2.2 AA sur --surface et --fond (texte ≥ 4.5:1). */
+/* Jetons de design — direction « Sarcelle clinique » (voir docs/DESIGN.md et docs/recherche/03).
+ * SEULE source des couleurs, tailles, espacements et formes. Aucun composant ne crée de couleur.
+ * Contrastes calculés WCAG 2.2 AA (texte ≥ 4,5:1, contrôles ≥ 3:1) ; à revérifier en navigateur. */
+@import '@fontsource-variable/source-sans-3/wght.css';
+
 :root {
-  /* Neutres */
-  --fond: #f4f6f9;
+  /* ---------- Neutres : papier chaud, encre bleu-nuit ---------- */
+  --fond: #f6f5f1;            /* papier */
   --surface: #ffffff;
-  --surface-douce: #f8fafc;
-  --ligne: #e3e8ef;          /* séparateurs discrets */
-  --bordure: #cbd3de;        /* bordures de champs et de cartes */
-  --texte: #17202b;
-  --texte-doux: #4b5767;     /* 7:1 sur blanc */
-  --texte-pale: #5f6b7a;     /* métadonnées, 5.3:1 */
+  --surface-2: #edebe5;       /* en-têtes de tableau, zones calmes */
+  --surface-douce: #faf9f6;   /* zébrage, survol discret */
+  --ligne: #e2e0d9;           /* filets */
+  --bordure: #7a878d;         /* bordures de contrôles : 3,7:1 */
+  --bordure-douce: #cfccc3;   /* bordures décoratives (cartes) */
+  --texte: #14232b;           /* 14,8:1 */
+  --texte-doux: #46555e;      /* 7,1:1 */
+  --texte-pale: #5b6870;      /* 5,3:1 — métadonnées */
 
-  /* Accent unique (navigation, liens, actions) */
-  --accent: #1d4f91;
-  --accent-fonce: #143a6b;
-  --accent-pale: #e8f0fb;
-  --focus: #c25e00;
+  /* ---------- Primaire : sarcelle signature ---------- */
+  --primaire: #0b6b6f;        /* 6,3:1 sur blanc */
+  --primaire-fonce: #075357;
+  --primaire-pale: #e3f2f1;
+  --primaire-trait: #0b6b6f;  /* filet signature 3 px */
+  --sur-primaire: #ffffff;
+  --focus: #b4530a;           /* anneau 2 px décalé de 2 px ; 5,0:1 */
 
-  /* États de correspondance (toujours accompagnés d’un libellé et d’une icône) */
-  --ok: #17633b;        --ok-pale: #e5f4ec;        /* Indication correspondant aux critères */
-  --precis: #8a5300;    --precis-pale: #fff4dc;    /* À préciser */
-  --piste: #1d4f91;     --piste-pale: #e8f0fb;     /* À consulter pour ce profil */
-  --neutre: #4b5767;    --neutre-pale: #eef1f5;    /* non rempli / sans règle */
-  --alerte: #a11d1d;    --alerte-pale: #fdecec;    /* code à clarifier, avertissements */
+  /* ---------- États (toujours icône + mot) ---------- */
+  --ok: #1c6b33;      --ok-pale: #e7f3e8;      /* ✓ Indication correspondant aux critères */
+  --precis: #8f4a00;  --precis-pale: #fdf0db;  /* ? À préciser */
+  --piste: #4b48b0;   --piste-pale: #eeedfa;   /* → À consulter pour ce profil */
+  --alerte: #b0262c;  --alerte-pale: #fcebea;  /* ! Code à clarifier, avertissement réel */
+  --neutre: #46555e;  --neutre-pale: #edebe5;  /* – non rempli, dépassé */
 
-  /* Codes PIQ */
-  --g: #17633b;  --g-pale: #e5f4ec;
-  --r: #1d4f91;  --r-pale: #e8f0fb;
-  --a: #7a4600;  --a-pale: #fcefd6;
+  /* ---------- Codes PIQ (carré-lettre plein + mot) ---------- */
+  --g: #1c6b33;  --g-pale: #e7f3e8;
+  --r: #1e5a9e;  --r-pale: #e6eff9;
+  --a: #6a5a3e;  --a-pale: #f1ede4;
 
-  /* Typographie */
-  --police: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --t-xs: 0.8125rem;   /* 13px : métadonnées seulement */
-  --t-s: 0.875rem;     /* 14px */
-  --t-m: 1rem;         /* 16px : corps */
-  --t-l: 1.125rem;     /* 18px */
-  --t-xl: 1.375rem;    /* 22px */
-  --t-xxl: 1.75rem;    /* 28px */
-  --interligne: 1.55;
-  --mesure: 72ch;      /* longueur de ligne maximale du texte courant */
+  /* ---------- Typographie : Source Sans 3 (locale, OFL) ---------- */
+  --police: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --t-xs: 0.875rem;    /* 14 px : métadonnées (plancher) */
+  --t-s: 0.875rem;     /* 14 px */
+  --t-m: 1.0625rem;    /* 17 px : corps */
+  --t-l: 1.25rem;      /* 20 px : titres de carte (h3) */
+  --t-xl: 1.5625rem;   /* 25 px : titres de section (h2) */
+  --t-xxl: 1.9375rem;  /* 31 px : titre de page (h1) */
+  --interligne: 1.5;
+  --interligne-titre: 1.2;
+  --mesure: 68ch;
 
-  /* Espacements (échelle de 4px) */
-  --e-1: 0.25rem; --e-2: 0.5rem; --e-3: 0.75rem; --e-4: 1rem; --e-5: 1.5rem; --e-6: 2rem;
+  /* ---------- Espacements (unité 4 px) ---------- */
+  --e-1: 0.25rem; --e-2: 0.5rem; --e-3: 0.75rem; --e-4: 1rem; --e-5: 1.5rem; --e-6: 2rem; --e-7: 3rem;
 
-  /* Formes */
-  --rayon-s: 6px;
-  --rayon-m: 10px;
+  /* ---------- Formes ---------- */
+  --rayon-s: 8px;      /* contrôles */
+  --rayon-m: 12px;     /* cartes, panneaux */
   --rayon-pilule: 999px;
-  --ombre: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
-  --ombre-haute: 0 8px 24px rgb(16 24 40 / 0.12);
-  --cible-min: 44px;   /* taille minimale d’une cible tactile */
+  --ombre: 0 1px 0 rgb(20 35 43 / 0.04), 0 1px 3px rgb(20 35 43 / 0.06);
+  --ombre-haute: 0 8px 24px rgb(20 35 43 / 0.10);
+  --cible-min: 44px;
+  --largeur-max: 1200px;
+  --largeur-profil: 360px;
+  --hauteur-entete: 56px;
+  --duree: 150ms;
 
-  /* Alias de compatibilité (anciens noms encore utilisés) */
+  /* ---------- Alias de compatibilité (anciens noms) ---------- */
+  --accent: var(--primaire);
+  --accent-fonce: var(--primaire-fonce);
+  --accent-pale: var(--primaire-pale);
   --texte-doux-ancien: var(--texte-doux);
   --g-fond: var(--g-pale);
   --r-fond: var(--r-pale);
@@ -62,7 +76,14 @@
 
   font-family: var(--police);
   font-size: 16px;
+  font-variant-numeric: tabular-nums;
   line-height: var(--interligne);
   color: var(--texte);
   background: var(--fond);
+}
+
+body { font-size: var(--t-m); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duree: 0ms; }
 }

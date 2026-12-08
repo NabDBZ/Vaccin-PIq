@@ -1,53 +1,150 @@
-# Direction graphique — refonte de lisibilité (lot design)
+# Direction d’interface — « Sarcelle clinique » (version 3)
 
-## Objectif
+Ce document est la référence de la refonte intégrale. Il synthétise trois recherches :
+`docs/recherche/01-sante-services-publics.md`, `02-ergonomie-ux-accessibilite.md`, `03-direction-visuelle.md`.
+Lire au minimum ce document en entier et la section 4 de `03-direction-visuelle.md`.
 
-Accélérer la prise en charge vaccinale. Un clinicien pressé, un étudiant ou une personne peu à l’aise avec l’informatique doit comprendre **en moins de 5 secondes** ce qui ressort pour le profil, et **en un clic** pourquoi, ce que dit le PIQ (code G/R/A) et ce qu’il reste à préciser. Constat actuel : rendu lourd (cartes imbriquées, bordures partout, texte intégral des lignes déroulé, mentions légales répétées sur chaque ligne, badges multiples de même poids, panneau de profil très long).
+## 1. Intention
 
-## Principes
+Un outil de travail clinique **rassurant, net et rapide** : papier chaud, encre bleu-nuit, une sarcelle signature,
+une typographie humaniste (Source Sans 3). Il ne ressemble à aucune institution (pas de charte Québec.ca,
+Canada.ca, NHS, CDC ; aucun logo officiel). L’identité vient de trois éléments répétés partout :
 
-1. **Synthèse d’abord, détail sur demande.** Chaque produit se lit d’abord en une ligne ou un bloc court : sigle + nom, type, état, codes présents, motif principal, question en attente. Le texte complet des lignes, les critères et la provenance se déplient.
-2. **Une seule hiérarchie visuelle.** Pas plus d’un niveau de « boîte ». Séparer par l’espace et des filets (`--ligne`), pas par des cadres imbriqués.
-3. **Un état = une couleur + une icône + un mot.** Trois niveaux, toujours dans cet ordre et ce vocabulaire exact :
-   - ✓ « Indication correspondant aux critères » (`--ok`)
-   - ? « À préciser » (`--precis`)
-   - → « À consulter pour ce profil » (`--piste`)
-   La couleur ne porte jamais seule l’information.
-4. **Codes PIQ compacts** : pastille carrée avec la lettre + mot (G Gratuite, R Recommandée, A Autorisée); « Code à clarifier » en rouge pointillé. Légende accessible en un clic, pas répétée.
-5. **Les mentions répétitives deviennent une seule mention** (ex. phrase sur la gratuité, rappel « une indication ne signifie pas qu’une dose est due ») : une fois en tête ou en pied, ou dans une infobulle accessible/zone dépliable.
-6. **Lisibilité** : corps 16 px, interligne 1.55, longueur de ligne ≤ 72ch pour le texte du PIQ, métadonnées 13–14 px en `--texte-pale`. Cibles tactiles ≥ 44 px. Focus clavier très visible (`--focus`).
-7. **Accessibilité non négociable** : WCAG 2.2 AA, redistribution à 320 px, zoom 200 %, ordre de tabulation logique, `aria-live` pour le nombre de résultats sans déplacer le focus, titres hiérarchisés.
-8. **Sobriété** : pas d’emblème gouvernemental, pas d’images décoratives, pas de bibliothèque de composants ni de police externe (aucune requête réseau externe).
+1. le **filet sarcelle de 3 px** (haut de l’en-tête, bord gauche de l’élément actif ou sélectionné) ;
+2. les **carrés-lettres G / R / A** pleins (lettre blanche sur aplat) suivis du mot ;
+3. les **pilules d’état** pâles avec icône de forme distincte : ✓ correspond · ? à préciser · → à consulter · ! alerte.
 
-## Jetons
+Diagnostic à corriger (« vide et surchargé à la fois ») : trop de blanc entre des éléments sans lien, trop
+d’éléments de même poids dans les zones actives, aucune signature visuelle. Remèdes : un rythme
+**intérieur < extérieur** (petit écart dans un groupe, grand entre groupes), 3 niveaux typographiques visibles
+par écran, un seul niveau de boîte, une seule action primaire colorée par écran, un état initial utile.
 
-`src/styles/tokens.css` est la seule source des couleurs, tailles, espacements et rayons. Ne pas inventer de nouvelles couleurs; si un jeton manque, le signaler dans le rapport de lot.
+**Test du plissement d’yeux** (à faire sur chaque capture) : en moins de 2 s on distingue 1) le profil,
+2) le premier groupe de résultats, 3) l’action d’export — et rien d’autre n’attire l’œil.
 
-## Répartition des fichiers (aucun chevauchement)
+## 2. Parcours utilisateur cible
 
-| Lot | Fichiers possédés (modification permise) |
+Modèle hybride (recherche 01, §2) : une page de consultation ; profil à gauche en sections, résultats à droite
+qui se recalculent immédiatement (pas de bouton « Calculer »), contexte toujours visible.
+
+| # | Étape | Actions |
+|---|---|---|
+| 1 | Arrivée sur `/` : le focus est dans **Âge** ; la zone de résultats affiche un **accueil utile** (consigne en une phrase, raccourcis de conditions fréquentes, profils fictifs). | 0 |
+| 2 | Saisir l’âge (« 65 ») : les résultats apparaissent aussitôt. | 1–2 |
+| 3 | Chercher une condition (« diab » + Entrée = Présent) ou cliquer un raccourci. | 2 / condition |
+| 4 | Répondre aux **précisions** affichées dans la colonne de profil (Présent / Absent). | 1 / précision |
+| 5 | Lire **En bref** puis les groupes ; ouvrir un produit pour ses lignes. | lecture |
+| 6 | **Copier** ou **Exporter en PDF** (toujours dans la barre de contexte). | 1 |
+| 7 | **Nouveau profil** : tout est effacé, focus dans Âge. | 1 |
+
+Cibles : 65 ans sans condition → synthèse ≤ 5 actions (< 15 s) ; 65 ans + diabète → ≤ 7 actions (< 30 s) ;
+profil à 3 conditions + 2 précisions → < 60 s.
+
+## 3. Gabarit
+
+- **En-tête** (56 px, fond surface, filet sarcelle 3 px en haut) : monogramme (icône Lucide `Syringe` ou
+  `ShieldPlus` dans un carré sarcelle à rayon 8), nom « Consultation du PIQ », date du corpus en petit (tnum) ;
+  navigation à onglets (Consultation, Recherche, Fiches, Couverture) ; « Nouveau profil » à droite.
+- **Bandeau du mode d’essai** : discret mais visible, fond `--precis-pale`, bordure gauche 4 px `--precis`,
+  une phrase + bouton (rendu par le lot 3 dans `PanneauResultats`, ou déplacé par le lot 2 : à coordonner via
+  l’intégrateur ; par défaut il reste dans `PanneauResultats`).
+- **Consultation** (≥ 1024 px) : conteneur max 1200 px, colonne profil 360 px **collante** (défilement interne),
+  gouttière 32 px, colonne résultats fluide. < 1024 px : une colonne ; résumé du profil replié en tête.
+- **Colonne profil** : une seule surface blanche (rayon 12), sections séparées par des filets, chacune avec
+  un titre court et un **statut** à droite (« Renseigné », « Non précisé ») :
+  1. Âge · 2. Précisions demandées (si présentes, mises en évidence en `--precis-pale`) ·
+  3. Conditions et situations (recherche + puces sélectionnées + raccourcis « Parcourir ») ·
+  pied : profils fictifs + confidentialité en une ligne.
+- **Barre de contexte** (en tête de la colonne résultats, collante) : puces du profil (âge, conditions
+  présentes/absentes, retirables), onglets **Produits / Calendrier / Synthèse**, actions **Copier la synthèse**
+  et **Exporter en PDF** (une seule action primaire pleine par écran : Exporter en PDF).
+- **Produits** : bloc **En bref** (compteurs par niveau avec icône + mot ; légende G/R/A compacte toujours
+  visible) puis un **panneau par niveau** (surface blanche, rayon 12) contenant des **rangées de produits
+  séparées par des filets** (pas de carte dans la carte). Rangée = sigle sarcelle 600 + nom, pilule d’état,
+  carrés G/R/A, une phrase « Pourquoi », dépliage des lignes du PIQ (texte tronqué à 3 lignes + « Lire la
+  ligne complète », critères ✓ ? ✗, liens). La question à préciser est visible sans dépliage. Bordure gauche
+  3 px à la couleur de l’état.
+- **Calendrier** : ≥ 900 px, **frise horizontale** des repères (rail 2 px, pastilles, âge en tnum, sigles
+  empilés, marqueur pointillé `--focus` « Âge actuel ») ; < 900 px, liste verticale. Toujours une structure
+  lisible au lecteur d’écran. Puis « Calendrier propre à chaque produit » en rangées avec liens « Posologie et
+  calendrier ».
+- **Synthèse** : feuille blanche façon document (marges généreuses, en-tête sarcelle), identique à l’impression.
+
+## 4. Système (les valeurs sont dans `src/styles/tokens.css`)
+
+- Typo : 14 (méta) / 17 (corps) / 20 (h3) / 25 (h2) / 31 (h1) ; interligne 1,5 / 1,2 titres ; ≤ 68 ch.
+- Espacements 4·8·12·16·24·32·48. Rayons 8 (contrôles) / 12 (panneaux) / pilule (tags).
+- Ombre « papier » au repos, ombre haute pour les éléments flottants seulement.
+- Icônes : **lucide-react** (installé), trait 1,75, 16–20 px, `aria-hidden` ; jamais seules pour porter un sens.
+- Liens soulignés dans le texte ; focus = anneau 2 px `--focus` décalé de 2 px, jamais masqué (WCAG 2.4.11).
+- Couleur jamais seule : icône + mot. Rouge réservé à « Code à clarifier » et aux vrais avertissements.
+- Mouvement : `--duree` (150 ms) ease-out, coupé si `prefers-reduced-motion`.
+- Cibles ≥ 44 px ; 320 px sans défilement horizontal ; zoom 200 % ; `forced-colors` lisible.
+- Aucune requête externe ; police embarquée (`@fontsource-variable/source-sans-3`, importée dans tokens.css).
+
+## 5. Répartition des fichiers (aucun chevauchement)
+
+| Lot | Fichiers modifiables |
 |---|---|
-| A — Profil et mise en page | `src/composants/PanneauProfil.tsx`, `src/pages/PageProfil.tsx`, `src/styles/profil.css` |
-| B — Résultats | `src/composants/Resultats.tsx`, `src/styles/resultats.css` |
-| C — Gabarit et pages secondaires | `src/App.tsx`, `src/composants/communs.tsx`, `src/pages/PageRecherche.tsx`, `src/pages/PageFiche.tsx`, `src/pages/PagePassage.tsx`, `src/pages/PageCouverture.tsx`, `src/styles/base.css`, `src/styles/pages.css` |
+| **1 — Gabarit, système, pages secondaires** | `src/App.tsx`, `src/composants/communs.tsx`, `src/pages/PageRecherche.tsx`, `src/pages/PageFiche.tsx`, `src/pages/PagePassage.tsx`, `src/pages/PageCouverture.tsx`, `src/styles/base.css`, `src/styles/pages.css` |
+| **2 — Profil, parcours, page de consultation** | `src/composants/PanneauProfil.tsx`, `src/pages/PageProfil.tsx`, `src/styles/profil.css` |
+| **3 — Produits** | `src/composants/Resultats.tsx`, `src/styles/resultats.css` |
+| **4 — Calendrier et synthèse** | `src/composants/Calendrier.tsx`, `src/composants/Synthese.tsx`, `src/styles/outils.css` |
 
-Interdit à tous les lots : `src/moteur/`, `src/contrat/`, `src/etat/`, `regles/`, `scripts/`, `public/`, `tests/`, `src/styles/tokens.css`. Aucune logique clinique dans l’interface : on présente autrement ce que le moteur renvoie, sans rien recalculer ni masquer définitivement (une information repliée reste accessible).
+Interdits à tous : `src/moteur/`, `src/contrat/`, `src/etat/`, `src/demo/`, `regles/`, `scripts/`, `public/`,
+`tests/`, `src/styles/tokens.css`, `package.json`. Signaler un jeton manquant au lieu d’inventer une couleur.
+Les lots travaillent **en même temps** : ne pas toucher aux fichiers des autres, même pour corriger.
 
-## Contenu à préserver (exigences du besoin clinique)
+Dépendances entre lots :
+- `communs.tsx` (lot 1) est utilisé par les lots 2–4 : garder ses exports et props (ajouts facultatifs permis).
+- Les classes `.badge`, `.niveau-*`, `.etat-*`, `.code-*`, `.bouton*`, champs : styles de base dans `base.css`
+  (lot 1). Les icônes des badges de niveau/état viennent de `base.css` : les autres lots **n’en ajoutent pas**
+  à l’intérieur de ces badges.
+- `PageProfil.tsx` (lot 2) rend `PanneauResultats` (lot 3), `VueCalendrier`, `DocumentSynthese` et
+  `ActionsSynthese` (lot 4) : leurs props actuelles restent valides ; le lot 2 place `ActionsSynthese` dans la
+  barre de contexte. Le lot 3 rend « En bref » en tête de `PanneauResultats`.
 
-- Pour chaque résultat : pourquoi il ressort (critères concordants), ce que dit le PIQ (code tel que dans la source, texte de la ligne, notes, exceptions, date de la fiche, payeur/période si le texte le précise), ce qui manque (question à trois états Présent / Absent / Inconnu) et où vérifier (lien officiel + passage local).
-- Regroupement par produit, puis indications séparées; types distincts : vaccin, immunoglobulines, anticorps monoclonal, test cutané.
-- Bandeau de **mode d’essai** bien visible quand actif; état de validation des règles (« candidate ») accessible.
-- « Aucun passage trouvé avec ces critères » (jamais « aucun vaccin recommandé »), « Nouveau profil », retour aux résultats avec profil conservé.
-- Aucune donnée de profil dans l’URL ni dans un stockage.
+## 6. Contenu à préserver (exigences cliniques)
 
-## Contrat avec les tests de bout en bout (`scripts/e2e.mjs`)
+Tout ce qui est affiché aujourd’hui reste accessible (éventuellement replié) : pourquoi le produit ressort,
+ce que dit le PIQ (texte de ligne, code G/R/A tel que dans la source, légende officielle, notes), données
+manquantes et où vérifier (liens officiels, passage local), date de fiche, type de produit, état de validation
+des règles (« règle candidate », mode d’essai), rappel « une indication documentée ne suffit pas à déterminer
+qu’une dose est due », « Code à clarifier » pour EJ L2/L3. Jamais « aucun vaccin recommandé » ni « à
+administrer ». Aucune donnée de profil dans l’URL, le stockage ou la console.
 
-Garder ces identifiants, classes et textes, ou signaler précisément dans le rapport ce qui doit changer dans le test (l’intégrateur le mettra à jour) :
-`#titre-profil`, `#profil-demo`, `#age-valeur`, `#recherche-concept`, `#liste-concepts [role=option]`, `.selection li`, `#produit-<id-fiche>` (titre de carte, dans un `article`), `.ligne-indication` + classe `etat-<etat>` + `.repere` contenant « Ligne L<n> », `.badge.code-clarifier` dans `.carte`, `.ligne-indication .source a` (lien source de chaque ligne), `.resume-mobile`, `.categories label`, `.liste-passages li`, `.extrait mark`, `.html-source`, `.page-passage`, `.badge.categorie.cat-<catégorie>`.
-Textes : « Aller au contenu », « Saisir un âge ou ajouter une condition », « À préciser », « Aucun statut n’est attribué », « Précision du tableau remplie », « Afficher le passage local », « Ouvrir la rubrique officielle », « Retour aux résultats », « ← Retour », « Mode d’essai. », bouton « Activer le mode d’essai », bouton « Nouveau profil », « Indication correspondant aux critères — règle candidate (mode d’essai) », « Aucun passage trouvé avec ces critères. », bouton contenant « n’importe lequel des mots », titre « Passage local… », « Code à clarifier ».
-Le test vérifie aussi que des éléments sont **visibles** : la carte HB et sa question sur l’hémodialyse doivent être visibles sans clic quand HB est « À préciser »; dans une carte au niveau « indication », les lignes `etat-applicable` doivent être visibles sans clic.
+## 7. Contrat avec les tests de bout en bout (`scripts/e2e.mjs`)
 
-## Vérification par chaque lot
+Garder ces identifiants, classes et textes, ou signaler précisément ce qui doit changer :
+`#titre-profil`, `#profil-demo` (un `<select>` visible), `#age-valeur`, `#recherche-concept`,
+`#liste-concepts [role=option]`, `.selection li` (une par concept précisé), `#produit-<id>` (titre de produit
+dans un `article`), `.ligne-indication` + `etat-<etat>` + `.repere` contenant « Ligne L<n> »,
+`.badge.code-clarifier` dans `.carte` (page fiche EJ), `.ligne-indication .source a`, `.resume-mobile`
+(visible sur téléphone), `.categories label` (avec « (n) »), `.liste-passages li`, `.extrait mark`,
+`.html-source`, `.page-passage`, `.badge.categorie.cat-<catégorie>`, `#champ-recherche`.
+Onglets : `role="tab"` nommés « Produits », « Calendrier », « Synthèse », ids `#onglet-produits|calendrier|synthese`,
+flèches gauche/droite. Calendrier : `.repere.statut-actuel h3` (« 71 ans »), `.reperes-passes summary`
+(« repères dépassés »), `.repere.statut-a_venir .etat-repere` contenant « entre le », `.produit-situation`
+avec un lien « Posologie et calendrier ». Synthèse : `.vue-synthese .document-synthese`, bouton
+« Copier la synthèse », `.message-copie` contenant « copiée », `.zone-impression .document-synthese`
+visible en impression, `#racine` masqué en impression.
+Textes : « Aller au contenu », « Saisir un âge ou ajouter une condition », « À préciser » (badge exact),
+« Aucun statut n’est attribué », « Précision du tableau remplie », « Afficher le passage local », « Ouvrir la
+rubrique officielle », « Retour aux résultats », « ← Retour », « Mode d’essai. » (une seule occurrence),
+bouton « Activer le mode d’essai », bouton « Nouveau profil », « Indication correspondant aux critères — règle
+candidate (mode d’essai) », « Aucun passage trouvé avec ces critères. », bouton contenant « n’importe lequel
+des mots », titre « Passage local… », « Code à clarifier ».
+Visibles sans clic : la carte HB et sa question sur l’hémodialyse (fieldset avec option « Présent ») quand HB
+est « À préciser » ; les rangées `.ligne-indication.etat-applicable` (au moins l’en-tête et le badge) des
+produits au niveau « indication ».
+Le test complet se lance avec `npm run test:e2e` (port 5179) : à exécuter à la fin si les autres lots ne
+l’utilisent pas en même temps ; sinon copier `scripts/e2e.mjs` dans le scratchpad et changer le port.
 
-`npx tsc -b` sans erreur. Lancer un serveur sur un port dédié (A : 5181, B : 5182, C : 5183) avec `npx vite --port <port> --strictPort` en arrière-plan, prendre des captures avec Playwright (`require('playwright')`, Chromium déjà installé) en 1366×900 et iPhone 13, avec les profils fictifs « 46 ans, maladie rénale chronique », « 71 ans » et « 46 ans, diabète ». Arrêter le serveur à la fin. Remettre un rapport : changements, captures (chemins), écarts au contrat de test.
+## 8. Vérification par chaque lot
+
+`npx tsc -b` sans erreur. Serveur de vérification sur le port du lot (1 : 5191, 2 : 5192, 3 : 5193, 4 : 5194) :
+`npx vite --port 519X --strictPort --host 127.0.0.1` en arrière-plan. Captures Playwright
+(`require('playwright')`) en 1366×900 et `devices['iPhone 13']`, profils fictifs via
+`page.selectOption('#profil-demo', id)` : `renal-46`, `age-71`, `diabete-46`, `nourrisson-20-sem`, `grossesse-30`.
+Captures finales dans `captures/v3/lot<N>/`. Appliquer le test du plissement d’yeux. Arrêter le serveur.
+Pas de commit. Rapport final : changements, captures, écarts au contrat, dépendances.
