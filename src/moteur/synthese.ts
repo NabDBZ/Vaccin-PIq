@@ -4,10 +4,10 @@
  * Fonctions pures : aucune donnée n’est conservée ni transmise. La synthèse est produite
  * à la demande de l’utilisateur (copier, imprimer) à partir du résultat déjà calculé.
  */
-import type { Borne, CodePIQ, EvaluationRegle, Expr, Fiche, Legende, LigneCalendrier, Profil, ResultatProduit } from '../contrat/types';
-import type { DonneesMoteur, ResultatConsultation } from './moteur';
+import type { Borne, CodePIQ, EvaluationRegle, Expr, Fiche, Legende, LigneCalendrier, Piste, Profil, ResultatProduit } from '../contrat/types';
+import { LIBELLES_EXCLUSION, type DonneesMoteur, type PisteMoteur, type ResultatConsultation } from './moteur';
 import { ajouter, decrireAge, evaluerMax, evaluerMin, intervalleNaissance, versIso, versJour } from './age';
-import { evaluer, type Vocabulaire } from './logique';
+import { estCritereNie, evaluer, type Vocabulaire } from './logique';
 import { normaliser } from './normaliser';
 
 /* ------------------------------------------------------------------ */
@@ -97,7 +97,11 @@ export const LIBELLES_STATUT: Record<StatutRepere, string> = {
 /* ------------------------------------------------------------------ */
 
 export interface LigneSynthese {
-  /** Version courte : première ligne, et l’élément de liste qui rejoint le profil s’il y a lieu. */
+  /**
+   * Version courte, jamais tronquée au milieu d’une condition : la ligne entière, sauf liste d’alternatives
+   * dont seuls les éléments liés au profil sont repris en entier (avec le nombre d’éléments non repris).
+   * En cas de doute, texte complet.
+   */
   resume: string;
   repere: string;
   code: CodePIQ;
@@ -120,9 +124,26 @@ export interface ProduitSynthese {
   /** Questions sans lien avec le profil déclaré, non reprises (voir la fiche). */
   questions_omises: number;
   url_indications: string;
-  /** Rubrique officielle « Administration » (posologie et calendrier du produit), si connue. */
+  /**
+   * Rubrique officielle « Administration » (posologie et calendrier du produit). Sans ancre officielle,
+   * adresse de la fiche (voir `administration_sans_ancre`).
+   */
   url_administration: string | null;
+  /** Vrai si `url_administration` mène à la fiche entière : repérer la rubrique « Administration ». */
+  administration_sans_ancre?: boolean;
   mise_a_jour: string;
+}
+
+/** Produit relié au profil par un tableau ou le calendrier, mais écarté selon les réponses. */
+export interface ProduitExcluSynthese {
+  id: string;
+  sigle: string;
+  titre: string;
+  /** Motif lisible (ex. « Selon les réponses, la précision du tableau n’est pas remplie »). */
+  motif: string;
+  /** Lignes des tableaux ou du calendrier, avec le qualificatif et son état. */
+  details: string[];
+  url_indications: string;
 }
 
 export interface Synthese {
@@ -137,6 +158,12 @@ export interface Synthese {
   produits: ProduitSynthese[];
   /** Sigles des produits qui ne ressortent que par des renseignements non fournis. */
   autres: string[];
+  /** Produits des tableaux ou du calendrier écartés selon les réponses (jamais « À consulter »). */
+  exclus?: ProduitExcluSynthese[];
+  /** Renvoi « Vaccination de base » des tableaux transversaux (lignes du profil qui le portent). */
+  vaccination_de_base?: string[];
+  /** Réponses contradictoires du profil, à corriger avant de lire les résultats. */
+  contradictions?: string[];
   calendrier: RepereProfil[];
   questions: string[];
   legende: Legende['codes'];
@@ -148,27 +175,79 @@ export function urlAdministration(f: Fiche): string | null {
   return r?.ancre ? `${f.url}#${r.ancre}` : null;
 }
 
+/** Rubrique « Administration » : ancre officielle, sinon la fiche entière (rubrique à repérer par son titre). */
+function administrationDe(f: Fiche): { url: string | null; sansAncre: boolean } {
+  const url = urlAdministration(f);
+  if (url) return { url, sansAncre: false };
+  return f.rubriques.some((x) => /^administration/i.test(x.titre)) ? { url: f.url, sansAncre: true } : { url: null, sansAncre: false };
+}
+
+/** « 02 novembre 2018, 09:26 » → « 2 novembre 2018 » (la valeur brute reste dans les données). */
+export function dateAffichee(brute: string): string {
+  const m = /^0?(\d{1,2})(er)? ([^\s,]+) (\d{4})/.exec(brute.trim());
+  if (!m) return brute;
+  return `${m[1] === '1' ? '1er' : m[1]} ${m[3]} ${m[4]}`;
+}
+
+const ETAT_QUALIFICATIF = {
+  vrai: 'précision du tableau remplie selon les réponses',
+  faux: 'selon les réponses, la précision du tableau n’est pas remplie',
+  inconnu: 'précision du tableau à préciser',
+} as const;
+
+/**
+ * Motif d’une piste, comme sur la carte du produit : tableau › ligne, qualificatif entre parenthèses
+ * (texte source) ou rédigé, et son état selon les réponses.
+ */
+export function motifDePiste(pi: Piste, d: DonneesMoteur): string {
+  const lp = d.lignesProfil.find((l) => l.id === pi.ligne_id);
+  const tableau = lp ? (lp.tableau === 'conditions' ? 'Conditions médicales' : 'Milieux et habitudes de vie') : 'Calendrier régulier';
+  let t = `${tableau} › ${(lp?.libelle ?? pi.libelle_ligne).replace(/\s*:\s*$/, '')}`;
+  if (pi.produit.precision) t += ` : « ${pi.produit.texte_source} »`;
+  const libelle = (pi as PisteMoteur).qualificatif_libelle;
+  const q = pi.qualificatif;
+  if (q && (pi.produit.precision || libelle)) {
+    if (libelle) t += ` — ${libelle}`;
+    t += ` — ${ETAT_QUALIFICATIF[q.valeur]}`;
+  }
+  return t;
+}
+
 function motifsDe(p: ResultatProduit, d: DonneesMoteur): string[] {
   const motifs = new Set<string>();
-  for (const pi of p.pistes) {
-    const lp = d.lignesProfil.find((l) => l.id === pi.ligne_id);
-    if (lp) motifs.add(`${lp.tableau === 'conditions' ? 'Conditions médicales' : 'Milieux et habitudes de vie'} › ${lp.libelle}`);
-    else motifs.add(`Calendrier régulier › ${pi.libelle_ligne}`);
-  }
+  for (const pi of p.pistes) motifs.add(motifDePiste(pi, d));
+  // Critères remplis des lignes concordantes, sans l’âge, sans les exclusions écartées
+  // et sans répéter le concept qui a fait ressortir la ligne du tableau.
+  const lignesPistes = new Set(p.pistes.map((x) => x.ligne_id));
+  const vus = new Set<string>();
   for (const e of p.evaluations) {
     if (e.etat !== 'applicable') continue;
-    for (const s of e.satisfaits) if (s.cle !== 'age') motifs.add(s.libelle);
+    for (const s of e.satisfaits) {
+      if (s.cle === 'age' || estCritereNie(s) || vus.has(s.cle)) continue;
+      vus.add(s.cle);
+      const ligneConcept = d.regles.concepts.find((c) => c.id === s.cle)?.ligne_profil;
+      if (ligneConcept && lignesPistes.has(ligneConcept)) continue;
+      motifs.add(s.libelle);
+    }
   }
   return [...motifs];
 }
 
-/** Lien d’une évaluation avec le profil : critère rempli autre que l’âge, ou donnée manquante liée à une condition déclarée. */
-function lieeAuProfil(e: EvaluationRegle, proches: Set<string> | null): boolean {
+/**
+ * Lien d’une évaluation avec le profil : critère rempli autre que l’âge (exclusions écartées non comprises),
+ * ou donnée manquante liée à une condition déclarée.
+ */
+export function lieeAuProfil(e: EvaluationRegle, proches: Set<string> | null): boolean {
   if (!proches) return true;
-  return e.satisfaits.some((c) => c.cle !== 'age') || e.manquants.some((c) => proches.has(c.cle));
+  return e.satisfaits.some((c) => c.cle !== 'age' && !estCritereNie(c)) || e.manquants.some((c) => proches.has(c.cle));
 }
 
-function questionsDe(p: ResultatProduit, voc: Vocabulaire, proches: Set<string> | null): { questions: string[]; omises: number } {
+function questionsDe(
+  p: ResultatProduit,
+  voc: Vocabulaire,
+  proches: Set<string> | null,
+  retenues: Set<string>,
+): { questions: string[]; omises: number } {
   const q = new Set<string>();
   const omises = new Set<string>();
   for (const pi of p.pistes) {
@@ -181,7 +260,8 @@ function questionsDe(p: ResultatProduit, voc: Vocabulaire, proches: Set<string> 
     if (e.etat !== 'a_preciser') continue;
     for (const m of e.manquants) {
       const texte = m.question ?? (voc.parId.has(m.cle) ? voc.question(m.cle) : `Préciser : ${m.libelle}`);
-      if (!proches || proches.has(m.cle) || m.cle === 'age') q.add(texte);
+      // Questions des lignes reprises seulement : liées au profil (ou l’âge à préciser).
+      if (retenues.has(e.indication.id) && (!proches || proches.has(m.cle) || m.cle === 'age')) q.add(texte);
       else omises.add(texte);
     }
   }
@@ -189,13 +269,14 @@ function questionsDe(p: ResultatProduit, voc: Vocabulaire, proches: Set<string> 
   return { questions: [...q], omises: omises.size };
 }
 
-function lignesDe(p: ResultatProduit, proches: Set<string> | null, mots: string[]): { lignes: LigneSynthese[]; omises: number } {
+function lignesDe(p: ResultatProduit, proches: Set<string> | null, mots: string[]): { lignes: LigneSynthese[]; omises: number; retenues: Set<string> } {
   const lignes: LigneSynthese[] = [];
   const vues = new Set<string>();
   const ordre = { applicable: 0, a_preciser: 1 } as Record<string, number>;
   const evs = p.evaluations.filter((e) => e.etat === 'applicable' || e.etat === 'a_preciser').sort((a, b) => ordre[a.etat] - ordre[b.etat]);
-  // Niveau « indication » : seules les lignes concordantes; sinon les lignes à préciser.
-  let retenues = p.niveau === 'indication' ? evs.filter((e) => e.etat === 'applicable') : evs.filter((e) => lieeAuProfil(e, proches));
+  // Lignes concordantes, puis lignes à préciser liées au profil déclaré (ex. RPA de catégorie 3 ou 4, code G),
+  // quel que soit le niveau du produit.
+  let retenues = evs.filter((e) => e.etat === 'applicable' || lieeAuProfil(e, proches));
   // Aucune ligne liée au profil : garder les lignes à préciser plutôt que rien.
   if (!retenues.length) retenues = evs.slice(0, 3);
   const omises = new Set(evs.map((e) => e.indication.id));
@@ -212,7 +293,7 @@ function lignesDe(p: ResultatProduit, proches: Set<string> | null, mots: string[
       source_url: e.indication.source_url,
     });
   }
-  return { lignes, omises: omises.size };
+  return { lignes, omises: omises.size, retenues: new Set(retenues.map((e) => e.indication.id)) };
 }
 
 export function construireSynthese(
@@ -230,9 +311,16 @@ export function construireSynthese(
     if (e === 'present') presents.push(voc.libelle(id));
     else if (e === 'absent') absents.push(voc.libelle(id));
   }
+  const mots = motsCles([
+    ...presents,
+    ...Object.entries(profil.concepts)
+      .filter(([, e]) => e === 'present')
+      .flatMap(([id]) => voc.parId.get(id)?.synonymes ?? []),
+  ]);
   const produits = resultat.produits.map<ProduitSynthese>((p) => {
-    const l = lignesDe(p, proches, motsCles(presents));
-    const q = p.niveau === 'indication' ? { questions: [], omises: 0 } : questionsDe(p, voc, proches);
+    const l = lignesDe(p, proches, mots);
+    const q = questionsDe(p, voc, proches, l.retenues);
+    const adm = administrationDe(p.fiche);
     return {
     id: p.fiche.id,
     sigle: p.fiche.sigle,
@@ -245,10 +333,20 @@ export function construireSynthese(
     questions: q.questions,
     questions_omises: q.omises,
     url_indications: p.fiche.url_indications,
-    url_administration: urlAdministration(p.fiche),
-    mise_a_jour: p.fiche.mise_a_jour_affichee,
+    url_administration: adm.url,
+    ...(adm.sansAncre ? { administration_sans_ancre: true } : {}),
+    mise_a_jour: dateAffichee(p.fiche.mise_a_jour_affichee),
     };
   });
+  const exclus = (resultat.exclus ?? []).map<ProduitExcluSynthese>((x) => ({
+    id: x.produit.fiche.id,
+    sigle: x.produit.fiche.sigle,
+    titre: x.produit.fiche.titre,
+    motif: LIBELLES_EXCLUSION[x.motif],
+    details: [...new Set(x.produit.pistes.map((pi) => motifDePiste(pi, d)))],
+    url_indications: x.produit.fiche.url_indications,
+  }));
+  const vaccinationDeBase = [...new Set(resultat.vaccinationDeBase.map((pi) => motifDePiste(pi, d)))];
   const questions = [...new Set(produits.flatMap((p) => p.questions))];
   return {
     edition: d.edition.id,
@@ -261,6 +359,9 @@ export function construireSynthese(
     demo: options.demo,
     produits,
     autres: autres.map((p) => p.fiche.sigle),
+    exclus,
+    vaccination_de_base: vaccinationDeBase,
+    contradictions: (resultat.contradictions ?? []).map((c) => c.message),
     calendrier: calendrierPourProfil(d, profil, voc),
     questions,
     legende: d.edition.legende.codes,
@@ -322,8 +423,17 @@ export function syntheseEnTexte(s: Synthese, options: { complet?: boolean } = {}
   L.push(`- Présent : ${s.presents.length ? s.presents.join('; ') : 'aucune condition déclarée'}`);
   if (s.absents.length) L.push(`- Absent : ${s.absents.join('; ')}`);
   if (s.demo) L.push(`- Profil fictif de démonstration : ${s.demo}`);
+  if (s.contradictions?.length) {
+    L.push('');
+    L.push('RÉPONSES CONTRADICTOIRES — à corriger avant de lire les résultats');
+    for (const c of s.contradictions) L.push(`- ${c}`);
+  }
   L.push('');
   L.push(avertissementRegles(s));
+  if (s.vaccination_de_base?.length) {
+    L.push('');
+    L.push(`Vaccination de base : voir le calendrier régulier (renvoi des tableaux — ${s.vaccination_de_base.join('; ')}).`);
+  }
   for (const niveau of ['indication', 'a_preciser', 'piste'] as const) {
     const ps = s.produits.filter((p) => p.niveau === niveau);
     if (!ps.length) continue;
@@ -334,13 +444,22 @@ export function syntheseEnTexte(s: Synthese, options: { complet?: boolean } = {}
       L.push(`■ ${p.titre} (${p.nature}) — fiche mise à jour le ${p.mise_a_jour}`);
       if (p.motifs.length) L.push(`  Pourquoi : ${p.motifs.join('; ')}`);
       for (const l of p.lignes) {
-        L.push(`  Ligne ${l.repere} [${LIBELLES_CODE[l.code]}]${l.etat === 'a_preciser' ? ' (à préciser)' : ''}${complet ? ' :' : ` : ${l.resume}`}`);
-        if (complet) for (const t of l.texte.split('\n').map((x) => x.trim()).filter(Boolean)) L.push(`    ${t}`);
+        L.push(`  Ligne ${l.repere} [${LIBELLES_CODE[l.code]}]${l.etat === 'a_preciser' ? ' (à préciser)' : ''} :`);
+        for (const t of (complet ? l.texte : l.resume).split('\n').map((x) => x.trim()).filter(Boolean)) L.push(`    ${t}`);
       }
       for (const q of p.questions) L.push(`  ? ${q}`);
       if (p.lignes_omises || p.questions_omises) L.push(`  ${omissions(p)}`);
       L.push(`  Indications : ${p.url_indications}`);
-      if (p.url_administration) L.push(`  Posologie et calendrier du produit : ${p.url_administration}`);
+      if (p.url_administration)
+        L.push(`  Posologie et calendrier du produit : ${p.url_administration}${p.administration_sans_ancre ? ' (rubrique « Administration » de la fiche)' : ''}`);
+    }
+  }
+  if (s.exclus?.length) {
+    L.push('');
+    L.push(`NON RETENUS SELON LES RÉPONSES (${s.exclus.length})`);
+    for (const x of s.exclus) {
+      L.push(`- ${x.titre} — ${x.motif}.`);
+      for (const m of x.details) L.push(`    ${m}`);
     }
   }
   if (s.autres.length) {
@@ -351,7 +470,7 @@ export function syntheseEnTexte(s: Synthese, options: { complet?: boolean } = {}
   L.push('CALENDRIER RÉGULIER DU PIQ — repères selon l’âge et la situation');
   const passes = s.calendrier.filter((r) => r.statut === 'passe');
   if (passes.length >= 2) {
-    L.push(`- ${passes[0].ligne.age_ou_moment} à ${passes[passes.length - 1].ligne.age_ou_moment} (${passes.length} repères) — ${LIBELLES_STATUT.passe}`);
+    L.push(`- ${passes.length} repères dépassés — ${LIBELLES_STATUT.passe} : ${passes.map((r) => `${r.ligne.age_ou_moment} (${r.ligne.produits.map((x) => x.sigle).join(', ')})`).join('; ')}`);
   }
   for (const r of s.calendrier) {
     if (r.statut === 'non_concerne' || (passes.length >= 2 && r.statut === 'passe')) continue;
@@ -385,36 +504,60 @@ export function omissions(p: ProduitSynthese): string {
   return `Non repris ici (sans lien avec le profil déclaré) : ${parties.join(', ')} — voir la fiche.`;
 }
 
-/** Racines des mots significatifs des conditions déclarées (ex. « rénale » → « rena »). */
+/**
+ * Mots significatifs (entiers, normalisés, 6 lettres et plus) des conditions déclarées,
+ * ex. « Immunodépression » → « immunodepression ». Pas de racine tronquée : « régulier » ne doit pas
+ * retrouver « régulièrement ».
+ */
 export function motsCles(libelles: string[]): string[] {
   const mots = new Set<string>();
   for (const l of libelles) {
-    for (const m of normaliser(l).split(/[^a-z0-9]+/)) if (m.length >= 5 && !VIDES.has(m)) mots.add(m.slice(0, 4));
+    for (const m of normaliser(l).split(/[^a-z0-9]+/)) if (m.length >= 6 && !VIDES.has(m)) mots.add(m);
   }
   return [...mots];
 }
-const VIDES = new Set(['maladie', 'maladies', 'chronique', 'chroniques', 'personne', 'personnes', 'condition', 'conditions', 'trouble', 'troubles']);
+const VIDES = new Set([
+  'maladie', 'maladies', 'chronique', 'chroniques', 'personne', 'personnes', 'condition', 'conditions', 'trouble', 'troubles',
+  'autres', 'elevee', 'elevees', 'eleves', 'risque', 'risques', 'proportion', 'milieu', 'milieux', 'actuelle', 'nombre',
+  'certaines', 'certains', 'entrainant', 'amenant', 'associee', 'associees', 'graves', 'depuis', 'infection', 'infections',
+  'regulier', 'reguliere', 'medical', 'medicale', 'medicaux', 'hospitaliers', 'vaccin', 'vaccins', 'enfant', 'enfants',
+  'adulte', 'adultes', 'contact', 'contacts', 'region', 'regions', 'sejour', 'exposition', 'travail', 'travailleur',
+  'resident', 'residents', 'agee', 'agees', 'anterieure', 'traitement', 'presente', 'present', 'reponse',
+]);
+
+/** Renvois à d’autres éléments de la ligne : un extrait ne peut pas être isolé sans en changer le sens. */
+const RENVOIS = /susmentionn|ci-dessus|ci-dessous|suivant|precedent|plus haut|cette liste|ces conditions|l'une des|l'un des|celles-ci|ceux-ci|ces personnes|voir la liste/;
+const NOTE = /^notes?\s*:/i;
+/** Élément qui complète le précédent plutôt qu’une alternative autonome. */
+const DEPENDANT = /^(\p{Ll}|(Pour|Voir|Si|Dans|Selon|Cette|Ce|Ces|Cet|Le|La|Les|Il|Elle|Ils|Elles|On)\b|L[’'])/u;
 
 /**
- * Version courte du texte d’une ligne : sa première ligne; si elle annonce une liste (« : »),
- * on ajoute le premier élément qui rejoint le profil déclaré. Le texte complet reste dans la fiche.
+ * Version courte du texte d’une ligne. Elle ne coupe jamais un élément : la ligne est reprise en entier,
+ * sauf une liste d’alternatives (première ligne terminée par « : », éléments indépendants) dont on
+ * ne garde que les éléments qui rejoignent le profil déclaré, en entier, avec le nombre d’éléments non repris
+ * et les notes. Au moindre doute (renvoi entre éléments, sous-liste, aucun élément repéré), texte complet.
+ * Mieux vaut plus long que faux.
  */
-export function resumeLigne(texte: string, mots: string[] = [], max = 220): string {
+export function resumeLigne(texte: string, mots: string[] = [], _max = 220): string {
   const lignes = texte.split('\n').map((x) => x.trim()).filter(Boolean);
-  const couper = (t: string) => (t.length > max ? `${t.slice(0, max - 1).replace(/\s+\S*$/, '')}…` : t);
+  const complet = lignes.join('\n');
   const premiere = lignes[0] ?? '';
-  if (!premiere.endsWith(':') || lignes.length < 2) return couper(premiere);
-  const motif = mots.length ? new RegExp(`(^|[^a-z0-9])(${mots.join('|')})`) : null;
-  let extrait = lignes[1];
-  for (const l of lignes.slice(1)) {
-    const m = motif?.exec(normaliser(l));
-    if (!m) continue;
-    // Position approximative dans le texte d’origine (seuls æ et œ changent de longueur à la normalisation).
-    const pos = m.index + m[1].length;
-    extrait = pos > 90 ? `…${l.slice(l.lastIndexOf(' ', pos - 60) + 1)}` : l;
-    break;
-  }
-  const debut = `${premiere} `;
-  const reste = max - debut.length;
-  return `${debut}${extrait.length > reste ? `${extrait.slice(0, reste - 1).replace(/\s+\S*$/, '')}…` : extrait}`;
+  if (lignes.length < 3 || !premiere.endsWith(':') || !mots.length) return complet;
+  const elements = lignes.slice(1);
+  const notes = elements.filter((l) => NOTE.test(l));
+  const items = elements.filter((l) => !NOTE.test(l));
+  // Sous-liste (élément qui annonce d’autres éléments), paragraphe rattaché à l’élément précédent
+  // ou renvoi entre éléments : rien n’est isolé.
+  if (items.some((l) => l.endsWith(':') || DEPENDANT.test(l))) return complet;
+  if (lignes.some((l) => RENVOIS.test(normaliser(l)))) return complet;
+  const motif = new RegExp(`(^|[^a-z0-9])(${mots.map((m) => m.replace(/[^a-z0-9]/g, '')).filter(Boolean).join('|')})(s|x)?($|[^a-z0-9])`);
+  const choisis = items.filter((l) => motif.test(normaliser(l)));
+  const nonRepris = items.length - choisis.length;
+  if (!choisis.length || !nonRepris) return complet;
+  return [
+    premiere,
+    ...choisis,
+    `[${nonRepris} autre${nonRepris > 1 ? 's' : ''} élément${nonRepris > 1 ? 's' : ''} de la liste non repris — voir le texte complet]`,
+    ...notes,
+  ].join('\n');
 }

@@ -185,7 +185,7 @@
   transition: background-color var(--duree) ease-out;
 }
 .reponse-precision:hover { background: var(--surface-douce); border-color: var(--texte-doux); }
-.voir-precision { margin-left: auto; font-size: var(--t-s); color: var(--precis); text-underline-offset: 0.2em; white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--cible-min); }
+.voir-precision { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; margin-left: auto; font-size: var(--t-s); color: var(--precis); text-underline-offset: 0.2em; white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--cible-min); }
 .voir-precision:hover { color: var(--texte); }
 
 /* ---------- Conditions : recherche ---------- */
@@ -585,10 +585,8 @@
     margin: 0;
     font-size: var(--t-s);
     line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    /* Jamais tronqué : le compte des précisions demandées vient en premier. */
+    overflow-wrap: anywhere;
   }
   .resume-etiquette { font-size: var(--t-xs); font-weight: 700; color: var(--texte-doux); }
   .resume-age { font-weight: 700; }
@@ -651,5 +649,33 @@
 
 /* Intégration : les ancres (questions, groupes, produits) ne passent pas sous la barre de contexte collante. */
 @media (min-width: 1024px) {
-  .vue-resultats [id] { scroll-margin-top: 9rem; }
+  .vue-resultats [id] { scroll-margin-top: var(--e-2); } /* la barre est déjà comptée par scroll-padding-top */
+}
+
+/* ---------- Correctifs de comportement (ronde 4) ---------- */
+.avertissement-champ { display: flex; align-items: center; gap: var(--e-1); margin: var(--e-2) 0 0; padding-left: var(--e-2);
+  border-left: 3px solid var(--precis); color: var(--precis); font-size: var(--t-s); font-weight: 600; }
+.avertissement-champ svg { flex: none; }
+/* Réponses contradictoires (parent absent, enfant présent). */
+.alerte-contradiction { margin: var(--e-3) 0 0; padding: var(--e-3); background: var(--alerte-pale); border-left: 3px solid var(--alerte);
+  border-radius: var(--rayon-s); font-size: var(--t-s); }
+.alerte-contradiction .titre-contradiction { display: flex; align-items: center; gap: var(--e-1); margin: 0 0 var(--e-1); font-weight: 700; color: var(--alerte); }
+.alerte-contradiction ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--e-2); }
+.alerte-contradiction .actions-contradiction { display: flex; flex-wrap: wrap; gap: 0 var(--e-3); }
+.alerte-contradiction .lien-bouton { min-height: 36px; padding: 0; font-size: inherit; text-decoration: underline; color: var(--primaire-fonce); }
+.bandeau-contradiction { display: flex; gap: var(--e-2); align-items: flex-start; margin: 0 0 var(--e-4); padding: var(--e-3) var(--e-4);
+  background: var(--alerte-pale); border-left: 4px solid var(--alerte); border-radius: var(--rayon-s); font-size: var(--t-s); }
+.bandeau-contradiction svg { flex: none; margin-top: 2px; color: var(--alerte); }
+.bandeau-contradiction .lien-bouton { min-height: 0; padding: 0; font-size: inherit; text-decoration: underline; }
+/* Raccourcis compacts sous la recherche de conditions (restent accessibles après la saisie de l’âge). */
+.raccourcis-profil { margin-top: var(--e-3); }
+.raccourcis-profil ul { list-style: none; margin: var(--e-1) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.raccourci-compact { display: inline-flex; align-items: center; gap: var(--e-1); min-height: 36px; padding: 0 var(--e-3); font: inherit;
+  font-size: var(--t-s); color: var(--texte); background: var(--surface); border: 1px solid var(--bordure-douce); border-radius: var(--rayon-pilule); cursor: pointer; }
+.raccourci-compact svg { color: var(--primaire); }
+.raccourci-compact:hover { background: var(--primaire-pale); border-color: var(--primaire); }
+/* Âge à corriger : état dédié de la colonne de résultats. */
+.age-a-corriger .titre-vide { margin-top: 0; font-size: var(--t-l); }
+@media (forced-colors: active) {
+  .alerte-contradiction, .bandeau-contradiction, .raccourci-compact { border: 1px solid CanvasText; }
 }

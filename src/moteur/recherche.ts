@@ -77,20 +77,55 @@ export interface OptionsRecherche {
   categories: CategoriePage[];
 }
 
+/** Passage tel qu’il est indexé et affiché dans la liste de résultats (sans le HTML source). */
+export type PassageIndexe = Omit<Passage, 'html'>;
+
+export type Extrait = { avant: string; correspondance: string; apres: string };
+
 export interface ResultatRecherche {
-  passage: Passage;
+  passage: PassageIndexe;
   score: number;
   termes: string[];
-  extrait: { avant: string; correspondance: string; apres: string }[];
+  /** Calculé à la première lecture seulement (on n’affiche qu’une tranche des résultats). */
+  readonly extrait: Extrait[];
 }
 
 const POIDS_CATEGORIE: Record<CategoriePage, number> = { courant: 1, feuillet: 0.8, historique: 0.55, bibliographie: 0.35 };
 
+const versDoc = (p: PassageIndexe): DocRecherche => ({
+  id: p.id,
+  titre: p.titre_page,
+  rubrique: p.rubrique.join(' '),
+  texte: p.texte,
+  categorie: p.categorie,
+});
+
+/** Résultat dont les extraits sont calculés paresseusement, puis mémorisés. */
+class Resultat implements ResultatRecherche {
+  private calcule: Extrait[] | null = null;
+  constructor(
+    readonly passage: PassageIndexe,
+    readonly score: number,
+    readonly termes: string[],
+    private readonly index: IndexRecherche,
+  ) {}
+  get extrait(): Extrait[] {
+    return (this.calcule ??= this.index.extraitsPour(this.passage, this.termes));
+  }
+}
+
 export class IndexRecherche {
   private ms: MiniSearch<DocRecherche>;
-  private parId: Map<string, Passage>;
+  private parId: Map<string, PassageIndexe>;
+  /** Texte normalisé de chaque passage déjà rencontré (pour les extraits). */
+  private prepares = new Map<string, TextePrepare>();
+  private restants: PassageIndexe[];
 
-  constructor(readonly passages: Passage[]) {
+  /**
+   * @param differe si vrai, l’indexation n’est pas faite dans le constructeur :
+   * appeler `indexerParTranches` (construction en petites tranches, sans bloquer l’interface).
+   */
+  constructor(readonly passages: PassageIndexe[], options: { differe?: boolean } = {}) {
     this.parId = new Map(passages.map((p) => [p.id, p]));
     this.ms = new MiniSearch<DocRecherche>({
       fields: ['titre', 'rubrique', 'texte'],
@@ -99,15 +134,38 @@ export class IndexRecherche {
       processTerm: (t) => traiterTerme(t),
       searchOptions: { boost: { titre: 3, rubrique: 2 }, processTerm: (t) => traiterTerme(t) },
     });
-    this.ms.addAll(
-      passages.map((p) => ({
-        id: p.id,
-        titre: p.titre_page,
-        rubrique: p.rubrique.join(' '),
-        texte: p.texte,
-        categorie: p.categorie,
-      })),
-    );
+    this.restants = [...passages];
+    if (!options.differe) this.indexerTout();
+  }
+
+  /** Vrai quand tous les passages sont indexés. */
+  get pret(): boolean {
+    return this.restants.length === 0;
+  }
+
+  private indexerTout() {
+    this.ms.addAll(this.restants.map(versDoc));
+    this.restants = [];
+  }
+
+  /**
+   * Indexe les passages par tranches d’au plus `budgetMs` millisecondes, en cédant la main
+   * entre deux tranches (`ceder`), pour que la saisie et l’affichage restent prioritaires.
+   */
+  async indexerParTranches(ceder: () => Promise<void>, budgetMs = 8, annule: () => boolean = () => false): Promise<void> {
+    let i = 0;
+    while (i < this.restants.length) {
+      const debut = performance.now();
+      while (i < this.restants.length && performance.now() - debut < budgetMs) this.ms.add(versDoc(this.restants[i++]));
+      if (i < this.restants.length) {
+        await ceder();
+        if (annule()) {
+          this.restants = this.restants.slice(i);
+          return;
+        }
+      }
+    }
+    this.restants = [];
   }
 
   construireRequete(texte: string, elargie: boolean): { requete: Query; termes: string[] } | null {
@@ -130,42 +188,71 @@ export class IndexRecherche {
     return { requete: { queries: sousRequetes, combineWith: elargie ? 'OR' : 'AND' }, termes: [...termes] };
   }
 
+  /**
+   * Résultats triés par pertinence. Les extraits ne sont pas calculés ici : ils le sont à la
+   * première lecture de `resultat.extrait`, donc seulement pour la tranche affichée.
+   */
   rechercher(texte: string, options: OptionsRecherche): { resultats: ResultatRecherche[]; parCategorie: Record<CategoriePage, number> } {
     const parCategorie: Record<CategoriePage, number> = { courant: 0, historique: 0, bibliographie: 0, feuillet: 0 };
     const q = this.construireRequete(texte, options.elargie);
     if (!q) return { resultats: [], parCategorie };
     const bruts: SearchResult[] = this.ms.search(q.requete);
-    const resultats: ResultatRecherche[] = [];
+    const resultats: Resultat[] = [];
     for (const r of bruts) {
       const p = this.parId.get(String(r.id));
       if (!p) continue;
       parCategorie[p.categorie]++;
       if (!options.categories.includes(p.categorie)) continue;
       const termesTrouves = [...new Set([...Object.keys(r.match), ...q.termes])];
-      resultats.push({
-        passage: p,
-        score: r.score * POIDS_CATEGORIE[p.categorie],
-        termes: termesTrouves,
-        extrait: extraits(p.texte, termesTrouves),
-      });
+      resultats.push(new Resultat(p, r.score * POIDS_CATEGORIE[p.categorie], termesTrouves, this));
     }
     resultats.sort((a, b) => b.score - a.score);
     return { resultats, parCategorie };
   }
+
+  /** Extraits d’un passage (texte normalisé mis en cache). */
+  extraitsPour(p: PassageIndexe, termes: string[]): Extrait[] {
+    let prep = this.prepares.get(p.id);
+    if (!prep) this.prepares.set(p.id, (prep = preparerTexte(p.texte)));
+    return extraitsPrepares(p.texte, prep, termes);
+  }
+}
+
+interface TextePrepare {
+  /** Texte normalisé (casse, accents). */
+  norm: string;
+  /** Position dans le texte original de chaque caractère du texte normalisé. */
+  pos: Int32Array;
+}
+
+/** Normalise un texte caractère par caractère en gardant la correspondance des positions. */
+export function preparerTexte(texte: string): TextePrepare {
+  const morceaux: string[] = [];
+  const pos = new Int32Array(texte.length * 2 + 1);
+  let n = 0;
+  const cache = new Map<string, string>();
+  for (let i = 0; i < texte.length; i++) {
+    const c = texte.charCodeAt(i);
+    let ch: string;
+    if (c < 128) ch = c >= 65 && c <= 90 ? String.fromCharCode(c + 32) : c === 96 ? "'" : texte[i];
+    else {
+      const brut = texte[i];
+      let v = cache.get(brut);
+      if (v === undefined) cache.set(brut, (v = normaliser(brut)));
+      ch = v;
+    }
+    for (let k = 0; k < ch.length; k++) pos[n++] = i;
+    morceaux.push(ch);
+  }
+  return { norm: morceaux.join(''), pos: pos.subarray(0, n) };
 }
 
 /** Extraits autour des premières occurrences des termes (comparaison normalisée). */
-export function extraits(texte: string, termes: string[], largeur = 110, max = 2) {
-  // Correspondance entre positions du texte normalisé et du texte original.
-  let norm = '';
-  const pos: number[] = [];
-  for (let i = 0; i < texte.length; i++) {
-    const n = normaliser(texte[i]);
-    for (const ch of n) {
-      norm += ch;
-      pos.push(i);
-    }
-  }
+export function extraits(texte: string, termes: string[], largeur = 110, max = 2): Extrait[] {
+  return extraitsPrepares(texte, preparerTexte(texte), termes, largeur, max);
+}
+
+function extraitsPrepares(texte: string, { norm, pos }: TextePrepare, termes: string[], largeur = 110, max = 2): Extrait[] {
   const trouves: { debut: number; fin: number }[] = [];
   const tri = [...termes].filter((t) => t.length >= 2).sort((a, b) => b.length - a.length);
   for (const t of tri) {
@@ -179,7 +266,7 @@ export function extraits(texte: string, termes: string[], largeur = 110, max = 2
     }
   }
   trouves.sort((a, b) => a.debut - b.debut);
-  const res: { avant: string; correspondance: string; apres: string }[] = [];
+  const res: Extrait[] = [];
   let dernierFin = -1;
   for (const t of trouves) {
     if (res.length >= max) break;
@@ -218,24 +305,46 @@ export function fichesCorrespondantes(fiches: Fiche[], texte: string): Fiche[] {
   });
 }
 
-/** Recherche de concepts de profil (libellé et synonymes), pour le sélecteur. */
+/**
+ * Recherche de concepts de profil (libellé et synonymes), pour le sélecteur.
+ * Ordre : correspondance exacte (libellé, puis synonyme), puis début (libellé, puis synonyme), puis mots contenus; à pertinence égale,
+ * un concept passe avant ses descendants (« Asthme bronchique » avant « Asthme assez grave… »),
+ * un terme général avant une précision, puis ordre alphabétique.
+ */
 export function rechercherConcepts(concepts: Concept[], texte: string): Concept[] {
-  const q = normaliser(texte).trim();
+  const q = normaliser(texte).trim().replace(/\s+/g, ' ');
   if (!q) return [];
-  const mots = q.split(/\s+/);
+  const mots = q.split(' ');
   const score = (c: Concept) => {
-    const champs = [c.libelle, ...(c.synonymes ?? [])].map(normaliser);
-    if (champs.some((ch) => ch === q)) return 3;
+    const libelle = normaliser(c.libelle);
+    const champs = [libelle, ...(c.synonymes ?? []).map(normaliser)];
+    if (libelle === q) return 5;
+    if (champs.some((ch) => ch === q)) return 4;
+    if (libelle.startsWith(q)) return 3;
     if (champs.some((ch) => ch.startsWith(q))) return 2;
     if (mots.every((m) => champs.some((ch) => ch.includes(m)))) return 1;
     return 0;
   };
-  // À pertinence égale, le terme général (ligne du tableau) précède ses précisions.
-  const bonus = (c: Concept) => (c.type === 'precision' ? 0 : 0.5);
+  const parId = new Map(concepts.map((c) => [c.id, c]));
+  const profondeurs = new Map<string, number>();
+  // Profondeur hiérarchique : 0 pour un concept sans parent, 1 + profondeur du parent le plus profond sinon.
+  const profondeur = (c: Concept, vus = new Set<string>()): number => {
+    const connue = profondeurs.get(c.id);
+    if (connue !== undefined) return connue;
+    vus.add(c.id);
+    let d = 0;
+    for (const id of c.parents ?? []) {
+      const parent = parId.get(id);
+      if (parent && !vus.has(id)) d = Math.max(d, 1 + profondeur(parent, vus));
+    }
+    profondeurs.set(c.id, d);
+    return d;
+  };
+  const rangType = (c: Concept) => (c.type === 'precision' ? 1 : 0);
   return concepts
     .map((c) => ({ c, s: score(c) }))
     .filter((x) => x.s > 0)
-    .map((x) => ({ ...x, s: x.s + bonus(x.c) }))
-    .sort((a, b) => b.s - a.s || a.c.libelle.localeCompare(b.c.libelle, 'fr'))
+    .map((x) => ({ ...x, d: profondeur(x.c), t: rangType(x.c) }))
+    .sort((a, b) => b.s - a.s || a.d - b.d || a.t - b.t || a.c.libelle.localeCompare(b.c.libelle, 'fr'))
     .map((x) => x.c);
 }

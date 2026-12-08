@@ -305,6 +305,14 @@ Remarques sur le vocabulaire :
 16. **Lignes non encodées** : hahb#L3, hahb#L4 (renvoi aux indications d’autres fiches) et rro-var#L1 (moment du calendrier sans borne supérieure). Confirmer que la recherche documentaire et les pistes suffisent pour ces lignes.
 17. **Cohortes de naissance** (HAHB L1 : à partir du 1er juin 2019; Var L1 : à partir du 1er avril 2009) demandées comme précisions; elles pourraient être calculées si la date de naissance est saisie, ce que le format actuel ne permet pas.
 
+## Corrections de l’audit 03 (8 décembre 2026)
+
+Détail et passages cités : `docs/audit/decisions-cliniques-en-attente.md`. Tous ces choix sont candidats.
+
+- **Concepts** : `tumeur_solide` n’a plus `immunodepression` pour parent. Nouveaux concepts : `tumeur_solide_immunodepression`, `asthme_grave_ci`, `detenu_federal`, `detenu_federal_ligne_confirmee` et `travailleur_sante_risque_sang`. Champ facultatif `demande_si` : la précision est demandée quand l’un de ces concepts est présent. Synonymes de `evacuation_secretions` : « lésion médullaire », « trouble cognitif », « trouble neuromusculaire ».
+- **Qualificatifs** (`pistes.json`) : champ facultatif `fiche` (qualificatif propre à une fiche du sigle, ex. Inf → Inf intranasal), champ `libelle` (qualificatif rédigé sans parenthèses dans la source), et qualificatifs sur les lignes du calendrier (Rota moins de 8 mois, Ac-VRS « en saison »). VRS RPA : catégories 3 et 4, ou catégories 1 et 2 avec le programme pilote.
+- **Règles** : Inf intranasal L1 à L4, contre-indications en exceptions (immunodépression, asthme grave ou respiration sifflante active, grossesse) et « en bonne santé » pour L4. Ac-VRS L1 à L4 : borne de plausibilité de 2 ans révolus au plus. HB L4 et HA L4 : branche « détenu fédéral », à préciser. Men-C-ACWY L1 et L2 : inchangées (exception IIM conservée en attente de décision).
+
 ## Sortie du dernier import
 
 ```
@@ -312,7 +320,7 @@ Remarques sur le vocabulaire :
   132 lignes d’indication sur 40 fiches — 82 G, 20 A, 28 R, 2 À clarifier
   12 entrées du calendrier régulier, 13 conditions médicales, 17 milieux ou habitudes de vie
   359 pages inventoriées (24 alias au contenu identique), 1518 passages indexés, 45 feuillets
-  155 concepts, 12 fenêtres de calendrier, 16 qualificatifs, 77 règles (0 suspendue(s) pour source modifiée)
+  160 concepts, 12 fenêtres de calendrier, 33 qualificatifs, 77 règles (0 suspendue(s) pour source modifiée)
   fiches.json       312 Kio
   tableaux.json     106 Kio
   pages.json        270 Kio

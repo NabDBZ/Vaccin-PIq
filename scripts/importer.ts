@@ -13,7 +13,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join, relative, resolve } from 'node:path';
 import sanitizeHtml from 'sanitize-html';
 import { lireCsv } from './lib/csv.ts';
-import { normaliserBlancs } from '../src/moteur/normaliser.ts';
+import { NOM_PASSAGES_INDEX, passagesPourIndex } from './lib/passages-index.ts';
+import { normaliser, normaliserBlancs } from '../src/moteur/normaliser.ts';
 import { validerRegles } from '../src/moteur/validation.ts';
 import type {
   CategoriePage,
@@ -98,6 +99,15 @@ function absolu(href: string, base: string): string {
   }
 }
 
+/** Lettre de code correspondant au libellé du pictogramme (« Gratuite » → G, « Recommandé » → R, « Autorisée » → A). */
+function lettreDuLibelle(alt: string): 'G' | 'R' | 'A' | null {
+  const n = normaliser(alt);
+  if (/^gratuit/.test(n)) return 'G';
+  if (/^recommand/.test(n)) return 'R';
+  if (/^autoris/.test(n)) return 'A';
+  return null;
+}
+
 function assainir(html: string, urlBase: string): string {
   return sanitizeHtml(html, {
     allowedTags: [
@@ -127,6 +137,16 @@ function assainir(html: string, urlBase: string): string {
         const m = src.match(/indication-([A-Z])\.svg/);
         const alt = (attribs.alt ?? '').trim();
         if (m) {
+          // Lettre du pictogramme et libellé divergents (ex. EJ L2 et L3 : pictogramme R, libellé « Autorisée ») :
+          // aucun code n’est affiché tant que la discordance n’est pas clarifiée.
+          const lettreAlt = lettreDuLibelle(alt);
+          if (lettreAlt && lettreAlt !== m[1]) {
+            return {
+              tagName: 'span',
+              attribs: { class: 'picto picto-autre' },
+              text: `Code à clarifier (pictogramme ${m[1]}, libellé « ${alt} »)`,
+            };
+          }
           return {
             tagName: 'span',
             attribs: { class: `picto picto-${m[1]}` },
@@ -655,6 +675,8 @@ const fichiersSortie = [
   ecrire('tableaux.json', { lignes_profil: lignesProfil, calendrier, tables_calendriers: tablesCalendriers }),
   ecrire('pages.json', pages),
   ecrire('passages.json', passages),
+  // Passages sans HTML : seul fichier lu pour construire l’index de recherche dans l’application.
+  ecrire(NOM_PASSAGES_INDEX, passagesPourIndex(passages)),
   ecrire('regles.json', {
     concepts,
     fenetres_calendrier: pistesConf.fenetres_calendrier,

@@ -7,13 +7,27 @@
       "empreinte_source": "4776fefe15084b09c429153a95457771e75abf5208b592f022e8ecb696745c7b",
       "resume": "Nouveau-nés qui naissent pendant la saison du VRS.",
       "applicabilite": {
-        "concept": "naissance_pendant_saison_vrs"
+        "tous": [
+          {
+            "age": {
+              "max": {
+                "valeur": 2,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
+          {
+            "concept": "naissance_pendant_saison_vrs"
+          }
+        ]
       },
       "non_encode": [
         "Les dates de la saison du VRS ne figurent pas dans la ligne.",
         "Calendrier régulier : administrer le plus tôt possible après la naissance.",
         "Produit de nature « anticorps monoclonal ».",
-        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche.",
+        "Borne d’âge de plausibilité (2 ans révolus au plus) ajoutée à la suite de l’audit 03 (INX-2); borne à valider cliniquement."
       ],
       "validation": {
         "etat": "candidate",
@@ -53,6 +67,14 @@
             "unite": "jours"
           },
           "attendu": "a_preciser"
+        },
+        {
+          "description": "40 ans (hors des bornes « nourrissons »)",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
         }
       ]
     },
@@ -63,6 +85,15 @@
       "resume": "Nourrissons de moins de 6 mois au début de la saison du VRS n’ayant jamais reçu de dose d’Ac-VRS.",
       "applicabilite": {
         "tous": [
+          {
+            "age": {
+              "max": {
+                "valeur": 2,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
           {
             "concept": "debut_saison_vrs_moins_6_mois"
           },
@@ -75,7 +106,8 @@
       },
       "non_encode": [
         "L’âge au début de la saison ne se déduit pas de l’âge actuel sans les dates de la saison : il est demandé comme précision.",
-        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche.",
+        "Borne d’âge de plausibilité (2 ans révolus au plus) ajoutée à la suite de l’audit 03 (INX-2); borne à valider cliniquement."
       ],
       "validation": {
         "etat": "candidate",
@@ -132,6 +164,14 @@
             "debut_saison_vrs_moins_6_mois": "present"
           },
           "attendu": "a_preciser"
+        },
+        {
+          "description": "40 ans (hors des bornes « nourrissons »)",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
         }
       ]
     },
@@ -142,6 +182,15 @@
       "resume": "Nourrissons de 6 ou 7 mois au début de la saison du VRS, sans dose antérieure d’Ac-VRS, nés à moins de 37 semaines, résidant dans une communauté éloignée et isolée ou présentant une condition de vulnérabilité au VRS.",
       "applicabilite": {
         "tous": [
+          {
+            "age": {
+              "max": {
+                "valeur": 2,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
           {
             "concept": "debut_saison_vrs_6_7_mois"
           },
@@ -180,7 +229,8 @@
       "non_encode": [
         "Liste de vulnérabilité : concept général « condition de vulnérabilité au VRS » et ses précisions (naissance à moins de 32 semaines, maladie pulmonaire chronique, cardiopathie, HTAP, syndrome de Down, entrave à l’évacuation des sécrétions); la dysplasie bronchopulmonaire, la fibrose kystique, la GCSH et la transplantation d’organe plein sont reliées aux concepts existants.",
         "Délimitation des communautés éloignées et isolées par les autorités de santé publique.",
-        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche.",
+        "Borne d’âge de plausibilité (2 ans révolus au plus) ajoutée à la suite de l’audit 03 (INX-2); borne à valider cliniquement."
       ],
       "validation": {
         "etat": "candidate",
@@ -259,6 +309,14 @@
             "naissance_moins_37_semaines": "present"
           },
           "attendu": "non_applicable"
+        },
+        {
+          "description": "40 ans (hors des bornes « nourrissons »)",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
         }
       ]
     },
@@ -269,6 +327,15 @@
       "resume": "Nourrissons de moins de 19 mois au début de la saison du VRS présentant une condition de vulnérabilité au VRS (2 premières saisons seulement).",
       "applicabilite": {
         "tous": [
+          {
+            "age": {
+              "max": {
+                "valeur": 2,
+                "unite": "ans",
+                "inclusif": true
+              }
+            }
+          },
           {
             "concept": "debut_saison_vrs_moins_19_mois"
           },
@@ -296,7 +363,8 @@
       "non_encode": [
         "Note : admissible uniquement pour ses 2 premières saisons du VRS (non encodé).",
         "Liste de vulnérabilité : voir la règle de la ligne des 6 ou 7 mois.",
-        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche.",
+        "Borne d’âge de plausibilité (2 ans révolus au plus) ajoutée à la suite de l’audit 03 (INX-2); borne à valider cliniquement."
       ],
       "validation": {
         "etat": "candidate",
@@ -353,6 +421,14 @@
             "debut_saison_vrs_moins_19_mois": "present"
           },
           "attendu": "a_preciser"
+        },
+        {
+          "description": "40 ans (hors des bornes « nourrissons »)",
+          "age": {
+            "valeur": 40,
+            "unite": "ans"
+          },
+          "attendu": "non_applicable"
         }
       ]
     }

@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { CategoriePage } from '../contrat/types';
-import { useConsultation } from '../etat/consultation';
+import { PAR_PAGE_RECHERCHE as PAR_PAGE, useConsultation } from '../etat/consultation';
 import { useDonnees } from '../etat/donnees';
 import { fichesCorrespondantes } from '../moteur/recherche';
 import { ArrowRight, FileText, Search, SearchX } from 'lucide-react';
@@ -21,7 +21,6 @@ export const LIBELLES_CATEGORIE_COURTS: Record<CategoriePage, string> = {
   feuillet: 'Feuillet',
 };
 const ORDRE: CategoriePage[] = ['courant', 'feuillet', 'historique', 'bibliographie'];
-const PAR_PAGE = 20;
 const EXEMPLES = ['hépatite B', 'Zona-SU', 'hémodialyse', 'grossesse', 'asplénie', 'rage postexposition', 'voyageur', 'travailleur de la santé'];
 
 function libelleLienOfficiel(p: { categorie: CategoriePage; ancre_exacte: boolean; ancre: string | null }) {
@@ -32,27 +31,41 @@ function libelleLienOfficiel(p: { categorie: CategoriePage; ancre_exacte: boolea
 }
 
 export function PageRecherche() {
-  const { donnees, corpus } = useDonnees();
+  const { donnees, indexRecherche, erreurIndex, demanderIndex } = useDonnees();
   const { recherche, setRecherche } = useConsultation();
   const [saisie, setSaisie] = useState(recherche.texte);
-  const [nombre, setNombre] = useState(PAR_PAGE);
+  /** Vrai après une tentative de recherche sans aucun caractère significatif (espaces seulement). */
+  const [saisieVide, setSaisieVide] = useState(false);
+  const nombre = recherche.nombre;
 
+  // L’index n’est construit que lorsqu’on vient sur cette page (par tranches, sans bloquer la saisie).
+  useEffect(() => demanderIndex(), [demanderIndex]);
+
+  // Recherche sans extraits; ceux-ci ne sont calculés que pour la tranche affichée (lecture de r.extrait).
   const res = useMemo(
-    () => (corpus && recherche.texte.trim() ? corpus.index.rechercher(recherche.texte, { elargie: recherche.elargie, categories: recherche.categories }) : null),
-    [corpus, recherche],
+    () =>
+      indexRecherche && recherche.texte.trim()
+        ? indexRecherche.rechercher(recherche.texte, { elargie: recherche.elargie, categories: recherche.categories })
+        : null,
+    [indexRecherche, recherche.texte, recherche.elargie, recherche.categories],
+  );
+  const motsTropCourants = useMemo(
+    () => !!indexRecherche && !!recherche.texte.trim() && !indexRecherche.construireRequete(recherche.texte, recherche.elargie),
+    [indexRecherche, recherche.texte, recherche.elargie],
   );
   const fiches = useMemo(() => (donnees && recherche.texte ? fichesCorrespondantes(donnees.fiches, recherche.texte) : []), [donnees, recherche.texte]);
   const fichesTriees = useMemo(() => (donnees ? [...donnees.fiches].sort((a, b) => a.sigle.localeCompare(b.sigle, 'fr')) : []), [donnees]);
 
   const lancer = (e: React.FormEvent) => {
     e.preventDefault();
-    setNombre(PAR_PAGE);
-    setRecherche({ texte: saisie, elargie: false });
+    const texte = saisie.trim();
+    setSaisieVide(!texte);
+    setRecherche({ texte, elargie: false, nombre: PAR_PAGE });
   };
   const essayer = (q: string) => {
     setSaisie(q);
-    setNombre(PAR_PAGE);
-    setRecherche({ texte: q, elargie: false });
+    setSaisieVide(false);
+    setRecherche({ texte: q, elargie: false, nombre: PAR_PAGE });
   };
   const basculerCategorie = (c: CategoriePage) =>
     setRecherche({ categories: recherche.categories.includes(c) ? recherche.categories.filter((x) => x !== c) : [...recherche.categories, c] });
@@ -93,9 +106,22 @@ export function PageRecherche() {
         </label>
       </form>
 
-      {!corpus && (
+      {!indexRecherche && !erreurIndex && (
         <p role="status" className="chargement">
           Chargement du corpus et de l’index…
+          {recherche.texte && ' La recherche sera lancée dès que l’index sera prêt.'}
+        </p>
+      )}
+      {erreurIndex && (
+        <p role="alert" className="chargement">
+          {erreurIndex}
+        </p>
+      )}
+
+      {saisieVide && !recherche.texte && (
+        <p role="status" className="etat-vide-recherche saisie-vide">
+          <strong>Aucun terme à rechercher.</strong> Saisir un nom de vaccin, un sigle, une maladie ou une situation, ou choisir un exemple
+          ci-dessous.
         </p>
       )}
 
@@ -151,6 +177,7 @@ export function PageRecherche() {
               <p className="titre-vide">
                 <strong>Aucun passage trouvé avec ces critères.</strong>
               </p>
+              {motsTropCourants && <p>Les mots saisis sont trop courants pour être recherchés seuls (ex. « de », « la ») : ajouter un terme précis.</p>}
               <p>Vérifier l’orthographe, essayer un sigle ou un synonyme, ou élargir la recherche :</p>
               <ul className="actions-vides">
                 {!recherche.elargie && (
@@ -235,7 +262,7 @@ export function PageRecherche() {
           </ol>
           {res.resultats.length > nombre && (
             <p className="plus">
-              <button type="button" className="bouton secondaire" onClick={() => setNombre((n) => n + PAR_PAGE)}>
+              <button type="button" className="bouton secondaire" onClick={() => setRecherche({ nombre: nombre + PAR_PAGE })}>
                 Afficher {Math.min(PAR_PAGE, res.resultats.length - nombre)} passages de plus
               </button>
               <span className="aide">

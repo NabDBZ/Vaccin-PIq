@@ -2,8 +2,8 @@
  * Synthèse de consultation : document lisible à l’écran, imprimable (PDF) et copiable.
  * Rien n’est conservé ni transmis : copier et imprimer sont déclenchés par l’utilisateur.
  */
-import { useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
 import { CircleCheck, Copy, FileDown } from 'lucide-react';
 import type { CodePIQ } from '../contrat/types';
 import {
@@ -58,16 +58,15 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
         <p className="titre-synthese">Protocole d’immunisation du Québec (PIQ)</p>
         <dl className="dates-synthese">
           <div>
-            <dt>Corpus du</dt>
-            <dd>{dateLongue(s.date_corpus)}</dd>
+            <dt>Version du PIQ</dt>
+            <dd>
+              corpus du {dateLongue(s.date_corpus)}
+              {s.edition !== s.date_corpus && ` (édition ${s.edition})`}
+            </dd>
           </div>
           <div>
             <dt>Date de référence</dt>
             <dd>{dateLongue(s.date_reference)}</dd>
-          </div>
-          <div>
-            <dt>Édition</dt>
-            <dd>{s.edition}</dd>
           </div>
         </dl>
         <p className="avis-synthese">Outil de recherche documentaire : la décision revient au clinicien. Vérifier le texte officiel.</p>
@@ -310,24 +309,43 @@ async function copier(texte: string, html: string | null): Promise<boolean> {
   return ok;
 }
 
-/** Boutons Copier / Exporter en PDF, et document d’impression hors écran. Compact : prévu pour la barre de contexte. */
+/** Boutons Copier / Exporter en PDF, et document d’impression hors écran. Compact : prévu pour la barre de contexte.
+ * La synthèse n’est construite et rendue qu’à la demande (copie, exportation, impression du navigateur). */
 export function ActionsSynthese({
-  s,
+  obtenir,
   complet,
-  setComplet,
 }: {
-  s: Synthese;
-  /** Conservé pour compatibilité : l’onglet « Synthèse » sert d’aperçu. */
-  onVoir?: () => void;
+  /** Construit la synthèse au moment de l’action. */
+  obtenir: () => Synthese;
   complet: boolean;
-  setComplet: (v: boolean) => void;
+  /** Conservé pour compatibilité : l’option se trouve dans l’onglet Synthèse. */
+  setComplet?: (v: boolean) => void;
 }) {
   const [message, setMessage] = useState('');
   const [ok, setOk] = useState(true);
+  // Synthèse rendue dans la zone d’impression : null tant que personne n’a copié ni exporté.
+  const [rendue, setRendue] = useState<Synthese | null>(null);
   const impression = useRef<HTMLDivElement>(null);
   const minuterie = useRef<number | undefined>(undefined);
 
+  // Une fois rendue, la zone d’impression suit le profil (Ctrl+P reste à jour).
+  useEffect(() => {
+    if (rendue) setRendue(obtenir());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [obtenir]);
+  const preparer = useCallback(() => {
+    const s = obtenir();
+    flushSync(() => setRendue(s));
+    return s;
+  }, [obtenir]);
+  // Impression lancée par le navigateur (Ctrl+P, menu) : rendre la synthèse juste avant.
+  useEffect(() => {
+    window.addEventListener('beforeprint', preparer);
+    return () => window.removeEventListener('beforeprint', preparer);
+  }, [preparer]);
+
   const surCopier = async () => {
+    const s = preparer();
     const html = impression.current?.innerHTML ?? null;
     const reussi = await copier(syntheseEnTexte(s, { complet }), html);
     setOk(reussi);
@@ -338,6 +356,7 @@ export function ActionsSynthese({
     minuterie.current = window.setTimeout(() => setMessage(''), 6000);
   };
   const surImprimer = () => {
+    const s = preparer();
     const titre = document.title;
     // Nom de fichier proposé sans donnée de profil.
     document.title = `Synthese-PIQ-${s.date_reference}`;
@@ -345,17 +364,31 @@ export function ActionsSynthese({
     document.title = titre;
   };
 
+  // Raccourcis clavier annoncés (aria-keyshortcuts) : Alt+Maj+C copier, Alt+Maj+P exporter.
+  const actions = useRef({ surCopier, surImprimer });
+  actions.current = { surCopier, surImprimer };
+  useEffect(() => {
+    const surTouche = (e: KeyboardEvent) => {
+      if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
+      if (e.code === 'KeyC') {
+        e.preventDefault();
+        void actions.current.surCopier();
+      } else if (e.code === 'KeyP') {
+        e.preventDefault();
+        actions.current.surImprimer();
+      }
+    };
+    document.addEventListener('keydown', surTouche);
+    return () => document.removeEventListener('keydown', surTouche);
+  }, []);
+
   return (
     <div className="actions-synthese">
-      <label className="option-complet">
-        <input type="checkbox" checked={complet} onChange={(e) => setComplet(e.target.checked)} />
-        Texte complet des lignes
-      </label>
-      <button type="button" className="bouton secondaire bouton-action" onClick={surCopier}>
+      <button type="button" className="bouton secondaire bouton-action" onClick={surCopier} aria-keyshortcuts="Alt+Shift+C" title="Alt+Maj+C">
         <Copy size={18} strokeWidth={1.75} aria-hidden="true" />
         Copier la synthèse
       </button>
-      <button type="button" className="bouton bouton-action bouton-export" onClick={surImprimer}>
+      <button type="button" className="bouton bouton-action bouton-export" onClick={surImprimer} aria-keyshortcuts="Alt+Shift+P" title="Alt+Maj+P">
         <FileDown size={18} strokeWidth={1.75} aria-hidden="true" />
         Exporter en PDF
       </button>
@@ -363,12 +396,13 @@ export function ActionsSynthese({
         {message && ok && <CircleCheck size={18} strokeWidth={2} aria-hidden="true" />}
         {message}
       </p>
-      {createPortal(
-        <div className="zone-impression" ref={impression} aria-hidden="true">
-          <DocumentSynthese s={s} complet={complet} />
-        </div>,
-        document.body,
-      )}
+      {rendue &&
+        createPortal(
+          <div className="zone-impression" ref={impression} aria-hidden="true">
+            <DocumentSynthese s={rendue} complet={complet} />
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

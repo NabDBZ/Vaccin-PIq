@@ -196,7 +196,10 @@
     "aspiration",
     "trouble convulsif",
     "épilepsie",
-    "neuromusculaire"
+    "neuromusculaire",
+    "lésion médullaire",
+    "trouble cognitif",
+    "trouble neuromusculaire"
    ],
    "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
   },
@@ -222,6 +225,17 @@
    ],
    "question": "L’asthme est-il assez grave pour nécessiter un suivi médical régulier ou des soins hospitaliers?",
    "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+  },
+  {
+   "id": "asthme_grave_ci",
+   "libelle": "Asthme grave (ex. : sous glucocorticothérapie orale) ou respiration sifflante active",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "asthme"
+   ],
+   "question": "La personne présente-t-elle un asthme grave (ex. : sous glucocorticothérapie orale) ou une respiration sifflante active? (contre-indication du vaccin Inf intranasal)",
+   "source": "Fiche Inf intranasal — Contre-indications"
   },
   {
    "id": "metabolique_chronique",
@@ -419,13 +433,25 @@
    "libelle": "Tumeur solide maligne (cancer non hématologique)",
    "type": "precision",
    "groupe": "Précisions",
-   "parents": [
-    "immunodepression"
-   ],
    "synonymes": [
     "cancer"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales » : « Certaines tumeurs solides malignes (cancers non hématologiques) » (conditions amenant une immunodépression). Ne rend pas l’immunodépression présente : voir tumeur_solide_immunodepression."
+  },
+  {
+   "id": "tumeur_solide_immunodepression",
+   "libelle": "Tumeur solide maligne ou son traitement entraînant une immunodépression (« certaines tumeurs solides malignes »)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "immunodepression",
+    "tumeur_solide"
+   ],
+   "demande_si": [
+    "tumeur_solide"
+   ],
+   "question": "La tumeur solide maligne ou son traitement entraîne-t-il une immunodépression? Le PIQ range « certaines tumeurs solides malignes (cancers non hématologiques) » parmi les conditions amenant une immunodépression (voir Vaccinologie pratique › Immunodépression).",
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales » : « Certaines tumeurs solides malignes (cancers non hématologiques) ». Choix provisoire en attente de validation clinique."
   },
   {
    "id": "traitement_immunodepresseur",
@@ -688,6 +714,33 @@
     "incarcération"
    ],
    "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+  },
+  {
+   "id": "detenu_federal",
+   "libelle": "Détenu d’un établissement correctionnel fédéral",
+   "type": "milieu",
+   "groupe": "Milieux et habitudes de vie",
+   "synonymes": [
+    "pénitencier",
+    "détenu fédéral",
+    "établissement fédéral"
+   ],
+   "question": "La personne est-elle détenue dans un établissement correctionnel de compétence fédérale?",
+   "source": "Fiche HB — Indications; Fiche HA — Indications (« Détenus des établissements correctionnels. Le vaccin est gratuit dans le cas des établissements correctionnels de compétence provinciale. »)"
+  },
+  {
+   "id": "detenu_federal_ligne_confirmee",
+   "libelle": "Admissibilité confirmée à la ligne visant les détenus (établissement fédéral)",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "detenu_federal"
+   ],
+   "demande_si": [
+    "detenu_federal"
+   ],
+   "question": "Établissement fédéral : la ligne vise les « détenus des établissements correctionnels », mais précise que le vaccin est gratuit dans les établissements de compétence provinciale. L’application de cette ligne (et de son code) à cette personne a-t-elle été confirmée?",
+   "source": "Fiche HB, ligne « Détenus des établissements correctionnels »; Fiche HA, même ligne. Choix provisoire en attente de validation clinique."
   },
   {
    "id": "pensionnaire_di",
@@ -1684,6 +1737,21 @@
    ],
    "question": "La personne court-elle un risque professionnel d’être exposée au sang et aux produits sanguins ou de subir des piqûres ou des coupures accidentelles (ex. : certains travailleurs de la santé, policiers, pompiers, ambulanciers, embaumeurs, personnel des établissements pour déficients intellectuels)?",
    "source": "Fiche HB — Indications"
+  },
+  {
+   "id": "travailleur_sante_risque_sang",
+   "libelle": "Travailleur de la santé à risque professionnel d’exposition au sang",
+   "type": "precision",
+   "groupe": "Précisions",
+   "parents": [
+    "travail_risque_sang",
+    "travailleur_sante"
+   ],
+   "demande_si": [
+    "travailleur_sante"
+   ],
+   "question": "Ce travailleur de la santé court-il un risque professionnel d’être exposé au sang et aux produits sanguins ou de subir des piqûres ou des coupures accidentelles? (fiche HB : « certains travailleurs de la santé »)",
+   "source": "Fiche HB — Indications (risque professionnel d’exposition au sang)"
   },
   {
    "id": "recherche_vhb",

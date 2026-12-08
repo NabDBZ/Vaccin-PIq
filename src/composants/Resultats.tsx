@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react';
+import { memo, useEffect, useId, useMemo, useRef, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -14,10 +14,11 @@ import {
 import type { Critere, Edition, EvaluationRegle, Fiche, Indication, Piste, Profil, ResultatProduit } from '../contrat/types';
 import { intervalleNaissance, versJour, aAtteint } from '../moteur/age';
 import type { ResultatConsultation } from '../moteur/moteur';
-import { Vocabulaire } from '../moteur/logique';
+import { Vocabulaire, conceptsDe } from '../moteur/logique';
 import { useConsultation, type FiltresLecture } from '../etat/consultation';
+import { useDemoEffectif } from './PanneauProfil';
 import type { Donnees } from '../etat/donnees';
-import { BadgeCode, Legende, LienOfficiel, QuestionTroisEtats, ResumeCodes, TexteSource, libelleNature } from './communs';
+import { BadgeCode, DetailsParesseux, Legende, LienOfficiel, QuestionTroisEtats, ResumeCodes, TexteSource, libelleNature } from './communs';
 
 export const LIBELLES_NIVEAU = {
   indication: 'Indication correspondant aux critères',
@@ -142,14 +143,83 @@ function IconeNiveau({ niveau, taille = 16 }: { niveau: Niveau; taille?: number 
 /* Panneau des résultats                                               */
 /* ------------------------------------------------------------------ */
 
-export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees; resultat: ResultatConsultation; voc: Vocabulaire }) {
+/**
+ * Conditions présentes que seuls des règles candidates exploitent (aucun tableau du PIQ importé) :
+ * hors du mode d’essai, elles ne produisent aucun résultat. Renvoie le libellé et les lignes visées.
+ */
+function conditionsEssaiSeulement(donnees: Donnees, profil: Profil, voc: Vocabulaire) {
+  const out: { id: string; libelle: string; lignes: string[] }[] = [];
+  for (const [id, etat] of Object.entries(profil.concepts)) {
+    if (etat !== 'present') continue;
+    const famille = [id, ...voc.ancetres(id)];
+    // Concept (ou ancêtre) rattaché à une ligne de tableau : il produit déjà une piste.
+    if (famille.some((x) => !!voc.parId.get(x)?.ligne_profil)) continue;
+    const lignes = donnees.regles.regles
+      .filter((r) => conceptsDe(r.applicabilite).some((x) => famille.includes(x)))
+      .map((r) => {
+        const [fid, rep] = r.indication.split('#');
+        return `${donnees.ficheParId.get(fid)?.sigle ?? fid} ${rep ?? ''}`.trim();
+      });
+    if (lignes.length) out.push({ id, libelle: voc.libelle(id), lignes: [...new Set(lignes)] });
+  }
+  return out;
+}
+
+/** Bouton qui (dés)active le mode d’essai et replace ensuite le focus sur le bouton opposé du bandeau. */
+function useBasculeEssai() {
+  const c = useConsultation();
+  const demande = useRef(false);
+  const [annonce, setAnnonce] = useState('');
+  useEffect(() => {
+    if (!demande.current) return;
+    demande.current = false;
+    const id = requestAnimationFrame(() =>
+      document.querySelector<HTMLButtonElement>(c.modeEssai ? '.bandeau-essai .bouton-bandeau' : '.bandeau-info .bouton-bandeau')?.focus(),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [c.modeEssai]);
+  const basculer = (v: boolean) => {
+    demande.current = true;
+    c.setModeEssai(v);
+    setAnnonce(
+      v
+        ? 'Mode d’essai activé : les règles candidates alimentent le niveau « Indication correspondant aux critères ».'
+        : 'Mode d’essai désactivé : seuls les niveaux « À préciser » et « À consulter » sont affichés.',
+    );
+  };
+  return { basculer, annonce };
+}
+
+export function PanneauResultats({
+  donnees,
+  resultat,
+  voc,
+  indices,
+}: {
+  donnees: Donnees;
+  resultat: ResultatConsultation;
+  voc: Vocabulaire;
+  /** Pistes d’action à afficher quand aucun produit ne ressort (ex. précisions demandées dans le profil). */
+  indices?: ReactNode;
+}) {
   const c = useConsultation();
   const { profil, filtres } = c;
+  const { basculer, annonce } = useBasculeEssai();
+  const essaiSeulement = useMemo(
+    () => (c.modeEssai ? [] : conditionsEssaiSeulement(donnees, profil, voc)),
+    [c.modeEssai, donnees, profil, voc],
+  );
+  const termesElargir = Object.keys(profil.concepts)
+    .filter((id) => profil.concepts[id] === 'present')
+    .map((id) => voc.libelle(id))
+    .join(' ');
   const saisi = profil.age.valeur !== null || !!profil.age.date_naissance || Object.keys(profil.concepts).length > 0;
   const visibles = filtrer(resultat.produits, filtres);
   const total = resultat.produits.length;
   const parNiveau = (n: Niveau) => visibles.filter((p) => p.niveau === n);
   const reglesCandidates = donnees.regles.regles.length;
+  const demoEffectif = useDemoEffectif();
+  const proches = useProches(voc);
 
   return (
     <section className="panneau-resultats" aria-labelledby="titre-resultats">
@@ -157,11 +227,12 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
         <div className="bandeau-essai" role="note">
           <FlaskConical className="icone-bandeau" size={18} strokeWidth={1.75} aria-hidden="true" />
           <p>
-            <strong>Mode d’essai.</strong> {reglesCandidates} règles candidates, non validées cliniquement, alimentent le niveau
-            « Indication correspondant aux critères ».
-            {c.demo && <span className="demo"> Profil fictif : {c.demo}.</span>}
+            <strong>Mode d’essai.</strong> {reglesCandidates} règles candidates, non validées cliniquement, comparent chaque ligne du
+            PIQ au profil et alimentent le niveau « Indication correspondant aux critères ». À lire comme une aide, pas comme une
+            conclusion.
+            {demoEffectif && <span className="demo"> Profil fictif : {demoEffectif}.</span>}
           </p>
-          <button type="button" className="bouton-bandeau" onClick={() => c.setModeEssai(false)}>
+          <button type="button" className="bouton-bandeau" onClick={() => basculer(false)}>
             Quitter le mode d’essai
           </button>
         </div>
@@ -170,12 +241,34 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
         <div className="bandeau-info" role="note">
           <Info className="icone-bandeau" size={18} strokeWidth={1.75} aria-hidden="true" />
           <p>
-            Aucune règle d’indication n’est encore validée cliniquement : seuls les niveaux « À consulter » et « À préciser » sont
-            affichés ({reglesCandidates} règles candidates disponibles).
+            <strong>Correspondance ligne par ligne masquée.</strong> Les {reglesCandidates} règles qui comparent chaque ligne du PIQ au
+            profil ne sont pas encore validées cliniquement : le niveau « Indication correspondant aux critères » reste donc vide. Les
+            afficher à titre indicatif ?
           </p>
-          <button type="button" className="bouton-bandeau" onClick={() => c.setModeEssai(true)}>
+          <button type="button" className="bouton-bandeau" onClick={() => basculer(true)}>
             Activer le mode d’essai
           </button>
+        </div>
+      )}
+      <p className="sr-only" role="status" aria-live="polite">
+        {annonce}
+      </p>
+      {essaiSeulement.length > 0 && saisi && (
+        <div className="note-essai-seulement" role="note">
+          <Info className="icone-bandeau" size={18} strokeWidth={1.75} aria-hidden="true" />
+          <p>
+            {essaiSeulement.map((x, k) => (
+              <span key={x.id}>
+                {k > 0 && ' '}« {x.libelle} » ne correspond, à lui seul, à aucune ligne des tableaux du PIQ importés :{' '}
+                {x.lignes.length > 1 ? 'les lignes' : 'la ligne'}{' '}
+                {x.lignes.join(', ')} {x.lignes.length > 1 ? 'le visent' : 'le vise'} par une règle candidate, visible seulement en mode
+                d’essai.
+              </span>
+            ))}{' '}
+            <button type="button" className="lien-bouton" onClick={() => basculer(true)}>
+              Voir ces lignes (mode d’essai)
+            </button>
+          </p>
         </div>
       )}
 
@@ -220,7 +313,8 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
                     <strong>{pluriel(total, 'produit')}</strong>
                     <span className="sr-only">
                       {' '}
-                      : {parNiveau('indication').length} avec indication correspondant aux critères, {parNiveau('a_preciser').length} à
+                      : {c.modeEssai ? `${parNiveau('indication').length} avec indication correspondant aux critères, ` : ''}
+                      {parNiveau('a_preciser').length} à
                       préciser, {parNiveau('piste').length} à consulter.
                     </span>
                   </>
@@ -238,6 +332,25 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
               <ul>
                 {NIVEAUX.map((n) => {
                   const nb = parNiveau(n).length;
+                  if (n === 'indication' && !c.modeEssai) {
+                    // Hors du mode d’essai, ce niveau n’est pas calculé : afficher « 0 » laisserait croire qu’aucune indication n’existe.
+                    return (
+                      <li key={n}>
+                        <span className={`compte-niveau niveau-${n} vide desactive`}>
+                          <IconeNiveau niveau={n} taille={15} />
+                          <span className="nb" aria-hidden="true">
+                            –
+                          </span>
+                          <span className="mot">
+                            {MOTS_COMPTEUR[n][1]} : non calculées (règles non validées).{' '}
+                            <button type="button" className="lien-bouton" onClick={() => basculer(true)}>
+                              Les afficher (mode d’essai)
+                            </button>
+                          </span>
+                        </span>
+                      </li>
+                    );
+                  }
                   const contenu = (
                     <>
                       <IconeNiveau niveau={n} taille={15} />
@@ -279,15 +392,15 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
               <p className="aide-vide">
                 Cela ne signifie pas qu’aucun vaccin n’est indiqué : les tableaux et règles importés ne couvrent pas toutes les situations.
               </p>
+              {indices}
               <ul className="liens-vide">
-                <li>
-                  <Link
-                    to="/recherche"
-                    onClick={() => c.setRecherche({ texte: Object.keys(profil.concepts).map((id) => voc.libelle(id)).join(' '), elargie: true })}
-                  >
-                    Élargir : rechercher ces termes dans le texte du PIQ
-                  </Link>
-                </li>
+                {termesElargir && (
+                  <li>
+                    <Link to="/recherche" onClick={() => c.setRecherche({ texte: termesElargir, elargie: true })}>
+                      Élargir : rechercher ces termes dans le texte du PIQ
+                    </Link>
+                  </li>
+                )}
                 <li>
                   <LienOfficiel href="https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/">
                     Calendriers de vaccination
@@ -323,7 +436,7 @@ export function PanneauResultats({ donnees, resultat, voc }: { donnees: Donnees;
                   <p className="aide-groupe">{AIDES_NIVEAU[n]}</p>
                 </header>
                 {liste.map((p) => (
-                  <CarteProduit key={p.fiche.id} resultat={p} voc={voc} />
+                  <CarteProduit key={p.fiche.id} resultat={p} voc={voc} proches={proches} />
                 ))}
               </section>
             );
@@ -366,9 +479,16 @@ function Filtres({ resultat }: { resultat: ResultatConsultation }) {
   };
   const natures = [...new Set(resultat.produits.map((p) => p.fiche.nature))];
   const actifs = f.natures.length + f.niveaux.length + f.codes.length;
+  // Ouverture décidée par l’utilisateur seulement : décocher le dernier filtre ne referme pas le panneau.
+  const [ouvert] = useState(actifs > 0);
+  const resume = useRef<HTMLElement>(null);
+  const effacer = () => {
+    c.setFiltres({ natures: [], niveaux: [], codes: [] });
+    requestAnimationFrame(() => resume.current?.focus());
+  };
   return (
-    <details className="filtres avec-chevron" open={actifs > 0}>
-      <summary>
+    <details className="filtres avec-chevron" open={ouvert || undefined}>
+      <summary ref={resume}>
         <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden="true" />
         Filtres de lecture{actifs ? ` (${actifs} actif${actifs > 1 ? 's' : ''})` : ''}
         <span className="sr-only"> — modifient l’affichage seulement</span>
@@ -406,7 +526,7 @@ function Filtres({ resultat }: { resultat: ResultatConsultation }) {
           </fieldset>
         </div>
         {actifs > 0 && (
-          <button type="button" className="bouton secondaire petit" onClick={() => c.setFiltres({ natures: [], niveaux: [], codes: [] })}>
+          <button type="button" className="bouton secondaire petit" onClick={effacer}>
             Effacer les filtres de lecture
           </button>
         )}
@@ -534,9 +654,25 @@ function PourquoiRegles({ enAvant }: { enAvant: EvaluationRegle[] }) {
   );
 }
 
-export function CarteProduit({ resultat, voc, detail = false }: { resultat: ResultatProduit; voc: Vocabulaire; detail?: boolean }) {
+export const CarteProduit = memo(function CarteProduit({
+  resultat,
+  voc,
+  detail = false,
+  proches: prochesFournis,
+  niveauTitre = 4,
+}: {
+  resultat: ResultatProduit;
+  voc: Vocabulaire;
+  detail?: boolean;
+  /** Voisinage du profil, calculé une fois par la liste (sinon recalculé ici). */
+  proches?: Set<string>;
+  /** Niveau du titre du produit (h4 sous un groupe h3; h3 sous une section h2). */
+  niveauTitre?: 3 | 4;
+}) {
   const { fiche, pistes, evaluations } = resultat;
-  const proches = useProches(voc);
+  const prochesLocaux = useProches(voc);
+  const proches = prochesFournis ?? prochesLocaux;
+  const Titre = niveauTitre === 3 ? 'h3' : 'h4';
   const nomCourt = fiche.titre.split(' : ').slice(1).join(' : ');
 
   // Lignes mises en avant : correspondance, alerte, ou précision liée au profil saisi.
@@ -593,7 +729,7 @@ export function CarteProduit({ resultat, voc, detail = false }: { resultat: Resu
       aria-labelledby={`produit-${fiche.id}`}
     >
       <header className="entete-carte">
-        <h4 id={`produit-${fiche.id}`}>
+        <Titre id={`produit-${fiche.id}`}>
           <span className="sigle">{fiche.sigle}</span>
           {nomCourt && (
             <span className="titre-fiche">
@@ -601,7 +737,7 @@ export function CarteProduit({ resultat, voc, detail = false }: { resultat: Resu
               {nomCourt}
             </span>
           )}
-        </h4>
+        </Titre>
         {aUnNiveau && <span className={`badge etat-carte niveau-${resultat.niveau}`}>{LIBELLES_NIVEAU[resultat.niveau]}</span>}
         <p className="meta-carte">
           <span className="codes-carte">
@@ -675,7 +811,7 @@ export function CarteProduit({ resultat, voc, detail = false }: { resultat: Resu
       </footer>
     </article>
   );
-}
+});
 
 function AutresLignes({
   lignes,
@@ -694,15 +830,19 @@ function AutresLignes({
     nb('non_applicable') && `${nb('non_applicable')} non remplie${nb('non_applicable') > 1 ? 's' : ''}`,
   ].filter(Boolean);
   return (
-    <details className="autres-lignes avec-chevron">
-      <summary>
-        <span>
-          {avecTete ? 'Autres lignes de la fiche' : 'Lignes de la fiche'} ({lignes.length})
-          {details.length > 0 && <span className="resume-autres"> — {details.join(', ')}</span>}
-        </span>
-      </summary>
+    <DetailsParesseux
+      className="autres-lignes avec-chevron"
+      resume={
+        <summary>
+          <span>
+            {avecTete ? 'Autres lignes de la fiche' : 'Lignes de la fiche'} ({lignes.length})
+            {details.length > 0 && <span className="resume-autres"> — {details.join(', ')}</span>}
+          </span>
+        </summary>
+      }
+    >
       <ul className="liste-lignes">{lignes.map(rendre)}</ul>
-    </details>
+    </DetailsParesseux>
   );
 }
 
@@ -903,7 +1043,19 @@ export function LigneIndication({
                 </span>
               </li>
             )}
-            {e.contraires.map((s, k) => (
+            {e.etat === 'applicable' && e.contraires.length > 0 && (
+              // Ligne retenue par une autre branche « ou » : les branches non remplies ne sont pas des critères manqués.
+              <li className="crit-alternative">
+                <span className="icone" aria-hidden="true">
+                  ○
+                </span>
+                <span>
+                  Autre{e.contraires.length > 1 ? 's' : ''} possibilité{e.contraires.length > 1 ? 's' : ''} de cette ligne, non requise
+                  {e.contraires.length > 1 ? 's' : ''} ici : {e.contraires.map((x) => x.libelle.replace(/^Exclusion : /, 'absence de ')).join(' · ')}
+                </span>
+              </li>
+            )}
+            {e.etat !== 'applicable' && e.contraires.map((s, k) => (
               <li key={`c${k}`} className="crit-faux">
                 <span className="icone" aria-hidden="true">
                   ✗

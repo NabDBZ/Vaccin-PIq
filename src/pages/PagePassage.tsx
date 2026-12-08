@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDonnees } from '../etat/donnees';
 import { ArrowLeft, ArrowRight, FileQuestion, TriangleAlert } from 'lucide-react';
 import { HtmlSource, LienOfficiel } from '../composants/communs';
+import { dateLisible } from '../composants/PanneauProfil';
 import { LIBELLES_CATEGORIE } from './PageRecherche';
 
 export function PagePassage() {
@@ -27,7 +28,16 @@ export function PagePassage() {
   return (
     <article className="page-passage">
       <p className="fil">
-        <button type="button" className="lien-bouton" onClick={() => naviguer(-1)}>
+        <button
+          type="button"
+          className="lien-bouton"
+          onClick={() => {
+            // Ouvert par un lien direct ou un favori (aucune page précédente dans l’outil) : destination de repli.
+            const idx = (window.history.state as { idx?: number } | null)?.idx;
+            if (!idx) naviguer('/recherche');
+            else naviguer(-1);
+          }}
+        >
           ← Retour
         </button>
         <span className="sep-fil" aria-hidden="true">
@@ -67,7 +77,13 @@ export function PagePassage() {
               <>Date de mise à jour non publiée dans ce document</>
             )}
           </span>
-          <span>Texte collecté le {corpus.pages.find((x) => x.id === p.page_id)?.date_collecte ?? '—'}</span>
+          <span>
+            Texte collecté le{' '}
+            {(() => {
+              const d = corpus.pages.find((x) => x.id === p.page_id)?.date_collecte;
+              return d ? dateLisible(d) : '—';
+            })()}
+          </span>
         </p>
         <p className="actions-page">
           <LienOfficiel href={p.url_officielle} className="bouton secondaire">
@@ -93,7 +109,7 @@ export function PagePassage() {
           </span>
         </p>
       )}
-      <HtmlSource html={p.html} className="passage-local" />
+      <HtmlSource html={p.html} className="passage-local" niveauBase={2} />
       {(precedent || suivant) && (
         <nav className="voisins" aria-label="Passages voisins de la même page">
           {precedent ? (

@@ -136,7 +136,7 @@ a.compte-niveau.niveau-piste:hover { border-color: var(--piste); }
 .tete-groupe { padding: var(--e-4) var(--e-5) var(--e-3); border-bottom: 1px solid var(--ligne); }
 .tete-groupe h3 {
   display: flex; align-items: center; gap: var(--e-2); margin: 0; font-size: var(--t-l); font-weight: 600;
-  line-height: var(--interligne-titre); scroll-margin-top: calc(var(--hauteur-entete) + 5rem);
+  line-height: var(--interligne-titre); scroll-margin-top: var(--e-2);
 }
 .tete-groupe h3:focus { outline: none; }
 .tete-groupe h3:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
@@ -169,7 +169,7 @@ a.compte-niveau.niveau-piste:hover { border-color: var(--piste); }
 
 /* En-tête : titre + pilule sur une ligne, méta en dessous */
 .entete-carte { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-1) var(--e-3); }
-.entete-carte h4 { margin: 0; font-size: var(--t-l); font-weight: 400; line-height: var(--interligne-titre); scroll-margin-top: calc(var(--hauteur-entete) + 5rem); }
+.entete-carte h3, .entete-carte h4 { margin: 0; font-size: var(--t-l); font-weight: 400; line-height: var(--interligne-titre); scroll-margin-top: var(--e-2); }
 .entete-carte .sigle { font-weight: 600; color: var(--primaire); margin-right: 0.4em; }
 .entete-carte .titre-fiche { color: var(--texte); }
 .badge.etat-carte { justify-self: end; white-space: nowrap; font-weight: 600; font-size: var(--t-s); border-radius: var(--rayon-pilule); padding-right: 0.75em; }
@@ -240,6 +240,9 @@ div.pourquoi { display: flex; gap: var(--e-2); align-items: baseline; }
 .crit-manque .icone { color: var(--precis); }
 .crit-faux { color: var(--texte-doux); }
 .crit-faux .icone { color: var(--texte-pale); }
+/* Branche « ou » non retenue d’une ligne qui correspond : présentée comme alternative, sans ✗. */
+.crit-alternative { color: var(--texte-pale); font-size: var(--t-xs); }
+.crit-alternative .icone { color: var(--texte-pale); }
 .renvoi-question { margin: var(--e-1) 0 0; font-size: var(--t-s); color: var(--precis); font-weight: 600; }
 .questions-ligne { margin-top: var(--e-2); padding: var(--e-2) 0 var(--e-2) var(--e-3); border-left: 3px solid var(--precis); display: flex; flex-direction: column; gap: var(--e-2); }
 .questions-ligne .manquants { display: flex; flex-direction: column; gap: var(--e-3); }
@@ -358,3 +361,15 @@ div.pourquoi { display: flex; gap: var(--e-2); align-items: baseline; }
 /* Options Présent / Absent / Inconnu dans un produit : le bouton radio (invisible) couvre toute l’étiquette,
  * pour qu’un clic sur le champ lui-même (tests, aides techniques) l’atteigne. Style visuel : base.css. */
 .carte-produit .option-3 input { inset: 0; width: 100%; height: 100%; pointer-events: auto; cursor: pointer; }
+
+/* ---------- Correctifs de comportement (ronde 4) ---------- */
+/* Tuile « Indication » hors du mode d’essai : non calculée, pas « 0 ». */
+.compte-niveau.desactive .mot { font-size: var(--t-xs); line-height: 1.35; }
+.compte-niveau.desactive .lien-bouton { min-height: 0; padding: 0; font-size: var(--t-xs); color: var(--primaire); text-decoration: underline; }
+/* Condition exploitée seulement par des règles candidates. */
+.note-essai-seulement { display: flex; gap: var(--e-2); align-items: flex-start; margin: 0 0 var(--e-4); padding: var(--e-3) var(--e-4);
+  background: var(--surface); border: 1px solid var(--ligne); border-left: 4px solid var(--piste); border-radius: var(--rayon-s); font-size: var(--t-s); }
+.note-essai-seulement p { margin: 0; }
+.note-essai-seulement .lien-bouton { min-height: 0; padding: 0; font-size: inherit; text-decoration: underline; color: var(--primaire); }
+.note-essai-seulement .icone-bandeau { flex: none; margin-top: 2px; color: var(--piste); }
+.indice-precisions .lien-bouton { min-height: 0; padding: 0; text-decoration: underline; color: var(--primaire); }

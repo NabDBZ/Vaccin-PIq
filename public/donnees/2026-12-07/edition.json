@@ -2,7 +2,7 @@
   "id": "2026-12-07",
   "date_collecte": "2026-12-07",
   "date_miroir_officiel": "2026-11-26",
-  "genere_le": "2026-12-07T18:57:22.427Z",
+  "genere_le": "2026-12-08T22:30:02.932Z",
   "empreintes_entrees": {
     "corpus/inventaire.csv": "98df557f579c9bb61d7365b21aaf9b704032e90ccfd1b960499cfb7984bdb593",
     "donnees/calendrier-regulier.csv": "b1a3f3b10d742e7204069a93afd70569900dedc246927117b05d531d224a2389",
@@ -58,8 +58,8 @@
     "sources/inventaire-pdf.csv": "6dd9ad9eee0e7a5da5d19da00d63d4330e089027431f4d2a1c364c4a018025ba",
     "corpus/pages/* (empreinte combinée)": "6c6f7b3c781e591b4cccf9a9f9dbdf043e1b2b7325a5af3e7569eaf4028b1f55",
     "regles/produits.json": "bb143df743f78f276c7c40d2963ed2a2b8412bde6cb68b7b543356a84db7fee6",
-    "regles/concepts.json": "98be0e167a363a5b3e657003ac3a89761fd084ed63ed0f2be11f0e95db359679",
-    "regles/pistes.json": "b5d61ab261e4d3fb19df307bcd800846034a8c8895641759bb1ae10aa17da093"
+    "regles/concepts.json": "7b47cd3cc6d68ecf332e167b468f4515248e80dc2dc7be39aa84c76d218e2402",
+    "regles/pistes.json": "86f32ce57b198798b18c034669a09a3ece9f15d7b01dfd47f518bc1ed768abdb"
   },
   "totaux": {
     "fiches_indications": 40,
@@ -107,8 +107,8 @@
   "fichiers": [
     {
       "nom": "fiches.json",
-      "octets": 319562,
-      "sha256": "4f0db3438157022990224c1dc2d6a6b045ad67adac57156143dd2d38bbbabe23"
+      "octets": 319654,
+      "sha256": "62c9800fea225d0da0c63565bc2f0b8d446e87aff78e0e68332d4f5ade2b91bd"
     },
     {
       "nom": "tableaux.json",
@@ -122,13 +122,18 @@
     },
     {
       "nom": "passages.json",
-      "octets": 5938329,
-      "sha256": "33638a68e3d0a16986e8109a6703bd4d59bfdbc0c045a91b6afd61dc335c5041"
+      "octets": 5938421,
+      "sha256": "395ff629dfbb57969511ccef3abef886300756693317dd84af32fc0b1b196d01"
+    },
+    {
+      "nom": "passages-index.json",
+      "octets": 2842666,
+      "sha256": "dc03edf9789778231f12445161764bf2850eade243f7598142ab7ece0e9876dd"
     },
     {
       "nom": "regles.json",
-      "octets": 205382,
-      "sha256": "70f16511e0520d36aa549b6c7e54bddfe52334f5185f1ec0b531c9c47af0c89d"
+      "octets": 231217,
+      "sha256": "214b89f33eb5be67e6b8c680be32d27df686d0b1fdd07eb93d7b57a63ccb5a2d"
     }
   ]
 }

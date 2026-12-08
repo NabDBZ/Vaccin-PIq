@@ -234,6 +234,16 @@
             "concept": "detenu_provincial"
           },
           {
+            "tous": [
+              {
+                "concept": "detenu_federal"
+              },
+              {
+                "concept": "detenu_federal_ligne_confirmee"
+              }
+            ]
+          },
+          {
             "concept": "pensionnaire_di"
           },
           {
@@ -272,7 +282,8 @@
         "La ligne du tableau transversal « usage actuel et régulier de drogues dures… avec détérioration » n’est pas reprise : la fiche vise l’injection, ou l’inhalation de drogues dures avec partage du matériel.",
         "Réceptivité : une personne connue pour avoir des marqueurs d’infection (anti-HBc ou AgHBs positif) ou d’immunité (anti-HBs ≥ 10 UI/L après 1 an) n’est pas considérée comme réceptive. Non encodé comme exception, car la fiche précise qu’il est inoffensif de vacciner une personne dont le statut est inconnu.",
         "Renvoi au Guide d’intervention santé-voyage pour la prévalence de l’hépatite B selon les régions.",
-        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche.",
+        "Détenus des établissements fédéraux : la ligne les vise, la gratuité est précisée pour le provincial; état « à préciser » tant que la portée n’est pas confirmée (audit 03, INX-6)."
       ],
       "validation": {
         "etat": "candidate",
@@ -333,7 +344,8 @@
             "famille_elargie_hb": "absent",
             "communaute_prevalence_hb": "absent",
             "benevole_risque_sang": "absent",
-            "travailleur_communautaire_risque_sang": "absent"
+            "travailleur_communautaire_risque_sang": "absent",
+            "detenu_federal": "absent"
           },
           "attendu": "non_applicable"
         },
@@ -378,7 +390,8 @@
             "famille_elargie_hb": "absent",
             "communaute_prevalence_hb": "absent",
             "benevole_risque_sang": "absent",
-            "travailleur_communautaire_risque_sang": "absent"
+            "travailleur_communautaire_risque_sang": "absent",
+            "detenu_federal": "absent"
           },
           "attendu": "non_applicable"
         },
@@ -392,6 +405,17 @@
             "contact_adopte_hb": "present"
           },
           "attendu": "applicable"
+        },
+        {
+          "description": "30 ans, détenu d’un établissement fédéral (portée de la ligne à confirmer)",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "detenu_federal": "present"
+          },
+          "attendu": "a_preciser"
         }
       ]
     },

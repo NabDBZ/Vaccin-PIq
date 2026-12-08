@@ -25,15 +25,21 @@ export interface FiltresLecture {
 }
 export const filtresVides = (): FiltresLecture => ({ natures: [], niveaux: [], codes: [] });
 
+/** Nombre de passages affichés par tranche dans la recherche documentaire. */
+export const PAR_PAGE_RECHERCHE = 20;
+
 interface EtatRecherche {
   texte: string;
   elargie: boolean;
   categories: CategoriePage[];
+  /** Passages affichés (« Afficher plus »), conservé au retour du navigateur. */
+  nombre: number;
 }
 export const rechercheVide = (): EtatRecherche => ({
   texte: '',
   elargie: false,
   categories: ['courant', 'feuillet', 'historique', 'bibliographie'],
+  nombre: PAR_PAGE_RECHERCHE,
 });
 
 /** Vue de la colonne de résultats (en mémoire seulement). */

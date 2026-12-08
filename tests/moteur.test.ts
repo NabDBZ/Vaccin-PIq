@@ -9,6 +9,8 @@ import { conceptsRecette } from '../src/demo/profils';
 import type { Expr, Profil } from '../src/contrat/types';
 
 const voc = new Vocabulaire(donnees.regles.concepts);
+/** Produits présentés et produits écartés selon les réponses (précision non remplie, lignes non applicables). */
+const tousProduits = (r: ReturnType<typeof consulter>) => [...r.produits, ...(r.exclus ?? []).map((x) => x.produit)];
 
 describe('Recette Zona-SU (9 profils synthétiques)', () => {
   const recette = JSON.parse(readFileSync(join(RACINE, 'sources/edition-2026-12-07/recette-zona-su.json'), 'utf-8'));
@@ -40,7 +42,9 @@ describe('Pistes « À consulter pour ce profil »', () => {
   it('maladie rénale chronique : ligne du tableau et vaccins; HB à préciser sans statut attribué', () => {
     const r = consulter(donnees, profil({ ans: 46, concepts: { renale_chronique: 'present' } }), { modeEssai: false });
     const ids = r.produits.map((p) => p.fiche.id).sort();
-    expect(ids).toEqual(['covid-19', 'hb', 'inf-injectable', 'inf-intranasal', 'pneu-c'].sort());
+    expect(ids).toEqual(['covid-19', 'hb', 'inf-injectable', 'pneu-c'].sort());
+    // « Inf » du tableau : Inf intranasal vise les 2 à 17 ans (ligne L1) — écarté à 46 ans (audit 03, ECP-1).
+    expect(r.exclus?.map((x) => x.produit.fiche.id)).toEqual(['inf-intranasal']);
     const hb = r.produits.find((p) => p.fiche.id === 'hb')!;
     expect(hb.pistes[0].ligne_id).toBe('conditions-03');
     expect(hb.pistes[0].produit.precision).toBe('si hémodialyse, dialyse péritonéale ou insuffisance rénale chronique');
@@ -53,12 +57,14 @@ describe('Pistes « À consulter pour ce profil »', () => {
     const oui = consulter(donnees, profil({ ans: 46, concepts: { dialyse: 'present' } }), { modeEssai: false });
     expect(oui.produits.find((p) => p.fiche.id === 'hb')!.pistes[0].qualificatif?.valeur).toBe('vrai');
     const non = consulter(donnees, profil({ ans: 46, concepts: { renale_chronique: 'present', dialyse: 'absent', insuffisance_renale_chronique: 'absent' } }), { modeEssai: false });
-    expect(non.produits.find((p) => p.fiche.id === 'hb')!.pistes[0].qualificatif?.valeur).toBe('faux');
+    expect(tousProduits(non).find((p) => p.fiche.id === 'hb')!.pistes[0].qualificatif?.valeur).toBe('faux');
+    // Précision non remplie : jamais « À consulter pour ce profil » (audit 03, ECP-2).
+    expect(non.produits.some((p) => p.fiche.id === 'hb')).toBe(false);
   });
   it('asthme grave : qualificatif Pneu-C 50 ans et plus faux la veille, vrai le jour du 50e anniversaire', () => {
     const q = (naissance: string) =>
-      consulter(donnees, profil({ age: { mode: 'naissance', valeur: null, unite: 'ans', date_naissance: naissance }, concepts: { asthme_grave_suivi: 'present' } }), { modeEssai: false })
-        .produits.find((p) => p.fiche.id === 'pneu-c')!
+      tousProduits(consulter(donnees, profil({ age: { mode: 'naissance', valeur: null, unite: 'ans', date_naissance: naissance }, concepts: { asthme_grave_suivi: 'present' } }), { modeEssai: false }))
+        .find((p) => p.fiche.id === 'pneu-c')!
         .pistes.find((x) => x.ligne_id === 'conditions-05')!.qualificatif?.valeur;
     expect(q('1976-12-08')).toBe('faux');
     expect(q('1976-12-07')).toBe('vrai');
@@ -66,7 +72,7 @@ describe('Pistes « À consulter pour ce profil »', () => {
   });
   it('immunodépression : les qualificatifs restent attachés au bon produit', () => {
     const r = consulter(donnees, profil({ ans: 30, concepts: { immunodepression: 'present' } }), { modeEssai: false });
-    const q = (id: string) => r.produits.find((p) => p.fiche.id === id)!.pistes.find((x) => x.ligne_id === 'conditions-11')!.qualificatif;
+    const q = (id: string) => tousProduits(r).find((p) => p.fiche.id === id)!.pistes.find((x) => x.ligne_id === 'conditions-11')!.qualificatif;
     expect(q('vph')?.valeur).toBe('vrai'); // 21 à 45 ans
     expect(q('zona-su')?.valeur).toBe('vrai'); // 18 ans et plus
     expect(q('men-b')?.valeur).toBe('inconnu'); // GCSH ou déficiences
@@ -75,7 +81,8 @@ describe('Pistes « À consulter pour ce profil »', () => {
   });
   it('calendrier : 65 ans fait ressortir Pneu-C-21 et Inf; grossesse fait ressortir dcaT', () => {
     const r = consulter(donnees, profil({ ans: 65 }), { modeEssai: false });
-    expect(r.produits.flatMap((p) => p.pistes).map((p) => p.produit.sigle).sort()).toEqual(['Inf', 'Inf', 'Pneu-C-21']);
+    expect(r.produits.flatMap((p) => p.pistes).map((p) => p.produit.sigle).sort()).toEqual(['Inf', 'Pneu-C-21']);
+    expect(r.produits.map((p) => p.fiche.id)).not.toContain('inf-intranasal');
     const g = consulter(donnees, profil({ ans: 30, concepts: { grossesse: 'present' } }), { modeEssai: false });
     expect(g.produits.map((p) => p.fiche.id)).toEqual(['dcat-dt']);
   });

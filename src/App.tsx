@@ -8,6 +8,27 @@ import { PageRecherche } from './pages/PageRecherche';
 import { PageFiche, PageIntrouvable, PageListeFiches } from './pages/PageFiche';
 import { PagePassage } from './pages/PagePassage';
 import { PageCouverture } from './pages/PageCouverture';
+import { allerAuxResultats, dateLisible } from './composants/PanneauProfil';
+import type { Donnees } from './etat/donnees';
+
+const NOM_OUTIL = 'Consultation du PIQ';
+
+/** Titre du document par page : jamais de donnée de profil (seulement la page, la fiche ou la rubrique consultée). */
+function titrePage(chemin: string, donnees: Donnees | null): string {
+  const fiche = /^\/fiches\/([^/]+)/.exec(chemin);
+  if (fiche) {
+    const f = donnees?.ficheParId.get(decodeURIComponent(fiche[1]));
+    return f ? `Fiche ${f.sigle} — ${NOM_OUTIL}` : `Page introuvable — ${NOM_OUTIL}`;
+  }
+  if (chemin.startsWith('/passages/')) return `Passage local du PIQ — ${NOM_OUTIL}`;
+  const fixes: Record<string, string> = {
+    '/': 'Consultation par profil',
+    '/recherche': 'Recherche dans le PIQ',
+    '/fiches': 'Fiches avec lignes d’indication',
+    '/couverture': 'Couverture des données',
+  };
+  return `${fixes[chemin] ?? 'Page introuvable'} — ${NOM_OUTIL}`;
+}
 
 const ONGLETS = [
   { vers: '/', libelle: 'Consultation', Icone: UserRound, fin: true },
@@ -37,6 +58,10 @@ function Gabarit() {
   const cheminPrecedent = useRef(lieu.pathname);
   const focusAgeDemande = useRef(false);
 
+  useEffect(() => {
+    document.title = titrePage(lieu.pathname, donnees);
+  }, [lieu.pathname, donnees]);
+
   // À chaque changement de page : remonter en haut et placer le focus sur le contenu principal
   // (sauf après « Nouveau profil », où le focus va dans le champ Âge).
   useEffect(() => {
@@ -65,6 +90,19 @@ function Gabarit() {
       <a href="#contenu" className="lien-evitement">
         Aller au contenu
       </a>
+      {lieu.pathname === '/' && (
+        // Second lien d’évitement : passe le profil et mène aux onglets et à l’exportation (sans changer l’URL).
+        <a
+          href="#colonne-resultats"
+          className="lien-evitement"
+          onClick={(e) => {
+            e.preventDefault();
+            allerAuxResultats();
+          }}
+        >
+          Aller aux résultats
+        </a>
+      )}
       <header className="entete">
         <div className="entete-interieur">
           <Link to="/" className="marque">
@@ -75,7 +113,7 @@ function Gabarit() {
               <span className="nom-outil">Consultation du PIQ</span>
               {donnees && (
                 <span className="date-corpus">
-                  Corpus du <time dateTime={donnees.edition.date_collecte}>{donnees.edition.date_collecte}</time>
+                  Corpus du <time dateTime={donnees.edition.date_collecte}>{dateLisible(donnees.edition.date_collecte)}</time>
                 </span>
               )}
             </span>

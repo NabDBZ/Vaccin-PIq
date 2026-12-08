@@ -36,8 +36,9 @@ export function validerRegles(e: {
     if (ids.has(c.id)) erreurs.push(`Concept en double : ${c.id}`);
     ids.add(c.id);
   }
-  for (const c of e.concepts) {
+  for (const c of e.concepts as (Concept & { demande_si?: string[] })[]) {
     for (const p of c.parents ?? []) if (!ids.has(p)) erreurs.push(`Concept ${c.id} : parent inconnu ${p}`);
+    for (const p of c.demande_si ?? []) if (!ids.has(p)) erreurs.push(`Concept ${c.id} : demande_si inconnu ${p}`);
     if (c.ligne_profil && !e.lignesProfil.some((l) => l.id === c.ligne_profil))
       erreurs.push(`Concept ${c.id} : ligne de tableau inconnue ${c.ligne_profil}`);
   }
@@ -48,10 +49,14 @@ export function validerRegles(e: {
     if (!e.calendrier.some((l) => l.id === f.ligne)) erreurs.push(`Fenêtre de calendrier : ligne inconnue ${f.ligne}`);
     verifierExpr(`Fenêtre ${f.ligne}`, f.condition);
   }
-  for (const q of e.qualificatifs) {
-    const l = e.lignesProfil.find((x) => x.id === q.ligne);
-    if (!l) erreurs.push(`Qualificatif : ligne inconnue ${q.ligne}`);
-    else if (!l.produits.some((p) => p.sigle === q.sigle)) erreurs.push(`Qualificatif : sigle ${q.sigle} absent de la ligne ${q.ligne}`);
+  for (const q of e.qualificatifs as (Qualificatif & { fiche?: string })[]) {
+    // Ligne d’un tableau transversal ou du calendrier régulier; « * » : toutes les lignes où figure le sigle.
+    const lignes = q.ligne === '*' ? [...e.lignesProfil, ...e.calendrier] : [...e.lignesProfil, ...e.calendrier].filter((x) => x.id === q.ligne);
+    const produits = lignes.flatMap((l) => l.produits).filter((p) => p.sigle === q.sigle);
+    if (!lignes.length) erreurs.push(`Qualificatif : ligne inconnue ${q.ligne}`);
+    else if (!produits.length) erreurs.push(`Qualificatif : sigle ${q.sigle} absent de la ligne ${q.ligne}`);
+    else if (q.fiche && !produits.some((p) => p.fiches.includes(q.fiche!)))
+      erreurs.push(`Qualificatif ${q.ligne}/${q.sigle} : la fiche ${q.fiche} n’est pas reliée à ce sigle`);
     verifierExpr(`Qualificatif ${q.ligne}/${q.sigle}`, q.condition);
   }
   const voc = new Vocabulaire(e.concepts);

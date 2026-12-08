@@ -1,0 +1,152 @@
+[data-contact] {
+  cursor: pointer;
+  font-family: inherit;
+}
+[data-contact]:not(.button) {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.mobile-nav [data-contact] {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid #dae4ed;
+  font-size: 15px;
+}
+.md-contact-dialog {
+  width: min(510px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  border: 1px solid #dae4ed;
+  border-radius: 14px;
+  padding: 38px;
+  background: white;
+  color: #001449;
+  box-shadow: 0 30px 100px #00144930;
+  font-family: Roboto, Arial, sans-serif;
+}
+.md-contact-dialog::backdrop {
+  background: #00144980;
+  backdrop-filter: blur(5px);
+}
+.md-contact-dialog * {
+  box-sizing: border-box;
+}
+.md-contact-dialog .md-contact-close {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 28px;
+  color: #536579;
+  cursor: pointer;
+}
+.md-contact-kicker {
+  margin: 0 0 18px;
+  color: #084a91;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.md-contact-dialog h2 {
+  font-family: Bricolage, Arial, sans-serif;
+  font-size: 34px;
+  line-height: 1.12;
+  font-weight: 550;
+  letter-spacing: -0.03em;
+  margin: 0 0 16px;
+}
+#md-contact-description {
+  margin: 0;
+  color: #536579;
+  line-height: 1.7;
+  font-size: 14px;
+}
+.md-contact-address {
+  display: block;
+  width: 100%;
+  margin: 25px 0 20px;
+  border: 1px solid #dae4ed;
+  border-radius: 5px;
+  padding: 14px;
+  background: #f1f6fa;
+  color: #001449;
+  font:
+    17px Roboto,
+    Arial,
+    sans-serif;
+}
+.md-contact-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.md-contact-actions a,
+.md-contact-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 46px;
+  padding: 12px 16px;
+  border-radius: 5px;
+  font:
+    500 13px Roboto,
+    Arial,
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.md-contact-actions .md-contact-write {
+  background: #001449;
+  border: 1px solid #001449;
+  color: white;
+}
+.md-contact-actions .md-contact-copy {
+  border: 1px solid #bacddd;
+  background: white;
+  color: #001449;
+}
+.md-contact-actions a:hover {
+  background: #084a91;
+}
+.md-contact-actions button:hover,
+.md-contact-close:hover {
+  background: #f1f6fa;
+}
+.md-contact-status {
+  margin: 16px 0 0;
+  color: #084a91;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.md-contact-privacy {
+  margin: 18px 0 0;
+  color: #536579;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.md-contact-privacy a {
+  color: #084a91;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.md-contact-dialog :focus-visible {
+  outline: 3px solid #2291d1;
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .md-contact-dialog {
+    padding: 32px 23px 25px;
+  }
+  .md-contact-dialog h2 {
+    font-size: 30px;
+  }
+}

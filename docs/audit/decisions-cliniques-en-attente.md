@@ -1,0 +1,157 @@
+# Décisions cliniques en attente — corrections de l’audit 03
+
+Date : 8 décembre 2026. Édition : `2026-12-07` (corpus du 7 décembre 2026).
+Origine : corrections apportées à la suite de `docs/audit/03-information.md`.
+
+Ce document liste les choix **provisoires** faits dans le code ou dans `regles/` pour corriger l’audit, quand la correction demandait un jugement clinique. Règle suivie : ne rien inventer et retenir le comportement le plus prudent. Une donnée qui manque donne « à préciser » plutôt qu’« applicable ». Une contre-indication écrite dans la fiche écarte le produit au lieu de le présenter.
+
+Tous les éléments ci-dessous sont des **règles candidates**. Leur état de validation est `candidate`, rédigées le 2026-12-08. Une personne responsable doit les réviser avant de les marquer `validee`. Pour chaque point, le document donne le passage du PIQ, le choix provisoire, les fichiers touchés et la question à trancher.
+
+---
+
+## 1. ECP-4 — « Tumeur solide maligne » et immunodépression
+
+**Passage du PIQ.** Tableau « Vaccination à considérer selon les conditions médicales », ligne « Conditions amenant une immunodépression » (Autres vaccins recommandés, mise à jour du 24 septembre 2026, <https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/autres-vaccins-recommandes/#vaccins-selon-les-conditions-medicales>) :
+
+> Conditions amenant une immunodépression :
+> Trouble hématologique malin (leucémie, lymphome ou tout autre néoplasme de la moelle osseuse ou du système lymphatique)
+> **Certaines** tumeurs solides malignes (cancers non hématologiques)
+> Chimiothérapie, radiothérapie ou traitement immunodépresseur
+> […]
+
+**Choix provisoire.**
+- Le concept `tumeur_solide` (« Tumeur solide maligne (cancer non hématologique) », synonyme « cancer ») **n’a plus** `immunodepression` pour parent. Déclarer un cancer laisse l’immunodépression **inconnue**, donc « à préciser ».
+- Nouveau concept `tumeur_solide_immunodepression`, « Tumeur solide maligne ou son traitement entraînant une immunodépression (« certaines tumeurs solides malignes ») ». Ses parents sont `immunodepression` et `tumeur_solide`. Le champ `demande_si: ["tumeur_solide"]` fait poser sa question à la place de la question générale sur l’immunodépression :
+  > La tumeur solide maligne ou son traitement entraîne-t-il une immunodépression? Le PIQ range « certaines tumeurs solides malignes (cancers non hématologiques) » parmi les conditions amenant une immunodépression (voir Vaccinologie pratique › Immunodépression).
+- Sans le mode d’essai, la ligne « Conditions amenant une immunodépression » ressort aussi « à préciser » quand un cancer est déclaré : Zona-SU, HB, VPH, Pneu-C, Hib, etc., avec cette question.
+- Si la personne répond « Présent », l’immunodépression devient présente et les lignes G (Zona-SU L1, HB L4, VPH L3…) redeviennent applicables. Si elle répond « Absent », l’immunodépression reste inconnue, car une autre cause reste possible.
+- Inf injectable L1 et COVID-19 L1 citent le cancer en toutes lettres. Ces règles utilisent `tumeur_solide` directement et ne changent pas.
+
+**Fichiers.** `regles/concepts.json`; `src/moteur/logique.ts` (`demande_si`, `precisionDemandee`); `src/moteur/moteur.ts` (piste « à préciser » de la ligne du tableau).
+
+**À trancher.**
+1. Quelles tumeurs solides ou quels traitements rendent la personne immunodéprimée au sens du PIQ (renvoi à Vaccinologie pratique › Immunodépression)?
+2. Faut-il un concept distinct pour la chimiothérapie ou la radiothérapie en cours? Le concept `traitement_immunodepresseur` existe déjà, avec `immunodepression` pour parent.
+3. Vérifier de la même façon `hemato_malin` (« Trouble hématologique malin »), qui reste rattaché sans réserve à l’immunodépression. Le tableau ne dit pas « certains » pour cette condition.
+
+---
+
+## 2. ECP-1 — Inf intranasal (Flumist) : sigle « Inf », contre-indications et « en bonne santé »
+
+**Passages du PIQ.** Fiche Inf intranasal, mise à jour du 24 septembre 2026 (<https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/inf-intranasal-vaccin-intranasal-contre-l-influenza/>) :
+
+- Indications : « Pour la saison 2026-2027, les vaccins fournis gratuitement sont Fluad, Fluviral et Fluzone (voir le vaccin Inf injectable). Cette année, le Flumist n’est pas disponible pour l’application du programme public de vaccination. »
+- L1 (R) : « Vacciner les enfants âgés de 2 à 17 ans présentant des : […] ». L4 (A) : « Vacciner les personnes âgées de 2 à 59 ans en bonne santé qui souhaitent réduire leur risque de contracter la grippe ou de la transmettre. »
+- Contre-indications (`#contre-indication`) : « États d’immunodépression (voir Vaccinologie pratique, Contre-indications). Grossesse (voir Vaccinologie pratique, Grossesse). Asthme grave (ex. : sous glucocorticothérapie orale) ou respiration sifflante active (ayant nécessité une intervention médicale au cours des 7 jours précédant la vaccination). »
+
+**Choix provisoire.**
+- Le sigle « Inf » des tableaux et du calendrier vise toujours les deux fiches. Inf intranasal reçoit toutefois un **qualificatif propre à la fiche** (`regles/pistes.json`, champ `fiche: "inf-intranasal"`) :
+  - lignes du tableau des conditions médicales : âge de 2 à 17 ans (ligne L1) **et** ni immunodépression, ni asthme grave ou respiration sifflante active (nouveau concept `asthme_grave_ci`), ni grossesse;
+  - lignes des milieux (CHSLD, RPA) et calendrier « 65 ans » : âge de 2 à 59 ans **et** les mêmes contre-indications.
+
+  Une contre-indication présente ou un âge hors bornes donne un qualificatif non rempli : le produit est écarté. Une contre-indication non renseignée donne « à préciser ». Inf injectable n’a pas ce qualificatif.
+- Règles L1 à L4 : les trois contre-indications sont ajoutées comme **exceptions**. Leur libellé commence par « Contre-indication (fiche Inf intranasal, rubrique Contre-indications) ». Une contre-indication non renseignée rend la ligne « à préciser », jamais « applicable ».
+- L4 (« en bonne santé ») : exception supplémentaire quand une condition médicale chronique est déclarée. La liste comprend la ligne L1, les 13 conditions du tableau des conditions médicales (immunodépression, implant cochléaire et écoulement de LCR compris), la tumeur solide maligne et le trouble hématologique malin. Une condition présente rend la ligne non applicable. Si rien n’est renseigné, la ligne reste à préciser.
+- Le moteur écarte un produit (`exclus`, motif `lignes_non_applicables`) quand **chaque** ligne de sa fiche a une règle exercée et que toutes sont « non applicable ». C’est le cas de Inf intranasal à 65 ans et plus en mode d’essai.
+
+**Fichiers.** `regles/pistes.json`, `regles/indications/inf-intranasal.json`, `regles/concepts.json` (`asthme_grave_ci`), `src/moteur/moteur.ts`.
+
+**À trancher.**
+1. Les contre-indications explicites doivent-elles **exclure** la piste, comme le fait le choix actuel, ou seulement être signalées?
+2. Comment encoder « en bonne santé » dans L4? La liste retenue (ligne L1, tableau des conditions médicales, cancers) est-elle juste? L’asthme léger (concept `asthme`, sans suivi régulier) n’y figure pas.
+3. Faut-il cacher toute la fiche tant que le Flumist n’est pas offert au programme public (saison 2026-2027)? Pour l’instant, la mention figure dans le libellé du qualificatif et dans `non_encode`.
+
+---
+
+## 3. INX-2 — Bornes d’âge des règles Ac-VRS
+
+**Passages du PIQ.** Fiche Ac-VRS, lignes L1 à L4 : « Administrer aux nouveau-nés qui naissent pendant la saison du VRS », « … aux nourrissons âgés de moins de 6 mois au début de la saison du VRS … », « … de 6 ou 7 mois au début de la saison … », « … de moins de 19 mois au début de la saison du VRS … (2 premières saisons) ».
+
+**Choix provisoire.** Chaque règle reçoit la borne de plausibilité « 2 ans révolus au plus », c’est-à-dire moins de 36 mois. La borne est volontairement large : une borne d’âge ne peut que rendre une ligne non applicable, et un enfant de 18 mois au début d’une saison peut avoir 24 ou 25 mois en fin de saison. La convention « nourrissons » de `pistes.json` reste à moins de 2 ans pour les qualificatifs des tableaux.
+
+**Fichier.** `regles/indications/ac-vrs.json`.
+
+**À trancher.** La borne définitive, ligne par ligne. Par exemple, faut-il une borne plus courte pour « nouveau-nés » (L1)?
+
+---
+
+## 4. INX-3 — RPA et VRS : « certaines personnes âgées de 75 ans et plus »
+
+**Passage du PIQ.** Tableau des milieux, ligne « Résidents des RPA ou vivant dans d’autres milieux collectifs comportant une proportion élevée de personnes aînées et vulnérables » : « VRS (certaines personnes âgées de 75 ans et plus) ». Fiche VRS, L1 (G) : « Résidents des RPA des catégories 3 et 4 âgés de 75 ans et plus ». L2 (G, programme pilote fédéral temporaire) : « Résidents âgés de 75 ans et plus des RPA des catégories 1 et 2 ».
+
+**Choix provisoire.** Le qualificatif vaut : âge de 75 ans et plus **et** (RPA de catégorie 3 ou 4 **ou** (RPA de catégorie 1 ou 2 **et** programme pilote en vigueur)). Le concept `rpa_criteres_vrs` n’est plus utilisé par le qualificatif. On le garde dans le vocabulaire.
+
+**Fichier.** `regles/pistes.json`.
+
+**À trancher.** Confirmer que « certaines personnes âgées de 75 ans et plus » correspond exactement à VRS L1 et L2.
+
+---
+
+## 5. INX-5 — Fenêtres du calendrier : Rota et Ac-VRS « en saison »
+
+**Passages du PIQ.** Fiche Rota, L1 (G) : « Vacciner les nourrissons âgés de 2 à 7 mois. » Calendrier régulier, repère « Naissance » : « Ac-VRS* (en saison) ».
+
+**Choix provisoire.**
+- Le qualificatif de Rota aux repères « 2 mois » et « 4 mois » est « moins de 8 mois ». Il reprend L1, soit 2 à 7 mois révolus. À 9 mois, Rota est écarté au lieu de rester « À consulter ». La règle « ne pas commencer après 20 semaines » (document `02`, cas 4) reste dans la règle Rota L1.
+- Le qualificatif de Ac-VRS au repère « Naissance » est le concept `naissance_pendant_saison_vrs`. S’il n’est pas renseigné, le produit est « à préciser » avec la question sur la saison. S’il est absent, la piste du calendrier n’est pas remplie. Les lignes L2 à L4 restent exercées en mode d’essai.
+
+**Fichier.** `regles/pistes.json`. Les qualificatifs peuvent maintenant viser une ligne du calendrier.
+
+**À trancher.** Les fenêtres définitives, dont la borne exacte de Rota (série complétée avant 8 mois) et le traitement d’un nouveau-né né hors saison avant le début de la saison.
+
+---
+
+## 6. INX-6 — Détenus des établissements correctionnels fédéraux (HB L4, HA L4)
+
+**Passage du PIQ.** Fiche HA, L4 (G), et fiche HB, L4 (G), même formulation : « Détenus des établissements correctionnels. Le vaccin est gratuit dans le cas des établissements correctionnels de compétence provinciale. » Le tableau des milieux ne cite que les « Détenus des établissements correctionnels provinciaux ».
+
+**Choix provisoire.**
+- Nouveau concept `detenu_federal`, « Détenu d’un établissement correctionnel fédéral ». La ligne du tableau reste rattachée à `detenu_provincial`.
+- HB L4 et HA L4 ont une branche supplémentaire : `detenu_federal` **et** `detenu_federal_ligne_confirmee`. Ce nouveau concept porte une question explicite : la ligne vise tous les détenus, mais la gratuité est précisée pour le provincial. Pour un détenu fédéral, la ligne est donc **« à préciser »**. Elle n’est plus « non applicable » d’office et pas encore « applicable » avec le code G.
+
+**Fichiers.** `regles/concepts.json`, `regles/indications/hb.json`, `regles/indications/ha.json`.
+
+**À trancher.** La portée du code G de ces lignes pour les détenus fédéraux. Si la ligne s’applique sans réserve, remplacer la branche par `detenu_federal` seul et préciser la gratuité dans `non_encode`.
+
+---
+
+## 7. INX-8 — Travailleurs de la santé et HB (R)
+
+**Passage du PIQ.** Fiche HB, L5 (R) : « Personnes qui courent un risque professionnel d’être exposées au sang et aux produits sanguins ou qui risquent de subir des piqûres ou des coupures accidentelles, notamment certains travailleurs de la santé […] ».
+
+**Choix provisoire.** Nouveau concept `travailleur_sante_risque_sang`. Ses parents sont `travail_risque_sang` et `travailleur_sante`, et son champ `demande_si` vaut `travailleur_sante`. Quand « travailleur de la santé » est déclaré, HB L5 pose la question de l’exposition au sang, reliée au profil. HB passe des « autres indications possibles » à « à préciser ». Il ne devient jamais applicable sans réponse.
+
+**Fichier.** `regles/concepts.json`.
+
+**À trancher.** La liste des produits à relier au statut de travailleur de la santé (renvoi à « Immunisation des travailleurs de la santé »). Elle comprend par exemple la note du CIQ de Var L2, **non traitée** ici.
+
+---
+
+## 8. INX-9 — Antécédent d’IIM et Men-C-ACWY L1 et L2 (calendrier régulier)
+
+**Passage du PIQ.** Fiche Men-C-ACWY, Indications (mise à jour du 24 septembre 2026) : « Une personne qui a eu une infection invasive à méningocoque n’a pas à être vaccinée, sauf si elle présente l’une des conditions médicales la mettant à risque accru d’infection invasive à méningocoque. » L1 : « Vacciner les enfants âgés de 1 à 9 ans (dose prévue à l’âge de 18 mois). » L2 : « Vacciner les jeunes âgés de 10 à 17 ans (dose prévue en 3e secondaire). »
+
+**Choix provisoire : statu quo prudent.** L’exception reste encodée sur L1 et L2. Sans réponse sur l’antécédent d’IIM, ces lignes restent « à préciser », avec la question « La personne a-t-elle déjà eu une infection invasive à méningocoque? ». Une réponse « Absent » les rend applicables. Rien n’a été retiré : le retrait ferait passer ces lignes à « applicable » sans décision clinique.
+
+**Fichier.** `regles/indications/men-c-acwy.json`, inchangé. Un test fige ce comportement (`tests/audit-03.test.ts`, INX-9).
+
+**À trancher.** L’exception s’applique-t-elle aux lignes de la vaccination de routine (L1, L2)? Si non, la retirer de L1 et L2 ou la transformer en mise en garde (`non_encode`). Les produits passeraient alors à « Indication correspondant aux critères » à 18 mois et en 3e secondaire.
+
+---
+
+## 9. INX-7 — Réponses contradictoires
+
+**Constat.** « Immunodépression : absent » et « Infection par le VIH : présent » donnaient VPH L3 applicable par la branche VIH. Les fiches qui reposent sur l’immunodépression étaient, elles, « non applicable ».
+
+**Choix provisoire (sans enjeu de contenu, consigné par prudence).** Un concept général déclaré absent alors qu’un concept plus précis est déclaré présent forme une contradiction. Les deux concepts sont alors résolus « inconnu » et les lignes concernées passent « à préciser ». La question posée demande de corriger l’une des deux réponses. Le moteur expose la liste (`ResultatConsultation.contradictions`), et la synthèse texte l’affiche en tête.
+
+---
+
+## 10. Points de l’audit non tranchés dans le code (validation requise)
+
+| Constat | Passage ou objet | Comportement actuel |
+|---|---|---|
+| IMP-3 | Repère « Femme enceinte : dcaT » affiché « Selon la situation » à tout âge | Inchangé : aucune borne d’âge plausible n’a été inventée. |
+| IMP-4 | Lignes « élève en 4e année du primaire » et « 3e secondaire » sans plausibilité d’âge | Inchangé : restent « à préciser ». |
+| IMP-10 | « 4e année du primaire » encodée de 8 à 10 ans | Inchangé : libellé « à confirmer ». |
+| IMP-11 | Convention du 29 février (anniversaire au 28 février) | Inchangé : `src/moteur/age.ts` est hors du périmètre de ces corrections. |

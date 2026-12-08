@@ -5,6 +5,7 @@
 import type {
   Critere,
   EtatEffet,
+  Expr,
   EvaluationRegle,
   Fiche,
   Indication,
@@ -13,11 +14,13 @@ import type {
   PaquetRegles,
   Piste,
   Profil,
+  ProduitMentionne,
+  Qualificatif,
   RegleCompilee,
   ResultatProduit,
   Valeur3,
 } from '../contrat/types';
-import { evaluer, Vocabulaire } from './logique';
+import { et, evaluer, Vocabulaire, type Contradiction } from './logique';
 
 export interface DonneesMoteur {
   fiches: Fiche[];
@@ -82,8 +85,89 @@ function dedoublonner(cs: Critere[]): Critere[] {
   return cs.filter((c) => (vus.has(c.cle + c.libelle) ? false : (vus.add(c.cle + c.libelle), true)));
 }
 
-export function calculerPistes(d: DonneesMoteur, profil: Profil, voc: Vocabulaire): Piste[] {
-  const pistes: Piste[] = [];
+/**
+ * Qualificatif rédigé (regles/pistes.json). Champs facultatifs propres au moteur :
+ * - `fiche` : le qualificatif ne vise qu’une des fiches reliées au sigle (ex. « Inf » → Inf intranasal);
+ * - `ligne` peut valoir « * » (toutes les lignes où le sigle figure) et viser une ligne du calendrier;
+ * - `libelle` : texte lisible du qualificatif rédigé (affiché quand le tableau n’a pas de parenthèses).
+ */
+export type QualificatifMoteur = Qualificatif & { fiche?: string; libelle?: string };
+
+/** Piste du moteur : le qualificatif peut porter un libellé rédigé (qualificatif propre à une fiche). */
+export type PisteMoteur = Piste & {
+  /** Libellé du qualificatif rédigé propre à une fiche (ex. bornes d’âge et contre-indications d’Inf intranasal). */
+  qualificatif_libelle?: string;
+};
+
+function qualificatifsPour(d: DonneesMoteur, ligne: string, sigle: string): QualificatifMoteur[] {
+  return (d.regles.qualificatifs as QualificatifMoteur[]).filter((x) => (x.ligne === ligne || x.ligne === '*') && x.sigle === sigle);
+}
+
+type ValeurQualif = NonNullable<Piste['qualificatif']>;
+
+function combiner(a: ValeurQualif | null, b: ValeurQualif | null): ValeurQualif | null {
+  if (!a) return b;
+  if (!b) return a;
+  const valeur = et([a.valeur, b.valeur]);
+  return { valeur, manquants: valeur === 'inconnu' ? [...a.manquants, ...b.manquants] : [] };
+}
+
+function evaluerQualif(expr: Expr, profil: Profil, voc: Vocabulaire): ValeurQualif {
+  const r = evaluer(expr, profil, voc);
+  return { valeur: r.valeur, manquants: r.valeur === 'inconnu' ? r.feuilles.filter((x) => x.valeur === 'inconnu') : [] };
+}
+
+/**
+ * Pistes d’un produit mentionné : qualificatif du sigle (parenthèses du tableau), puis qualificatifs
+ * propres à une fiche. Un produit relié à plusieurs fiches est scindé quand une fiche a son propre qualificatif.
+ */
+function pistesDuProduit(
+  d: DonneesMoteur,
+  profil: Profil,
+  voc: Vocabulaire,
+  base: Omit<PisteMoteur, 'produit' | 'qualificatif'>,
+  produit: ProduitMentionne,
+  qualifFenetre: ValeurQualif | null,
+): PisteMoteur[] {
+  const qs = qualificatifsPour(d, base.ligne_id, produit.sigle);
+  const general = qs.filter((q) => !q.fiche);
+  let qualif = qualifFenetre;
+  const libellesGeneraux = general.map((q) => q.libelle).filter((x): x is string => !!x);
+  if (general.length) for (const q of general) qualif = combiner(qualif, evaluerQualif(q.condition, profil, voc));
+  else if (produit.precision) {
+    // Qualificatif non encodé : la précision reste à lire, sans conclusion automatique.
+    qualif = combiner(qualif, { valeur: 'inconnu', manquants: [{ cle: 'texte', libelle: produit.precision, valeur: 'inconnu' }] });
+  }
+  const propres = qs.filter((q) => q.fiche && produit.fiches.includes(q.fiche));
+  const autresFiches = produit.fiches.filter((f) => !propres.some((q) => q.fiche === f));
+  const pistes: PisteMoteur[] = [];
+  if (autresFiches.length || !produit.fiches.length) {
+    pistes.push({
+      ...base,
+      produit: autresFiches.length === produit.fiches.length ? produit : { ...produit, fiches: autresFiches },
+      qualificatif: qualif,
+      ...(libellesGeneraux.length ? { qualificatif_libelle: libellesGeneraux.join(' ; ') } : {}),
+    });
+  }
+  for (const fiche of new Set(propres.map((q) => q.fiche!))) {
+    let q2 = qualif;
+    const libelles: string[] = [...libellesGeneraux];
+    for (const q of propres.filter((x) => x.fiche === fiche)) {
+      q2 = combiner(q2, evaluerQualif(q.condition, profil, voc));
+      if (q.libelle) libelles.push(q.libelle);
+    }
+    pistes.push({
+      ...base,
+      produit: { ...produit, fiches: [fiche] },
+      qualificatif: q2,
+      ...(libelles.length ? { qualificatif_libelle: libelles.join(' ; ') } : {}),
+    });
+  }
+  return pistes;
+}
+
+export function calculerPistes(d: DonneesMoteur, profil: Profil, voc: Vocabulaire): PisteMoteur[] {
+  const pistes: PisteMoteur[] = [];
   // 1. Calendrier régulier : fenêtres rédigées (candidates) autour de chaque repère.
   for (const f of d.regles.fenetres_calendrier) {
     const ligne = d.calendrier.find((l) => l.id === f.ligne);
@@ -92,51 +176,64 @@ export function calculerPistes(d: DonneesMoteur, profil: Profil, voc: Vocabulair
     const ageSaisi = r.feuilles.some((x) => x.cle === 'age' && x.question !== 'Saisir l’âge.');
     if (r.valeur === 'faux') continue;
     if (r.valeur === 'inconnu' && !ageSaisi) continue;
+    const fenetre: ValeurQualif | null = r.valeur === 'inconnu' ? { valeur: 'inconnu', manquants: r.feuilles.filter((x) => x.valeur === 'inconnu') } : null;
     for (const produit of ligne.produits) {
-      pistes.push({
-        origine: 'calendrier',
+      const base = {
+        origine: 'calendrier' as const,
         ligne_id: ligne.id,
         libelle_ligne: ligne.age_ou_moment,
         motif: f.libelle,
-        produit,
-        qualificatif: r.valeur === 'inconnu' ? { valeur: 'inconnu', manquants: r.feuilles.filter((x) => x.valeur === 'inconnu') } : null,
         source_url: ligne.source_url,
         mise_a_jour_affichee: ligne.mise_a_jour_affichee,
-      });
+      };
+      pistes.push(...pistesDuProduit(d, profil, voc, base, produit, fenetre));
     }
   }
   // 2. Tableaux des conditions médicales et des milieux ou habitudes de vie.
   for (const concept of d.regles.concepts) {
     if (!concept.ligne_profil) continue;
     const res = voc.resoudre(concept.id, profil.concepts);
-    if (res.etat !== 'present') continue;
+    // Concept inconnu, mais précision demandée par un concept présent (ex. tumeur solide maligne →
+    // « entraîne-t-elle une immunodépression? ») : la ligne du tableau ressort « à préciser ».
+    const demandee = res.etat === 'inconnu' && !res.conflit ? voc.precisionDemandee(concept.id, profil.concepts) : null;
+    if (res.etat !== 'present' && !demandee) continue;
     const ligne = d.lignesProfil.find((l) => l.id === concept.ligne_profil);
     if (!ligne) continue;
     if (pistes.some((p) => p.ligne_id === ligne.id)) continue;
-    const motif = res.par ? `${voc.libelle(res.par)} (rattaché à : ${concept.libelle})` : concept.libelle;
+    const declencheur = demandee ? (voc.parId.get(demandee)?.demande_si ?? []).find((x) => voc.resoudre(x, profil.concepts).etat === 'present') : null;
+    const motif = demandee
+      ? `${voc.libelle(declencheur ?? demandee)} (à préciser : ${concept.libelle})`
+      : res.par
+        ? `${voc.libelle(res.par)} (rattaché à : ${concept.libelle})`
+        : concept.libelle;
+    const aPreciser: ValeurQualif | null = demandee
+      ? { valeur: 'inconnu', manquants: [{ cle: demandee, libelle: voc.libelle(demandee), valeur: 'inconnu', question: voc.question(demandee) }] }
+      : null;
     for (const produit of ligne.produits) {
-      const q = d.regles.qualificatifs.find((x) => x.ligne === ligne.id && x.sigle === produit.sigle);
-      let qualificatif: Piste['qualificatif'] = null;
-      if (q) {
-        const r = evaluer(q.condition, profil, voc);
-        qualificatif = { valeur: r.valeur, manquants: r.valeur === 'inconnu' ? r.feuilles.filter((x) => x.valeur === 'inconnu') : [] };
-      } else if (produit.precision) {
-        // Qualificatif non encodé : la précision reste à lire, sans conclusion automatique.
-        qualificatif = { valeur: 'inconnu', manquants: [{ cle: 'texte', libelle: produit.precision, valeur: 'inconnu' }] };
-      }
-      pistes.push({
+      const base = {
         origine: ligne.tableau,
         ligne_id: ligne.id,
         libelle_ligne: ligne.libelle,
         motif,
-        produit,
-        qualificatif,
         source_url: ligne.source_url,
         mise_a_jour_affichee: ligne.mise_a_jour_affichee,
-      });
+      };
+      pistes.push(...pistesDuProduit(d, profil, voc, base, produit, aPreciser));
     }
   }
   return pistes;
+}
+
+/** Raison pour laquelle un produit relié au profil n’est pas présenté parmi les résultats. */
+export type MotifExclusion =
+  /** Toutes les pistes ont un qualificatif (précision du tableau) non rempli selon les réponses. */
+  | 'precision_non_remplie'
+  /** Toutes les lignes de la fiche ont une règle exercée et toutes sont « non applicable ». */
+  | 'lignes_non_applicables';
+
+export interface ProduitExclu {
+  produit: ResultatProduit;
+  motif: MotifExclusion;
 }
 
 export interface ResultatConsultation {
@@ -146,7 +243,21 @@ export interface ResultatConsultation {
   /** Nombre de règles exercées (validées, ou candidates en mode d’essai). */
   reglesExercees: number;
   reglesCandidatesNonExercees: number;
+  /**
+   * Produits reliés au profil par un tableau ou le calendrier, mais écartés : précision du tableau
+   * non remplie selon les réponses, ou toutes les lignes de la fiche non applicables. Jamais présentés
+   * « À consulter pour ce profil »; à afficher à part, avec leur motif.
+   */
+  exclus?: ProduitExclu[];
+  /** Réponses contradictoires du profil (concept général absent, concept plus précis présent). */
+  contradictions?: Contradiction[];
 }
+
+/** Libellé lisible du motif d’exclusion. */
+export const LIBELLES_EXCLUSION: Record<MotifExclusion, string> = {
+  precision_non_remplie: 'Selon les réponses, la précision du tableau n’est pas remplie',
+  lignes_non_applicables: 'Selon les réponses, aucune ligne de la fiche ne correspond (règles candidates)',
+};
 
 export function consulter(d: DonneesMoteur, profil: Profil, options: OptionsMoteur): ResultatConsultation {
   const voc = new Vocabulaire(d.regles.concepts);
@@ -202,8 +313,15 @@ export function consulter(d: DonneesMoteur, profil: Profil, options: OptionsMote
       }
     }
   }
+  const exclus: ProduitExclu[] = [];
   for (const r of parFiche.values()) {
     r.evaluations.sort((a, b) => ordreRepere(a.indication.repere) - ordreRepere(b.indication.repere));
+    const motif = motifExclusion(r);
+    if (motif) {
+      exclus.push({ produit: r, motif });
+      parFiche.delete(r.fiche.id);
+      continue;
+    }
     if (r.evaluations.some((e) => e.etat === 'applicable')) r.niveau = 'indication';
     else if (r.evaluations.some((e) => e.etat === 'a_preciser') || r.pistes.some((p) => p.qualificatif?.valeur === 'inconnu'))
       r.niveau = 'a_preciser';
@@ -213,7 +331,33 @@ export function consulter(d: DonneesMoteur, profil: Profil, options: OptionsMote
   const produits = [...parFiche.values()].sort(
     (a, b) => ordreNiveau[a.niveau] - ordreNiveau[b.niveau] || a.fiche.sigle.localeCompare(b.fiche.sigle, 'fr'),
   );
-  return { produits, vaccinationDeBase, reglesExercees: exercees, reglesCandidatesNonExercees: nonExercees };
+  exclus.sort((a, b) => a.produit.fiche.sigle.localeCompare(b.produit.fiche.sigle, 'fr'));
+  return {
+    produits,
+    vaccinationDeBase,
+    reglesExercees: exercees,
+    reglesCandidatesNonExercees: nonExercees,
+    exclus,
+    contradictions: voc.contradictions(profil.concepts),
+  };
+}
+
+/**
+ * Un produit n’est pas présenté (ni « À consulter » ni « À préciser ») quand :
+ * - aucune règle ne le rend applicable ou à préciser, aucune ne signale d’alerte, et toutes ses pistes
+ *   ont un qualificatif non rempli (« HB (sauf pour porteurs de l’hépatite B) » chez un porteur);
+ * - ou chaque ligne de sa fiche a une règle exercée et toutes sont « non applicable » (ex. Inf intranasal à 65 ans).
+ */
+function motifExclusion(r: ResultatProduit): MotifExclusion | null {
+  const evs = r.evaluations;
+  if (evs.some((e) => e.etat === 'applicable' || e.etat === 'non_documente' || e.etat === 'conflit')) return null;
+  const lignes = r.fiche.indications.filter((i) => i.code_piq !== 'À clarifier');
+  const couvertes = new Set(evs.map((e) => e.indication.id));
+  if (evs.length && evs.every((e) => e.etat === 'non_applicable') && lignes.length && lignes.every((i) => couvertes.has(i.id)))
+    return 'lignes_non_applicables';
+  if (evs.some((e) => e.etat === 'a_preciser')) return null;
+  if (r.pistes.length && r.pistes.every((p) => p.qualificatif?.valeur === 'faux')) return 'precision_non_remplie';
+  return null;
 }
 
 const ordreRepere = (r: string) => Number(r.replace(/\D/g, '')) || 0;

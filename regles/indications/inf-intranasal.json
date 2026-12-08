@@ -71,7 +71,7 @@
         ]
       },
       "non_encode": [
-        "La liste de cette fiche ne comprend ni le cancer, ni le déficit immunitaire, ni l’immunodépression (contrairement à la fiche Inf injectable); les contre-indications ne sont pas encodées.",
+        "Contre-indications encodées comme exceptions (immunodépression, asthme grave ou respiration sifflante active, grossesse) : choix provisoire, voir docs/audit/decisions-cliniques-en-attente.md. Les autres contre-indications et précautions restent à lire dans la fiche.",
         "Le Flumist n’est pas disponible pour le programme public en 2026-2027 (paragraphe avant le tableau).",
         "Troubles hématologiques : même interprétation que pour Inf injectable (thrombocythémie et hémophilie à confirmer).",
         "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
@@ -82,7 +82,7 @@
         "redige_le": "2026-12-07",
         "revise_par": null,
         "revise_le": null,
-        "note": "Vérifier la liste des conditions (sans immunodépression) et la mention de non-disponibilité du produit pour la saison."
+        "note": "Vérifier la liste des conditions (sans immunodépression) et la mention de non-disponibilité du produit pour la saison. Contre-indications ajoutées comme exceptions (audit 03, ECP-1) : à valider."
       },
       "cas_essai": [
         {
@@ -103,7 +103,10 @@
             "unite": "ans"
           },
           "concepts": {
-            "diabete": "present"
+            "diabete": "present",
+            "immunodepression": "absent",
+            "asthme_grave_ci": "absent",
+            "grossesse": "absent"
           },
           "attendu": "applicable"
         },
@@ -114,7 +117,10 @@
             "unite": "ans"
           },
           "concepts": {
-            "asthme_grave_suivi": "present"
+            "asthme_grave_suivi": "present",
+            "immunodepression": "absent",
+            "asthme_grave_ci": "absent",
+            "grossesse": "absent"
           },
           "attendu": "applicable"
         },
@@ -136,6 +142,61 @@
             "unite": "ans"
           },
           "attendu": "a_preciser"
+        },
+        {
+          "description": "10 ans, diabète, immunodépression (contre-indication)",
+          "age": {
+            "valeur": 10,
+            "unite": "ans"
+          },
+          "concepts": {
+            "diabete": "present",
+            "immunodepression": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "10 ans, asthme assez grave pour suivi, asthme grave sous glucocorticothérapie orale (contre-indication)",
+          "age": {
+            "valeur": 10,
+            "unite": "ans"
+          },
+          "concepts": {
+            "asthme_grave_suivi": "present",
+            "asthme_grave_ci": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "10 ans, diabète, contre-indications non précisées",
+          "age": {
+            "valeur": 10,
+            "unite": "ans"
+          },
+          "concepts": {
+            "diabete": "present"
+          },
+          "attendu": "a_preciser"
+        }
+      ],
+      "exceptions": [
+        {
+          "expr": {
+            "concept": "immunodepression"
+          },
+          "libelle": "Contre-indication (fiche Inf intranasal, rubrique Contre-indications) : états d’immunodépression"
+        },
+        {
+          "expr": {
+            "concept": "asthme_grave_ci"
+          },
+          "libelle": "Contre-indication (fiche Inf intranasal, rubrique Contre-indications) : asthme grave (ex. : sous glucocorticothérapie orale) ou respiration sifflante active"
+        },
+        {
+          "expr": {
+            "concept": "grossesse"
+          },
+          "libelle": "Contre-indication (fiche Inf intranasal, rubrique Contre-indications) : grossesse"
         }
       ]
     },
@@ -166,6 +227,7 @@
         ]
       },
       "non_encode": [
+        "Contre-indications encodées comme exceptions (immunodépression, asthme grave ou respiration sifflante active, grossesse) : choix provisoire, voir docs/audit/decisions-cliniques-en-attente.md. Les autres contre-indications et précautions restent à lire dans la fiche.",
         "Les personnes à risque élevé sont celles de la fiche Inf injectable (renvoi de la ligne).",
         "Flumist non disponible pour le programme public en 2026-2027.",
         "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
@@ -176,7 +238,7 @@
         "redige_le": "2026-12-07",
         "revise_par": null,
         "revise_le": null,
-        "note": "Vérifier le renvoi à la définition de la fiche Inf injectable."
+        "note": "Vérifier le renvoi à la définition de la fiche Inf injectable. Contre-indications ajoutées comme exceptions (audit 03, ECP-1) : à valider."
       },
       "cas_essai": [
         {
@@ -186,7 +248,10 @@
             "unite": "ans"
           },
           "concepts": {
-            "menage_risque_eleve_influenza": "present"
+            "menage_risque_eleve_influenza": "present",
+            "immunodepression": "absent",
+            "asthme_grave_ci": "absent",
+            "grossesse": "absent"
           },
           "attendu": "applicable"
         },
@@ -208,6 +273,26 @@
             "unite": "ans"
           },
           "attendu": "a_preciser"
+        }
+      ],
+      "exceptions": [
+        {
+          "expr": {
+            "concept": "immunodepression"
+          },
+          "libelle": "Contre-indication (fiche Inf intranasal, rubrique Contre-indications) : états d’immunodépression"
+        },
+        {
+          "expr": {
+            "concept": "asthme_grave_ci"
+          },
+          "libelle": "Contre-indication (fiche Inf intranasal, rubrique Contre-indications) : asthme grave (ex. : sous glucocorticothérapie orale) ou respiration sifflante active"
+        },
+        {
+          "expr": {
+            "concept": "grossesse"
+          },
+          "libelle": "Contre-indication (fiche Inf intranasal, rubrique Contre-indications) : grossesse"
         }
       ]
     },
@@ -238,6 +323,7 @@
         ]
       },
       "non_encode": [
+        "Contre-indications encodées comme exceptions (immunodépression, asthme grave ou respiration sifflante active, grossesse) : choix provisoire, voir docs/audit/decisions-cliniques-en-attente.md. Les autres contre-indications et précautions restent à lire dans la fiche.",
         "Délimitation du territoire par les autorités de santé publique.",
         "Priorité aux enfants à risque élevé : non encodée.",
         "Flumist non disponible pour le programme public en 2026-2027.",
@@ -249,7 +335,7 @@
         "redige_le": "2026-12-07",
         "revise_par": null,
         "revise_le": null,
-        "note": "Borne d’âge et concept partagé avec Inf injectable; vérifier."
+        "note": "Borne d’âge et concept partagé avec Inf injectable; vérifier. Contre-indications ajoutées comme exceptions (audit 03, ECP-1) : à valider."
       },
       "cas_essai": [
         {
@@ -270,7 +356,10 @@
             "unite": "ans"
           },
           "concepts": {
-            "communaute_eloignee_isolee": "present"
+            "communaute_eloignee_isolee": "present",
+            "immunodepression": "absent",
+            "asthme_grave_ci": "absent",
+            "grossesse": "absent"
           },
           "attendu": "applicable"
         },
@@ -281,6 +370,26 @@
             "unite": "ans"
           },
           "attendu": "a_preciser"
+        }
+      ],
+      "exceptions": [
+        {
+          "expr": {
+            "concept": "immunodepression"
+          },
+          "libelle": "Contre-indication (fiche Inf intranasal, rubrique Contre-indications) : états d’immunodépression"
+        },
+        {
+          "expr": {
+            "concept": "asthme_grave_ci"
+          },
+          "libelle": "Contre-indication (fiche Inf intranasal, rubrique Contre-indications) : asthme grave (ex. : sous glucocorticothérapie orale) ou respiration sifflante active"
+        },
+        {
+          "expr": {
+            "concept": "grossesse"
+          },
+          "libelle": "Contre-indication (fiche Inf intranasal, rubrique Contre-indications) : grossesse"
         }
       ]
     },
@@ -311,6 +420,7 @@
         ]
       },
       "non_encode": [
+        "Contre-indications encodées comme exceptions (immunodépression, asthme grave ou respiration sifflante active, grossesse) : choix provisoire, voir docs/audit/decisions-cliniques-en-attente.md. Les autres contre-indications et précautions restent à lire dans la fiche.",
         "« En bonne santé » n’est pas encodé (les personnes de 2 à 17 ans présentant une condition relèvent de la ligne R).",
         "Flumist non disponible pour le programme public en 2026-2027.",
         "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
@@ -321,7 +431,7 @@
         "redige_le": "2026-12-07",
         "revise_par": null,
         "revise_le": null,
-        "note": "Vérifier le traitement de « en bonne santé »."
+        "note": "Vérifier le traitement de « en bonne santé ». Contre-indications ajoutées comme exceptions (audit 03, ECP-1) : à valider."
       },
       "cas_essai": [
         {
@@ -331,7 +441,31 @@
             "unite": "ans"
           },
           "concepts": {
-            "souhait_protection_influenza": "present"
+            "souhait_protection_influenza": "present",
+            "immunodepression": "absent",
+            "asthme_grave_ci": "absent",
+            "grossesse": "absent",
+            "cardiaque_grave_suivi": "absent",
+            "pulmonaire_grave_suivi": "absent",
+            "asthme_grave_suivi": "absent",
+            "diabete": "absent",
+            "metabolique_chronique": "absent",
+            "hepatique_chronique": "absent",
+            "renale_chronique": "absent",
+            "sanguin_lymphatique_chronique": "absent",
+            "asplenie": "absent",
+            "hemoglobinopathie": "absent",
+            "thrombocythemie": "absent",
+            "hemophilie_produits_sanguins": "absent",
+            "evacuation_secretions": "absent",
+            "trisomie_21": "absent",
+            "cardiaque_chronique": "absent",
+            "pulmonaire_chronique": "absent",
+            "ligne_asplenie": "absent",
+            "implant_cochleaire": "absent",
+            "ecoulement_lcr": "absent",
+            "tumeur_solide": "absent",
+            "hemato_malin": "absent"
           },
           "attendu": "applicable"
         },
@@ -353,6 +487,134 @@
             "unite": "ans"
           },
           "attendu": "a_preciser"
+        },
+        {
+          "description": "30 ans, souhait exprimé, asthme assez grave pour suivi (pas « en bonne santé »)",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_influenza": "present",
+            "asthme_grave_suivi": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, souhait exprimé, enceinte (contre-indication)",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_influenza": "present",
+            "grossesse": "present"
+          },
+          "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, souhait exprimé, état de santé et contre-indications non précisés",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "souhait_protection_influenza": "present"
+          },
+          "attendu": "a_preciser"
+        }
+      ],
+      "exceptions": [
+        {
+          "expr": {
+            "concept": "immunodepression"
+          },
+          "libelle": "Contre-indication (fiche Inf intranasal, rubrique Contre-indications) : états d’immunodépression"
+        },
+        {
+          "expr": {
+            "concept": "asthme_grave_ci"
+          },
+          "libelle": "Contre-indication (fiche Inf intranasal, rubrique Contre-indications) : asthme grave (ex. : sous glucocorticothérapie orale) ou respiration sifflante active"
+        },
+        {
+          "expr": {
+            "concept": "grossesse"
+          },
+          "libelle": "Contre-indication (fiche Inf intranasal, rubrique Contre-indications) : grossesse"
+        },
+        {
+          "expr": {
+            "un_parmi": [
+              {
+                "concept": "cardiaque_grave_suivi"
+              },
+              {
+                "concept": "pulmonaire_grave_suivi"
+              },
+              {
+                "concept": "asthme_grave_suivi"
+              },
+              {
+                "concept": "diabete"
+              },
+              {
+                "concept": "metabolique_chronique"
+              },
+              {
+                "concept": "hepatique_chronique"
+              },
+              {
+                "concept": "renale_chronique"
+              },
+              {
+                "concept": "sanguin_lymphatique_chronique"
+              },
+              {
+                "concept": "asplenie"
+              },
+              {
+                "concept": "hemoglobinopathie"
+              },
+              {
+                "concept": "thrombocythemie"
+              },
+              {
+                "concept": "hemophilie_produits_sanguins"
+              },
+              {
+                "concept": "evacuation_secretions"
+              },
+              {
+                "concept": "trisomie_21"
+              },
+              {
+                "concept": "cardiaque_chronique"
+              },
+              {
+                "concept": "pulmonaire_chronique"
+              },
+              {
+                "concept": "ligne_asplenie"
+              },
+              {
+                "concept": "immunodepression"
+              },
+              {
+                "concept": "implant_cochleaire"
+              },
+              {
+                "concept": "ecoulement_lcr"
+              },
+              {
+                "concept": "tumeur_solide"
+              },
+              {
+                "concept": "hemato_malin"
+              }
+            ]
+          },
+          "libelle": "La ligne vise les personnes « en bonne santé » : une condition médicale chronique est déclarée (liste de la ligne L1, tableau des conditions médicales, tumeur solide maligne ou trouble hématologique malin)"
         }
       ]
     }

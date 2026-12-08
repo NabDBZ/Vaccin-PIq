@@ -76,9 +76,10 @@ try {
 
   // Modifier le profil : répondre à la précision.
   const hb2 = page.locator('article', { has: page.locator('#produit-hb') });
-  await hb2.locator('fieldset', { hasText: 'hémodialyse ou en dialyse' }).getByLabel('Présent').click();
+  // Question fermée (« … ? ») : réponses Oui / Non (valeurs internes présent / absent).
+  await hb2.locator('fieldset', { hasText: 'hémodialyse ou en dialyse' }).getByLabel('Oui', { exact: true }).click();
   await page.waitForTimeout(200);
-  verifier(await hb2.getByText('Précision du tableau remplie').isVisible(), 'Après réponse « Présent » : précision HB remplie');
+  verifier(await hb2.getByText('Précision du tableau remplie').isVisible(), 'Après réponse « Oui » : précision HB remplie');
 
   // Mode d’essai : indication Zona-SU (ligne A, maladie rénale chronique dans la note).
   await page.getByRole('button', { name: 'Activer le mode d’essai' }).click();
@@ -209,6 +210,140 @@ try {
     verifier((await o.page.evaluate(() => document.activeElement?.id)) === 'onglet-calendrier', 'Onglets utilisables au clavier (flèches)');
     verifier(o.erreurs.length === 0, `Aucune erreur dans la console ${o.erreurs.join(' ')}`);
     await o.contexte.close();
+  }
+  /* ---------------- Non-régression des correctifs d’interaction (ronde 4) ---------------- */
+  console.log('Parcours 7 — âge invalide, profil cohérent, filtres, focus, clavier, confidentialité');
+  {
+    const n = await nouvellePage();
+    const p = n.page;
+    suivre(p);
+    const actif = () => p.evaluate(() => document.activeElement?.tagName + '|' + (document.activeElement?.textContent ?? '').trim());
+    await p.goto(BASE + '/');
+    await p.waitForSelector('#titre-profil');
+    verifier((await p.title()).startsWith('Consultation par profil'), `Titre du document propre à la page (${await p.title()})`);
+
+    // Âge : saisie texte validée; molette et virgule ne modifient jamais la valeur en silence.
+    const age = p.locator('#age-valeur');
+    verifier((await age.getAttribute('type')) === 'text' && (await age.getAttribute('inputmode')) === 'numeric', 'Âge : champ texte numérique (pas de type=number)');
+    for (const v of ['-5', '2.5', '6,5', '131']) {
+      await age.fill(v);
+      await age.blur();
+      await p.waitForTimeout(100);
+      const decrit = (await age.getAttribute('aria-describedby')) ?? '';
+      verifier(
+        (await age.getAttribute('aria-invalid')) === 'true' && decrit.includes('age-erreur') && ((await p.locator('#age-erreur').textContent()) ?? '').trim().length > 0,
+        `Âge « ${v} » : aria-invalid, message relié par aria-describedby`,
+      );
+      verifier((await age.inputValue()) === v, `Âge « ${v} » : valeur conservée telle quelle`);
+      verifier(
+        !(await p.getByText('Aucun passage trouvé avec ces critères.').isVisible()) && (await p.getByRole('button', { name: /Copier la synthèse|Exporter en PDF/ }).count()) === 0,
+        `Âge « ${v} » : ni « Aucun passage trouvé », ni copie, ni export`,
+      );
+    }
+    verifier(await p.getByText('Corriger l’âge pour afficher les résultats').isVisible(), 'Âge invalide : état dédié dans les résultats');
+    await age.fill('65');
+    const boite = await age.boundingBox();
+    await p.mouse.move(boite.x + 10, boite.y + boite.height / 2);
+    await p.mouse.wheel(0, 120);
+    await p.waitForTimeout(100);
+    verifier((await age.inputValue()) === '65', 'Âge : la molette ne change pas la valeur');
+    await age.fill('125');
+    verifier(await p.locator('#age-avertissement').isVisible(), 'Âge > 120 ans : avertissement non bloquant');
+    await age.fill('65');
+    await p.getByRole('button', { name: 'Saisir la date de naissance' }).click();
+    await p.waitForTimeout(100);
+    verifier(
+      (await p.locator('#date-naissance').getAttribute('aria-invalid')) === 'true' && (await p.getByRole('button', { name: /Copier la synthèse/ }).count()) === 0,
+      'Bascule vers une date de naissance vide : erreur sur le champ, aucun export',
+    );
+    await p.getByRole('button', { name: 'Saisir l’âge en nombre' }).click();
+
+    // Raccourcis toujours accessibles après l’âge; « Asthme » pose la question de gravité.
+    await age.fill('46');
+    const raccourci = p.locator('.raccourci-compact', { hasText: 'Asthme' });
+    verifier(await raccourci.isVisible(), 'Raccourcis de conditions fréquentes visibles après la saisie de l’âge');
+    await raccourci.click();
+    verifier(await p.locator('#precisions-profil', { hasText: 'assez grave' }).isVisible(), 'Raccourci « Asthme » : la question de gravité est posée');
+    await p.locator('.selection li', { hasText: 'Asthme bronchique' }).getByRole('button', { name: /Retirer/ }).click();
+
+    // M1 : « Aucune… » ne contredit pas un parent déduit; case déduite décochable; contradiction signalée.
+    const liste = p.locator('details.liste-groupe', { hasText: 'Conditions médicales' });
+    await liste.locator('summary').click();
+    await liste.locator('label', { hasText: 'Asthme assez grave' }).locator('input').check();
+    await liste.getByRole('button', { name: /Aucune des conditions/ }).click();
+    verifier((await p.locator('.selection li.etat-absent', { hasText: 'Asthme bronchique' }).count()) === 0, '« Aucune… » ne marque pas absent un parent dont un enfant est présent');
+    const deduite = liste.locator('li', { hasText: 'Asthme bronchique' }).first().locator('input');
+    await deduite.uncheck();
+    verifier(!(await deduite.isChecked()) && (await p.locator('.selection li', { hasText: 'Asthme assez grave' }).count()) === 0, 'Case cochée par déduction : décocher retire l’élément qui l’entraînait');
+    await p.getByRole('button', { name: 'Nouveau profil' }).first().click();
+    await age.fill('46');
+    await p.locator('#recherche-concept').fill('Immunodépression');
+    await p.waitForSelector('#liste-concepts [role=option]');
+    await p.keyboard.press('Enter');
+    await p.locator('.selection li', { hasText: 'Immunodépression' }).getByText('Absent', { exact: true }).click();
+    await p.locator('#recherche-concept').fill('VIH');
+    await p.waitForSelector('#liste-concepts [role=option]');
+    await p.keyboard.press('Enter');
+    verifier(await p.locator('.alerte-contradiction').isVisible(), 'Réponses contradictoires (immunodépression absente, VIH présent) signalées');
+    await p.getByRole('button', { name: 'Nouveau profil' }).first().click();
+
+    // Combobox : Échap puis ↓ revient à la première suggestion.
+    await age.fill('46');
+    await p.locator('#recherche-concept').fill('diab');
+    await p.waitForSelector('#liste-concepts [role=option]');
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('ArrowDown');
+    const choisie = await p.evaluate(() => document.getElementById(document.getElementById('recherche-concept')?.getAttribute('aria-activedescendant') ?? '')?.textContent ?? '');
+    const premiere = (await p.locator('#liste-concepts [role=option]').first().textContent()) ?? '';
+    verifier(choisie === premiere, 'Combobox : Échap puis ↓ active la première suggestion');
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('Escape');
+
+    // Filtres de lecture : restent ouverts, focus conservé.
+    const filtres = p.locator('details.filtres');
+    await filtres.locator('summary').click();
+    const caseFiltre = filtres.locator('input[type=checkbox]').first();
+    await caseFiltre.check();
+    await caseFiltre.uncheck();
+    verifier((await filtres.evaluate((d) => d.open)) && !(await actif()).startsWith('BODY'), 'Filtres : décocher le dernier filtre ne referme pas le panneau');
+    await caseFiltre.check();
+    await filtres.getByRole('button', { name: /Effacer les filtres/ }).click();
+    await p.waitForTimeout(50);
+    verifier((await filtres.evaluate((d) => d.open)) && (await actif()).startsWith('SUMMARY'), 'Filtres : « Effacer » garde le panneau ouvert et place le focus sur son titre');
+
+    // Mode d’essai : focus replacé; tuile « non calculées » hors du mode; aucune ✗ dans une ligne retenue.
+    verifier(await p.locator('.compte-niveau.niveau-indication', { hasText: 'non calculées' }).isVisible(), 'Hors du mode d’essai : la tuile Indication est « non calculée », pas « 0 »');
+    await p.getByRole('button', { name: 'Activer le mode d’essai' }).focus();
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(100);
+    verifier((await actif()).includes('Quitter le mode d’essai'), 'Après « Activer » : focus sur « Quitter le mode d’essai »');
+    verifier((await p.locator('.ligne-indication.etat-applicable .crit-faux').count()) === 0, 'Ligne retenue : aucune branche « ou » présentée comme ✗');
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(100);
+    verifier((await actif()).includes('Activer le mode d’essai'), 'Après « Quitter » : focus sur « Activer le mode d’essai »');
+
+    // Clavier : 65 ans → synthèse copiée en ≤ 5 actions; lien d’évitement vers les résultats.
+    await p.getByRole('button', { name: 'Nouveau profil' }).first().click();
+    await age.focus();
+    await p.keyboard.type('65');
+    await p.keyboard.press('Enter');
+    await p.keyboard.press('Enter');
+    await p.keyboard.press('Tab');
+    verifier((await actif()).includes('Copier la synthèse'), 'Clavier : « 65 », Entrée, Entrée, Tab → « Copier la synthèse » (5 actions avec Entrée)');
+    verifier((await p.locator('a.lien-evitement', { hasText: 'Aller aux résultats' }).count()) === 1, 'Lien d’évitement « Aller aux résultats »');
+    verifier((await p.locator('a[href*="#q-"]').count()) === 0, '« Voir la ligne » : aucun lien portant un identifiant de condition');
+    verifier(urlsVues.every((u) => !/#q-|46|65|asthme|vih|immuno/i.test(u.replace(BASE, ''))), 'Aucune donnée de profil dans les URL du parcours 7');
+    verifier(n.erreurs.length === 0, `Aucune erreur dans la console ${n.erreurs.join(' | ')}`);
+    await n.contexte.close();
+
+    const etroit = await nouvellePage({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
+    for (const chemin of ['/fiches', '/fiches/hb', '/couverture']) {
+      await etroit.page.goto(BASE + chemin);
+      await etroit.page.waitForSelector('h1');
+      const debord = await etroit.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      verifier(debord <= 0, `320 px ${chemin} : aucun défilement horizontal (${debord}px)`);
+    }
+    await etroit.contexte.close();
   }
 } finally {
   await navigateur.close();

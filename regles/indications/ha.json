@@ -258,6 +258,16 @@
                 "concept": "detenu_provincial"
               },
               {
+                "tous": [
+                  {
+                    "concept": "detenu_federal"
+                  },
+                  {
+                    "concept": "detenu_federal_ligne_confirmee"
+                  }
+                ]
+              },
+              {
                 "concept": "communaute_ha"
               },
               {
@@ -271,7 +281,8 @@
         "Drogues : la fiche vise l’usage par voie orale, par inhalation ou par injection « dans des conditions non hygiéniques »; les lignes du tableau transversal sur l’injection ou l’inhalation ne sont pas reprises sans cette précision.",
         "Détenus : seuls les détenus des établissements correctionnels de compétence provinciale sont encodés (gratuité).",
         "Contacts d’un enfant adopté : la fiche parle d’une prévalence « modérée à très élevée »; idéalement vacciner avant l’arrivée de l’enfant.",
-        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche."
+        "Historique vaccinal (doses déjà reçues, intervalles), calendrier d’administration, précautions et contre-indications : à lire dans la fiche.",
+        "Détenus des établissements fédéraux : la ligne les vise, la gratuité est précisée pour le provincial; état « à préciser » tant que la portée n’est pas confirmée (audit 03, INX-6)."
       ],
       "validation": {
         "etat": "candidate",
@@ -332,9 +343,21 @@
             "drogues_orales": "absent",
             "detenu_provincial": "absent",
             "communaute_ha": "absent",
-            "contact_adopte_ha": "absent"
+            "contact_adopte_ha": "absent",
+            "detenu_federal": "absent"
           },
           "attendu": "non_applicable"
+        },
+        {
+          "description": "30 ans, détenu d’un établissement fédéral (portée de la ligne à confirmer)",
+          "age": {
+            "valeur": 30,
+            "unite": "ans"
+          },
+          "concepts": {
+            "detenu_federal": "present"
+          },
+          "attendu": "a_preciser"
         }
       ]
     },

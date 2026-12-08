@@ -14,7 +14,8 @@
 
 /* ---------- Fondations ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: var(--e-4); }
+/* --hauteur-barre : hauteur réelle de l’élément collant de la consultation (mesurée par ResizeObserver, 0 ailleurs). */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--hauteur-barre, 0px) + var(--e-4)); }
 body { margin: 0; min-height: 100vh; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
 #racine { display: flex; flex-direction: column; min-height: 100vh; }
 
@@ -136,7 +137,7 @@ legend { font-weight: 600; padding: 0 var(--e-1); }
 /* Question à trois états : contrôle segmenté sur radios natifs. */
 .question-3 { border: 0; padding: 0; margin: var(--e-2) 0; min-width: 0; }
 .question-3 > legend { padding: 0; margin-bottom: var(--e-2); font-size: var(--t-s); font-weight: 600; line-height: 1.35; }
-.options-3 { display: inline-flex; max-width: 100%; border: 1px solid var(--bordure); border-radius: var(--rayon-s); background: var(--surface); overflow: hidden; }
+.options-3 { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--bordure); border-radius: var(--rayon-s); background: var(--surface); overflow: hidden; }
 .option-3 { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--e-1); min-height: var(--cible-min);
   padding: 0 var(--e-4); font-size: var(--t-s); font-weight: 600; color: var(--texte-doux); cursor: pointer; user-select: none;
   transition: background-color var(--duree) ease-out, color var(--duree) ease-out; }
@@ -224,6 +225,7 @@ p.badge { width: fit-content; }
 
 /* Résumé de codes : [G] 3  [R] 1 */
 .resume-codes { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); vertical-align: middle; }
+.resume-codes-etiquette { font-size: var(--t-xs); color: var(--texte-pale); margin-right: calc(-1 * var(--e-1)); }
 .pastille-code { display: inline-flex; align-items: center; gap: 0.3125rem; font-size: var(--t-xs); font-weight: 600; line-height: 1;
   color: var(--texte-doux); background: none; }
 .pastille-code .lettre { width: 20px; height: 20px; font-size: 0.75rem; border-radius: 4px; }
@@ -240,7 +242,7 @@ p.badge { width: fit-content; }
 /* ---------- Légende des codes (compacte, repliable) ---------- */
 .legende { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon-m); margin: var(--e-5) 0; }
 .legende > summary { padding: var(--e-1) var(--e-4); font-size: var(--t-s); flex-wrap: wrap; }
-.legende-apercu { display: inline-flex; align-items: center; gap: var(--e-3); color: var(--texte-doux); font-weight: 600; margin-right: var(--e-2); }
+.legende-apercu { display: inline-flex; flex-wrap: wrap; min-width: 0; max-width: 100%; align-items: center; gap: var(--e-3); color: var(--texte-doux); font-weight: 600; margin-right: var(--e-2); }
 .legende-apercu > span { display: inline-flex; align-items: center; gap: 0.3125rem; }
 .legende-apercu .lettre-seule { width: 20px; height: 20px; font-size: 0.75rem; border-radius: 4px; }
 .legende-titre { color: var(--primaire-fonce); }

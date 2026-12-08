@@ -1,4 +1,4 @@
-import { useId, useMemo, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { Check, ExternalLink, Minus, X } from 'lucide-react';
 import type { CodePIQ, Edition, Etat3, Indication, NatureProduit } from '../contrat/types';
 
@@ -61,6 +61,10 @@ export function ResumeCodes({ indications }: { indications: Indication[] }) {
   if (presents.length === 0) return null;
   return (
     <span className="resume-codes">
+      {/* Explication visible (pas seulement au survol) : chaque pastille compte des lignes d’indication. */}
+      <span className="resume-codes-etiquette" aria-hidden="true">
+        Lignes :
+      </span>
       {presents.map((c) => {
         const nb = n(c);
         const mot = c === 'À clarifier' ? 'code à clarifier' : LIBELLES_CODE[c];
@@ -85,7 +89,10 @@ export function ResumeCodes({ indications }: { indications: Indication[] }) {
   );
 }
 
-/** Question à trois états : Présent / Absent / Inconnu. « Inconnu » retire la réponse. */
+/** Une question fermée (« … ? ») se répond par Oui / Non; un libellé (« Préciser : … ») par Présent / Absent. */
+export const estQuestionFermee = (q: string) => /\?\s*$/.test(q);
+
+/** Question à trois états : Oui (Présent) / Non (Absent) / Inconnu. « Inconnu » retire la réponse. */
 export function QuestionTroisEtats({
   question,
   valeur,
@@ -100,9 +107,10 @@ export function QuestionTroisEtats({
   idAncre?: string;
 }) {
   const nom = useId();
+  const fermee = estQuestionFermee(question);
   const options: { v: Etat3; l: string; I: typeof Check }[] = [
-    { v: 'present', l: 'Présent', I: Check },
-    { v: 'absent', l: 'Absent', I: X },
+    { v: 'present', l: fermee ? 'Oui' : 'Présent', I: Check },
+    { v: 'absent', l: fermee ? 'Non' : 'Absent', I: X },
     { v: 'inconnu', l: 'Inconnu', I: Minus },
   ];
   return (
@@ -122,10 +130,44 @@ export function QuestionTroisEtats({
   );
 }
 
+/**
+ * `<details>` dont le contenu n’est rendu qu’à la première ouverture (allège le DOM et les recalculs).
+ * L’état ouvert n’est jamais forcé par React : seul l’utilisateur ouvre ou referme.
+ */
+export function DetailsParesseux({
+  className,
+  resume,
+  children,
+  ouvertInitial = false,
+  onToggle,
+}: {
+  className?: string;
+  resume: ReactNode;
+  children: ReactNode;
+  ouvertInitial?: boolean;
+  onToggle?: (ouvert: boolean) => void;
+}) {
+  const [vu, setVu] = useState(ouvertInitial);
+  const basculer = (e: SyntheticEvent<HTMLDetailsElement>) => {
+    const ouvert = e.currentTarget.open;
+    if (ouvert && !vu) setVu(true);
+    onToggle?.(ouvert);
+  };
+  return (
+    <details className={className} open={ouvertInitial || undefined} onToggle={basculer}>
+      {resume}
+      {vu && children}
+    </details>
+  );
+}
+
 export function Legende({ edition, ouverte = false }: { edition: Edition; ouverte?: boolean }) {
   const l = edition.legende;
   return (
-    <details className="legende" open={ouverte}>
+    <DetailsParesseux
+      className="legende"
+      ouvertInitial={ouverte}
+      resume={
       <summary>
         <span className="legende-titre">Légende officielle des codes</span>
         <span className="legende-apercu" aria-hidden="true">
@@ -137,6 +179,8 @@ export function Legende({ edition, ouverte = false }: { edition: Edition; ouvert
           ))}
         </span>
       </summary>
+      }
+    >
       <div className="legende-corps">
         <ul className="legende-codes">
           {l.codes.map((c) => (
@@ -179,7 +223,7 @@ export function Legende({ edition, ouverte = false }: { edition: Edition; ouvert
           {l.mise_a_jour_affichee && <> (mise à jour affichée : {l.mise_a_jour_affichee})</>}
         </p>
       </div>
-    </details>
+    </DetailsParesseux>
   );
 }
 
@@ -197,8 +241,8 @@ export function TexteSource({ texte }: { texte: string }) {
 
 /** Mise en forme d’affichage seulement : le texte du PIQ reste identique (pictogrammes en pastilles, notes distinguées,
  * tableaux dans une zone défilable). */
-function presenter(html: string): string {
-  return html
+function presenter(html: string, niveauBase?: number): string {
+  return decalerTitres(html, niveauBase)
     .replace(
       /<span class="picto picto-([GRA])">\s*([GRA])\s*—\s*([^<]*)<\/span>/g,
       '<span class="picto picto-$1"><span class="lettre">$2</span><span class="sr-only"> — </span>$3</span>',
@@ -208,8 +252,18 @@ function presenter(html: string): string {
     .replace(/<\/table>/g, '</table></div>');
 }
 
-export function HtmlSource({ html, className }: { html: string; className?: string }) {
+/** Décale les titres du HTML source pour que le plus haut prenne le niveau voulu (ordre des titres de la page). */
+function decalerTitres(html: string, niveauBase?: number): string {
+  if (!niveauBase) return html;
+  const niveaux = [...html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+  if (!niveaux.length) return html;
+  const ecart = niveauBase - Math.min(...niveaux);
+  if (!ecart) return html;
+  return html.replace(/<(\/?)h([1-6])\b/g, (_, f: string, n: string) => `<${f}h${Math.min(6, Math.max(1, Number(n) + ecart))}`);
+}
+
+export function HtmlSource({ html, className, niveauBase }: { html: string; className?: string; niveauBase?: number }) {
   // Le HTML a été assaini à l’import (liste blanche de balises, liens absolus, images remplacées).
-  const rendu = useMemo(() => presenter(html), [html]);
+  const rendu = useMemo(() => presenter(html, niveauBase), [html, niveauBase]);
   return <div className={`html-source ${className ?? ''}`} dangerouslySetInnerHTML={{ __html: rendu }} />;
 }

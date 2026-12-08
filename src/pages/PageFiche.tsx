@@ -7,6 +7,7 @@ import { ArrowLeft, FileQuestion, Search } from 'lucide-react';
 import { BadgeNature, HtmlSource, Legende, LienOfficiel, ResumeCodes, libelleNature } from '../composants/communs';
 import { CarteProduit } from '../composants/Resultats';
 import { useResultat } from './PageProfil';
+import { dateLisible } from '../composants/PanneauProfil';
 
 export function PageFiche() {
   const { id } = useParams();
@@ -66,8 +67,9 @@ export function PageFiche() {
           <span>
             Mise à jour affichée par le PIQ : <strong>{fiche.mise_a_jour_affichee}</strong>
           </span>
-          <span>Collecte : {fiche.date_collecte}</span>
-          <span>Édition locale {donnees.edition.id}</span>
+          <span>
+            Texte collecté le {dateLisible(fiche.date_collecte)} (édition locale {donnees.edition.id})
+          </span>
         </p>
         <p className="actions-page">
           <LienOfficiel href={fiche.url_indications} className="bouton secondaire">
@@ -98,16 +100,16 @@ export function PageFiche() {
 
       <section aria-labelledby="titre-lignes" id="lignes" className="section-fiche">
         <h2 id="titre-lignes">{profilSaisi ? 'Lignes d’indication et correspondance avec le profil' : 'Lignes d’indication'}</h2>
-        <CarteProduit resultat={resProduit} voc={voc} detail />
+        <CarteProduit resultat={resProduit} voc={voc} detail niveauTitre={3} />
       </section>
 
       <section aria-labelledby="titre-contexte" id="contexte" className="section-fiche contexte">
         <h2 id="titre-contexte">Passage local : section « Indications » en contexte</h2>
         <p className="aide">
-          Tableau, notes et paragraphes autour du tableau, tels que collectés le {fiche.date_collecte}. Les pictogrammes sont remplacés par
+          Tableau, notes et paragraphes autour du tableau, tels que collectés le {dateLisible(fiche.date_collecte)}. Les pictogrammes sont remplacés par
           leur lettre et leur libellé. Vérifier le texte officiel avant toute décision.
         </p>
-        <HtmlSource html={fiche.section_html} />
+        <HtmlSource html={fiche.section_html} niveauBase={3} />
       </section>
 
       <section aria-labelledby="titre-rubriques" id="rubriques" className="section-fiche">

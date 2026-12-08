@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useState, type KeyboardEvent as ClavierReact, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type KeyboardEvent as ClavierReact, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronDown, CircleQuestionMark, FlaskConical, Minus, Pencil, Plus, X } from 'lucide-react';
+import { Check, ChevronDown, CircleQuestionMark, FlaskConical, Minus, Pencil, Plus, TriangleAlert, X } from 'lucide-react';
 import { useConsultation } from '../etat/consultation';
 import { useDonnees } from '../etat/donnees';
 import { consulter } from '../moteur/moteur';
 import { Vocabulaire } from '../moteur/logique';
 import { decrireAge } from '../moteur/age';
-import { ICONE, PanneauProfil } from '../composants/PanneauProfil';
+import { ICONE, PanneauProfil, RACCOURCIS, contradictions, etatAge, useDemoEffectif, type QuestionEnAttente } from '../composants/PanneauProfil';
 import { CarteProduit, PanneauResultats, ancreQuestion } from '../composants/Resultats';
+import { DetailsParesseux } from '../composants/communs';
 import type { ResultatProduit } from '../contrat/types';
 import { VueCalendrier } from '../composants/Calendrier';
 import { ActionsSynthese, DocumentSynthese } from '../composants/Synthese';
@@ -31,17 +32,6 @@ export function useResultat() {
   return { donnees, voc, resultat };
 }
 
-/** Raccourcis de l’accueil : conditions fréquentes en vaccination (ids de regles/concepts.json, libellé court). */
-const RACCOURCIS: { id: string; court: string }[] = [
-  { id: 'grossesse', court: 'Grossesse en cours' },
-  { id: 'diabete', court: 'Diabète' },
-  { id: 'renale_chronique', court: 'Maladie rénale chronique' },
-  { id: 'immunodepression', court: 'Immunodépression' },
-  { id: 'asthme', court: 'Asthme' },
-  { id: 'cardiaque_chronique', court: 'Maladie cardiaque chronique' },
-  { id: 'chsld', court: 'Résidence en CHSLD' },
-  { id: 'travailleur_sante', court: 'Travailleur de la santé' },
-];
 
 /** Profils fictifs mis en avant sur l’accueil (la liste complète reste dans le pied du profil). */
 const DEMOS_ACCUEIL = ['age-71', 'renal-46', 'diabete-46', 'grossesse-30', 'nourrisson-20-sem'];
@@ -96,11 +86,39 @@ function useFocusAge(numero: number) {
   }, [numero]);
 }
 
+/**
+ * Hauteur réelle de l’élément collant (barre de contexte, ou résumé mobile) écrite dans --hauteur-barre :
+ * `scroll-padding-top` en tient compte, et le focus clavier ne passe plus dessous (WCAG 2.4.11).
+ */
+function useHauteurCollante() {
+  useEffect(() => {
+    const racine = document.documentElement;
+    const mesurer = () => {
+      const collants = ['.barre-contexte', '.resume-mobile']
+        .map((sel) => document.querySelector<HTMLElement>(sel))
+        .filter((el): el is HTMLElement => !!el && getComputedStyle(el).position === 'sticky' && el.getClientRects().length > 0);
+      const h = Math.max(0, ...collants.map((el) => el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).top) || 0)));
+      racine.style.setProperty('--hauteur-barre', `${Math.ceil(h)}px`);
+    };
+    mesurer();
+    const obs = new ResizeObserver(mesurer);
+    document.querySelectorAll('.barre-contexte, .resume-mobile').forEach((el) => obs.observe(el));
+    window.addEventListener('resize', mesurer);
+    return () => {
+      obs.disconnect();
+      window.removeEventListener('resize', mesurer);
+      racine.style.removeProperty('--hauteur-barre');
+    };
+  }, []);
+}
+
 export function PageProfil() {
   const { donnees, voc, resultat } = useResultat();
   const c = useConsultation();
   const [panneauReplie, setPanneauReplie] = useState(false);
   const [complet, setComplet] = useState(true);
+  const demoEffectif = useDemoEffectif();
+  useHauteurCollante();
   // Nouveau profil : le panneau se déplie de nouveau sur petit écran.
   useEffect(() => setPanneauReplie(false), [c.numero]);
   // Profil fictif chargé : sur petit écran, replier le panneau pour montrer les résultats.
@@ -126,7 +144,7 @@ export function PageProfil() {
 
   const questions = useMemo(() => {
     if (!principaux) return [];
-    const vues = new Map<string, { cle: string; question: string; ancre: string }>();
+    const vues = new Map<string, QuestionEnAttente>();
     for (const p of principaux.produits) {
       for (const pi of p.pistes) {
         for (const m of pi.qualificatif?.valeur === 'inconnu' ? pi.qualificatif.manquants : []) {
@@ -142,20 +160,45 @@ export function PageProfil() {
         }
       }
     }
+    // Condition générale présente (ex. asthme) dont seul un élément plus précis figure dans un tableau du PIQ
+    // (ex. asthme assez grave pour un suivi régulier) : poser la question de cet élément, sinon le profil mène à une impasse.
+    for (const id of presents) {
+      for (const d of voc.descendants(id)) {
+        if (vues.has(d) || !voc.parId.get(d)?.ligne_profil) continue;
+        if (voc.resoudre(d, c.profil.concepts).etat !== 'inconnu') continue;
+        vues.set(d, { cle: d, question: voc.question(d) });
+      }
+    }
     return [...vues.values()];
-  }, [principaux, proches, voc]);
+  }, [principaux, proches, voc, presents, c.profil.concepts]);
 
-  const synthese = useMemo(
-    () =>
-      donnees && principaux
-        ? construireSynthese(donnees, principaux, secondaires, c.profil, voc, { modeEssai: c.modeEssai, demo: c.demo, proches })
-        : null,
-    [donnees, principaux, secondaires, c.profil, voc, c.modeEssai, c.demo, proches],
+  // Synthèse construite à la demande (onglet Synthèse, Copier, Exporter) et non à chaque changement du profil.
+  const obtenirSynthese = useCallback(
+    () => construireSynthese(donnees!, principaux!, secondaires, c.profil, voc, { modeEssai: c.modeEssai, demo: demoEffectif, proches }),
+    [donnees, principaux, secondaires, c.profil, voc, c.modeEssai, demoEffectif, proches],
   );
+  const synthese = useMemo(
+    () => (c.vue === 'synthese' && donnees && principaux ? obtenirSynthese() : null),
+    [c.vue, donnees, principaux, obtenirSynthese],
+  );
+  const conflits = useMemo(() => contradictions(voc, c.profil.concepts), [voc, c.profil.concepts]);
 
-  if (!donnees || !resultat || !principaux || !synthese) return null;
-  const saisi = c.profil.age.valeur !== null || !!c.profil.age.date_naissance || Object.keys(c.profil.concepts).length > 0;
+  if (!donnees || !resultat || !principaux) return null;
+  const age = etatAge(c.profil);
+  // Résultats seulement avec un âge valide ou au moins une condition, et jamais avec un âge en erreur.
+  const ageInvalide = age.invalide;
+  const saisi = !ageInvalide && (age.valide || Object.keys(c.profil.concepts).length > 0);
   const ageDecrit = decrireAge(c.profil.age, c.profil.date_reference);
+  const indices =
+    questions.length > 0 ? (
+      <p className="aide-vide indice-precisions">
+        {questions.length > 1 ? `${questions.length} précisions sont demandées` : 'Une précision est demandée'} dans le profil (par exemple :
+        « {questions[0].question} »).{' '}
+        <button type="button" className="lien-bouton" onClick={() => allerPanneau('#precisions-profil .reponse-precision')}>
+          Répondre
+        </button>
+      </p>
+    ) : null;
   const nPresents = presents.length;
   const nAbsents = Object.values(c.profil.concepts).filter((e) => e === 'absent').length;
 
@@ -174,18 +217,17 @@ export function PageProfil() {
       <div className="resume-mobile">
         <p className="resume-texte">
           <span className="resume-etiquette">Profil</span>{' '}
-          <span className="resume-age">{ageDecrit ?? 'âge non saisi'}</span>
+          {questions.length > 0 && (
+            <span className="resume-precisions">
+              {questions.length} précision{questions.length > 1 ? 's' : ''} demandée{questions.length > 1 ? 's' : ''} ·{' '}
+            </span>
+          )}
+          <span className="resume-age">{ageDecrit ?? (ageInvalide ? 'âge à corriger' : 'âge non saisi')}</span>
           {nPresents > 0 && <span> · {presents.map((id) => voc.libelle(id)).join(' · ')}</span>}
           {nAbsents > 0 && (
             <span className="resume-absents">
               {' '}
               · {nAbsents} absent{nAbsents > 1 ? 's' : ''}
-            </span>
-          )}
-          {questions.length > 0 && (
-            <span className="resume-precisions">
-              {' '}
-              · {questions.length} précision{questions.length > 1 ? 's' : ''} demandée{questions.length > 1 ? 's' : ''}
             </span>
           )}
         </p>
@@ -212,46 +254,89 @@ export function PageProfil() {
         <div className="barre-contexte">
           <PucesProfil voc={voc} nQuestions={questions.length} />
           <BarreVues nProduits={principaux.produits.length} saisi={saisi}>
-            {saisi && (
-              <ActionsSynthese
-                s={synthese}
-                complet={complet}
-                setComplet={setComplet}
-                onVoir={c.vue === 'synthese' ? undefined : () => c.setVue('synthese')}
-              />
-            )}
+            {saisi && <ActionsSynthese obtenir={obtenirSynthese} complet={complet} setComplet={setComplet} />}
           </BarreVues>
         </div>
+        {conflits.length > 0 && saisi && (
+          <p className="bandeau-contradiction" role="note">
+            <TriangleAlert {...ICONE} />
+            <span>
+              Le profil contient des réponses contradictoires ({conflits.length}) : la synthèse les reprendrait telles quelles.{' '}
+              <button type="button" className="lien-bouton" onClick={() => allerPanneau('.alerte-contradiction button')}>
+                Corriger dans le profil
+              </button>
+            </span>
+          </p>
+        )}
         <div role="tabpanel" id={`vue-${c.vue}`} aria-labelledby={`onglet-${c.vue}`} className="vue-resultats">
-          {c.vue === 'produits' &&
-            (saisi ? (
-              <>
-                <PanneauResultats donnees={donnees} resultat={principaux} voc={voc} />
-                {secondaires.length > 0 && <Secondaires produits={secondaires} voc={voc} modeEssai={c.modeEssai} />}
-              </>
-            ) : (
-              <Accueil voc={voc} />
-            ))}
-          {c.vue === 'calendrier' && <VueCalendrier donnees={donnees} resultat={principaux} voc={voc} />}
-          {c.vue === 'synthese' && (
-            <section className="vue-synthese" aria-labelledby="titre-synthese">
-              <h2 id="titre-synthese">Synthèse à copier ou exporter</h2>
-              {saisi ? (
-                <>
-                  <p className="intro-vue">
-                    Document prêt à coller dans un dossier ou à enregistrer en PDF. Il contient le profil saisi : le traiter selon les
-                    règles de confidentialité de votre milieu. Rien n’est conservé par l’outil.
-                  </p>
-                  <DocumentSynthese s={synthese} complet={complet} />
-                </>
-              ) : (
-                <p className="intro-vue">Saisir un âge ou ajouter une condition pour produire la synthèse.</p>
+          {ageInvalide ? (
+            <AgeACorriger />
+          ) : (
+            <>
+              {c.vue === 'produits' &&
+                (saisi ? (
+                  <>
+                    <PanneauResultats donnees={donnees} resultat={principaux} voc={voc} indices={indices} />
+                    {secondaires.length > 0 && <Secondaires produits={secondaires} voc={voc} modeEssai={c.modeEssai} />}
+                  </>
+                ) : (
+                  <Accueil voc={voc} />
+                ))}
+              {c.vue === 'calendrier' && <VueCalendrier donnees={donnees} resultat={principaux} voc={voc} />}
+              {c.vue === 'synthese' && (
+                <section className="vue-synthese" aria-labelledby="titre-synthese">
+                  <h2 id="titre-synthese">Synthèse à copier ou exporter</h2>
+                  {saisi && synthese ? (
+                    <>
+                      <p className="intro-vue">
+                        Document prêt à coller dans un dossier ou à enregistrer en PDF. Il contient le profil saisi : le traiter selon les
+                        règles de confidentialité de votre milieu. Rien n’est conservé par l’outil.
+                      </p>
+                      <label className="option-complet">
+                        <input type="checkbox" checked={complet} onChange={(e) => setComplet(e.target.checked)} />
+                        Texte complet des lignes (copie et PDF)
+                      </label>
+                      <DocumentSynthese s={synthese} complet={complet} />
+                    </>
+                  ) : (
+                    <p className="intro-vue">Saisir un âge ou ajouter une condition pour produire la synthèse.</p>
+                  )}
+                </section>
               )}
-            </section>
+            </>
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** Ouvre le panneau du profil (petit écran) et place le focus sur l’élément visé. */
+function allerPanneau(selecteur: string) {
+  document.getElementById('panneau-profil')?.classList.remove('replie-mobile');
+  requestAnimationFrame(() => {
+    const el = document.querySelector<HTMLElement>(selecteur);
+    el?.scrollIntoView({ block: 'nearest' });
+    el?.focus({ preventScroll: true });
+  });
+}
+
+/** Âge invalide : aucun résultat, aucune copie ni exportation, et un chemin direct vers le champ. */
+function AgeACorriger() {
+  return (
+    <section className="etat-vide age-a-corriger" aria-labelledby="titre-age-corriger">
+      <TriangleAlert className="icone-vide" size={32} strokeWidth={1.75} aria-hidden="true" />
+      <h2 id="titre-age-corriger" className="titre-vide">
+        Corriger l’âge pour afficher les résultats
+      </h2>
+      <p className="aide-vide">
+        L’âge saisi n’est pas valide (voir le message sous le champ). Aucun résultat, aucune copie ni exportation n’est proposé tant
+        qu’il n’est pas corrigé.
+      </p>
+      <button type="button" className="bouton secondaire petit" onClick={() => allerPanneau('#age-valeur, #date-naissance')}>
+        Aller au champ Âge
+      </button>
+    </section>
   );
 }
 
@@ -345,20 +430,13 @@ function PucesProfil({ voc, nQuestions }: { voc: Vocabulaire; nQuestions: number
       (boutons[Math.min(i, boutons.length - 1)] ?? document.getElementById(`onglet-${c.vue}`))?.focus();
     });
 
-  const allerPanneau = (selecteur: string) => {
-    document.getElementById('panneau-profil')?.classList.remove('replie-mobile');
-    const el = document.querySelector<HTMLElement>(selecteur);
-    el?.scrollIntoView({ block: 'nearest' });
-    el?.focus({ preventScroll: true });
-  };
-
   return (
     <div className="puces-profil" role="group" aria-label="Profil consulté">
       <span className="etiquette-puces" aria-hidden="true">
         Profil
       </span>
       {!ageDecrit && !elements.length ? (
-        <span className="puces-vide">Aucun critère saisi</span>
+        <span className="puces-vide">{etatAge(profil).invalide ? 'Âge à corriger' : 'Aucun critère saisi'}</span>
       ) : (
         <ul>
           {ageDecrit && (
@@ -388,7 +466,11 @@ function PucesProfil({ voc, nQuestions }: { voc: Vocabulaire; nQuestions: number
           ))}
           {reste > 0 && (
             <li>
-              <button type="button" className="puce-plus" onClick={() => allerPanneau('.selection')}>
+              <button
+                type="button"
+                className="puce-plus"
+                onClick={() => allerPanneau(`.selection > li:nth-child(${MAX + 1}) input:checked, .selection > li:nth-child(${MAX + 1}) input`)}
+              >
                 +{reste} autre{reste > 1 ? 's' : ''}
               </button>
             </li>
@@ -438,7 +520,9 @@ function Puce({
 function Secondaires({ produits, voc, modeEssai }: { produits: ResultatProduit[]; voc: Vocabulaire; modeEssai: boolean }) {
   const n = produits.length;
   return (
-    <details className="secondaires">
+    <DetailsParesseux
+      className="secondaires"
+      resume={
       <summary>
         <ChevronDown {...ICONE} size={18} className="chevron" />
         <span className="titre-secondaires">Autres indications possibles selon des renseignements non fournis</span>
@@ -449,6 +533,8 @@ function Secondaires({ produits, voc, modeEssai }: { produits: ResultatProduit[]
           {modeEssai && <span className="etiquette-essai">mode d’essai</span>}
         </span>
       </summary>
+      }
+    >
       <p className="aide-secondaires">
         Ces produits concordent <strong>seulement avec l’âge</strong>. Chacun dépend d’un renseignement que le profil ne contient
         pas (ex. immunodépression, exposition), sans lien avec les éléments sélectionnés. Préciser le profil pour les confirmer
@@ -459,7 +545,7 @@ function Secondaires({ produits, voc, modeEssai }: { produits: ResultatProduit[]
           <CarteProduit key={p.fiche.id} resultat={p} voc={voc} />
         ))}
       </div>
-    </details>
+    </DetailsParesseux>
   );
 }
 
