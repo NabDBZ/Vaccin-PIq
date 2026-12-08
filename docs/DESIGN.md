@@ -1,4 +1,50 @@
-# Direction d’interface — « Sarcelle clinique » (version 3)
+# Direction d’interface — version 4 « Graduations » (identité MDose.ai)
+
+> La v4 remplace l’habillage de la v3 (« Sarcelle clinique ») ; le **parcours (§2), le contenu à préserver (§6)
+> et le contrat e2e (§7) de la v3 restent valides**. Lire aussi `docs/marque/MDOSE-identite.md` (§2 et §4) et
+> regarder `docs/marque/captures/*.png` et `captures/v4/assets/planche.png`.
+
+## 0. Intention v4
+
+L’outil est un produit **MDose.ai** : moderne, net, technique, rassurant, au service des pharmaciens. Il doit
+avoir l’air conçu pour nous, pas assemblé à partir de composants génériques.
+
+Signature (répétée partout, avec sobriété) :
+1. **Encre navy `#001449` sur blanc bleuté**, titres en **Bricolage Grotesque 600** à approche serrée
+   (−0,025 em), texte en **Roboto**. Le h1 de l’accueil et les grands chiffres peuvent porter le
+   `--degrade-signature` en texte détouré (≥ 24 px seulement, repli `color: var(--navy)` en `forced-colors`).
+2. **Les graduations** (motif tiré du logo, échelle d’une seringue) : réglette `--graduations` sous l’en-tête
+   ou comme séparateur de section, jauges et frise du calendrier graduées, éventail radial dans la marque.
+   Toujours décoratif, jamais derrière du texte.
+3. **Grille à filets** plutôt que cartes ombrées : cellules bordées 1 px `--ligne`, rayons 6/10 px, survol
+   `--surface-douce` + `--ombre-survol` léger. Un seul niveau de boîte.
+4. **Surtitres éditoriaux numérotés** : « 01 · ÂGE », « 02 · CONDITIONS » en Roboto 13 px capitales,
+   approche `--surtitre-approche`, couleur `--bleu`.
+5. **En-tête en verre** (`--verre`, `backdrop-filter: blur(var(--flou-verre))`), 64 px, filet inférieur
+   2 px en `--degrade-signature`, marque `<MarqueOutil>` à gauche.
+6. **Assets sur mesure uniquement** : plus aucune icône `lucide-react` dans l’interface. Utiliser
+   `src/composants/icones/` :
+   - `<Icone nom="…" taille={16|20|24} />` (64 icônes : interface, types de produit, états, catégories de
+     condition, jalons du calendrier ; table de correspondance Lucide → nom dans `docs/marque/assets.md`) ;
+   - `<MarqueOutil variante="complete|compacte" />` ;
+   - `<Illustration nom="accueil|aucun-resultat|calendrier-vide|synthese-prete" />`, `<MotifFond />`,
+     `MOTIF_POINTS_URI`, `MOTIF_GRADUATIONS_URI`.
+   Les types de produit et les jalons du calendrier **doivent** afficher leur pictogramme ; les catégories de
+   condition aussi là où elles apparaissent (puces, raccourcis, filtres).
+7. **Teintes de famille** (`--famille-vaccin|immuno|anticorps|test`) en fond de l’en-tête des rangées de
+   produit et des pictogrammes, texte toujours navy.
+
+États cliniques et codes G/R/A : mêmes principes que la v3 (couleur jamais seule, icône + mot), nouvelles
+valeurs dans `tokens.css`. Le ciel `#2291d1` n’est **jamais** utilisé pour du texte courant ni pour un état ;
+pour un accent lisible, `--ciel-texte`. Focus : anneau 3 px `--focus` décalé de 3 px.
+
+Une seule action primaire pleine (navy) par écran : « Exporter en PDF ». Mouvement : transitions
+`--duree`/`--courbe`, élévation de −2 px au survol des boutons, aucune animation sous
+`prefers-reduced-motion`. Aucune requête externe : polices embarquées via `@fontsource-variable/*`.
+
+---
+
+# Référence v3 « Sarcelle clinique » (parcours, contenu, contrat — toujours valides)
 
 Ce document est la référence de la refonte intégrale. Il synthétise trois recherches :
 `docs/recherche/01-sante-services-publics.md`, `02-ergonomie-ux-accessibilite.md`, `03-direction-visuelle.md`.
@@ -75,7 +121,7 @@ profil à 3 conditions + 2 précisions → < 60 s.
 - Typo : 14 (méta) / 17 (corps) / 20 (h3) / 25 (h2) / 31 (h1) ; interligne 1,5 / 1,2 titres ; ≤ 68 ch.
 - Espacements 4·8·12·16·24·32·48. Rayons 8 (contrôles) / 12 (panneaux) / pilule (tags).
 - Ombre « papier » au repos, ombre haute pour les éléments flottants seulement.
-- Icônes : **lucide-react** (installé), trait 1,75, 16–20 px, `aria-hidden` ; jamais seules pour porter un sens.
+- Icônes : **sur mesure** (`src/composants/icones/Icone.tsx`), trait 1,75, 16–20 px, `aria-hidden` ; jamais seules pour porter un sens. *(v4 : lucide-react n’est plus utilisé.)*
 - Liens soulignés dans le texte ; focus = anneau 2 px `--focus` décalé de 2 px, jamais masqué (WCAG 2.4.11).
 - Couleur jamais seule : icône + mot. Rouge réservé à « Code à clarifier » et aux vrais avertissements.
 - Mouvement : `--duree` (150 ms) ease-out, coupé si `prefers-reduced-motion`.
@@ -90,6 +136,11 @@ profil à 3 conditions + 2 précisions → < 60 s.
 | **2 — Profil, parcours, page de consultation** | `src/composants/PanneauProfil.tsx`, `src/pages/PageProfil.tsx`, `src/styles/profil.css` |
 | **3 — Produits** | `src/composants/Resultats.tsx`, `src/styles/resultats.css` |
 | **4 — Calendrier et synthèse** | `src/composants/Calendrier.tsx`, `src/composants/Synthese.tsx`, `src/styles/outils.css` |
+| **5 — Assets (v4)** | `src/composants/icones/*`, `src/assets/*`, `index.html` (favicon), `docs/marque/assets.md` |
+
+v4 : les lots 1–4 **lisent** `src/composants/icones/` sans le modifier ; un besoin d’icône manquante ou un
+défaut d’icône est signalé (ou demandé au lot 5). Les lots 1–4 retirent tous les imports `lucide-react` de
+leurs fichiers.
 
 Interdits à tous : `src/moteur/`, `src/contrat/`, `src/etat/`, `src/demo/`, `regles/`, `scripts/`, `public/`,
 `tests/`, `src/styles/tokens.css`, `package.json`. Signaler un jeton manquant au lieu d’inventer une couleur.
@@ -134,7 +185,7 @@ rubrique officielle », « Retour aux résultats », « ← Retour », « Mode d
 bouton « Activer le mode d’essai », bouton « Nouveau profil », « Indication correspondant aux critères — règle
 candidate (mode d’essai) », « Aucun passage trouvé avec ces critères. », bouton contenant « n’importe lequel
 des mots », titre « Passage local… », « Code à clarifier ».
-Visibles sans clic : la carte HB et sa question sur l’hémodialyse (fieldset avec option « Présent ») quand HB
+Visibles sans clic : la carte HB et sa question sur l’hémodialyse (fieldset avec option « Oui » — v4 : les questions fermées se répondent Oui / Non / Inconnu) quand HB
 est « À préciser » ; les rangées `.ligne-indication.etat-applicable` (au moins l’en-tête et le badge) des
 produits au niveau « indication ».
 Le test complet se lance avec `npm run test:e2e` (port 5179) : à exécuter à la fin si les autres lots ne
@@ -146,5 +197,5 @@ l’utilisent pas en même temps ; sinon copier `scripts/e2e.mjs` dans le scratc
 `npx vite --port 519X --strictPort --host 127.0.0.1` en arrière-plan. Captures Playwright
 (`require('playwright')`) en 1366×900 et `devices['iPhone 13']`, profils fictifs via
 `page.selectOption('#profil-demo', id)` : `renal-46`, `age-71`, `diabete-46`, `nourrisson-20-sem`, `grossesse-30`.
-Captures finales dans `captures/v3/lot<N>/`. Appliquer le test du plissement d’yeux. Arrêter le serveur.
+Captures finales dans `captures/v4/lot<N>/` (v4 ; port du lot 5 : 5195). Appliquer le test du plissement d’yeux. Arrêter le serveur.
 Pas de commit. Rapport final : changements, captures, écarts au contrat, dépendances.

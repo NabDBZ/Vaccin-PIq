@@ -1,71 +1,107 @@
-/* Jetons de design — direction « Sarcelle clinique » (voir docs/DESIGN.md et docs/recherche/03).
- * SEULE source des couleurs, tailles, espacements et formes. Aucun composant ne crée de couleur.
- * Contrastes calculés WCAG 2.2 AA (texte ≥ 4,5:1, contrôles ≥ 3:1) ; à revérifier en navigateur. */
-@import '@fontsource-variable/source-sans-3/wght.css';
+/* Jetons de design — direction v4 « Graduations » (identité MDose.ai ; voir docs/DESIGN.md §0
+ * et docs/marque/MDOSE-identite.md). SEULE source des couleurs, tailles, espacements et formes.
+ * Contrastes calculés WCAG 2.2 AA sur #ffffff et #f4f8fb (texte ≥ 4,5:1, contrôles ≥ 3:1). */
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/roboto/wght.css';
 
 :root {
-  /* ---------- Neutres : papier chaud, encre bleu-nuit ---------- */
-  --fond: #f6f5f1;            /* papier */
+  /* ---------- Marque MDose ---------- */
+  --navy: #001449;            /* encre de marque : 17,5:1 */
+  --bleu: #084a91;            /* liens, surtitres, survol : 8,8:1 */
+  --ciel: #2291d1;            /* accent décoratif, focus, filets (≥ 3:1, JAMAIS texte courant) */
+  --ciel-texte: #1a77ad;      /* accent quand il doit être lu : 4,9:1 */
+  --glacier: #b5d1d8;         /* graduations, sélection, décor */
+  --sur-sombre: #c2d6e9;      /* texte sur navy : 11,8:1 */
+  --sur-sombre-accent: #8cccf1;
+
+  --degrade-signature: linear-gradient(100deg, #084a91, #2291d1);   /* grands titres ≥ 24 px, filets */
+  --degrade-profond: linear-gradient(135deg, #084a91, #001449 80%); /* tuiles, marque */
+  --degrade-bandeau: linear-gradient(110deg, #001449 25%, #084a91 100%);
+  --degrade-halo: radial-gradient(at 70% 30%, #ffffff 0%, #eef6fa 50%, #ddebf3 100%);
+  --graduations: repeating-linear-gradient(90deg, #b5d1d8 0 1px, transparent 1px 8px); /* réglette décorative */
+
+  /* ---------- Neutres : blanc bleuté, encre navy ---------- */
+  --fond: #f4f8fb;            /* page */
   --surface: #ffffff;
-  --surface-2: #edebe5;       /* en-têtes de tableau, zones calmes */
-  --surface-douce: #faf9f6;   /* zébrage, survol discret */
-  --ligne: #e2e0d9;           /* filets */
-  --bordure: #7a878d;         /* bordures de contrôles : 3,7:1 */
-  --bordure-douce: #cfccc3;   /* bordures décoratives (cartes) */
-  --texte: #14232b;           /* 14,8:1 */
-  --texte-doux: #46555e;      /* 7,1:1 */
-  --texte-pale: #5b6870;      /* 5,3:1 — métadonnées */
+  --surface-2: #eef4f8;       /* en-têtes de tableau, zones regroupées */
+  --surface-douce: #f7fafc;   /* survol, zébrage */
+  --surface-pale: #eef6fa;
+  --ligne: #dae4ed;           /* filets décoratifs (grille à filets) */
+  --bordure: #7a8ba0;         /* contours de contrôles : 3,5:1 */
+  --bordure-douce: #dae4ed;
+  --texte: #001449;
+  --texte-doux: #536579;      /* 6,0:1 */
+  --texte-pale: #5b6b80;      /* 5,4:1 — métadonnées, numéros éditoriaux */
 
-  /* ---------- Primaire : sarcelle signature ---------- */
-  --primaire: #0b6b6f;        /* 6,3:1 sur blanc */
-  --primaire-fonce: #075357;
-  --primaire-pale: #e3f2f1;
-  --primaire-trait: #0b6b6f;  /* filet signature 3 px */
+  /* ---------- Primaire ---------- */
+  --primaire: #001449;        /* bouton plein, sélection forte */
+  --primaire-fonce: #084a91;  /* survol du primaire */
+  --primaire-pale: #e6f1f9;
+  --primaire-trait: #2291d1;
   --sur-primaire: #ffffff;
-  --focus: #b4530a;           /* anneau 2 px décalé de 2 px ; 5,0:1 */
+  --lien: #084a91;
+  --focus: #2291d1;           /* anneau 3 px décalé de 3 px : 3,5:1 sur blanc, 5,1:1 sur navy */
 
-  /* ---------- États (toujours icône + mot) ---------- */
-  --ok: #1c6b33;      --ok-pale: #e7f3e8;      /* ✓ Indication correspondant aux critères */
-  --precis: #8f4a00;  --precis-pale: #fdf0db;  /* ? À préciser */
-  --piste: #4b48b0;   --piste-pale: #eeedfa;   /* → À consulter pour ce profil */
-  --alerte: #b0262c;  --alerte-pale: #fcebea;  /* ! Code à clarifier, avertissement réel */
-  --neutre: #46555e;  --neutre-pale: #edebe5;  /* – non rempli, dépassé */
+  /* ---------- États cliniques (toujours icône + mot ; aucun n'emprunte le ciel) ---------- */
+  --ok: #1a7340;      --ok-pale: #e8f4ec;      /* ✓ Indication correspondant aux critères : 5,9:1 */
+  --precis: #94520a;  --precis-pale: #fcf1e1;  /* ? À préciser : 6,1:1 */
+  --piste: #4351b8;   --piste-pale: #eceefb;   /* → À consulter pour ce profil : 6,8:1 */
+  --alerte: #b42330;  --alerte-pale: #fcecec;  /* ! Code à clarifier, avertissement : 6,5:1 */
+  --neutre: #536579;  --neutre-pale: #eef2f6;  /* – non rempli, dépassé */
 
   /* ---------- Codes PIQ (carré-lettre plein + mot) ---------- */
-  --g: #1c6b33;  --g-pale: #e7f3e8;
-  --r: #1e5a9e;  --r-pale: #e6eff9;
-  --a: #6a5a3e;  --a-pale: #f1ede4;
+  --g: #1a7340;  --g-pale: #e8f4ec;
+  --r: #0d5fa6;  --r-pale: #e4eff9;
+  --a: #6a5a3e;  --a-pale: #f2eee6;
 
-  /* ---------- Typographie : Source Sans 3 (locale, OFL) ---------- */
-  --police: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --t-xs: 0.875rem;    /* 14 px : métadonnées (plancher) */
-  --t-s: 0.875rem;     /* 14 px */
-  --t-m: 1.0625rem;    /* 17 px : corps */
+  /* ---------- Teintes de famille de produit (fonds seulement, texte navy ≥ 14:1) ---------- */
+  --famille-vaccin: #e4eef9;
+  --famille-immuno: #e5f3f4;
+  --famille-anticorps: #eaedf9;
+  --famille-test: #f1f6fa;
+
+  /* ---------- Typographie : Bricolage Grotesque (titres) + Roboto (texte), locales, libres ---------- */
+  --police-titres: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Roboto Variable', Arial, sans-serif;
+  --police: 'Roboto Variable', Roboto, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --graisse-titre: 600;
+  --approche-titre: -0.025em;
+  --t-xs: 0.8125rem;   /* 13 px : surtitres en capitales espacées seulement */
+  --t-s: 0.875rem;     /* 14 px : métadonnées (plancher du texte courant) */
+  --t-m: 1rem;         /* 16 px : corps */
   --t-l: 1.25rem;      /* 20 px : titres de carte (h3) */
-  --t-xl: 1.5625rem;   /* 25 px : titres de section (h2) */
-  --t-xxl: 1.9375rem;  /* 31 px : titre de page (h1) */
-  --interligne: 1.5;
-  --interligne-titre: 1.2;
+  --t-xl: 1.625rem;    /* 26 px : titres de section (h2) */
+  --t-xxl: 2.25rem;    /* 36 px : titre de page (h1) */
+  --t-vitrine: clamp(2.25rem, 4vw, 3.25rem); /* accueil seulement */
+  --interligne: 1.6;
+  --interligne-titre: 1.12;
   --mesure: 68ch;
+  --surtitre-approche: 0.12em;
 
   /* ---------- Espacements (unité 4 px) ---------- */
-  --e-1: 0.25rem; --e-2: 0.5rem; --e-3: 0.75rem; --e-4: 1rem; --e-5: 1.5rem; --e-6: 2rem; --e-7: 3rem;
+  --e-1: 0.25rem; --e-2: 0.5rem; --e-3: 0.75rem; --e-4: 1rem; --e-5: 1.5rem; --e-6: 2rem; --e-7: 3rem; --e-8: 4.5rem;
 
-  /* ---------- Formes ---------- */
-  --rayon-s: 8px;      /* contrôles */
-  --rayon-m: 12px;     /* cartes, panneaux */
-  --rayon-pilule: 999px;
-  --ombre: 0 1px 0 rgb(20 35 43 / 0.04), 0 1px 3px rgb(20 35 43 / 0.06);
-  --ombre-haute: 0 8px 24px rgb(20 35 43 / 0.10);
+  /* ---------- Formes : rayons petits et nets, filets 1 px, ombres teintées navy ---------- */
+  --rayon-xs: 3px;       /* étiquettes */
+  --rayon-s: 6px;        /* contrôles, boutons, cellules */
+  --rayon-m: 10px;       /* panneaux */
+  --rayon-l: 14px;       /* tuiles vitrines, dialogues */
+  --rayon-pilule: 999px; /* pastilles d'état uniquement */
+  --ombre: 0 1px 2px rgb(0 20 73 / 0.04);
+  --ombre-survol: 0 8px 20px rgb(0 20 73 / 0.08);
+  --ombre-haute: 0 15px 40px rgb(0 20 73 / 0.10);
+  --ombre-objet: 4px 9px 14px rgb(8 74 145 / 0.14);
+  --verre: rgb(255 255 255 / 0.9);
+  --flou-verre: 18px;
   --cible-min: 44px;
-  --largeur-max: 1200px;
+  --largeur-max: 1240px;
   --largeur-profil: 360px;
-  --hauteur-entete: 56px;
-  --duree: 150ms;
+  --hauteur-entete: 64px;
+  --duree: 160ms;
+  --courbe: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* ---------- Alias de compatibilité (anciens noms) ---------- */
-  --accent: var(--primaire);
-  --accent-fonce: var(--primaire-fonce);
+  --accent: var(--bleu);
+  --accent-fonce: var(--navy);
   --accent-pale: var(--primaire-pale);
   --texte-doux-ancien: var(--texte-doux);
   --g-fond: var(--g-pale);
@@ -83,6 +119,7 @@
 }
 
 body { font-size: var(--t-m); }
+::selection { background: var(--glacier); color: var(--navy); }
 
 @media (prefers-reduced-motion: reduce) {
   :root { --duree: 0ms; }
