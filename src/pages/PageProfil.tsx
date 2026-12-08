@@ -1,12 +1,22 @@
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent as ClavierReact, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronDown, CircleQuestionMark, FlaskConical, Minus, Pencil, Plus, TriangleAlert, X } from 'lucide-react';
 import { useConsultation } from '../etat/consultation';
 import { useDonnees } from '../etat/donnees';
 import { consulter } from '../moteur/moteur';
 import { Vocabulaire } from '../moteur/logique';
 import { decrireAge } from '../moteur/age';
-import { ICONE, PanneauProfil, RACCOURCIS, contradictions, etatAge, useDemoEffectif, type QuestionEnAttente } from '../composants/PanneauProfil';
+import {
+  PanneauProfil,
+  PastilleCategorie,
+  RACCOURCIS,
+  categorieConcept,
+  contradictions,
+  etatAge,
+  useDemoEffectif,
+  type QuestionEnAttente,
+} from '../composants/PanneauProfil';
+import { Icone, type NomIcone } from '../composants/icones/Icone';
+import { Illustration, MotifFond } from '../composants/icones/Illustrations';
 import { CarteProduit, PanneauResultats, ancreQuestion } from '../composants/Resultats';
 import { DetailsParesseux } from '../composants/communs';
 import type { ResultatProduit } from '../contrat/types';
@@ -94,6 +104,11 @@ function useHauteurCollante() {
   useEffect(() => {
     const racine = document.documentElement;
     const mesurer = () => {
+      // En-tête du gabarit collant (lot 1) : sa hauteur décale la barre de contexte, sauf si --hauteur-collante est déjà fournie.
+      const entete = document.querySelector<HTMLElement>('.entete');
+      const styleEntete = entete ? getComputedStyle(entete) : null;
+      const enteteCollant = !!styleEntete && (styleEntete.position === 'sticky' || styleEntete.position === 'fixed');
+      racine.style.setProperty('--entete-collante', `${enteteCollant ? Math.ceil(entete!.getBoundingClientRect().height) : 0}px`);
       const collants = ['.barre-contexte', '.resume-mobile']
         .map((sel) => document.querySelector<HTMLElement>(sel))
         .filter((el): el is HTMLElement => !!el && getComputedStyle(el).position === 'sticky' && el.getClientRects().length > 0);
@@ -102,12 +117,13 @@ function useHauteurCollante() {
     };
     mesurer();
     const obs = new ResizeObserver(mesurer);
-    document.querySelectorAll('.barre-contexte, .resume-mobile').forEach((el) => obs.observe(el));
+    document.querySelectorAll('.barre-contexte, .resume-mobile, .entete').forEach((el) => obs.observe(el));
     window.addEventListener('resize', mesurer);
     return () => {
       obs.disconnect();
       window.removeEventListener('resize', mesurer);
       racine.style.removeProperty('--hauteur-barre');
+      racine.style.removeProperty('--entete-collante');
     };
   }, []);
 }
@@ -199,6 +215,8 @@ export function PageProfil() {
         </button>
       </p>
     ) : null;
+  // Accueil (avant toute saisie) : son titre vitrine devient le h1 de la page.
+  const accueilVisible = !ageInvalide && !saisi && c.vue === 'produits';
   const nPresents = presents.length;
   const nAbsents = Object.values(c.profil.concepts).filter((e) => e === 'absent').length;
 
@@ -213,7 +231,7 @@ export function PageProfil() {
 
   return (
     <div className="mise-en-page-profil" key={c.numero}>
-      <h1 className="sr-only">Consultation par profil</h1>
+      {!accueilVisible && <h1 className="sr-only">Consultation par profil</h1>}
       <div className="resume-mobile">
         <p className="resume-texte">
           <span className="resume-etiquette">Profil</span>{' '}
@@ -238,7 +256,7 @@ export function PageProfil() {
           aria-controls="panneau-profil"
           onClick={() => setPanneauReplie((v) => !v)}
         >
-          {panneauReplie ? <Pencil {...ICONE} /> : <ChevronDown {...ICONE} className="chevron-haut" />}
+          <Icone nom={panneauReplie ? 'modifier' : 'chevron-haut'} taille={16} />
           {panneauReplie ? 'Modifier' : 'Masquer'}
           <span className="sr-only"> le profil</span>
         </button>
@@ -259,7 +277,7 @@ export function PageProfil() {
         </div>
         {conflits.length > 0 && saisi && (
           <p className="bandeau-contradiction" role="note">
-            <TriangleAlert {...ICONE} />
+            <Icone nom="alerte" taille={16} />
             <span>
               Le profil contient des réponses contradictoires ({conflits.length}) : la synthèse les reprendrait telles quelles.{' '}
               <button type="button" className="lien-bouton" onClick={() => allerPanneau('.alerte-contradiction button')}>
@@ -325,7 +343,12 @@ function allerPanneau(selecteur: string) {
 function AgeACorriger() {
   return (
     <section className="etat-vide age-a-corriger" aria-labelledby="titre-age-corriger">
-      <TriangleAlert className="icone-vide" size={32} strokeWidth={1.75} aria-hidden="true" />
+      <span className="icone-vide" aria-hidden="true">
+        <Icone nom="alerte" taille={28} />
+      </span>
+      <p className="surtitre-editorial" aria-hidden="true">
+        Âge à corriger
+      </p>
       <h2 id="titre-age-corriger" className="titre-vide">
         Corriger l’âge pour afficher les résultats
       </h2>
@@ -334,13 +357,14 @@ function AgeACorriger() {
         qu’il n’est pas corrigé.
       </p>
       <button type="button" className="bouton secondaire petit" onClick={() => allerPanneau('#age-valeur, #date-naissance')}>
+        <Icone nom="fleche-gauche" taille={16} />
         Aller au champ Âge
       </button>
     </section>
   );
 }
 
-/** État initial utile : consigne, conditions fréquentes, profils fictifs. */
+/** État initial utile (vitrine) : consigne, conditions fréquentes, profils fictifs. */
 function Accueil({ voc }: { voc: Vocabulaire }) {
   const c = useConsultation();
   const [annonce, setAnnonce] = useState('');
@@ -349,15 +373,49 @@ function Accueil({ voc }: { voc: Vocabulaire }) {
   const apres = () =>
     requestAnimationFrame(() => document.getElementById('colonne-resultats')?.focus({ preventScroll: true }));
   return (
-    <section className="accueil" aria-labelledby="titre-accueil">
-      <h2 id="titre-accueil">Nouvelle consultation</h2>
-      <p className="consigne">
-        Saisir un âge ou ajouter une condition : les passages du PIQ à examiner s’affichent aussitôt, sans bouton à valider.
-      </p>
+    <section className="accueil vitrine" aria-labelledby="titre-accueil">
+      <div className="vitrine-tete">
+        <div className="vitrine-titre">
+          <p className="surtitre-editorial" aria-hidden="true">
+            <span className="numero-section">01</span>Nouvelle consultation
+          </p>
+          <h1 id="titre-accueil" className="titre-vitrine">
+            <span className="sr-only">Consultation par profil : </span>
+            Le PIQ, par profil.{' '}
+            <span className="ligne-signature">En quelques secondes.</span>
+          </h1>
+        </div>
+        <div className="vitrine-texte">
+          <p className="consigne">
+            Saisir un âge ou ajouter une condition : les passages du PIQ à examiner s’affichent aussitôt, sans bouton à valider.
+          </p>
+          <ol className="etapes-vitrine" aria-label="Parcours">
+            <li>
+              <span className="numero-etape" aria-hidden="true">01</span>Âge
+            </li>
+            <li>
+              <span className="numero-etape" aria-hidden="true">02</span>Conditions
+            </li>
+            <li>
+              <span className="numero-etape" aria-hidden="true">03</span>Synthèse
+            </li>
+          </ol>
+        </div>
+        <div className="vitrine-visuel" aria-hidden="true">
+          <MotifFond motif="points" />
+          <span className="visuel-etiquette">PIQ / 01</span>
+          <span className="visuel-etiquette droite">Âge · Conditions · Synthèse</span>
+          <Illustration nom="accueil" largeur={288} className="illustration-accueil" />
+        </div>
+      </div>
 
       <div className="accueil-bloc">
-        <h3 id="titre-raccourcis">Conditions fréquentes</h3>
-        <p className="aide-accueil">Un clic ajoute la condition au profil comme « présente ».</p>
+        <div className="tete-bloc">
+          <h2 id="titre-raccourcis" className="surtitre-editorial">
+            <span className="numero-section" aria-hidden="true">02</span>Conditions fréquentes
+          </h2>
+          <p className="aide-accueil">Un clic ajoute la condition au profil comme « présente ».</p>
+        </div>
         <ul className="raccourcis" aria-labelledby="titre-raccourcis">
           {raccourcis.map((r) => (
             <li key={r.id}>
@@ -371,8 +429,9 @@ function Accueil({ voc }: { voc: Vocabulaire }) {
                   apres();
                 }}
               >
-                <Plus {...ICONE} />
-                <span>{r.court}</span>
+                <PastilleCategorie nom={categorieConcept(voc, r.id)} taille={20} />
+                <span className="libelle-raccourci">{r.court}</span>
+                <Icone nom="ajouter" taille={16} className="icone-ajout" />
               </button>
             </li>
           ))}
@@ -380,13 +439,17 @@ function Accueil({ voc }: { voc: Vocabulaire }) {
       </div>
 
       <div className="accueil-bloc">
-        <h3 id="titre-demos">
-          <FlaskConical {...ICONE} size={18} />
-          Essayer un profil fictif
-        </h3>
-        <p className="aide-accueil">Active le mode d’essai (règles candidates, non validées). Liste complète au bas du profil.</p>
+        <div className="tete-bloc">
+          <h2 id="titre-demos" className="surtitre-editorial">
+            <span className="numero-section" aria-hidden="true">03</span>Essayer un profil fictif
+          </h2>
+          <p className="aide-accueil">
+            <Icone nom="essai" taille={16} />
+            Active le mode d’essai (règles candidates, non validées). Liste complète au bas du profil.
+          </p>
+        </div>
         <ul className="demos-accueil" aria-labelledby="titre-demos">
-          {demos.map((p) => (
+          {demos.map((p, i) => (
             <li key={p.id}>
               <button
                 type="button"
@@ -396,7 +459,11 @@ function Accueil({ voc }: { voc: Vocabulaire }) {
                   apres();
                 }}
               >
-                {p.libelle}
+                <span className="numero-demo" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="libelle-demo">{p.libelle}</span>
+                <Icone nom="fleche-droite" taille={16} className="fleche" />
               </button>
             </li>
           ))}
@@ -404,7 +471,10 @@ function Accueil({ voc }: { voc: Vocabulaire }) {
       </div>
 
       <p className="accueil-pied">
-        Sans profil : <Link to="/recherche">chercher dans le texte du PIQ</Link> ou <Link to="/fiches">ouvrir une fiche</Link>.
+        <Icone nom="recherche" taille={16} />
+        <span>
+          Sans profil : <Link to="/recherche">chercher dans le texte du PIQ</Link> ou <Link to="/fiches">ouvrir une fiche</Link>.
+        </span>
       </p>
       <p className="sr-only" role="status" aria-live="polite">
         {annonce}
@@ -443,6 +513,7 @@ function PucesProfil({ voc, nQuestions }: { voc: Vocabulaire; nQuestions: number
             <Puce
               libelle={ageDecrit}
               classe="puce-age"
+              icone={<Icone nom="profil" taille={14} />}
               onRetirer={() => {
                 c.setAge({ valeur: null, date_naissance: null });
                 requestAnimationFrame(() => document.getElementById('age-valeur')?.focus());
@@ -455,7 +526,7 @@ function PucesProfil({ voc, nQuestions }: { voc: Vocabulaire; nQuestions: number
               key={id}
               libelle={voc.parId.get(id)?.libelle ?? id}
               classe={`puce-${etat}`}
-              icone={etat === 'present' ? <Check {...ICONE} size={14} /> : <Minus {...ICONE} size={14} />}
+              icone={<Icone nom={etat === 'present' ? 'coche' : 'moins'} taille={14} />}
               etat={etat === 'present' ? 'présent' : 'absent'}
               onRetirer={() => {
                 c.retirerConcept(id);
@@ -479,7 +550,7 @@ function PucesProfil({ voc, nQuestions }: { voc: Vocabulaire; nQuestions: number
       )}
       {nQuestions > 0 && (
         <button type="button" className="puce-precisions" onClick={() => allerPanneau('#precisions-profil .reponse-precision')}>
-          <CircleQuestionMark {...ICONE} size={14} />
+          <Icone nom="a-preciser" taille={16} />
           {nQuestions} précision{nQuestions > 1 ? 's' : ''} demandée{nQuestions > 1 ? 's' : ''}
         </button>
       )}
@@ -511,7 +582,7 @@ function Puce({
       {etat === 'absent' && <span className="puce-etat">absent</span>}
       {etat === 'présent' && <span className="sr-only"> (présent)</span>}
       <button type="button" className="retirer-puce" aria-label={nomRetrait} title="Retirer" onClick={onRetirer}>
-        <X {...ICONE} size={14} />
+        <Icone nom="fermer" taille={14} />
       </button>
     </li>
   );
@@ -524,7 +595,7 @@ function Secondaires({ produits, voc, modeEssai }: { produits: ResultatProduit[]
       className="secondaires"
       resume={
       <summary>
-        <ChevronDown {...ICONE} size={18} className="chevron" />
+        <Icone nom="chevron-bas" taille={18} className="chevron" />
         <span className="titre-secondaires">Autres indications possibles selon des renseignements non fournis</span>
         <span className="meta-secondaires">
           <span className="compte">
@@ -549,10 +620,10 @@ function Secondaires({ produits, voc, modeEssai }: { produits: ResultatProduit[]
   );
 }
 
-const VUES: { id: VueResultats; libelle: string }[] = [
-  { id: 'produits', libelle: 'Produits' },
-  { id: 'calendrier', libelle: 'Calendrier' },
-  { id: 'synthese', libelle: 'Synthèse' },
+const VUES: { id: VueResultats; libelle: string; icone: NomIcone }[] = [
+  { id: 'produits', libelle: 'Produits', icone: 'vaccin' },
+  { id: 'calendrier', libelle: 'Calendrier', icone: 'calendrier' },
+  { id: 'synthese', libelle: 'Synthèse', icone: 'fiche' },
 ];
 
 /** Onglets de la colonne de résultats (état en mémoire, jamais dans l’URL) et actions d’export. */
@@ -582,6 +653,7 @@ function BarreVues({ nProduits, saisi, children }: { nProduits: number; saisi: b
             onClick={() => c.setVue(v.id)}
             onKeyDown={(e) => auClavier(e, i)}
           >
+            <Icone nom={v.icone} taille={18} className="picto-onglet" />
             {v.libelle}
             {v.id === 'produits' && saisi && <span className="compte-onglet">{nProduits}</span>}
           </button>

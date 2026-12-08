@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <title>Consultation du PIQ</title>
+  <!-- Variante optique pour l'onglet (16 et 32 px) : anneau et pastille un peu plus forts,
+       éventail réduit à 2 graduations (15° et 75°) autour de la queue du Q (45°).
+       Copie identique : public/favicon-outil.svg (servi tel quel en dev et en build). -->
   <defs>
     <linearGradient id="tuile" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#084a91"/>
@@ -11,8 +14,8 @@
     </linearGradient>
   </defs>
   <rect width="32" height="32" rx="7" fill="url(#tuile)"/>
-  <path d="M22.5 15.5A7 7 0 1 0 15.5 22.5" fill="none" stroke="#b5d1d8" stroke-width="3"/>
-  <path d="M20.92 16.46 23.87 16.98 M20.48 17.82 23.2 19.09 M17.82 20.48 19.09 23.2 M16.46 20.92 16.98 23.87" fill="none" stroke="#b5d1d8" stroke-width="1.5"/>
+  <path d="M22.5 15.5A7 7 0 1 0 15.5 22.5" fill="none" stroke="#b5d1d8" stroke-width="3.4"/>
+  <path d="M20.91 16.95 24 17.78 M16.95 20.91 17.78 24" fill="none" stroke="#b5d1d8" stroke-width="2.2"/>
   <path d="M19.74 19.74 24.34 24.34" fill="none" stroke="url(#queue)" stroke-width="2.6" stroke-linecap="round"/>
-  <circle cx="15.5" cy="15.5" r="1.7" fill="#2291d1"/>
+  <circle cx="15.5" cy="15.5" r="2" fill="#2291d1"/>
 </svg>

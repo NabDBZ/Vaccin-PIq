@@ -9,8 +9,7 @@
  */
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarClock, CircleCheck, Clock, History } from 'lucide-react';
-import type { Fiche, ResultatProduit } from '../contrat/types';
+import type { Fiche, LigneCalendrier, NatureProduit, ResultatProduit } from '../contrat/types';
 import type { Donnees } from '../etat/donnees';
 import { useDonnees } from '../etat/donnees';
 import { useConsultation } from '../etat/consultation';
@@ -27,9 +26,11 @@ import {
   type RepereProfil,
   type StatutRepere,
 } from '../moteur/synthese';
-import { LienOfficiel, ResumeCodes } from './communs';
+import { LienOfficiel, ResumeCodes, libelleNature } from './communs';
+import { Icone, type NomIcone } from './icones/Icone';
+import { Illustration } from './icones/Illustrations';
 
-/** Largeur minimale de la colonne pour la frise (12 repères d’environ 58 px). */
+/** Largeur minimale de la colonne pour la frise (12 repères d’environ 56 px ; en deçà, elle défile). */
 const LARGEUR_FRISE = 680;
 const ECRAN_FRISE = '(min-width: 900px)';
 
@@ -55,7 +56,7 @@ export function LiensAdministration({ fiche }: { fiche: Fiche }) {
     <span className="liens-administration">
       {local && (
         <Link to={`/passages/${encodeURIComponent(local)}`} className="lien-posologie">
-          <CalendarClock size={16} strokeWidth={1.75} aria-hidden="true" />
+          <Icone nom="calendrier-dose" taille={16} />
           Posologie et calendrier ({fiche.sigle})
         </Link>
       )}
@@ -67,6 +68,52 @@ export function LiensAdministration({ fiche }: { fiche: Fiche }) {
     </span>
   );
 }
+
+/** Pictogramme de jalon d’un repère du calendrier, déduit de son libellé (« Naissance », « 2 mois », « 65 ans »…). */
+export function iconeJalon(ligne: LigneCalendrier): NomIcone {
+  const t = ligne.age_ou_moment.toLowerCase();
+  if (/naissance|nouveau-n/.test(t)) return 'nouveau-ne';
+  if (/enceinte|grossesse/.test(t)) return 'grossesse';
+  if (/primaire|école|scolaire|secondaire/.test(t)) return 'ecole';
+  const m = /(\d+)\s*(?:à\s*\d+\s*)?(mois|semaines?|ans?)\b/.exec(t);
+  if (!m) return 'adulte';
+  const n = Number(m[1]);
+  if (m[2].startsWith('sem')) return 'nourrisson';
+  if (m[2] === 'mois') return n < 12 ? 'nourrisson' : 'enfant';
+  if (n < 9) return 'enfant';
+  if (n < 18) return 'adolescent';
+  if (n < 50) return 'adulte';
+  if (n < 65) return 'age-50';
+  if (n < 71) return 'age-65';
+  return 'age-71-plus';
+}
+
+/** Sigle avec points de coupure après les traits d’union (« Men-C-ACWY » peut passer sur deux lignes). */
+function SigleCoupable({ sigle }: { sigle: string }) {
+  const parties = sigle.split('-');
+  return (
+    <>
+      {parties.map((x, i) => (
+        <span key={i}>
+          {x}
+          {i < parties.length - 1 && (
+            <>
+              -<wbr />
+            </>
+          )}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** Pictogramme du type de produit et teinte de famille. */
+const TYPES_PRODUIT: Record<NatureProduit, { icone: NomIcone; famille: string }> = {
+  vaccin: { icone: 'vaccin', famille: 'vaccin' },
+  immunoglobulines: { icone: 'immunoglobulines', famille: 'immuno' },
+  'anticorps monoclonal': { icone: 'anticorps', famille: 'anticorps' },
+  'test cutané': { icone: 'test', famille: 'test' },
+};
 
 /** Repère sans borne d’âge (ex. « Femme enceinte ») : dessiné en losange. */
 function estSituation(donnees: Donnees, r: RepereProfil): boolean {
@@ -111,6 +158,9 @@ export function VueCalendrier({ donnees, resultat, voc }: { donnees: Donnees; re
   return (
     <section className="vue-calendrier" aria-labelledby="titre-calendrier" ref={ref}>
       <header className="tete-vue">
+        <p className="surtitre-vue" aria-hidden="true">
+          <span className="num-surtitre">01</span> · Calendrier régulier
+        </p>
         <h2 id="titre-calendrier">Calendrier selon le profil</h2>
         <p className="intro-vue">
           Repères du <strong>calendrier régulier du PIQ</strong>
@@ -121,9 +171,13 @@ export function VueCalendrier({ donnees, resultat, voc }: { donnees: Donnees; re
       </header>
 
       {!ageSaisi && (
-        <p className="avis-vue" role="note">
-          <span aria-hidden="true">?</span> Saisir l’âge ou la date de naissance pour situer les repères (passés, actuels, à venir).
-        </p>
+        <div className="vide-calendrier">
+          <Illustration nom="calendrier-vide" largeur={168} className="illustration-vide" />
+          <p className="avis-vue" role="note">
+            <Icone nom="a-preciser" taille={20} />
+            <span>Saisir l’âge ou la date de naissance pour situer les repères (passés, actuels, à venir).</span>
+          </p>
+        </div>
       )}
       {ageSaisi && (
         <ul className="compte-reperes" aria-label="Répartition des repères">
@@ -155,7 +209,7 @@ export function VueCalendrier({ donnees, resultat, voc }: { donnees: Donnees; re
           {passes.length >= 2 && (
             <details className="reperes-passes">
               <summary>
-                <History size={18} strokeWidth={1.75} aria-hidden="true" className="icone-passes" />
+                <Icone nom="historique" taille={20} className="icone-passes" />
                 <span>
                   <strong>{passes.length} repères dépassés</strong> ({passes[0].ligne.age_ou_moment} à{' '}
                   {passes[passes.length - 1].ligne.age_ou_moment}) — vérifier le statut vaccinal
@@ -190,7 +244,11 @@ export function VueCalendrier({ donnees, resultat, voc }: { donnees: Donnees; re
         </details>
       )}
 
+      <div className="reglette-section" aria-hidden="true" />
       <header className="tete-vue tete-situation-vue">
+        <p className="surtitre-vue" aria-hidden="true">
+          <span className="num-surtitre">02</span> · Selon la situation
+        </p>
         <h2 id="titre-situation">Calendrier propre à chaque produit</h2>
         {selonSituation.length > 0 && (
           <p className="intro-vue">
@@ -232,7 +290,7 @@ function repereParDefaut(reperes: RepereProfil[], situations: Set<string>): stri
 }
 
 /** Position (0 à 1) du marqueur « Âge actuel » sur la frise, ou null si l’âge ne situe aucun repère. */
-function positionAge(reperes: RepereProfil[], situations: Set<string>): { pos: number; sur: boolean } | null {
+function positionAge(reperes: RepereProfil[], situations: Set<string>): { pos: number; sur: boolean; index: number } | null {
   const n = reperes.length;
   if (!n) return null;
   let dernierActuel = -1;
@@ -244,9 +302,9 @@ function positionAge(reperes: RepereProfil[], situations: Set<string>): { pos: n
     if (r.statut === 'passe') dernierPasse = i;
     if (r.statut === 'a_venir' && premierAVenir < 0) premierAVenir = i;
   });
-  if (dernierActuel >= 0) return { pos: (dernierActuel + 0.5) / n, sur: true };
-  if (premierAVenir >= 0) return { pos: premierAVenir / n, sur: false };
-  if (dernierPasse >= 0) return { pos: (dernierPasse + 1) / n, sur: false };
+  if (dernierActuel >= 0) return { pos: (dernierActuel + 0.5) / n, sur: true, index: dernierActuel };
+  if (premierAVenir >= 0) return { pos: premierAVenir / n, sur: false, index: premierAVenir };
+  if (dernierPasse >= 0) return { pos: (dernierPasse + 1) / n, sur: false, index: dernierPasse };
   return null;
 }
 
@@ -291,7 +349,7 @@ function Frise({
   return (
     <div className="panneau-calendrier panneau-frise">
       <div className="zone-frise" ref={zone}>
-        <div className="piste-frise">
+        <div className="piste-frise" style={{ '--n-reperes': reperes.length } as CSSProperties}>
         {marqueur && (
           <div
             className={`marqueur-age ${marqueur.sur ? 'sur-repere' : 'entre-reperes'} ${
@@ -300,20 +358,24 @@ function Frise({
             style={{ left: `${marqueur.pos * 100}%` }}
             aria-hidden="true"
           >
-            <span className="marqueur-libelle">Âge actuel · {age}</span>
+            <span className="marqueur-libelle">
+              <span className="marqueur-point" />
+              Âge actuel · {age}
+            </span>
           </div>
         )}
         <ol
           className="frise-h"
           aria-label="Repères du calendrier régulier, du plus jeune au plus âgé"
-          style={{ '--n-reperes': reperes.length } as CSSProperties}
         >
           {reperes.map((r, i) => {
             const actif = r.ligne.id === choisi?.ligne.id;
             return (
               <li
                 key={r.ligne.id}
-                className={`jalon statut-${r.statut}${situations.has(r.ligne.id) ? ' forme-situation' : ''}${actif ? ' choisi' : ''}`}
+                className={`jalon statut-${r.statut}${situations.has(r.ligne.id) ? ' forme-situation' : ''}${actif ? ' choisi' : ''}${
+                  marqueur?.sur && marqueur.index === i ? ' sous-marqueur' : ''
+                }`}
               >
                 <button
                   type="button"
@@ -326,7 +388,10 @@ function Frise({
                   onClick={() => setChoix(r.ligne.id)}
                   onKeyDown={(e) => auClavier(e, i)}
                 >
-                  <span className="jalon-rail" aria-hidden="true" />
+                  <span className="jalon-picto" aria-hidden="true">
+                    <Icone nom={iconeJalon(r.ligne)} taille={20} />
+                  </span>
+                  <span className="jalon-graduation" aria-hidden="true" />
                   <span className="jalon-pastille" aria-hidden="true" />
                   <span className="jalon-age">{r.ligne.age_ou_moment}</span>
                   <span className="sr-only">
@@ -337,7 +402,7 @@ function Frise({
                   <span className="jalon-sigles">
                     {r.ligne.produits.map((p, k) => (
                       <span key={p.texte_source} className="jalon-sigle">
-                        {p.sigle}
+                        <SigleCoupable sigle={p.sigle} />
                         {k < r.ligne.produits.length - 1 && <span className="sr-only">, </span>}
                       </span>
                     ))}
@@ -358,7 +423,7 @@ function Frise({
       {passes.length >= 2 && (
         <details className="reperes-passes">
           <summary>
-            <History size={18} strokeWidth={1.75} aria-hidden="true" className="icone-passes" />
+            <Icone nom="historique" taille={20} className="icone-passes" />
             <span>
               <strong>{passes.length} repères dépassés</strong> ({passes[0].ligne.age_ou_moment} à {passes[passes.length - 1].ligne.age_ou_moment})
               — vérifier le statut vaccinal
@@ -398,20 +463,20 @@ function SigleProduit({ sigle, idFiche, donnees, precision }: { sigle: string; i
   );
 }
 
-const ICONES_ETAT: Record<StatutRepere, typeof CircleCheck | null> = {
-  actuel: CircleCheck,
-  a_venir: Clock,
-  passe: History,
+const ICONES_ETAT: Record<StatutRepere, NomIcone | null> = {
+  actuel: 'ok',
+  a_venir: 'horloge',
+  passe: 'historique',
   situation: null,
   non_concerne: null,
   inconnu: null,
 };
 
 function EtatRepere({ r }: { r: RepereProfil }) {
-  const Icone = ICONES_ETAT[r.statut];
+  const icone = ICONES_ETAT[r.statut];
   return (
     <span className={`etat-repere statut-${r.statut}`}>
-      {Icone ? <Icone size={16} strokeWidth={2} aria-hidden="true" /> : <span className="glyphe-etat" aria-hidden="true" />}
+      {icone ? <Icone nom={icone} taille={16} epaisseur={2} /> : <span className="glyphe-etat" aria-hidden="true" />}
       <span>
         {LIBELLES_STATUT[r.statut]}
         {r.statut === 'a_venir' && r.echeance && <> — {libelleEcheance(r.echeance)}</>}
@@ -420,39 +485,50 @@ function EtatRepere({ r }: { r: RepereProfil }) {
   );
 }
 
-/** Détail du repère choisi sur la frise. */
+/** Détail du repère choisi sur la frise : grille à filets (repère | produits, puis précisions). */
 function DetailRepere({ r, donnees, situation }: { r: RepereProfil; donnees: Donnees; situation: boolean }) {
   const precisions = r.ligne.precisions && r.ligne.precisions.trim() !== 's. o.' ? r.ligne.precisions : '';
   return (
-    <div className={`repere statut-${r.statut}${situation ? ' forme-situation' : ''}`}>
-      <div className="tete-repere">
-        <h3>{r.ligne.age_ou_moment}</h3>
-        <EtatRepere r={r} />
+    <div className={`repere grille-repere statut-${r.statut}${situation ? ' forme-situation' : ''}`}>
+      <div className="cellule-repere tete-repere">
+        <span className="picto-repere" aria-hidden="true">
+          <Icone nom={iconeJalon(r.ligne)} taille={24} />
+        </span>
+        <div className="titre-repere">
+          <p className="surtitre-repere">Repère choisi</p>
+          <h3>{r.ligne.age_ou_moment}</h3>
+          <EtatRepere r={r} />
+        </div>
       </div>
-      <ul className="produits-detail">
-        {r.ligne.produits.map((p) => {
-          const fiche = p.fiches[0] ? donnees.ficheParId.get(p.fiches[0]) : undefined;
-          return (
-            <li key={p.texte_source}>
-              {fiche ? (
-                <Link to={`/fiches/${fiche.id}`} className="sigle-detail">
-                  {p.sigle}
-                  <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-                </Link>
-              ) : (
-                <span className="sigle-detail">{p.sigle}</span>
-              )}
-              <span className="titre-detail">
-                {fiche ? fiche.titre.replace(/^[^:]+:\s*/, '') : ''}
-                {p.precision && <span className="precision-produit"> ({p.precision})</span>}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="cellule-repere cellule-produits">
+        <p className="surtitre-repere">
+          Produits du repère <span className="compte-cellule">{r.ligne.produits.length}</span>
+        </p>
+        <ul className="produits-detail">
+          {r.ligne.produits.map((p) => {
+            const fiche = p.fiches[0] ? donnees.ficheParId.get(p.fiches[0]) : undefined;
+            return (
+              <li key={p.texte_source}>
+                {fiche ? (
+                  <Link to={`/fiches/${fiche.id}`} className="sigle-detail">
+                    {p.sigle}
+                    <Icone nom="fleche-droite" taille={16} />
+                  </Link>
+                ) : (
+                  <span className="sigle-detail">{p.sigle}</span>
+                )}
+                <span className="titre-detail">
+                  {fiche ? fiche.titre.replace(/^[^:]+:\s*/, '') : ''}
+                  {p.precision && <span className="precision-produit"> ({p.precision})</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
       {precisions && (
-        <div className="precisions-repere">
-          <p className="etiquette-precisions">Précisions du calendrier</p>
+        <div className="cellule-repere precisions-repere">
+          <p className="surtitre-repere etiquette-precisions">Précisions du calendrier</p>
           <p className="texte-preserve">{precisions}</p>
         </div>
       )}
@@ -468,7 +544,9 @@ function Repere({ r, donnees, situation }: { r: RepereProfil; donnees: Donnees; 
   const precisions = r.ligne.precisions && r.ligne.precisions.trim() !== 's. o.' ? r.ligne.precisions : '';
   return (
     <li className={`repere statut-${r.statut}${situation ? ' forme-situation' : ''}`} aria-current={r.statut === 'actuel' ? 'step' : undefined}>
-      <span className="marque-repere" aria-hidden="true" />
+      <span className="marque-repere" aria-hidden="true">
+        <Icone nom={iconeJalon(r.ligne)} taille={20} />
+      </span>
       <div className="corps-repere">
         <div className="tete-repere">
           <h3>{r.ligne.age_ou_moment}</h3>
@@ -502,26 +580,33 @@ function ProduitSituation({ p }: { p: ResultatProduit }) {
   const indications = p.evaluations
     .filter((e) => (p.niveau === 'indication' ? e.etat === 'applicable' : e.etat === 'applicable' || e.etat === 'a_preciser'))
     .map((e) => e.indication);
+  const type = TYPES_PRODUIT[p.fiche.nature] ?? TYPES_PRODUIT.vaccin;
   return (
-    <li className={`produit-situation niveau-${p.niveau}`}>
-      <div className="tete-situation">
-        <h3 className="nom-situation">
-          <Link to={`/fiches/${p.fiche.id}`} className="sigle-situation">
-            {p.fiche.sigle}
-          </Link>
-          <span className="titre-situation">{p.fiche.titre.replace(/^[^:]+:\s*/, '')}</span>
-        </h3>
-        <span className="etats-situation">
-          <span className={`badge niveau-${p.niveau}`}>{TITRES_NIVEAU[p.niveau]}</span>
-          {indications.length > 0 && <ResumeCodes indications={indications} />}
-        </span>
+    <li className={`produit-situation niveau-${p.niveau} famille-${type.famille}`}>
+      <span className="tuile-produit" aria-hidden="true">
+        <Icone nom={type.icone} taille={24} />
+      </span>
+      <div className="corps-situation">
+        <div className="tete-situation">
+          <h3 className="nom-situation">
+            <Link to={`/fiches/${p.fiche.id}`} className="sigle-situation">
+              {p.fiche.sigle}
+            </Link>
+            <span className="titre-situation">{p.fiche.titre.replace(/^[^:]+:\s*/, '')}</span>
+          </h3>
+          <span className="etats-situation">
+            <span className={`badge niveau-${p.niveau}`}>{TITRES_NIVEAU[p.niveau]}</span>
+            {indications.length > 0 && <ResumeCodes indications={indications} />}
+          </span>
+        </div>
+        <p className="nature-situation">{libelleNature(p.fiche.nature)}</p>
+        {motifs.length > 0 && (
+          <p className="motifs-situation">
+            <span className="etiquette-motifs">Selon le tableau :</span> {motifs.join(' · ')}
+          </p>
+        )}
+        <LiensAdministration fiche={p.fiche} />
       </div>
-      {motifs.length > 0 && (
-        <p className="motifs-situation">
-          <span className="etiquette-motifs">Selon le tableau :</span> {motifs.join(' · ')}
-        </p>
-      )}
-      <LiensAdministration fiche={p.fiche} />
     </li>
   );
 }

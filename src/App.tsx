@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { BookOpen, Database, RotateCcw, Search, ShieldPlus, UserRound } from 'lucide-react';
 import { FournisseurConsultation, useConsultation } from './etat/consultation';
 import { FournisseurDonnees, useDonnees } from './etat/donnees';
 import { PageProfil } from './pages/PageProfil';
@@ -10,6 +9,9 @@ import { PagePassage } from './pages/PagePassage';
 import { PageCouverture } from './pages/PageCouverture';
 import { allerAuxResultats, dateLisible } from './composants/PanneauProfil';
 import type { Donnees } from './etat/donnees';
+import { Icone, type NomIcone } from './composants/icones/Icone';
+import { MarqueOutil } from './composants/icones/MarqueOutil';
+import { Reglette } from './composants/communs';
 
 const NOM_OUTIL = 'Consultation du PIQ';
 
@@ -30,11 +32,11 @@ function titrePage(chemin: string, donnees: Donnees | null): string {
   return `${fixes[chemin] ?? 'Page introuvable'} — ${NOM_OUTIL}`;
 }
 
-const ONGLETS = [
-  { vers: '/', libelle: 'Consultation', Icone: UserRound, fin: true },
-  { vers: '/recherche', libelle: 'Recherche', Icone: Search, fin: false },
-  { vers: '/fiches', libelle: 'Fiches', Icone: BookOpen, fin: false },
-  { vers: '/couverture', libelle: 'Couverture', Icone: Database, fin: false },
+const ONGLETS: { vers: string; libelle: string; icone: NomIcone; fin: boolean }[] = [
+  { vers: '/', libelle: 'Consultation', icone: 'profil', fin: true },
+  { vers: '/recherche', libelle: 'Recherche', icone: 'recherche', fin: false },
+  { vers: '/fiches', libelle: 'Fiches', icone: 'fiches', fin: false },
+  { vers: '/couverture', libelle: 'Couverture', icone: 'donnees', fin: false },
 ];
 
 /** Place le focus dans le champ Âge dès qu’il est rendu (après navigation et réinitialisation du profil). */
@@ -106,33 +108,33 @@ function Gabarit() {
       <header className="entete">
         <div className="entete-interieur">
           <Link to="/" className="marque">
-            <span className="monogramme" aria-hidden="true">
-              <ShieldPlus strokeWidth={1.75} />
-            </span>
-            <span className="marque-texte">
-              <span className="nom-outil">Consultation du PIQ</span>
-              {donnees && (
-                <span className="date-corpus">
-                  Corpus du <time dateTime={donnees.edition.date_collecte}>{dateLisible(donnees.edition.date_collecte)}</time>
-                </span>
-              )}
-            </span>
+            <MarqueOutil variante="complete" hauteur={36} titre={null} className="marque-complete" />
+            <MarqueOutil variante="compacte" hauteur={32} titre={null} className="marque-compacte" />
+            <span className="sr-only">Consultation du PIQ</span>
           </Link>
           <nav aria-label="Navigation principale" className="nav-principale">
             <ul>
-              {ONGLETS.map(({ vers, libelle, Icone, fin }) => (
+              {ONGLETS.map(({ vers, libelle, icone, fin }) => (
                 <li key={vers}>
                   <NavLink to={vers} end={fin}>
-                    <Icone aria-hidden="true" strokeWidth={1.75} />
+                    <Icone nom={icone} taille={18} />
                     {libelle}
                   </NavLink>
                 </li>
               ))}
             </ul>
           </nav>
+          {donnees && (
+            <p className="date-corpus">
+              <span className="date-corpus-etiquette">
+                Corpus<span className="sr-only"> du</span>
+              </span>{' '}
+              <time dateTime={donnees.edition.date_collecte}>{dateLisible(donnees.edition.date_collecte)}</time>
+            </p>
+          )}
           <div className="entete-actions">
             <button type="button" className="bouton secondaire petit nouveau" onClick={nouveau}>
-              <RotateCcw aria-hidden="true" strokeWidth={1.75} />
+              <Icone nom="reinitialiser" taille={16} />
               Nouveau profil
             </button>
           </div>
@@ -162,6 +164,9 @@ function Gabarit() {
         )}
       </main>
       <footer className="pied">
+        <Reglette className="pied-reglette" />
+        <div className="pied-interieur">
+          <MarqueOutil variante="compacte" hauteur={24} titre={null} className="pied-marque" />
         <p>
           Contenu repris du <cite>Protocole d’immunisation du Québec</cite> (Gouvernement du Québec) à des fins de consultation
 {' '}
@@ -171,6 +176,7 @@ function Gabarit() {
           <span className="sep" aria-hidden="true">·</span>{' '}
           Aucun renseignement de profil n’est conservé, transmis ni placé dans les adresses.
         </p>
+        </div>
       </footer>
     </>
   );

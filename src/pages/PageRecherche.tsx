@@ -4,8 +4,9 @@ import type { CategoriePage } from '../contrat/types';
 import { PAR_PAGE_RECHERCHE as PAR_PAGE, useConsultation } from '../etat/consultation';
 import { useDonnees } from '../etat/donnees';
 import { fichesCorrespondantes } from '../moteur/recherche';
-import { ArrowRight, FileText, Search, SearchX } from 'lucide-react';
-import { BadgeNature, LienOfficiel, ResumeCodes } from '../composants/communs';
+import { BadgeNature, LienOfficiel, PictoNature, Reglette, ResumeCodes, Surtitre } from '../composants/communs';
+import { Icone } from '../composants/icones/Icone';
+import { Illustration } from '../composants/icones/Illustrations';
 
 export const LIBELLES_CATEGORIE: Record<CategoriePage, string> = {
   courant: 'Fiche ou rubrique courante',
@@ -73,13 +74,14 @@ export function PageRecherche() {
   return (
     <div className="page-recherche">
       <header className="entete-section">
+        <Surtitre>Recherche documentaire</Surtitre>
         <h1>Rechercher dans le PIQ</h1>
         <p className="chapeau">Tout le texte du protocole, des fiches aux feuillets, consultable hors ligne.</p>
       </header>
       <form role="search" onSubmit={lancer} className={`formulaire-recherche ${recherche.texte ? 'a-requete' : ''}`}>
         <label htmlFor="champ-recherche">Nom de vaccin, sigle, maladie ou situation</label>
         <div className="ligne-recherche">
-          <Search className="loupe" aria-hidden="true" strokeWidth={2} />
+          <Icone nom="recherche" taille={22} className="loupe" />
           <input
             id="champ-recherche"
             type="search"
@@ -152,11 +154,12 @@ export function PageRecherche() {
 
           {fiches.length > 0 && (
             <section aria-labelledby="titre-fiches-directes" className="fiches-directes">
+              <Surtitre numero="01">Fiches</Surtitre>
               <h2 id="titre-fiches-directes">Fiches correspondantes</h2>
               <ul>
                 {fiches.map((f) => (
                   <li key={f.id}>
-                    <FileText className="icone-fiche" aria-hidden="true" strokeWidth={1.75} />
+                    <PictoNature nature={f.nature} className="icone-fiche" />
                     <Link to={`/fiches/${f.id}`} className="titre-fiche-directe">
                       {f.titre}
                     </Link>
@@ -173,7 +176,8 @@ export function PageRecherche() {
 
           {res.resultats.length === 0 && (
             <div className="etat-vide-recherche" role="status">
-              <SearchX className="icone-vide" aria-hidden="true" strokeWidth={1.75} />
+              <Illustration nom="aucun-resultat" largeur={216} className="illustration-vide" />
+              <div className="etat-vide-corps">
               <p className="titre-vide">
                 <strong>Aucun passage trouvé avec ces critères.</strong>
               </p>
@@ -205,10 +209,16 @@ export function PageRecherche() {
                   </LienOfficiel>
                 </li>
               </ul>
+              </div>
             </div>
           )}
 
-          {res.resultats.length > 0 && fiches.length > 0 && <h2 className="titre-passages">Passages</h2>}
+          {res.resultats.length > 0 && fiches.length > 0 && (
+            <>
+              <Surtitre numero="02">Passages</Surtitre>
+              <h2 className="titre-passages">Passages</h2>
+            </>
+          )}
           <ol className="liste-passages">
             {res.resultats.slice(0, nombre).map((r) => {
               const lien = `/passages/${encodeURIComponent(r.passage.id)}`;
@@ -249,7 +259,7 @@ export function PageRecherche() {
                   <p className="liens">
                     <Link to={lien}>
                       Afficher le passage
-                      <ArrowRight aria-hidden="true" size={16} strokeWidth={2} />
+                      <Icone nom="fleche-droite" taille={16} epaisseur={2} />
                     </Link>
                     <LienOfficiel href={r.passage.url_officielle}>{libelleLienOfficiel(r.passage)}</LienOfficiel>
                     {!r.passage.ancre_exacte && r.passage.categorie !== 'feuillet' && (
@@ -275,13 +285,15 @@ export function PageRecherche() {
 
       {!recherche.texte && donnees && (
         <div className="accueil-recherche">
+          <Reglette />
           <section aria-labelledby="titre-exemples" className="bloc-exemples">
+            <Surtitre numero="01">Exemples</Surtitre>
             <h2 id="titre-exemples">Essayer une recherche</h2>
             <ul className="puces exemples">
               {EXEMPLES.map((q) => (
                 <li key={q}>
                   <button type="button" className="puce" onClick={() => essayer(q)}>
-                    <Search aria-hidden="true" size={14} strokeWidth={2} />
+                    <Icone nom="recherche" taille={16} />
                     {q}
                   </button>
                 </li>
@@ -289,6 +301,7 @@ export function PageRecherche() {
             </ul>
           </section>
           <section aria-labelledby="titre-acces-fiches" className="bloc-sigles">
+            <Surtitre numero="02">Sigles</Surtitre>
             <div className="titre-bloc">
               <h2 id="titre-acces-fiches">Accès direct aux fiches</h2>
               <Link to="/fiches" className="lien-titre">

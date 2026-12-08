@@ -1,13 +1,13 @@
 import { useId, useMemo, useState, type ReactNode, type SyntheticEvent } from 'react';
-import { Check, ExternalLink, Minus, X } from 'lucide-react';
 import type { CodePIQ, Edition, Etat3, Indication, NatureProduit } from '../contrat/types';
+import { Icone, type NomIcone } from './icones/Icone';
 
 export function LienOfficiel({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={className ?? 'lien-officiel'}>
       {children}
       <span className="sr-only"> (site officiel, nouvel onglet)</span>
-      <ExternalLink aria-hidden="true" className="fleche-externe" size={14} strokeWidth={2} />
+      <Icone nom="lien-externe" taille={14} epaisseur={2} className="fleche-externe" />
     </a>
   );
 }
@@ -20,8 +20,57 @@ const LIBELLES_NATURE: Record<NatureProduit, string> = {
 };
 export const libelleNature = (n: NatureProduit) => LIBELLES_NATURE[n];
 
-export function BadgeNature({ nature }: { nature: NatureProduit }) {
-  return <span className={`badge nature nature-${nature.replace(/\s+/g, '-')}`}>{LIBELLES_NATURE[nature]}</span>;
+/** Pictogramme (assets sur mesure) et teinte de famille de chaque type de produit. */
+export const ICONE_NATURE: Record<NatureProduit, NomIcone> = {
+  vaccin: 'vaccin',
+  immunoglobulines: 'immunoglobulines',
+  'anticorps monoclonal': 'anticorps',
+  'test cutané': 'test',
+};
+/** Suffixe de classe de famille : `famille-vaccin|immuno|anticorps|test` (fond `--famille-*`). */
+export const FAMILLE_NATURE: Record<NatureProduit, 'vaccin' | 'immuno' | 'anticorps' | 'test'> = {
+  vaccin: 'vaccin',
+  immunoglobulines: 'immuno',
+  'anticorps monoclonal': 'anticorps',
+  'test cutané': 'test',
+};
+
+/** Pictogramme de type de produit dans une tuile teintée (décoratif : le mot figure toujours à côté). */
+export function PictoNature({ nature, taille = 20, className }: { nature: NatureProduit; taille?: number; className?: string }) {
+  return (
+    <span className={`picto-nature famille-${FAMILLE_NATURE[nature]}${className ? ` ${className}` : ''}`} aria-hidden="true">
+      <Icone nom={ICONE_NATURE[nature]} taille={taille} />
+    </span>
+  );
+}
+
+export function BadgeNature({ nature, sansIcone }: { nature: NatureProduit; sansIcone?: boolean }) {
+  return (
+    <span className={`badge nature nature-${nature.replace(/\s+/g, '-')} famille-${FAMILLE_NATURE[nature]}`}>
+      {!sansIcone && <Icone nom={ICONE_NATURE[nature]} taille={16} />}
+      {LIBELLES_NATURE[nature]}
+    </span>
+  );
+}
+
+/** Surtitre éditorial numéroté « 01 · ÂGE » (décoratif : il double un titre, d’où aria-hidden). */
+export function Surtitre({ numero, children, className }: { numero?: string; children: ReactNode; className?: string }) {
+  return (
+    <p className={`surtitre-editorial${className ? ` ${className}` : ''}`} aria-hidden="true">
+      {numero && (
+        <>
+          <span className="surtitre-numero">{numero}</span>
+          <span className="surtitre-sep">·</span>
+        </>
+      )}
+      {children}
+    </p>
+  );
+}
+
+/** Réglette graduée décorative (motif de la marque) : séparateur, jamais derrière du texte. */
+export function Reglette({ className }: { className?: string }) {
+  return <span className={`reglette${className ? ` ${className}` : ''}`} aria-hidden="true" />;
 }
 
 const LIBELLES_CODE: Record<string, string> = { G: 'Gratuite', R: 'Recommandée', A: 'Autorisée' };
@@ -108,10 +157,10 @@ export function QuestionTroisEtats({
 }) {
   const nom = useId();
   const fermee = estQuestionFermee(question);
-  const options: { v: Etat3; l: string; I: typeof Check }[] = [
-    { v: 'present', l: fermee ? 'Oui' : 'Présent', I: Check },
-    { v: 'absent', l: fermee ? 'Non' : 'Absent', I: X },
-    { v: 'inconnu', l: 'Inconnu', I: Minus },
+  const options: { v: Etat3; l: string; i: NomIcone }[] = [
+    { v: 'present', l: fermee ? 'Oui' : 'Présent', i: 'coche' },
+    { v: 'absent', l: fermee ? 'Non' : 'Absent', i: 'fermer' },
+    { v: 'inconnu', l: 'Inconnu', i: 'moins' },
   ];
   return (
     <fieldset className="question-3" id={idAncre}>
@@ -120,7 +169,7 @@ export function QuestionTroisEtats({
         {options.map((o) => (
           <label key={o.v} className={`option-3 ${valeur === o.v ? 'choisie' : ''} etat-${o.v}`}>
             <input type="radio" name={nom} value={o.v} checked={valeur === o.v} onChange={() => onChange(o.v)} />
-            <o.I aria-hidden="true" strokeWidth={2} />
+            <Icone nom={o.i} taille={16} epaisseur={2} />
             {o.l}
           </label>
         ))}

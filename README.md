@@ -55,7 +55,9 @@ Les codes G, R et A sont conservés **par ligne d’indication**, tels qu’ils 
 
 ## Design de l’interface
 
-Direction « Sarcelle clinique » : référence dans `docs/DESIGN.md` (intention, parcours cible, gabarit, système, répartition des fichiers, contrat avec les tests), fondée sur trois recherches dans `docs/recherche/` (santé et services publics, ergonomie et accessibilité, direction visuelle). Les jetons (couleurs, typographie, espacements) sont dans `src/styles/tokens.css`; la police Source Sans 3 et les icônes Lucide sont des dépendances locales (aucune requête externe).
+Direction v4 « Graduations », à l’identité de MDose.ai : référence dans `docs/DESIGN.md` (§0 pour la v4 ; parcours, contenu à préserver et contrat des tests repris de la v3), identité relevée dans `docs/marque/MDOSE-identite.md`. Jetons dans `src/styles/tokens.css` ; polices Bricolage Grotesque et Roboto embarquées (`@fontsource-variable/*`, aucune requête externe). Icônes, marque de l’outil et illustrations dessinées sur mesure dans `src/composants/icones/` (catalogue : `docs/marque/assets.md`, planche : `captures/v4/assets/planche.png`).
+
+Audits A à Z (fonctionnement, ergonomie et performance, exactitude de l’information) : `docs/audit/`. Les choix cliniques provisoires à valider sont listés dans `docs/audit/decisions-cliniques-en-attente.md`.
 
 ## Organisation du dépôt
 

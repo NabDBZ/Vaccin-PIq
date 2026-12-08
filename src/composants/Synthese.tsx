@@ -4,7 +4,9 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
-import { CircleCheck, Copy, FileDown } from 'lucide-react';
+import { Icone } from './icones/Icone';
+import { Illustration } from './icones/Illustrations';
+import { MarqueOutil } from './icones/MarqueOutil';
 import type { CodePIQ } from '../contrat/types';
 import {
   LIBELLES_CODE,
@@ -54,7 +56,13 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
   return (
     <article className="document-synthese" id={id} aria-label="Synthèse de consultation">
       <header className="tete-synthese">
-        <p className="surtitre">Synthèse de consultation</p>
+        <div className="bandeau-synthese">
+          <MarqueOutil variante="complete" hauteur={34} titre="Consultation du PIQ" className="marque-synthese" />
+          <p className="surtitre">Synthèse de consultation</p>
+        </div>
+        <div className="filet-synthese" aria-hidden="true" />
+        <div className="corps-tete-synthese">
+        <div className="texte-tete-synthese">
         <p className="titre-synthese">Protocole d’immunisation du Québec (PIQ)</p>
         <dl className="dates-synthese">
           <div>
@@ -70,7 +78,24 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
           </div>
         </dl>
         <p className="avis-synthese">Outil de recherche documentaire : la décision revient au clinicien. Vérifier le texte officiel.</p>
+        </div>
+        <Illustration nom="synthese-prete" largeur={144} className="illustration-synthese seulement-ecran" />
+        </div>
       </header>
+
+      {s.contradictions && s.contradictions.length > 0 && (
+        <section className="contradictions-synthese">
+          <h3>
+            <Icone nom="alerte" taille={20} />
+            Réponses contradictoires — à corriger avant de lire les résultats
+          </h3>
+          <ul>
+            {s.contradictions.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="bloc-synthese">
         <h3>Profil</h3>
@@ -97,6 +122,11 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
           )}
         </dl>
         <p className={`note-regles${s.mode_essai ? ' essai' : ''}`}>{avertissementRegles(s)}</p>
+        {s.vaccination_de_base && s.vaccination_de_base.length > 0 && (
+          <p className="note-synthese base-synthese">
+            <strong>Vaccination de base :</strong> voir le calendrier régulier (renvoi des tableaux — {s.vaccination_de_base.join(' ; ')}).
+          </p>
+        )}
       </section>
 
       {s.questions.length > 0 && (
@@ -146,7 +176,7 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
                       <CodeSynthese code={l.code} /> <span className="repere-synthese">Ligne {l.repere}</span>
                       {l.etat === 'a_preciser' && <span className="etat-ligne-synthese"> — à préciser</span>}
                     </p>
-                    <p className={complet ? 'texte-preserve texte-ligne-synthese' : 'texte-ligne-synthese'}>{complet ? l.texte : l.resume}</p>
+                    <p className="texte-preserve texte-ligne-synthese">{complet ? l.texte : l.resume}</p>
                   </div>
                 ))}
                 {(p.lignes_omises > 0 || p.questions_omises > 0) && <p className="note-synthese">{omissions(p)}</p>}
@@ -169,6 +199,7 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
                       <>
                         <br />
                         Posologie et calendrier : <a href={p.url_administration} className="url-visible">{p.url_administration}</a>
+                        {p.administration_sans_ancre && ' (voir la rubrique Administration de la fiche)'}
                       </>
                     )}
                   </p>
@@ -178,7 +209,9 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
                     {p.url_administration && (
                       <>
                         {' · '}
-                        <a href={p.url_administration}>Posologie et calendrier ({p.sigle}) ↗</a>
+                        <a href={p.url_administration}>
+                          Posologie et calendrier ({p.sigle}){p.administration_sans_ancre && ' — rubrique Administration'} ↗
+                        </a>
                       </>
                     )}
                   </p>
@@ -188,6 +221,44 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
           </section>
         );
       })}
+
+      {s.exclus && s.exclus.length > 0 && (
+        <section className="bloc-synthese exclus-synthese">
+          <h3>
+            Non retenus selon les réponses
+            <span className="compte-synthese">
+              {s.exclus.length} produit{s.exclus.length > 1 ? 's' : ''}
+            </span>
+          </h3>
+          <ul className="liste-exclus">
+            {s.exclus.map((x) => (
+              <li key={x.id}>
+                <p className="tete-exclu">
+                  <span className="sigle-synthese">{x.sigle}</span>{' '}
+                  <span className="titre-produit-synthese">— {x.titre.replace(/^[^:]+:\s*/, '')}</span>
+                </p>
+                <p className="motif-exclu">{x.motif}.</p>
+                {x.details.length > 0 && (
+                  <ul className="details-exclu">
+                    {x.details.map((d) => (
+                      <li key={d}>{d}</li>
+                    ))}
+                  </ul>
+                )}
+                <p className="liens-synthese">
+                  {complet ? (
+                    <>
+                      Indications : <a href={x.url_indications} className="url-visible">{x.url_indications}</a>
+                    </>
+                  ) : (
+                    <a href={x.url_indications}>Indications ({x.sigle}) ↗</a>
+                  )}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {s.autres.length > 0 && (
         <p className="note-synthese autres-synthese">Autres indications possibles selon des renseignements non fournis : {s.autres.join(', ')}.</p>
@@ -273,6 +344,14 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
   );
 }
 
+/** HTML du document pour le presse-papiers, sans les éléments graphiques (marque, illustration) propres à l’écran ou au PDF. */
+function htmlACopier(zone: HTMLElement | null): string | null {
+  if (!zone) return null;
+  const copie = zone.cloneNode(true) as HTMLElement;
+  copie.querySelectorAll('svg, .seulement-ecran, .filet-synthese').forEach((el) => el.remove());
+  return copie.innerHTML;
+}
+
 async function copier(texte: string, html: string | null): Promise<boolean> {
   try {
     if (html && typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
@@ -346,7 +425,7 @@ export function ActionsSynthese({
 
   const surCopier = async () => {
     const s = preparer();
-    const html = impression.current?.innerHTML ?? null;
+    const html = htmlACopier(impression.current);
     const reussi = await copier(syntheseEnTexte(s, { complet }), html);
     setOk(reussi);
     setMessage(
@@ -385,15 +464,15 @@ export function ActionsSynthese({
   return (
     <div className="actions-synthese">
       <button type="button" className="bouton secondaire bouton-action" onClick={surCopier} aria-keyshortcuts="Alt+Shift+C" title="Alt+Maj+C">
-        <Copy size={18} strokeWidth={1.75} aria-hidden="true" />
+        <Icone nom="copier" taille={18} />
         Copier la synthèse
       </button>
       <button type="button" className="bouton bouton-action bouton-export" onClick={surImprimer} aria-keyshortcuts="Alt+Shift+P" title="Alt+Maj+P">
-        <FileDown size={18} strokeWidth={1.75} aria-hidden="true" />
+        <Icone nom="pdf" taille={18} />
         Exporter en PDF
       </button>
       <p className={`message-copie${ok ? '' : ' echec'}`} role="status" aria-live="polite">
-        {message && ok && <CircleCheck size={18} strokeWidth={2} aria-hidden="true" />}
+        {message && ok && <Icone nom="ok" taille={18} epaisseur={2} />}
         {message}
       </p>
       {rendue &&

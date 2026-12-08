@@ -3,8 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import type { NatureProduit } from '../contrat/types';
 import { useConsultation } from '../etat/consultation';
 import { useDonnees } from '../etat/donnees';
-import { ArrowLeft, FileQuestion, Search } from 'lucide-react';
-import { BadgeNature, HtmlSource, Legende, LienOfficiel, ResumeCodes, libelleNature } from '../composants/communs';
+import { BadgeNature, HtmlSource, ICONE_NATURE, Legende, LienOfficiel, PictoNature, ResumeCodes, Surtitre, libelleNature } from '../composants/communs';
+import { Icone } from '../composants/icones/Icone';
+import { Illustration } from '../composants/icones/Illustrations';
 import { CarteProduit } from '../composants/Resultats';
 import { useResultat } from './PageProfil';
 import { dateLisible } from '../composants/PanneauProfil';
@@ -36,19 +37,20 @@ export function PageFiche() {
       <p className="fil">
         {profilSaisi ? (
           <Link to="/">
-            <ArrowLeft aria-hidden="true" size={16} strokeWidth={2} />
+            <Icone nom="fleche-gauche" taille={16} epaisseur={2} />
             Retour aux résultats (profil conservé)
           </Link>
         ) : (
           <Link to="/fiches">
-            <ArrowLeft aria-hidden="true" size={16} strokeWidth={2} />
+            <Icone nom="fleche-gauche" taille={16} epaisseur={2} />
             Liste des fiches
           </Link>
         )}
       </p>
       <header className="entete-page entete-fiche">
-        <p className="surtitre">
-          <BadgeNature nature={fiche.nature} />
+        <PictoNature nature={fiche.nature} taille={32} className="picto-entete" />
+        <p className="entete-meta">
+          <BadgeNature nature={fiche.nature} sansIcone />
           <ResumeCodes indications={fiche.indications} />
           <span className="nb-lignes">
             {fiche.indications.length} ligne{fiche.indications.length > 1 ? 's' : ''} d’indication
@@ -87,23 +89,34 @@ export function PageFiche() {
         </span>
         <ul>
           <li>
-            <a href="#lignes">Lignes d’indication</a>
+            <a href="#lignes">
+              <span className="sommaire-numero" aria-hidden="true">01</span>
+              Lignes d’indication
+            </a>
           </li>
           <li>
-            <a href="#contexte">Passage local</a>
+            <a href="#contexte">
+              <span className="sommaire-numero" aria-hidden="true">02</span>
+              Passage local
+            </a>
           </li>
           <li>
-            <a href="#rubriques">Autres rubriques</a>
+            <a href="#rubriques">
+              <span className="sommaire-numero" aria-hidden="true">03</span>
+              Autres rubriques
+            </a>
           </li>
         </ul>
       </nav>
 
       <section aria-labelledby="titre-lignes" id="lignes" className="section-fiche">
+        <Surtitre numero="01">Indications</Surtitre>
         <h2 id="titre-lignes">{profilSaisi ? 'Lignes d’indication et correspondance avec le profil' : 'Lignes d’indication'}</h2>
         <CarteProduit resultat={resProduit} voc={voc} detail niveauTitre={3} />
       </section>
 
       <section aria-labelledby="titre-contexte" id="contexte" className="section-fiche contexte">
+        <Surtitre numero="02">Passage local</Surtitre>
         <h2 id="titre-contexte">Passage local : section « Indications » en contexte</h2>
         <p className="aide">
           Tableau, notes et paragraphes autour du tableau, tels que collectés le {dateLisible(fiche.date_collecte)}. Les pictogrammes sont remplacés par
@@ -113,6 +126,7 @@ export function PageFiche() {
       </section>
 
       <section aria-labelledby="titre-rubriques" id="rubriques" className="section-fiche">
+        <Surtitre numero="03">Rubriques</Surtitre>
         <h2 id="titre-rubriques">Autres rubriques de la fiche</h2>
         <p className="aide">Contre-indications, précautions, administration et intervalles se lisent dans ces rubriques.</p>
         <ul className="rubriques">
@@ -160,6 +174,7 @@ export function PageListeFiches() {
   return (
     <div className="page-liste-fiches">
       <header className="entete-section">
+      <Surtitre>Fiches du PIQ</Surtitre>
       <h1>Fiches avec lignes d’indication</h1>
       <p className="chapeau">
         {donnees.fiches.length} fiches, {donnees.edition.totaux.lignes_indication} lignes d’indication (édition {donnees.edition.id}). Ouvrir une
@@ -171,6 +186,7 @@ export function PageListeFiches() {
           {groupes.map((g) => (
             <li key={g.n}>
               <a href={`#type-${g.n.replace(/\s+/g, '-')}`}>
+                <Icone nom={ICONE_NATURE[g.n]} taille={16} />
                 {libelleNature(g.n)} ({g.fiches.length})
               </a>
             </li>
@@ -178,9 +194,11 @@ export function PageListeFiches() {
         </ul>
       </nav>
       <Legende edition={donnees.edition} />
-      {groupes.map((g) => (
+      {groupes.map((g, k) => (
         <section key={g.n} aria-labelledby={`type-${g.n.replace(/\s+/g, '-')}`} className="groupe-fiches">
+          <Surtitre numero={String(k + 1).padStart(2, '0')}>{libelleNature(g.n)}</Surtitre>
           <h2 id={`type-${g.n.replace(/\s+/g, '-')}`}>
+            <PictoNature nature={g.n} taille={24} />
             {libelleNature(g.n)} <span className="compte-groupe-fiches">{g.fiches.length} fiche{g.fiches.length > 1 ? 's' : ''}</span>
           </h2>
           <ul className="liste-fiches">
@@ -214,7 +232,9 @@ export function PageListeFiches() {
 export function PageIntrouvable() {
   return (
     <div className="page-introuvable">
-      <FileQuestion className="icone-vide" aria-hidden="true" strokeWidth={1.75} />
+      <Illustration nom="aucun-resultat" largeur={216} className="illustration-vide" />
+      <div className="etat-vide-corps">
+      <Surtitre>Erreur 404</Surtitre>
       <h1>Page introuvable</h1>
       <p>Cette adresse ne correspond à aucune page de l’outil.</p>
       <p className="actions-page">
@@ -222,10 +242,11 @@ export function PageIntrouvable() {
           Retour à la consultation
         </Link>
         <Link to="/recherche" className="bouton secondaire">
-          <Search aria-hidden="true" strokeWidth={2} />
+          <Icone nom="recherche" taille={18} />
           Rechercher dans le PIQ
         </Link>
       </p>
+      </div>
     </div>
   );
 }

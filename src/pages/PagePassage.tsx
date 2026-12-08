@@ -1,7 +1,8 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDonnees } from '../etat/donnees';
-import { ArrowLeft, ArrowRight, FileQuestion, TriangleAlert } from 'lucide-react';
 import { HtmlSource, LienOfficiel } from '../composants/communs';
+import { Icone } from '../composants/icones/Icone';
+import { Illustration } from '../composants/icones/Illustrations';
 import { dateLisible } from '../composants/PanneauProfil';
 import { LIBELLES_CATEGORIE } from './PageRecherche';
 
@@ -14,11 +15,13 @@ export function PagePassage() {
   if (!p)
     return (
       <div className="page-introuvable">
-        <FileQuestion className="icone-vide" aria-hidden="true" strokeWidth={1.75} />
-        <h1>Passage introuvable</h1>
-        <p>
-          <Link to="/recherche">Rechercher dans le PIQ</Link>
-        </p>
+        <Illustration nom="aucun-resultat" largeur={216} className="illustration-vide" />
+        <div className="etat-vide-corps">
+          <h1>Passage introuvable</h1>
+          <p>
+            <Link to="/recherche">Rechercher dans le PIQ</Link>
+          </p>
+        </div>
       </div>
     );
   const voisins = corpus.passages.filter((x) => x.page_id === p.page_id);
@@ -50,7 +53,8 @@ export function PagePassage() {
         <Link to="/recherche">Recherche</Link>
       </p>
       <header className="entete-page entete-passage">
-        <p className="surtitre">
+        <p className="entete-meta">
+          <Icone nom={p.categorie === 'historique' ? 'historique' : p.categorie === 'bibliographie' ? 'fiches' : 'fiche'} taille={20} className="icone-categorie" />
           <span className={`badge categorie cat-${p.categorie}`}>{LIBELLES_CATEGORIE[p.categorie]}</span>
         </p>
         <h1>{p.titre_page}</h1>
@@ -96,13 +100,13 @@ export function PagePassage() {
       </header>
       {p.categorie === 'historique' && (
         <p className="avis avis-attention">
-          <TriangleAlert className="avis-icone" aria-hidden="true" strokeWidth={2} />
+          <Icone nom="alerte" taille={20} className="avis-icone" />
           <span>Bulletin historique : il décrit un changement passé. Vérifier la fiche courante.</span>
         </p>
       )}
       {p.categorie === 'feuillet' && (
         <p className="avis avis-attention">
-          <TriangleAlert className="avis-icone" aria-hidden="true" strokeWidth={2} />
+          <Icone nom="alerte" taille={20} className="avis-icone" />
           <span>
             Texte extrait d’un feuillet destiné aux personnes à vacciner : les tableaux sont aplatis. Lire le PDF officiel; l’indication
             professionnelle se vérifie dans le PIQ.
@@ -115,7 +119,7 @@ export function PagePassage() {
           {precedent ? (
             <Link to={`/passages/${encodeURIComponent(precedent.id)}`} className="voisin precedent">
               <span className="voisin-sens">
-                <ArrowLeft aria-hidden="true" size={16} strokeWidth={2} />
+                <Icone nom="fleche-gauche" taille={16} epaisseur={2} />
                 Passage précédent
               </span>
               <span className="voisin-titre">{precedent.rubrique.at(-1)}</span>
@@ -127,7 +131,7 @@ export function PagePassage() {
             <Link to={`/passages/${encodeURIComponent(suivant.id)}`} className="voisin suivant">
               <span className="voisin-sens">
                 Passage suivant
-                <ArrowRight aria-hidden="true" size={16} strokeWidth={2} />
+                <Icone nom="fleche-droite" taille={16} epaisseur={2} />
               </span>
               <span className="voisin-titre">{suivant.rubrique.at(-1)}</span>
             </Link>

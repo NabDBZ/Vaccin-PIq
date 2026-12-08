@@ -9,7 +9,8 @@
  * Mot-symbole : « PIQ » en lettres condensées navy ; le I est une échelle de seringue
  * en dégradé blue → sky (signature des graduations).
  *
- * Fichiers statiques équivalents : src/assets/marque-outil.svg, src/assets/favicon-outil.svg.
+ * Fichiers statiques équivalents : src/assets/marque-outil.svg ; src/assets/favicon-outil.svg et
+ * public/favicon-outil.svg (variante optique simplifiée, identiques entre eux).
  */
 import { useId, type SVGProps } from 'react';
 
@@ -25,11 +26,20 @@ export const COULEURS_MARQUE = {
 
 const C = COULEURS_MARQUE;
 
-/** Graduations radiales du quart inférieur droit de l'anneau (grille 32). */
+/** Graduations radiales du quart inférieur droit de l'anneau (grille 32) : 4 traits à 10°, 25°, 65° et 80°. */
 const TICKS_ANNEAU = 'M20.92 16.46 23.87 16.98 M20.48 17.82 23.2 19.09 M17.82 20.48 19.09 23.2 M16.46 20.92 16.98 23.87';
 
+/**
+ * Variante optique pour 24 px et moins (onglet, favicon) : 2 traits plus épais à 15° et 75°.
+ * Avec la queue du Q à 45°, l'éventail reste lisible (3 rayons) au lieu de se fondre en gris.
+ */
+const TICKS_ANNEAU_PETIT = 'M20.91 16.95 24 17.78 M16.95 20.91 17.78 24';
+
+/** Hauteur (px) en dessous de laquelle la variante optique simplifiée est utilisée. */
+export const SEUIL_MARQUE_SIMPLIFIEE = 24;
+
 /** Symbole seul, grille 32 × 32 ; `id` préfixe les dégradés. */
-function Symbole({ id }: { id: string }) {
+function Symbole({ id, simplifie = false }: { id: string; simplifie?: boolean }) {
   return (
     <>
       <defs>
@@ -43,10 +53,15 @@ function Symbole({ id }: { id: string }) {
         </linearGradient>
       </defs>
       <rect width="32" height="32" rx="7" fill={`url(#${id}-tuile)`} />
-      <path d="M22.5 15.5A7 7 0 1 0 15.5 22.5" fill="none" stroke={C.glacier} strokeWidth="3" />
-      <path d={TICKS_ANNEAU} fill="none" stroke={C.glacier} strokeWidth="1.5" />
+      <path d="M22.5 15.5A7 7 0 1 0 15.5 22.5" fill="none" stroke={C.glacier} strokeWidth={simplifie ? 3.4 : 3} />
+      <path
+        d={simplifie ? TICKS_ANNEAU_PETIT : TICKS_ANNEAU}
+        fill="none"
+        stroke={C.glacier}
+        strokeWidth={simplifie ? 2.2 : 1.5}
+      />
       <path d="M19.74 19.74 24.34 24.34" fill="none" stroke={`url(#${id}-queue)`} strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="15.5" cy="15.5" r="1.7" fill={C.sky} />
+      <circle cx="15.5" cy="15.5" r={simplifie ? 2 : 1.7} fill={C.sky} />
     </>
   );
 }
@@ -141,7 +156,7 @@ export function MarqueOutil({ variante = 'complete', hauteur, titre = 'Consultat
       {...reste}
     >
       {titre && <title id={`${id}-titre`}>{titre}</title>}
-      {compacte ? <Symbole id={id} /> : <MotSymbole id={id} />}
+      {compacte ? <Symbole id={id} simplifie={hautPx <= SEUIL_MARQUE_SIMPLIFIEE} /> : <MotSymbole id={id} />}
     </svg>
   );
 }

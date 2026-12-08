@@ -1,6 +1,6 @@
 /** Planche de démonstration des assets (hors routage de l'app) : /src/composants/icones/apercu.html */
 import { createRoot } from 'react-dom/client';
-import { GROUPES_ICONES, Icone } from './Icone';
+import { GROUPES_ICONES, Icone, type NomIcone } from './Icone';
 import { MarqueOutil } from './MarqueOutil';
 import { Illustration, MotifFond, MOTIF_GRADUATIONS_URI, NOMS_ILLUSTRATIONS } from './Illustrations';
 import marqueUrl from '../../assets/marque-outil.svg';
@@ -78,4 +78,36 @@ function Planche() {
   );
 }
 
-createRoot(document.getElementById('planche')!).render(<Planche />);
+/** Icônes redessinées en v4.1, montrées au pixel près dans la planche de zoom (`?zoom`). */
+const ICONES_REDESSINEES: NomIcone[] = [
+  'rein', 'foie', 'grossesse', 'coeur-poumon', 'diabete', 'exposition', 'anticorps', 'immunoglobulines', 'test',
+  'nouveau-ne', 'nourrisson', 'adolescent', 'intervalle', 'contre-indication', 'note', 'raccourci-clavier', 'profil-fictif',
+];
+
+/** Rendu brut à DSF 1 (16, 20, 24 px) : la capture est ensuite agrandie à 400 % sans lissage. */
+function Zoom() {
+  return (
+    <div id="zoom" style={{ display: 'inline-grid', gridTemplateColumns: 'repeat(6, 96px)', background: '#fff', color: '#001449', padding: 4 }}>
+      {ICONES_REDESSINEES.map((n) => (
+        <div key={n} data-nom={n} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 32 }}>
+          <Icone nom={n} taille={16} />
+          <Icone nom={n} taille={20} />
+          <Icone nom={n} taille={24} />
+        </div>
+      ))}
+      <div data-nom="marque compacte 16 · 24 · 32" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, gridColumn: 'span 2' }}>
+        <MarqueOutil variante="compacte" hauteur={16} titre={null} />
+        <MarqueOutil variante="compacte" hauteur={24} titre={null} />
+        <MarqueOutil variante="compacte" hauteur={32} titre={null} />
+      </div>
+      <div data-nom="favicon-outil.svg 16 · 24 · 32" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, gridColumn: 'span 2' }}>
+        <img src={faviconUrl} width={16} height={16} alt="" />
+        <img src={faviconUrl} width={24} height={24} alt="" />
+        <img src={faviconUrl} width={32} height={32} alt="" />
+      </div>
+    </div>
+  );
+}
+
+const racine = createRoot(document.getElementById('planche')!);
+racine.render(new URLSearchParams(location.search).has('zoom') ? <Zoom /> : <Planche />);

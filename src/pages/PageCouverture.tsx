@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useDonnees } from '../etat/donnees';
-import { Info } from 'lucide-react';
-import { Legende, LienOfficiel } from '../composants/communs';
+import { Legende, LienOfficiel, Reglette, Surtitre } from '../composants/communs';
+import { Icone } from '../composants/icones/Icone';
 import { libelleBornes } from '../moteur/age';
 import type { Expr } from '../contrat/types';
 
@@ -42,6 +42,7 @@ export function PageCouverture() {
   return (
     <div className="page-couverture">
       <header className="entete-section">
+        <Surtitre>Données de l’outil</Surtitre>
         <h1>Couverture et versions des données</h1>
         <p className="chapeau">
           Édition locale <strong>{edition.id}</strong>, corpus collecté le {edition.date_collecte}. Ce que l’outil contient, ce qu’il ne
@@ -49,14 +50,18 @@ export function PageCouverture() {
         </p>
       </header>
       <ul className="tuiles-chiffres" aria-label="Chiffres clés de l’édition">
-        {tuiles.map((x) => (
+        {tuiles.map((x, k) => (
           <li key={x.libelle} className="tuile-chiffre">
+            <span className="tuile-numero" aria-hidden="true">
+              {String(k + 1).padStart(2, '0')}
+            </span>
             <span className="chiffre">{nf(x.valeur)}</span>
             <span className="chiffre-libelle">{x.libelle}</span>
             <span className="chiffre-detail">{x.detail}</span>
           </li>
         ))}
       </ul>
+      <Reglette />
       <div className="repartition-codes">
         <span className="repartition-titre">Lignes par code :</span>
         <ul>
@@ -80,6 +85,7 @@ export function PageCouverture() {
         </ul>
       </div>
       <section>
+        <Surtitre numero="01">Édition</Surtitre>
         <h2>Édition locale</h2>
         <dl className="grille-dl">
           <dt>Identifiant de l’édition</dt>
@@ -97,6 +103,7 @@ export function PageCouverture() {
         </p>
       </section>
       <section>
+        <Surtitre numero="02">Import</Surtitre>
         <h2>Ce qui est importé</h2>
         <div className="zone-tableau">
         <table className="table-couverture">
@@ -153,7 +160,7 @@ export function PageCouverture() {
         </table>
         </div>
         <p className="avis avis-info">
-          <Info className="avis-icone" aria-hidden="true" strokeWidth={2} />
+          <Icone nom="info" taille={20} className="avis-icone" />
           <span>
           Non couverts par les règles : algorithmes de postexposition (images et outils interactifs), historique des doses et
           intervalles, contre-indications et précautions, exigences des pays pour les voyageurs, campagnes saisonnières en dehors du
@@ -163,6 +170,7 @@ export function PageCouverture() {
       </section>
 
       <section>
+        <Surtitre numero="03">Validation</Surtitre>
         <h2>Règles et pistes : état de validation</h2>
         <p>
           Toutes les règles et pistes ont été rédigées pendant le développement de cette première version : elles sont{' '}
@@ -225,6 +233,7 @@ export function PageCouverture() {
 
       {chapitres.length > 0 && (
         <section>
+          <Surtitre numero="04">Corpus</Surtitre>
           <h2>Corpus documentaire par chapitre</h2>
           <div className="zone-tableau">
           <table>
@@ -256,6 +265,7 @@ export function PageCouverture() {
       )}
 
       <section>
+        <Surtitre numero="05">Empreintes</Surtitre>
         <h2>Empreintes des fichiers d’entrée</h2>
         <details className="depliant">
           <summary>SHA-256 ({Object.keys(edition.empreintes_entrees).length} fichiers)</summary>
@@ -270,6 +280,7 @@ export function PageCouverture() {
       </section>
       <Legende edition={edition} ouverte />
       <section>
+        <Surtitre numero="06">Provenance</Surtitre>
         <h2>Provenance et reproduction</h2>
         <p>
           Source : Gouvernement du Québec, <cite>Protocole d’immunisation du Québec</cite> (PIQ), adresses et dates de mise à jour indiquées

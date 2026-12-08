@@ -1,5 +1,4 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
-import { Check, CircleQuestionMark, CornerDownLeft, FlaskConical, Lock, Minus, Plus, Search, TriangleAlert, X } from 'lucide-react';
 import type { Concept, Etat3, Profil, SaisieAge as Saisie, UniteAge } from '../contrat/types';
 import { decrireAge, intervalleNaissance } from '../moteur/age';
 import { Vocabulaire } from '../moteur/logique';
@@ -8,6 +7,7 @@ import { aujourdhuiQuebec, profilVide, useConsultation } from '../etat/consultat
 import { useDonnees } from '../etat/donnees';
 import { PROFILS_DEMO } from '../demo/profils';
 import { estQuestionFermee } from './communs';
+import { Icone, type NomIcone } from './icones/Icone';
 
 const UNITES: { v: UniteAge; l: string }[] = [
   { v: 'jours', l: 'jours' },
@@ -18,8 +18,65 @@ const UNITES: { v: UniteAge; l: string }[] = [
 
 const GROUPES_LISTES = ['Conditions médicales', 'Milieux et habitudes de vie', 'Situations'];
 
-/** Propriétés communes des icônes Lucide (décoratives : le sens est toujours porté par un mot). */
-export const ICONE = { size: 16, strokeWidth: 1.75, 'aria-hidden': true, focusable: false } as const;
+/** Pictogrammes des catégories de condition (docs/marque/assets.md). */
+export type CategorieCondition =
+  | 'grossesse'
+  | 'maladie-chronique'
+  | 'immunosuppression'
+  | 'rein'
+  | 'foie'
+  | 'coeur-poumon'
+  | 'diabete'
+  | 'voyage'
+  | 'milieu-travail'
+  | 'milieu-vie'
+  | 'exposition';
+
+/** Correspondance simple identifiant → catégorie (premier motif qui s’applique). Décoratif : le libellé porte le sens. */
+const MOTIFS_CATEGORIE: [RegExp, CategorieCondition][] = [
+  [/grossesse/, 'grossesse'],
+  [/^voyage/, 'voyage'],
+  [/renal|dialyse|nephro/, 'rein'],
+  [/hepat|cirrhose|porteur_h/, 'foie'],
+  [/diabete|metabolique/, 'diabete'],
+  [/immuno|hemato|tumeur|deficience|transplant|greffe|car_t|vih|gcsh|asplenie|hemoglobin|thrombocyt|lupus|coeliaque|^mii$|eculizumab|sanguin|hemophilie|arthrite/, 'immunosuppression'],
+  [/cardi|pulmonaire|asthme|mpoc|fibrose|bronch|htap|evacuation/, 'coeur-poumon'],
+  [/travail|etudiant|benevole|^recherche_|^labo_|services_essentiels/, 'milieu-travail'],
+  [/exposition|contact|agression|eclosion|iim|population_risque|^mere_|souhait|harsah|partenaire|drogues/, 'exposition'],
+  [/chsld|rpa|detenu|itinerance|pensionnaire|communaute|garderie|vit_dans|famille|menage|eleve/, 'milieu-vie'],
+];
+const CATEGORIE_GROUPE: Record<string, CategorieCondition> = {
+  'Conditions médicales': 'maladie-chronique',
+  'Milieux et habitudes de vie': 'milieu-vie',
+  Situations: 'exposition',
+};
+
+/** Catégorie d’un concept : son identifiant, puis celui de ses parents, puis son groupe d’affichage. */
+export function categorieConcept(voc: Vocabulaire, id: string): CategorieCondition {
+  for (const cle of [id, ...voc.ancetres(id)]) {
+    const m = MOTIFS_CATEGORIE.find(([re]) => re.test(cle));
+    if (m) return m[1];
+  }
+  return CATEGORIE_GROUPE[voc.parId.get(id)?.groupe ?? ''] ?? 'maladie-chronique';
+}
+
+/** Pictogramme de catégorie dans une pastille teintée (décoratif). */
+export function PastilleCategorie({ nom, taille = 16 }: { nom: NomIcone; taille?: number }) {
+  return (
+    <span className="pastille-categorie" aria-hidden="true">
+      <Icone nom={nom} taille={taille} />
+    </span>
+  );
+}
+
+/** Numéro éditorial « 01 » (décoratif) devant un surtitre. */
+function Numero({ n }: { n: number }) {
+  return (
+    <span className="numero-section" aria-hidden="true">
+      {String(n).padStart(2, '0')}
+    </span>
+  );
+}
 
 /** Date AAAA-MM-JJ affichée en toutes lettres (ex. 7 décembre 2026, 1er mars 2025). Présentation seulement. */
 export function dateLisible(iso: string): string {
@@ -118,7 +175,7 @@ export function allerAQuestion(e: MouseEvent | null, ancre: string, avant?: () =
 function Statut({ genre, children }: { genre: 'ok' | 'vide' | 'precis'; children: ReactNode }) {
   return (
     <span className={`statut-section statut-${genre}`}>
-      {genre === 'ok' ? <Check {...ICONE} size={14} /> : genre === 'precis' ? <CircleQuestionMark {...ICONE} size={14} /> : <Minus {...ICONE} size={14} />}
+      <Icone nom={genre === 'ok' ? 'coche' : genre === 'precis' ? 'a-preciser' : 'moins'} taille={14} />
       {children}
     </span>
   );
@@ -172,19 +229,33 @@ export function PanneauProfil({
   };
 
   const conflits = contradictions(voc, profil.concepts);
+  // Numérotation éditoriale des sections visibles (01 · Âge, 02 · Précisions, 03 · Conditions).
+  const numConditions = questionsEnAttente.length > 0 ? 3 : 2;
 
   return (
     <section id={id} className={`panneau-profil${replieMobile ? ' replie-mobile' : ''}`} aria-labelledby="titre-profil">
       <div className="entete-panneau">
-        <h2 id="titre-profil">Profil</h2>
+        <span className="icone-panneau" aria-hidden="true">
+          <Icone nom="profil" taille={20} />
+        </span>
+        <div>
+          <p className="surtitre-panneau" aria-hidden="true">
+            Consultation
+          </p>
+          <h2 id="titre-profil">Profil</h2>
+        </div>
       </div>
+      <div className="reglette-profil" aria-hidden="true" />
 
       <SaisieAge rechercheRef={recherche} />
 
       {questionsEnAttente.length > 0 && (
         <section className="section-profil precisions-profil" id="precisions-profil" aria-labelledby="titre-questions" tabIndex={-1}>
           <div className="tete-section">
-            <h3 id="titre-questions">Précisions demandées</h3>
+            <h3 id="titre-questions" className="surtitre-section">
+              <Numero n={2} />
+              Précisions demandées
+            </h3>
             <Statut genre="precis">
               {questionsEnAttente.length} à préciser
             </Statut>
@@ -198,11 +269,11 @@ export function PanneauProfil({
                 </p>
                 <div className="actions-precision" role="group" aria-labelledby={`precision-${q.cle}`}>
                   <button type="button" className="reponse-precision" onClick={() => repondre(q, 'present', i)}>
-                    <Check {...ICONE} />
+                    <Icone nom="coche" taille={16} />
                     {estQuestionFermee(q.question) ? 'Oui' : 'Présent'}
                   </button>
                   <button type="button" className="reponse-precision" onClick={() => repondre(q, 'absent', i)}>
-                    <Minus {...ICONE} />
+                    <Icone nom="moins" taille={16} />
                     {estQuestionFermee(q.question) ? 'Non' : 'Absent'}
                   </button>
                   {q.ancre && (
@@ -213,6 +284,7 @@ export function PanneauProfil({
                       onClick={() => q.ancre && allerAQuestion(null, q.ancre, () => c.setVue('produits'))}
                     >
                       Voir la ligne<span className="sr-only"> du PIQ concernée</span>
+                      <Icone nom="fleche-droite" taille={16} />
                     </button>
                   )}
                 </div>
@@ -224,7 +296,8 @@ export function PanneauProfil({
 
       <section className="section-profil section-conditions" aria-labelledby="titre-conditions">
         <div className="tete-section">
-          <h3 id="titre-conditions">
+          <h3 id="titre-conditions" className="surtitre-section">
+            <Numero n={numConditions} />
             <label htmlFor="recherche-concept">Conditions et situations</label>
           </h3>
           {selectionnes.length ? (
@@ -241,7 +314,7 @@ export function PanneauProfil({
         {conflits.length > 0 && (
           <div className="alerte-contradiction" role="alert">
             <p className="titre-contradiction">
-              <TriangleAlert {...ICONE} />
+              <Icone nom="alerte" taille={16} />
               Réponses contradictoires
             </p>
             <ul>
@@ -281,7 +354,13 @@ export function PanneauProfil({
         {selectionnes.length > 0 && (
           <ul className="selection" aria-label="Éléments précisés dans le profil">
             {selectionnes.map(([cid, etat]) => (
-              <PuceConcept key={cid} libelle={voc.libelle(cid)} etat={etat} onChange={(e) => changerEtat(cid, e)} />
+              <PuceConcept
+                key={cid}
+                libelle={voc.libelle(cid)}
+                categorie={categorieConcept(voc, cid)}
+                etat={etat}
+                onChange={(e) => changerEtat(cid, e)}
+              />
             ))}
           </ul>
         )}
@@ -297,13 +376,14 @@ export function PanneauProfil({
       {onVoirResultats && (
         <button type="button" className="bouton-discret voir-resultats" onClick={onVoirResultats}>
           Voir les résultats{nResultats !== undefined && ` (${nResultats})`}
+          <Icone nom="fleche-droite" taille={16} />
         </button>
       )}
 
       <div className="pied-panneau">
         <ChoixDemo />
         <p className="mention">
-          <Lock {...ICONE} size={14} />
+          <Icone nom="cadenas" taille={14} />
           <span>Profil anonyme, en mémoire seulement; « Nouveau profil » efface tout.</span>
         </p>
       </div>
@@ -373,7 +453,10 @@ function SaisieAge({ rechercheRef }: { rechercheRef: React.RefObject<HTMLInputEl
   return (
     <section className="section-profil section-age" aria-labelledby="titre-age">
       <div className="tete-section">
-        <h3 id="titre-age">Âge</h3>
+        <h3 id="titre-age" className="surtitre-section">
+          <Numero n={1} />
+          Âge
+        </h3>
         {renseigne ? (
           <Statut genre="ok">Renseigné</Statut>
         ) : erreurVisible ? (
@@ -445,7 +528,7 @@ function SaisieAge({ rechercheRef }: { rechercheRef: React.RefObject<HTMLInputEl
       </p>
       {avertissement && (
         <p id="age-avertissement" className="avertissement-champ">
-          <TriangleAlert {...ICONE} size={14} />
+          <Icone nom="alerte" taille={14} />
           {avertissement}
         </p>
       )}
@@ -490,7 +573,17 @@ function SaisieAge({ rechercheRef }: { rechercheRef: React.RefObject<HTMLInputEl
 }
 
 /** Élément précisé : libellé, Présent / Absent compact, retrait. */
-function PuceConcept({ libelle, etat, onChange }: { libelle: string; etat: Etat3; onChange: (e: Etat3) => void }) {
+function PuceConcept({
+  libelle,
+  categorie,
+  etat,
+  onChange,
+}: {
+  libelle: string;
+  categorie: CategorieCondition;
+  etat: Etat3;
+  onChange: (e: Etat3) => void;
+}) {
   const nom = useId();
   const options: { v: Etat3; l: string }[] = [
     { v: 'present', l: 'Présent' },
@@ -498,6 +591,7 @@ function PuceConcept({ libelle, etat, onChange }: { libelle: string; etat: Etat3
   ];
   return (
     <li className={`puce-profil etat-${etat}`}>
+      <PastilleCategorie nom={categorie} />
       <span className="puce-libelle" id={`${nom}-l`}>
         {libelle}
       </span>
@@ -505,13 +599,13 @@ function PuceConcept({ libelle, etat, onChange }: { libelle: string; etat: Etat3
         {options.map((o) => (
           <label key={o.v} className={etat === o.v ? 'choisi' : undefined}>
             <input type="radio" name={nom} value={o.v} checked={etat === o.v} onChange={() => onChange(o.v)} />
-            {etat === o.v && (o.v === 'present' ? <Check {...ICONE} size={14} /> : <Minus {...ICONE} size={14} />)}
+            {etat === o.v && <Icone nom={o.v === 'present' ? 'coche' : 'moins'} taille={14} />}
             {o.l}
           </label>
         ))}
       </div>
       <button type="button" className="retirer" onClick={() => onChange('inconnu')} aria-label={`Retirer : ${libelle}`} title="Retirer du profil">
-        <X {...ICONE} />
+        <Icone nom="fermer" taille={16} />
       </button>
     </li>
   );
@@ -525,7 +619,7 @@ function ChoixDemo() {
   return (
     <div className="demo">
       <label htmlFor="profil-demo">
-        <FlaskConical {...ICONE} size={14} />
+        <Icone nom="essai" taille={16} />
         Profil fictif
       </label>
       <select
@@ -611,7 +705,7 @@ function SelecteurConcepts({
   return (
     <div className="combobox">
       <div className="champ-recherche">
-        <Search {...ICONE} size={18} className="loupe" />
+        <Icone nom="recherche" taille={18} className="loupe" />
         <input
           id="recherche-concept"
           ref={entree}
@@ -664,7 +758,7 @@ function SelecteurConcepts({
         )}
       </div>
       <p id="aide-concept" className="aide-section aide-clavier">
-        <CornerDownLeft {...ICONE} size={14} />
+        <Icone nom="entree" taille={14} />
         <span>Entrée : ajouter comme « présent » · champ vide : aller aux résultats</span>
       </p>
     </div>
@@ -813,8 +907,9 @@ function RaccourcisProfil({ voc, onAjout }: { voc: Vocabulaire; onAjout: (l: str
                 onAjout(voc.libelle(r.id));
               }}
             >
-              <Plus {...ICONE} size={14} />
+              <Icone nom={categorieConcept(voc, r.id)} taille={16} className="picto" />
               {r.court}
+              <Icone nom="ajouter" taille={14} className="icone-ajout" />
             </button>
           </li>
         ))}
