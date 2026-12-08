@@ -7,8 +7,11 @@ import { decrireAge } from '../moteur/age';
 import { PanneauProfil } from '../composants/PanneauProfil';
 import { CarteProduit, PanneauResultats, ancreQuestion } from '../composants/Resultats';
 import type { ResultatProduit } from '../contrat/types';
+import { VueCalendrier } from '../composants/Calendrier';
+import { ActionsSynthese, DocumentSynthese } from '../composants/Synthese';
+import { construireSynthese } from '../moteur/synthese';
+import type { VueResultats } from '../etat/consultation';
 
-/** Un produit est « secondaire » s’il ne ressort que par des règles à préciser sans critère de profil concordant. */
 /** Secondaire : aucun lien avec le profil autre que l’âge (ni critère rempli, ni donnée manquante liée à une condition présente). */
 export function estSecondaire(p: ResultatProduit, proches: Set<string> = new Set()): boolean {
   if (p.pistes.length) return false;
@@ -29,6 +32,7 @@ export function PageProfil() {
   const { donnees, voc, resultat } = useResultat();
   const c = useConsultation();
   const [panneauReplie, setPanneauReplie] = useState(false);
+  const [complet, setComplet] = useState(true);
   // Nouveau profil : le panneau se déplie de nouveau sur petit écran.
   useEffect(() => setPanneauReplie(false), [c.numero]);
   const presents = useMemo(
@@ -68,7 +72,16 @@ export function PageProfil() {
     return [...vues.values()];
   }, [principaux, proches, voc]);
 
-  if (!donnees || !resultat || !principaux) return null;
+  const synthese = useMemo(
+    () =>
+      donnees && principaux
+        ? construireSynthese(donnees, principaux, secondaires, c.profil, voc, { modeEssai: c.modeEssai, demo: c.demo, proches })
+        : null,
+    [donnees, principaux, secondaires, c.profil, voc, c.modeEssai, c.demo, proches],
+  );
+
+  if (!donnees || !resultat || !principaux || !synthese) return null;
+  const saisi = c.profil.age.valeur !== null || !!c.profil.age.date_naissance || Object.keys(c.profil.concepts).length > 0;
   const ageDecrit = decrireAge(c.profil.age, c.profil.date_reference);
   const nPresents = presents.length;
   const nAbsents = Object.values(c.profil.concepts).filter((e) => e === 'absent').length;
@@ -116,8 +129,34 @@ export function PageProfil() {
       </div>
       <PanneauProfil id="panneau-profil" questionsEnAttente={questions} replieMobile={panneauReplie} onVoirResultats={voirResultats} />
       <div className="colonne-resultats" id="colonne-resultats" tabIndex={-1}>
-        <PanneauResultats donnees={donnees} resultat={principaux} voc={voc} />
-        {secondaires.length > 0 && <Secondaires produits={secondaires} voc={voc} modeEssai={c.modeEssai} />}
+        <BarreVues nProduits={principaux.produits.length} saisi={saisi}>
+          {saisi && <ActionsSynthese s={synthese} complet={complet} setComplet={setComplet} onVoir={c.vue === 'synthese' ? undefined : () => c.setVue('synthese')} />}
+        </BarreVues>
+        <div role="tabpanel" id={`vue-${c.vue}`} aria-labelledby={`onglet-${c.vue}`}>
+          {c.vue === 'produits' && (
+            <>
+              <PanneauResultats donnees={donnees} resultat={principaux} voc={voc} />
+              {secondaires.length > 0 && <Secondaires produits={secondaires} voc={voc} modeEssai={c.modeEssai} />}
+            </>
+          )}
+          {c.vue === 'calendrier' && <VueCalendrier donnees={donnees} resultat={principaux} voc={voc} />}
+          {c.vue === 'synthese' && (
+            <section className="vue-synthese" aria-labelledby="titre-synthese">
+              <h2 id="titre-synthese">Synthèse à copier ou exporter</h2>
+              {saisi ? (
+                <>
+                  <p className="intro-vue">
+                    Document prêt à coller dans un dossier ou à enregistrer en PDF. Il contient le profil saisi : le traiter selon les
+                    règles de confidentialité de votre milieu. Rien n’est conservé par l’outil.
+                  </p>
+                  <DocumentSynthese s={synthese} complet={complet} />
+                </>
+              ) : (
+                <p className="intro-vue">Saisir un âge ou ajouter une condition pour produire la synthèse.</p>
+              )}
+            </section>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -145,5 +184,48 @@ function Secondaires({ produits, voc, modeEssai }: { produits: ResultatProduit[]
         <CarteProduit key={p.fiche.id} resultat={p} voc={voc} />
       ))}
     </details>
+  );
+}
+
+const VUES: { id: VueResultats; libelle: string }[] = [
+  { id: 'produits', libelle: 'Produits' },
+  { id: 'calendrier', libelle: 'Calendrier' },
+  { id: 'synthese', libelle: 'Synthèse' },
+];
+
+/** Onglets de la colonne de résultats (état en mémoire, jamais dans l’URL) et actions d’export. */
+function BarreVues({ nProduits, saisi, children }: { nProduits: number; saisi: boolean; children?: React.ReactNode }) {
+  const c = useConsultation();
+  const auClavier = (e: React.KeyboardEvent, i: number) => {
+    const suivant = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? VUES.length - 1 : null;
+    if (suivant === null) return;
+    e.preventDefault();
+    const v = VUES[(suivant + VUES.length) % VUES.length];
+    c.setVue(v.id);
+    requestAnimationFrame(() => document.getElementById(`onglet-${v.id}`)?.focus());
+  };
+  return (
+    <div className="barre-vues">
+      <div role="tablist" aria-label="Affichage des résultats" className="onglets-vues">
+        {VUES.map((v, i) => (
+          <button
+            key={v.id}
+            type="button"
+            role="tab"
+            id={`onglet-${v.id}`}
+            aria-selected={c.vue === v.id}
+            aria-controls={`vue-${v.id}`}
+            tabIndex={c.vue === v.id ? 0 : -1}
+            className="onglet-vue"
+            onClick={() => c.setVue(v.id)}
+            onKeyDown={(e) => auClavier(e, i)}
+          >
+            {v.libelle}
+            {v.id === 'produits' && saisi && <span className="compte-onglet">{nProduits}</span>}
+          </button>
+        ))}
+      </div>
+      {children}
+    </div>
   );
 }

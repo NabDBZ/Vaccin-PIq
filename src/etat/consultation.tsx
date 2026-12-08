@@ -36,8 +36,13 @@ export const rechercheVide = (): EtatRecherche => ({
   categories: ['courant', 'feuillet', 'historique', 'bibliographie'],
 });
 
+/** Vue de la colonne de résultats (en mémoire seulement). */
+export type VueResultats = 'produits' | 'calendrier' | 'synthese';
+
 interface Consultation {
   profil: Profil;
+  vue: VueResultats;
+  setVue: (v: VueResultats) => void;
   modeEssai: boolean;
   /** Profil de démonstration chargé, le cas échéant (libellé). */
   demo: string | null;
@@ -66,6 +71,7 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
   const [filtres, setFiltres] = useState<FiltresLecture>(filtresVides);
   const [recherche, setRechercheEtat] = useState<EtatRecherche>(rechercheVide);
   const [numero, setNumero] = useState(1);
+  const [vue, setVue] = useState<VueResultats>('produits');
 
   const setAge = useCallback((a: Partial<SaisieAge>) => setProfil((p) => ({ ...p, age: { ...p.age, ...a } })), []);
   const setDateReference = useCallback((d: string) => setProfil((p) => ({ ...p, date_reference: d })), []);
@@ -99,15 +105,16 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
     setModeEssai(false);
     setFiltres(filtresVides());
     setRechercheEtat(rechercheVide());
+    setVue('produits');
     setNumero((n) => n + 1);
   }, []);
 
   const valeur = useMemo(
     () => ({
-      profil, modeEssai, demo, filtres, recherche, numero,
+      profil, modeEssai, demo, filtres, recherche, numero, vue, setVue,
       setAge, setDateReference, setConcept, setConcepts, retirerConcept, setModeEssai, chargerDemo, setFiltres, setRecherche, nouveauProfil,
     }),
-    [profil, modeEssai, demo, filtres, recherche, numero, setAge, setDateReference, setConcept, setConcepts, retirerConcept, chargerDemo, setRecherche, nouveauProfil],
+    [profil, modeEssai, demo, filtres, recherche, numero, vue, setAge, setDateReference, setConcept, setConcepts, retirerConcept, chargerDemo, setRecherche, nouveauProfil],
   );
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;
 }

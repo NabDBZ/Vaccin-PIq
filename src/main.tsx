@@ -6,6 +6,7 @@ import './styles/base.css';
 import './styles/profil.css';
 import './styles/resultats.css';
 import './styles/pages.css';
+import './styles/outils.css';
 
 createRoot(document.getElementById('racine')!).render(
   <StrictMode>

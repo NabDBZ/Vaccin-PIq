@@ -177,6 +177,39 @@ try {
     await m.page.screenshot({ path: `captures/05-${nom}.png` });
     await m.contexte.close();
   }
+  /* ---------------- Calendrier, synthèse, copier, PDF ---------------- */
+  console.log('Parcours 6 — calendrier selon le profil, synthèse, copier et exporter en PDF');
+  {
+    const o = await nouvellePage({ viewport: { width: 1366, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
+    await o.page.goto(BASE + '/');
+    await o.page.waitForSelector('#profil-demo');
+    await o.page.selectOption('#profil-demo', 'age-71');
+    await o.page.getByRole('tab', { name: 'Calendrier' }).click();
+    verifier(await o.page.locator('.repere.statut-actuel h3', { hasText: '71 ans' }).isVisible(), 'Calendrier : repère « 71 ans » correspondant au profil');
+    verifier(await o.page.locator('.reperes-passes summary', { hasText: 'repères dépassés' }).isVisible(), 'Calendrier : repères dépassés regroupés');
+    await o.page.selectOption('#profil-demo', 'renal-46');
+    await o.page.getByRole('tab', { name: 'Calendrier' }).click();
+    verifier(await o.page.locator('.repere.statut-a_venir', { hasText: '50 ans' }).locator('.etat-repere', { hasText: /entre le/ }).isVisible(), 'Calendrier : échéance du repère « 50 ans » à venir');
+    verifier(await o.page.locator('.produit-situation', { hasText: 'HB' }).getByText(/Posologie et calendrier/).first().isVisible(), 'Calendrier propre au produit : lien vers la posologie et le calendrier du produit');
+    await o.page.getByRole('tab', { name: 'Synthèse' }).click();
+    verifier(await o.page.locator('.vue-synthese .document-synthese').isVisible(), 'Synthèse affichée');
+    await o.page.getByRole('button', { name: /Copier la synthèse/ }).click();
+    await o.page.waitForFunction(() => document.querySelector('.message-copie')?.textContent?.includes('copiée'));
+    const presse = await o.page.evaluate(() => navigator.clipboard.readText());
+    verifier(presse.includes('Âge : 46 ans') && presse.includes('hémodialyse') && presse.includes('LÉGENDE OFFICIELLE'), 'Copier : synthèse texte dans le presse-papiers');
+    verifier(!INTERDIT.test(presse), 'Copier : aucune mention « Aucun vaccin recommandé »');
+    await o.page.emulateMedia({ media: 'print' });
+    verifier(await o.page.locator('.zone-impression .document-synthese').isVisible(), 'PDF : la synthèse est imprimée');
+    verifier(!(await o.page.locator('#racine').isVisible()), 'PDF : l’interface est masquée à l’impression');
+    await o.page.pdf({ path: 'captures/06-synthese.pdf', format: 'Letter', printBackground: true });
+    await o.page.emulateMedia({ media: 'screen' });
+    verifier(new URL(o.page.url()).pathname === '/' && !new URL(o.page.url()).search, 'Aucune donnée de profil dans l’URL après export');
+    await o.page.locator('#onglet-synthese').focus();
+    await o.page.keyboard.press('ArrowLeft');
+    verifier((await o.page.evaluate(() => document.activeElement?.id)) === 'onglet-calendrier', 'Onglets utilisables au clavier (flèches)');
+    verifier(o.erreurs.length === 0, `Aucune erreur dans la console ${o.erreurs.join(' ')}`);
+    await o.contexte.close();
+  }
 } finally {
   await navigateur.close();
   await serveur.close();

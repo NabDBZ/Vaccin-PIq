@@ -32,6 +32,20 @@ Pour `npm run test:e2e`, Playwright doit trouver Chromium. Si ce n’est pas dé
 | **Passage** (`/passages/:id`) | Texte local d’une rubrique, chemin des titres, dates, lien officiel (ancre exacte, ancre parente ou page avec le titre à repérer). |
 | **Couverture** (`/couverture`) | Totaux, état de validation des règles, chapitres, empreintes des fichiers d’entrée, légende officielle. |
 
+### Onglets de la colonne de résultats : Produits, Calendrier, Synthèse
+
+- **Produits** — les cartes par produit décrites ci-dessous.
+- **Calendrier** — les 12 repères du calendrier régulier du PIQ situés selon l’âge saisi : *correspond au profil* (●), *à venir* (◷, avec la date ou l’intervalle de dates où l’âge sera atteint), *âge dépassé — vérifier le statut vaccinal* (✓, regroupés), *selon la situation* (◆, ex. grossesse). Un repère dépassé ne signifie pas qu’une dose manque. Sous « Selon la situation » : les produits visés par les conditions, milieux et situations du profil, avec un lien vers la rubrique **Administration** de leur fiche (posologie, nombre de doses et intervalles). Les fenêtres d’âge autour des repères sont des règles candidates (`regles/pistes.json`).
+- **Synthèse** — document prêt à coller ou à enregistrer : profil, précisions à apporter, produits par niveau avec ligne, code G/R/A et texte (complet ou résumé), liens officiels, repères du calendrier, légende officielle et rappels. Seuls les lignes et critères liés au profil déclaré sont repris; les autres sont comptés (« Non repris ici… — voir la fiche »).
+
+Boutons toujours disponibles dès qu’un profil est saisi :
+
+- **Copier la synthèse** — copie le texte brut et une version mise en forme (collage dans un traitement de texte ou un dossier).
+- **Exporter en PDF** — ouvre l’impression du navigateur; choisir « Enregistrer au format PDF ». Seule la synthèse est imprimée; le nom de fichier proposé ne contient aucune donnée de profil.
+- **Texte complet des lignes** — décocher pour une version courte (première phrase et élément de liste qui rejoint le profil).
+
+La synthèse contient le profil saisi : elle est produite seulement à la demande, rien n’est conservé par l’outil. Le document copié ou enregistré relève des règles de confidentialité du milieu.
+
 ### Deux niveaux de résultat
 
 1. **« À consulter pour ce profil »** — le calendrier régulier (12 entrées) ou un tableau transversal (13 conditions médicales, 17 milieux ou habitudes de vie) associe le produit à l’âge ou à la condition. Fonctionne sur l’ensemble des tableaux importés. Les qualificatifs entre parenthèses (ex. « HB (si hémodialyse, dialyse péritonéale ou insuffisance rénale chronique) ») sont affichés tels quels; s’ils dépendent d’une précision non fournie, l’état est **« À préciser »** avec la question correspondante. Aucun statut n’est attribué à partir de la seule case cochée.
