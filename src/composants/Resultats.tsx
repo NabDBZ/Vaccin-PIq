@@ -1,15 +1,17 @@
-import { memo, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { memo, useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Critere, Edition, EvaluationRegle, Fiche, Indication, NatureProduit, Piste, Profil, ResultatProduit } from '../contrat/types';
 import { intervalleNaissance, versJour, aAtteint } from '../moteur/age';
 import { LIBELLES_EXCLUSION, type PisteMoteur, type ProduitExclu, type ResultatConsultation } from '../moteur/moteur';
-import { Vocabulaire, conceptsDe } from '../moteur/logique';
+import { Vocabulaire } from '../moteur/logique';
+import type { ElementPlan } from '../moteur/plan';
 import { useConsultation, type FiltresLecture } from '../etat/consultation';
-import { useDemoEffectif } from './PanneauProfil';
 import type { Donnees } from '../etat/donnees';
-import { BadgeCode, DetailsParesseux, Legende, LienOfficiel, QuestionTroisEtats, ResumeCodes, TexteSource, libelleNature } from './communs';
+import { BadgeCode, DetailsParesseux, Legende, LienOfficiel, PictoNature, QuestionTroisEtats, ResumeCodes, TexteSource, libelleNature } from './communs';
 import { Icone, type NomIcone } from './icones/Icone';
-import { Illustration } from './icones/Illustrations';
+import { usePlanCourant } from './planCommun';
+import { TiroirProduit } from './Tiroir';
+import '../styles/plan.css';
 
 export const LIBELLES_NIVEAU = {
   indication: 'Indication correspondant aux critères',
@@ -23,13 +25,6 @@ const NIVEAUX: Niveau[] = ['indication', 'a_preciser', 'piste'];
 /** Icônes d’état sur mesure par niveau (hors badges : celles des badges viennent de base.css). */
 const ICONES_NIVEAU: Record<Niveau, NomIcone> = { indication: 'ok', a_preciser: 'a-preciser', piste: 'piste' };
 
-/** Surtitre éditorial des panneaux de niveau (le numéro est calculé selon les panneaux présents). */
-const SURTITRES_NIVEAU: Record<Niveau, string> = {
-  indication: 'Correspondance',
-  a_preciser: 'Précision requise',
-  piste: 'Lecture conseillée',
-};
-
 /** Pictogramme et teinte de famille par type de produit. */
 const FAMILLES: Record<NatureProduit, { icone: NomIcone; famille: string }> = {
   vaccin: { icone: 'vaccin', famille: 'vaccin' },
@@ -37,9 +32,6 @@ const FAMILLES: Record<NatureProduit, { icone: NomIcone; famille: string }> = {
   'anticorps monoclonal': { icone: 'anticorps', famille: 'anticorps' },
   'test cutané': { icone: 'test', famille: 'test' },
 };
-
-/** Numéro éditorial sur deux chiffres (« 01 »). */
-const numero = (n: number) => String(n).padStart(2, '0');
 
 /** Texte court des compteurs (« 4 indications correspondant aux critères »). */
 const MOTS_COMPTEUR: Record<Niveau, [string, string]> = {
@@ -49,16 +41,16 @@ const MOTS_COMPTEUR: Record<Niveau, [string, string]> = {
 };
 
 const AIDES_NIVEAU: Record<Niveau, string> = {
-  indication: 'Au moins une ligne du PIQ correspond aux critères saisis. Lire la ligne et vérifier le dossier.',
-  a_preciser: 'Une donnée manque pour conclure : répondre à la question de chaque produit.',
-  piste: 'Le calendrier ou un tableau transversal associe ces produits au profil. Lire les lignes de la fiche pour l’indication et son code.',
+  indication: 'Une ligne du PIQ correspond au profil.',
+  a_preciser: 'Une réponse manque pour conclure.',
+  piste: 'Le calendrier ou un tableau du PIQ relie ces produits au profil.',
 };
 
 const LIBELLES_ETAT: Record<EvaluationRegle['etat'], string> = {
   applicable: 'Indication correspondant aux critères',
   a_preciser: 'À préciser',
   non_applicable: 'Critères de cette ligne non remplis',
-  non_documente: 'Passage modifié depuis la rédaction de la règle — vérifier le PIQ',
+  non_documente: 'Texte du PIQ modifié depuis la rédaction de la règle — vérifier le PIQ',
   conflit: 'Vérification du PIQ requise',
 };
 
@@ -129,52 +121,10 @@ function IconeNiveau({ niveau, taille = 20 }: { niveau: Niveau; taille?: number 
 /* ------------------------------------------------------------------ */
 
 /**
- * Conditions présentes que seuls des règles candidates exploitent (aucun tableau du PIQ importé) :
- * hors du mode d’essai, elles ne produisent aucun résultat. Renvoie le libellé et les lignes visées.
+ * Liste des produits (onglet « Produits ») : une ligne de compteurs, puis des rangées de deux lignes
+ * (pictogramme, sigle et nom, état, pourquoi, codes). Le texte du PIQ, les critères et les liens sont dans
+ * le tiroir de détail, partagé avec le plan vaccinal. Les questions à préciser restent visibles dans la rangée.
  */
-function conditionsEssaiSeulement(donnees: Donnees, profil: Profil, voc: Vocabulaire) {
-  const out: { id: string; libelle: string; lignes: string[] }[] = [];
-  for (const [id, etat] of Object.entries(profil.concepts)) {
-    if (etat !== 'present') continue;
-    const famille = [id, ...voc.ancetres(id)];
-    // Concept (ou ancêtre) rattaché à une ligne de tableau : il produit déjà une piste.
-    if (famille.some((x) => !!voc.parId.get(x)?.ligne_profil)) continue;
-    const lignes = donnees.regles.regles
-      .filter((r) => conceptsDe(r.applicabilite).some((x) => famille.includes(x)))
-      .map((r) => {
-        const [fid, rep] = r.indication.split('#');
-        return `${donnees.ficheParId.get(fid)?.sigle ?? fid} ${rep ?? ''}`.trim();
-      });
-    if (lignes.length) out.push({ id, libelle: voc.libelle(id), lignes: [...new Set(lignes)] });
-  }
-  return out;
-}
-
-/** Bouton qui (dés)active le mode d’essai et replace ensuite le focus sur le bouton opposé du bandeau. */
-function useBasculeEssai() {
-  const c = useConsultation();
-  const demande = useRef(false);
-  const [annonce, setAnnonce] = useState('');
-  useEffect(() => {
-    if (!demande.current) return;
-    demande.current = false;
-    const id = requestAnimationFrame(() =>
-      document.querySelector<HTMLButtonElement>(c.modeEssai ? '.bandeau-essai .bouton-bandeau' : '.bandeau-info .bouton-bandeau')?.focus(),
-    );
-    return () => cancelAnimationFrame(id);
-  }, [c.modeEssai]);
-  const basculer = (v: boolean) => {
-    demande.current = true;
-    c.setModeEssai(v);
-    setAnnonce(
-      v
-        ? 'Mode d’essai activé : les règles candidates alimentent le niveau « Indication correspondant aux critères ».'
-        : 'Mode d’essai désactivé : seuls les niveaux « À préciser » et « À consulter » sont affichés.',
-    );
-  };
-  return { basculer, annonce };
-}
-
 export function PanneauResultats({
   donnees,
   resultat,
@@ -189,11 +139,8 @@ export function PanneauResultats({
 }) {
   const c = useConsultation();
   const { profil, filtres } = c;
-  const { basculer, annonce } = useBasculeEssai();
-  const essaiSeulement = useMemo(
-    () => (c.modeEssai ? [] : conditionsEssaiSeulement(donnees, profil, voc)),
-    [c.modeEssai, donnees, profil, voc],
-  );
+  const pc = usePlanCourant();
+  const [tiroir, setTiroir] = useState<string | null>(null);
   const termesElargir = Object.keys(profil.concepts)
     .filter((id) => profil.concepts[id] === 'present')
     .map((id) => voc.libelle(id))
@@ -202,228 +149,71 @@ export function PanneauResultats({
   const visibles = filtrer(resultat.produits, filtres);
   const total = resultat.produits.length;
   const parNiveau = (n: Niveau) => visibles.filter((p) => p.niveau === n);
-  const reglesCandidates = donnees.regles.regles.length;
-  const demoEffectif = useDemoEffectif();
   const proches = useProches(voc);
+  const produitTiroir = tiroir ? resultat.produits.find((p) => p.fiche.id === tiroir) ?? pc.produit(tiroir) : null;
 
   return (
     <section className="panneau-resultats" aria-labelledby="titre-resultats">
-      {c.modeEssai && (
-        <div className="bandeau-essai" role="note">
-          <Icone nom="essai" className="icone-bandeau" taille={20} />
-          <p>
-            <strong>Mode d’essai.</strong> {reglesCandidates} règles candidates, non validées cliniquement, comparent chaque ligne du
-            PIQ au profil et alimentent le niveau « Indication correspondant aux critères ». À lire comme une aide, pas comme une
-            conclusion.
-            {demoEffectif && <span className="demo"> Profil fictif : {demoEffectif}.</span>}
-          </p>
-          <button type="button" className="bouton-bandeau" onClick={() => basculer(false)}>
-            Quitter le mode d’essai
-          </button>
-        </div>
-      )}
-      {!c.modeEssai && saisi && (
-        <div className="bandeau-info" role="note">
-          <Icone nom="info" className="icone-bandeau" taille={20} />
-          <p>
-            <strong>Correspondance ligne par ligne masquée.</strong> Les {reglesCandidates} règles qui comparent chaque ligne du PIQ au
-            profil ne sont pas encore validées cliniquement : le niveau « Indication correspondant aux critères » reste donc vide. Les
-            afficher à titre indicatif ?
-          </p>
-          <button type="button" className="bouton-bandeau" onClick={() => basculer(true)}>
-            Activer le mode d’essai
-          </button>
-        </div>
-      )}
-      <p className="sr-only" role="status" aria-live="polite">
-        {annonce}
-      </p>
-      {essaiSeulement.length > 0 && saisi && (
-        <div className="note-essai-seulement" role="note">
-          <Icone nom="info" className="icone-bandeau" taille={20} />
-          <p>
-            {essaiSeulement.map((x, k) => (
-              <span key={x.id}>
-                {k > 0 && ' '}« {x.libelle} » ne correspond, à lui seul, à aucune ligne des tableaux du PIQ importés :{' '}
-                {x.lignes.length > 1 ? 'les lignes' : 'la ligne'}{' '}
-                {x.lignes.join(', ')} {x.lignes.length > 1 ? 'le visent' : 'le vise'} par une règle candidate, visible seulement en mode
-                d’essai.
-              </span>
-            ))}{' '}
-            <button type="button" className="lien-bouton" onClick={() => basculer(true)}>
-              Voir ces lignes (mode d’essai)
-            </button>
-          </p>
-        </div>
-      )}
-
       {!saisi ? (
         <div className="accueil-resultats">
           <h2 id="titre-resultats" className="sr-only">
-            Passages à examiner
+            Produits
           </h2>
-          <span className="tuile-vide" aria-hidden="true">
-            <Icone nom="liste" taille={24} />
-          </span>
           <p className="titre-vide">Saisir un âge ou ajouter une condition</p>
+          <p className="aide-vide">Les vaccins et produits du PIQ reliés au profil s’affichent ici.</p>
           <p className="aide-vide">
-            Les passages du PIQ à examiner s’affichent ici dès la saisie, regroupés par niveau de correspondance.
-          </p>
-          <ol className="etapes-accueil">
-            <li>
-              <span className="num">1</span> Âge ou date de naissance
-            </li>
-            <li>
-              <span className="num">2</span> Conditions, milieux ou situations
-            </li>
-            <li>
-              <span className="num">3</span> Précisions demandées, s’il y a lieu
-            </li>
-          </ol>
-          <p className="aide-vide">
-            On peut aussi <Link to="/recherche">chercher directement dans le PIQ</Link> ou <Link to="/fiches">ouvrir une fiche</Link>{' '}
-            sans saisir de profil.
+            On peut aussi <Link to="/recherche">chercher directement dans le PIQ</Link> ou <Link to="/fiches">ouvrir une fiche</Link>.
           </p>
         </div>
       ) : (
         <>
-          <div className="en-bref">
-            <div className="tete-en-bref">
-              <h2 id="titre-resultats">
-                <span className="surtitre-editorial">
-                  <span className="surtitre-numero" aria-hidden="true">
-                    01
-                  </span>
-                  <span className="surtitre-sep" aria-hidden="true">
-                    ·
-                  </span>
-                  En bref
-                </span>
-                <span className="sr-only"> — </span>
-                Passages à examiner
-              </h2>
-              <p className="compte" aria-live="polite" aria-atomic="true">
-                {visibles.length === total ? (
-                  <>
-                    <strong>{pluriel(total, 'produit')}</strong>
-                    <span className="sr-only">
-                      {' '}
-                      : {c.modeEssai ? `${parNiveau('indication').length} avec indication correspondant aux critères, ` : ''}
-                      {parNiveau('a_preciser').length} à
-                      préciser, {parNiveau('piste').length} à consulter.
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <strong>
-                      {visibles.length} sur {pluriel(total, 'produit')}
-                    </strong>{' '}
-                    (filtres de lecture)
-                  </>
-                )}
-              </p>
-            </div>
-            <nav className="comptes-niveaux" aria-label="Aller à un niveau de correspondance">
-              <ul>
-                {NIVEAUX.map((n) => {
-                  const nb = parNiveau(n).length;
-                  if (n === 'indication' && !c.modeEssai) {
-                    // Hors du mode d’essai, ce niveau n’est pas calculé : afficher « 0 » laisserait croire qu’aucune indication n’existe.
-                    return (
-                      <li key={n}>
-                        <span className={`compte-niveau niveau-${n} vide desactive`}>
-                          <span className="haut-compte">
-                            <IconeNiveau niveau={n} />
-                            <span className="nb" aria-hidden="true">
-                              –
-                            </span>
-                          </span>
-                          <span className="mot">
-                            {MOTS_COMPTEUR[n][1]} : non calculées (règles non validées).{' '}
-                            <button type="button" className="lien-bouton" onClick={() => basculer(true)}>
-                              Les afficher (mode d’essai)
-                            </button>
-                          </span>
-                          <Reglette part={0} />
-                        </span>
-                      </li>
-                    );
-                  }
-                  const contenu = (
-                    <>
-                      <span className="haut-compte">
-                        <IconeNiveau niveau={n} />
-                        <span className="nb">{nb}</span>
-                      </span>
-                      <span className="mot">{MOTS_COMPTEUR[n][nb > 1 ? 1 : 0]}</span>
-                      <Reglette part={visibles.length ? nb / visibles.length : 0} />
-                    </>
-                  );
-                  return (
-                    <li key={n}>
-                      {nb > 0 ? (
-                        <a href={`#niveau-${n}`} className={`compte-niveau niveau-${n}`} onClick={allerA(`niveau-${n}`)}>
-                          {contenu}
-                        </a>
-                      ) : (
-                        <span className={`compte-niveau niveau-${n} vide`}>{contenu}</span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-            <div className="pied-en-bref">
-              <LegendeCompacte edition={donnees.edition} />
-              <Filtres resultat={resultat} />
-            </div>
-            <p className="rappel">
-              <Icone nom="info" taille={18} />
-              <span>
-                <strong>Outil de recherche documentaire.</strong> Une indication documentée ne suffit pas à déterminer qu’une dose est due
-                aujourd’hui : vérifier l’historique vaccinal, les intervalles, les contre-indications et les précautions.
+          <header className="tete-produits">
+            <h2 id="titre-resultats">Produits</h2>
+            <p className="compteurs-produits" aria-live="polite" aria-atomic="true">
+              <span className="total-produits">
+                {visibles.length === total ? pluriel(total, 'produit') : `${visibles.length} sur ${pluriel(total, 'produit')} (filtres)`}
               </span>
+              {NIVEAUX.map((n) => {
+                const nb = parNiveau(n).length;
+                if (!nb) return null;
+                return (
+                  <a key={n} href={`#niveau-${n}`} className={`compteur-niveau niveau-${n}`} onClick={allerA(`niveau-${n}`)}>
+                    <IconeNiveau niveau={n} taille={16} />
+                    <span className="nb">{nb}</span> {MOTS_COMPTEUR[n][nb > 1 ? 1 : 0].toLowerCase()}
+                  </a>
+                );
+              })}
             </p>
-          </div>
+            <Filtres resultat={resultat} />
+          </header>
 
           {total === 0 && resultat.vaccinationDeBase.length === 0 && (
             <div className="etat-vide" role="status">
-              <Illustration nom="aucun-resultat" largeur={216} className="illustration-vide" />
               <div className="texte-vide">
-              <p className="surtitre-vide" aria-hidden="true">
-                Résultat de la consultation
-              </p>
-              <p className="titre-vide">Aucun passage trouvé avec ces critères.</p>
-              <p className="aide-vide">
-                Cela ne signifie pas qu’aucun vaccin n’est indiqué : les tableaux et règles importés ne couvrent pas toutes les situations.
-              </p>
-              {indices}
-              <ul className="liens-vide">
-                {termesElargir && (
+                <p className="titre-vide">Aucun passage trouvé avec ces critères.</p>
+                <p className="aide-vide">
+                  Cela ne signifie pas qu’aucun vaccin n’est indiqué : les tableaux du PIQ importés ne couvrent pas toutes les situations.
+                  Le plan vaccinal permet d’ajouter un vaccin à la main.
+                </p>
+                {indices}
+                <ul className="liens-vide">
+                  {termesElargir && (
+                    <li>
+                      <Link to="/recherche" onClick={() => c.setRecherche({ texte: termesElargir, elargie: true })}>
+                        Chercher « {termesElargir} » dans le texte du PIQ
+                      </Link>
+                    </li>
+                  )}
                   <li>
-                    <Link to="/recherche" onClick={() => c.setRecherche({ texte: termesElargir, elargie: true })}>
-                      Élargir : rechercher ces termes dans le texte du PIQ
-                    </Link>
+                    <Link to={`/passages/${encodeURIComponent(PASSAGE_SANS_PREUVE)}`}>Personnes qui ne peuvent pas prouver leur statut vaccinal</Link>
                   </li>
-                )}
-                <li>
-                  <LienOfficiel href="https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/">
-                    Calendriers de vaccination
-                  </LienOfficiel>
-                </li>
-                <li>
-                  <Link to="/couverture">Voir la couverture des données de cette édition</Link>
-                </li>
-              </ul>
+                </ul>
               </div>
             </div>
           )}
           {total > 0 && visibles.length === 0 && (
             <div className="etat-vide" role="status">
-              <span className="tuile-vide" aria-hidden="true">
-                <Icone nom="filtres" taille={24} />
-              </span>
-              <p className="titre-vide">Aucun résultat avec ces filtres de lecture.</p>
+              <p className="titre-vide">Aucun résultat avec ces filtres.</p>
               <p className="aide-vide">Le profil est conservé ; seuls les filtres masquent les produits.</p>
               <button type="button" className="bouton secondaire petit" onClick={() => c.setFiltres({ natures: [], niveaux: [], codes: [] })}>
                 Effacer les filtres de lecture
@@ -431,25 +221,27 @@ export function PanneauResultats({
             </div>
           )}
 
-          {NIVEAUX.filter((n) => parNiveau(n).length > 0).map((n, rang) => {
+          {NIVEAUX.filter((n) => parNiveau(n).length > 0).map((n) => {
             const liste = parNiveau(n);
             return (
               <section key={n} className={`groupe-niveau niveau-${n}`} aria-labelledby={`niveau-${n}`}>
-                <header className="tete-groupe">
-                  <p className="surtitre-editorial surtitre-groupe" aria-hidden="true">
-                    <span className="surtitre-numero">{numero(rang + 2)}</span>
-                    <span className="surtitre-sep">·</span>
-                    {SURTITRES_NIVEAU[n]}
-                  </p>
-                  <h3 id={`niveau-${n}`} tabIndex={-1}>
-                    <IconeNiveau niveau={n} taille={22} />
-                    <span className="mot">{LIBELLES_NIVEAU[n]}</span> <span className="compte-groupe">({liste.length})</span>
-                  </h3>
-                  <p className="aide-groupe">{AIDES_NIVEAU[n]}</p>
-                </header>
-                {liste.map((p) => (
-                  <CarteProduit key={p.fiche.id} resultat={p} voc={voc} proches={proches} />
-                ))}
+                <h3 id={`niveau-${n}`} tabIndex={-1} className="titre-niveau">
+                  <IconeNiveau niveau={n} taille={20} />
+                  <span className="mot">{LIBELLES_NIVEAU[n]}</span> <span className="compte-groupe">{liste.length}</span>
+                  <span className="aide-groupe">{AIDES_NIVEAU[n]}</span>
+                </h3>
+                <ul className="rangees-produits">
+                  {liste.map((p) => (
+                    <RangeeProduit
+                      key={p.fiche.id}
+                      resultat={p}
+                      voc={voc}
+                      proches={proches}
+                      element={pc.plan?.elements.find((e) => e.produitId === p.fiche.id) ?? null}
+                      onDetails={() => setTiroir(p.fiche.id)}
+                    />
+                  ))}
+                </ul>
               </section>
             );
           })}
@@ -457,18 +249,108 @@ export function PanneauResultats({
           {(resultat.exclus?.length ?? 0) > 0 && <NonRetenus exclus={resultat.exclus!} />}
 
           <VaccinationDeBase pistes={resultat.vaccinationDeBase} profil={profil} />
+          <LegendeCompacte edition={donnees.edition} />
         </>
+      )}
+      {tiroir && produitTiroir && (
+        <TiroirProduit
+          key={tiroir}
+          produit={produitTiroir}
+          element={pc.plan?.elements.find((e) => e.produitId === tiroir) ?? null}
+          manuel={pc.manuels.has(tiroir)}
+          voc={voc}
+          dateReference={profil.date_reference}
+          onFermer={() => setTiroir(null)}
+        />
       )}
     </section>
   );
 }
 
-/** Réglette graduée décorative : les graduations se colorent selon la part des produits du niveau. */
-function Reglette({ part }: { part: number }) {
+const PASSAGE_SANS_PREUVE = 'piq-calendriers-de-vaccination__personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal~0';
+
+/** Rangée de produit en deux lignes ; la question à préciser reste visible sans dépliage. */
+function RangeeProduit({
+  resultat,
+  voc,
+  proches,
+  element,
+  onDetails,
+}: {
+  resultat: ResultatProduit;
+  voc: Vocabulaire;
+  proches: Set<string>;
+  element: ElementPlan | null;
+  onDetails: () => void;
+}) {
+  const { fiche, pistes, evaluations } = resultat;
+  const nomCourt = fiche.titre.split(' : ').slice(1).join(' : ');
+  const motifs = [
+    ...new Set([
+      ...pistes.map((p) => p.libelle_ligne.replace(/\s*:\s*$/, '')),
+      ...(element?.pourquoi ?? []),
+    ]),
+  ].slice(0, 3);
+  const enAvant = evaluations.filter((e) => e.etat === 'applicable' || e.etat === 'a_preciser');
+  const lignesCodes = enAvant.length ? enAvant.map((e) => e.indication) : fiche.indications;
+  const candidate = evaluations.length > 0 && evaluations.every((e) => e.mode_essai) && !pistes.some((p) => p.origine !== 'calendrier');
+
+  // Questions à préciser liées au profil (précision du tableau, puis lignes à préciser).
+  const questions = new Map<string, QuestionCarte>();
+  for (const p of pistes.filter((x) => x.qualificatif?.valeur === 'inconnu')) {
+    for (const m of p.qualificatif!.manquants)
+      if (voc.parId.has(m.cle) && !questions.has(m.cle))
+        questions.set(m.cle, { critere: m, ancres: [ancreQuestion(m.cle, `${fiche.id}-${p.ligne_id}`)], origines: [`tableau ${LIBELLES_TABLEAU[p.origine]}`] });
+  }
+  for (const e of evaluations) {
+    if (e.etat !== 'a_preciser') continue;
+    for (const m of e.manquants)
+      if (proches.has(m.cle) && voc.parId.has(m.cle) && !questions.has(m.cle))
+        questions.set(m.cle, { critere: m, ancres: [ancreQuestion(m.cle, e.regle.id)], origines: [e.indication.repere] });
+  }
+
   return (
-    <span className="reglette" aria-hidden="true">
-      <span className="remplissage" style={{ '--part': Math.max(0, Math.min(1, part)) } as CSSProperties} />
-    </span>
+    <li className={`rangee-produit niveau-${resultat.niveau}`}>
+      <article aria-labelledby={`produit-${fiche.id}`} className="carte-rangee">
+        <PictoNature nature={fiche.nature} taille={22} className="tuile-rangee" />
+        <div className="ligne-1">
+          <h4 id={`produit-${fiche.id}`} className="nom-produit">
+            <span className="sigle">{fiche.sigle}</span>
+            {nomCourt && (
+              <span className="titre-fiche">
+                <span className="sr-only"> — </span>
+                {nomCourt}
+              </span>
+            )}
+          </h4>
+          <span className={`badge etat-carte niveau-${resultat.niveau}`}>{LIBELLES_NIVEAU[resultat.niveau]}</span>
+          {candidate && <span className="etiquette-verifier" title="Lien tiré d’une règle non encore validée par un clinicien">à vérifier</span>}
+        </div>
+        <p className="ligne-2">
+          {motifs.length > 0 && (
+            <span className="pourquoi-court">
+              <span className="sr-only">Pourquoi : </span>
+              {motifs.join(' · ')}
+            </span>
+          )}
+          <span className="codes-carte">
+            <span className="sr-only">{enAvant.length ? 'Codes des lignes concernées : ' : 'Codes présents dans la fiche : '}</span>
+            <ResumeCodes indications={lignesCodes} />
+          </span>
+        </p>
+        <button type="button" className="bouton-details" onClick={onDetails}>
+          Détails<span className="sr-only"> : {fiche.sigle}, texte du PIQ et lignes</span>
+          <Icone nom="chevron-droite" taille={16} />
+        </button>
+        {questions.size > 0 && (
+          <div className="a-preciser-rangee">
+            {[...questions.values()].map((q) => (
+              <QuestionCarteVue key={q.critere.cle} q={q} voc={voc} />
+            ))}
+          </div>
+        )}
+      </article>
+    </li>
   );
 }
 
@@ -480,7 +362,7 @@ function NonRetenus({ exclus }: { exclus: ProduitExclu[] }) {
       resume={
         <summary>
           <span>
-            Non retenus selon les réponses <span className="compte-groupe">({exclus.length})</span>
+            Produits écartés selon les réponses <span className="compte-groupe">({exclus.length})</span>
           </span>
         </summary>
       }
@@ -492,16 +374,13 @@ function NonRetenus({ exclus }: { exclus: ProduitExclu[] }) {
       <ul className="liste-non-retenus">
         {exclus.map(({ produit, motif }) => {
           const f = produit.fiche;
-          const fam = FAMILLES[f.nature];
           const nomCourt = f.titre.split(' : ').slice(1).join(' : ');
           const precisions = [
             ...new Set(produit.pistes.map((p) => (p as PisteMoteur).qualificatif_libelle).filter((x): x is string => !!x)),
           ];
           return (
             <li key={f.id}>
-              <span className={`tuile-produit petite famille-${fam.famille}`} aria-hidden="true">
-                <Icone nom={fam.icone} taille={18} />
-              </span>
+              <PictoNature nature={f.nature} taille={18} className="tuile-rangee petite" />
               <span className="ident-non-retenu">
                 <Link to={`/fiches/${f.id}`} className="nom-non-retenu">
                   <span className="sigle">{f.sigle}</span>
@@ -529,11 +408,14 @@ function NonRetenus({ exclus }: { exclus: ProduitExclu[] }) {
   );
 }
 
-/** Légende G/R/A toujours visible (carré-lettre + mot), détail officiel repliable. */
+/** Légende G/R/A en une ligne (carré-lettre + mot), détail officiel repliable, en bas de la liste. */
 function LegendeCompacte({ edition }: { edition: Edition }) {
   return (
     <div className="legende-compacte">
       <p className="codes-legende">
+        <span className="etiquette-legende" aria-hidden="true">
+          Codes
+        </span>
         <span className="sr-only">Codes du PIQ : </span>
         {edition.legende.codes.map((c) => (
           <span key={c.code} className={`code-legende code-${c.code}`}>
@@ -570,7 +452,7 @@ function Filtres({ resultat }: { resultat: ResultatConsultation }) {
     <details className="filtres avec-chevron" open={ouvert || undefined}>
       <summary ref={resume}>
         <Icone nom="filtres" taille={18} />
-        Filtres de lecture{actifs ? ` (${actifs} actif${actifs > 1 ? 's' : ''})` : ''}
+        Filtres{actifs ? ` (${actifs} actif${actifs > 1 ? 's' : ''})` : ''}
         <span className="sr-only"> — modifient l’affichage seulement</span>
       </summary>
       <div className="corps-filtres">
@@ -620,8 +502,10 @@ function VaccinationDeBase({ pistes, profil }: { pistes: Piste[]; profil: Profil
   if (!pistes.length && !calendriers.length) return null;
   const lignes = [...new Map(pistes.map((p) => [p.ligne_id, p])).values()];
   return (
-    <section className="vaccination-base" aria-labelledby="titre-base">
-      <h3 id="titre-base">Vaccination de base et calendriers</h3>
+    <details className="vaccination-base avec-chevron">
+      <summary>
+        <span>Vaccination de base et calendriers</span>
+      </summary>
       {lignes.length > 0 && (
         <ul className="motifs-base">
           {lignes.map((p) => (
@@ -649,12 +533,13 @@ function VaccinationDeBase({ pistes, profil }: { pistes: Piste[]; profil: Profil
           </LienOfficiel>
         </li>
         <li>
-          <LienOfficiel href="https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal/">
-            Personnes qui ne peuvent pas prouver leur statut vaccinal
+          <Link to={`/passages/${encodeURIComponent(PASSAGE_SANS_PREUVE)}`}>Personnes qui ne peuvent pas prouver leur statut vaccinal</Link>{' '}
+          <LienOfficiel href="https://msss.gouv.qc.ca/professionnels/vaccination/piq-calendriers-de-vaccination/personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal/" className="lien-discret">
+            page officielle
           </LienOfficiel>
         </li>
       </ul>
-    </section>
+    </details>
   );
 }
 
@@ -714,7 +599,7 @@ function PourquoiRegles({ enAvant }: { enAvant: EvaluationRegle[] }) {
     morceaux.push(
       <span key="a">
         les critères de la {listeReperes(applicables)} correspondent au profil saisi
-        {applicables.some((e) => e.mode_essai) && ' (règle candidate)'}
+        {applicables.some((e) => e.mode_essai) && ' (règle non validée, à vérifier)'}
       </span>,
     );
   if (aPreciser.length) morceaux.push(<span key="p">une donnée manque pour conclure sur la {listeReperes(aPreciser)}</span>);
@@ -740,6 +625,8 @@ export const CarteProduit = memo(function CarteProduit({
   detail = false,
   proches: prochesFournis,
   niveauTitre = 4,
+  dansTiroir = false,
+  idTitre,
 }: {
   resultat: ResultatProduit;
   voc: Vocabulaire;
@@ -748,6 +635,10 @@ export const CarteProduit = memo(function CarteProduit({
   proches?: Set<string>;
   /** Niveau du titre du produit (h4 sous un groupe h3; h3 sous une section h2). */
   niveauTitre?: 3 | 4;
+  /** Rendu dans le tiroir de détail : en-tête allégé (le tiroir porte le titre), sans pied de liens. */
+  dansTiroir?: boolean;
+  /** Identifiant du titre (défaut : `produit-<id>`, contrat e2e) ; à changer quand la rangée porte déjà cet identifiant. */
+  idTitre?: string;
 }) {
   const { fiche, pistes, evaluations } = resultat;
   const prochesLocaux = useProches(voc);
@@ -755,6 +646,9 @@ export const CarteProduit = memo(function CarteProduit({
   const Titre = niveauTitre === 3 ? 'h3' : 'h4';
   const nomCourt = fiche.titre.split(' : ').slice(1).join(' : ');
   const famille = FAMILLES[fiche.nature] ?? FAMILLES.vaccin;
+  const idT = idTitre ?? `produit-${fiche.id}`;
+  // Dans le tiroir, les ancres des questions ne doivent pas doubler celles de la rangée.
+  const prefixe = dansTiroir ? 'tiroir-' : '';
 
   // Lignes mises en avant : correspondance, alerte, ou précision liée au profil saisi.
   // Une ligne à préciser reliée au profil seulement par une question est mise en avant s’il n’y a pas de motif de tableau;
@@ -782,14 +676,14 @@ export const CarteProduit = memo(function CarteProduit({
   const pistesAPreciser = pistes.filter((p) => p.qualificatif?.valeur === 'inconnu');
   for (const p of pistesAPreciser) {
     for (const m of p.qualificatif!.manquants) {
-      const ancre = ancreQuestion(m.cle, `${fiche.id}-${p.ligne_id}`);
+      const ancre = prefixe + ancreQuestion(m.cle, `${fiche.id}-${p.ligne_id}`);
       if (voc.parId.has(m.cle)) ajouter(m, ancre, `tableau ${LIBELLES_TABLEAU[p.origine]}`);
       else textesManquants.push({ critere: m, ancre });
     }
   }
   for (const e of evaluations) {
     if (e.etat !== 'a_preciser') continue;
-    for (const m of e.manquants) if (proches.has(m.cle) && voc.parId.has(m.cle)) ajouter(m, ancreQuestion(m.cle, e.regle.id), e.indication.repere);
+    for (const m of e.manquants) if (proches.has(m.cle) && voc.parId.has(m.cle)) ajouter(m, prefixe + ancreQuestion(m.cle, e.regle.id), e.indication.repere);
   }
   const posees = new Set(questions.keys());
 
@@ -806,14 +700,16 @@ export const CarteProduit = memo(function CarteProduit({
 
   return (
     <article
-      className={`carte carte-produit niveau-${resultat.niveau}${aUnNiveau ? '' : ' sans-niveau'}${detail ? ' detail' : ''}`}
-      aria-labelledby={`produit-${fiche.id}`}
+      className={`carte carte-produit niveau-${resultat.niveau}${aUnNiveau ? '' : ' sans-niveau'}${detail ? ' detail' : ''}${dansTiroir ? ' dans-tiroir' : ''}`}
+      aria-labelledby={idT}
     >
       <header className="entete-carte">
-        <span className={`tuile-produit famille-${famille.famille}`} aria-hidden="true">
-          <Icone nom={famille.icone} taille={24} />
-        </span>
-        <Titre id={`produit-${fiche.id}`}>
+        {!dansTiroir && (
+          <span className={`tuile-produit famille-${famille.famille}`} aria-hidden="true">
+            <Icone nom={famille.icone} taille={24} />
+          </span>
+        )}
+        <Titre id={idT} className={dansTiroir ? 'sr-only' : undefined}>
           <span className="sigle">{fiche.sigle}</span>
           {nomCourt && (
             <span className="titre-fiche">
@@ -885,15 +781,17 @@ export const CarteProduit = memo(function CarteProduit({
         )}
       </section>
 
-      <footer className="actions">
-        <LienOfficiel href={fiche.url_indications}>Ouvrir la rubrique officielle « Indications »</LienOfficiel>
-        {!detail && (
-          <Link to={`/fiches/${fiche.id}`}>
-            <Icone nom="fiche" taille={16} className="icone-lien" />
-            Afficher le passage local<span className="detail-lien">{' '}(tableau, notes, paragraphes)</span>
-          </Link>
-        )}
-      </footer>
+      {!dansTiroir && (
+        <footer className="actions">
+          <LienOfficiel href={fiche.url_indications}>Ouvrir la rubrique officielle « Indications »</LienOfficiel>
+          {!detail && (
+            <Link to={`/fiches/${fiche.id}`}>
+              <Icone nom="fiche" taille={16} className="icone-lien" />
+              Lire tout le texte du PIQ<span className="detail-lien">{' '}(tableau, notes, paragraphes)</span>
+            </Link>
+          )}
+        </footer>
+      )}
     </article>
   );
 });
@@ -1096,11 +994,11 @@ export function LigneIndication({
           <span className={`badge etat etat-${e.etat}`}>
             <span className="libelle-etat">
               {LIBELLES_ETAT[e.etat]}
-              {e.mode_essai && <span className="suffixe-essai"> — règle candidate (mode d’essai)</span>}
+              {e.mode_essai && <span className="suffixe-essai"> — à vérifier (règle non validée)</span>}
             </span>
           </span>
         ) : (
-          <span className="badge etat etat-aucune">Aucune règle structurée : lire le texte</span>
+          <span className="badge etat etat-aucune">Lire le texte du PIQ</span>
         )}
       </div>
 

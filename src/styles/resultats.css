@@ -1,19 +1,18 @@
-/* Résultats : En bref, panneaux par niveau, rangées de produits, lignes d’indication, filtres.
- * Propriété : lot 3 (docs/DESIGN.md §0 v4 « Graduations » et §3 « Produits »).
- * Signature : surtitres numérotés, grands chiffres Bricolage sur réglette graduée, grille à filets,
- * tuiles pictogrammes sur teinte de famille. Couleur = sens (état, code), toujours doublée d’une icône et d’un mot. */
+/* Résultats (onglet Produits) : ligne de compteurs, groupes par niveau, rangées de deux lignes ; carte produit
+ * complète (lignes d’indication, critères) dans le tiroir de détail et sur la page de fiche.
+ * Propriété : lot D (v5), à partir du lot 3 (v4). Couleur = sens (état, code), toujours doublée d’une icône et d’un mot. */
 
 .panneau-resultats { display: flex; flex-direction: column; gap: var(--e-5); min-width: 0; }
 .panneau-resultats > * { margin-top: 0; margin-bottom: 0; }
 
 /* Titres en Bricolage Grotesque (approche serrée) */
-.tete-en-bref h2, .tete-groupe h3, .entete-carte :is(h3, h4), .titre-vide, .compte-niveau .nb,
+.entete-carte :is(h3, h4), .titre-vide,
 .vaccination-base h3, .non-retenus > summary, .nom-non-retenu {
   font-family: var(--police-titres); letter-spacing: var(--approche-titre);
 }
 
 /* Surtitre éditorial (« 01 · EN BREF ») */
-.tete-en-bref .surtitre-editorial, .surtitre-groupe, .surtitre-vide, .pourquoi .etiquette, .etiquette-preciser {
+.surtitre-vide, .pourquoi .etiquette, .etiquette-preciser {
   font-family: var(--police); font-size: var(--t-xs); font-weight: 500; letter-spacing: var(--surtitre-approche);
   text-transform: uppercase; color: var(--bleu); line-height: 1.3;
 }
@@ -24,148 +23,6 @@
 .rond-niveau.niveau-indication { color: var(--ok); }
 .rond-niveau.niveau-a_preciser { color: var(--precis); }
 .rond-niveau.niveau-piste { color: var(--piste); }
-
-/* ---------- Bandeaux (mode d’essai, information) ---------- */
-.bandeau-essai, .bandeau-info, .note-essai-seulement {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3);
-  padding: var(--e-3) var(--e-3) var(--e-3) var(--e-4); border-radius: var(--rayon-s); font-size: var(--t-s); line-height: 1.45;
-  border: 1px solid var(--ligne); background: var(--surface);
-}
-.bandeau-essai p, .bandeau-info p { flex: 1 1 22rem; margin: 0; max-width: 76ch; }
-.bandeau-essai { background: var(--precis-pale); border-color: transparent; box-shadow: inset 4px 0 0 var(--precis); color: var(--texte); }
-.bandeau-essai .icone-bandeau { color: var(--precis); flex: none; }
-.bandeau-essai strong { color: var(--precis); }
-.bandeau-essai .demo { color: var(--texte-doux); }
-.bandeau-info { color: var(--texte-doux); box-shadow: inset 4px 0 0 var(--glacier); }
-.bandeau-info strong { color: var(--texte); }
-.bandeau-info .icone-bandeau { color: var(--bleu); flex: none; }
-.bouton-bandeau {
-  flex: none; font: inherit; font-weight: 500; font-size: var(--t-s); min-height: var(--cible-min); padding: 0 var(--e-4);
-  background: var(--surface); color: var(--primaire); border: 1px solid var(--bordure); border-radius: var(--rayon-s); cursor: pointer;
-  transition: background var(--duree) var(--courbe), border-color var(--duree) var(--courbe), transform var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
-}
-.bouton-bandeau:hover { background: var(--primaire-pale); border-color: var(--primaire); color: var(--primaire-fonce); transform: translateY(-2px); box-shadow: var(--ombre-survol); }
-
-/* Condition exploitée seulement par des règles candidates. */
-.note-essai-seulement { align-items: flex-start; flex-wrap: nowrap; box-shadow: inset 4px 0 0 var(--piste); }
-.note-essai-seulement p { margin: 0; max-width: 76ch; }
-.note-essai-seulement .lien-bouton { min-height: 0; padding: 0; font-size: inherit; text-decoration: underline; color: var(--primaire); }
-.note-essai-seulement .icone-bandeau { flex: none; margin-top: 1px; color: var(--piste); }
-.indice-precisions .lien-bouton { min-height: 0; padding: 0; text-decoration: underline; color: var(--primaire); }
-
-/* ---------- En bref ---------- */
-.en-bref {
-  background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon-m); box-shadow: var(--ombre);
-  padding: var(--e-5) var(--e-5) var(--e-4);
-}
-.tete-en-bref { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--e-1) var(--e-4); margin-bottom: var(--e-4); }
-.tete-en-bref h2 {
-  margin: 0; font-size: var(--t-xl); font-weight: var(--graisse-titre); line-height: var(--interligne-titre);
-  display: flex; flex-direction: column; gap: var(--e-2);
-}
-.tete-en-bref .compte { margin: 0; font-size: var(--t-s); color: var(--texte-doux); }
-.tete-en-bref .compte strong { color: var(--texte); font-size: var(--t-m); font-weight: 500; }
-
-/* Compteurs : grille à filets (cellules bordées, sans espace) */
-.comptes-niveaux ul {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0;
-  border: 1px solid var(--ligne); border-radius: var(--rayon-s); overflow: hidden;
-}
-.comptes-niveaux li { display: flex; min-width: 0; }
-.comptes-niveaux li + li { border-left: 1px solid var(--ligne); }
-.compte-niveau {
-  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--e-2);
-  padding: var(--e-4) var(--e-4) var(--e-3); color: var(--texte); text-decoration: none; font-size: var(--t-s); line-height: 1.3;
-  background: var(--surface); position: relative;
-  transition: background var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
-}
-.haut-compte { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
-.compte-niveau .rond-niveau { order: 2; }
-.compte-niveau .nb {
-  font-size: var(--t-xxl); font-weight: var(--graisse-titre); line-height: 1; font-variant-numeric: tabular-nums;
-}
-.compte-niveau .mot { font-weight: 500; color: var(--texte); min-height: 2.6em; }
-.compte-niveau.niveau-indication .nb { color: var(--ok); }
-.compte-niveau.niveau-a_preciser .nb { color: var(--precis); }
-.compte-niveau.niveau-piste .nb { color: var(--piste); }
-a.compte-niveau:hover { background: var(--surface-douce); box-shadow: var(--ombre-survol); z-index: 1; text-decoration: none; }
-a.compte-niveau:hover .mot { text-decoration: underline; text-underline-offset: 0.2em; }
-a.compte-niveau:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
-.compte-niveau.vide .nb, .compte-niveau.vide .mot { color: var(--texte-pale); font-weight: 400; }
-.compte-niveau.vide .rond-niveau { color: var(--texte-pale); }
-.compte-niveau.vide { background: var(--surface-douce); }
-
-/* Réglette graduée : graduations glacier, la part du niveau se colore (décoratif) */
-.reglette {
-  display: block; position: relative; height: 12px; margin-top: auto;
-  background:
-    repeating-linear-gradient(90deg, var(--glacier) 0 1px, transparent 1px 40px) left bottom / 100% 12px no-repeat,
-    var(--graduations) left bottom / 100% 7px no-repeat;
-  border-bottom: 1px solid var(--glacier);
-}
-.reglette .remplissage {
-  position: absolute; left: 0; bottom: -1px; height: calc(100% + 1px); width: calc(var(--part, 0) * 100%);
-  color: var(--neutre);
-  background:
-    repeating-linear-gradient(90deg, currentColor 0 1.5px, transparent 1.5px 40px) left bottom / 100% 12px no-repeat,
-    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 8px) left bottom / 100% 7px no-repeat;
-  border-bottom: 2px solid currentColor;
-  transition: width calc(var(--duree) * 3) var(--courbe);
-}
-.niveau-indication .reglette .remplissage { color: var(--ok); }
-.niveau-a_preciser .reglette .remplissage { color: var(--precis); }
-.niveau-piste .reglette .remplissage { color: var(--piste); }
-
-/* Tuile « non calculées » hors du mode d’essai : pas « 0 ». */
-.compte-niveau.desactive .mot { font-size: var(--t-s); line-height: 1.4; min-height: 0; }
-.compte-niveau.desactive .lien-bouton { min-height: var(--cible-min); padding: 0; font-size: var(--t-s); color: var(--primaire); text-decoration: underline; font-weight: 500; }
-.compte-niveau.desactive .reglette { opacity: 0.6; }
-
-/* Pied : légende G/R/A toujours visible, légende officielle et filtres */
-.pied-en-bref {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-4);
-  margin-top: var(--e-3); padding-top: var(--e-1);
-}
-.legende-compacte { display: contents; }
-.codes-legende { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-4); margin: 0; font-size: var(--t-s); color: var(--texte-doux); }
-.code-legende { display: inline-flex; align-items: center; gap: var(--e-2); background: none; color: var(--texte-doux); }
-.code-legende .lettre-seule { width: 1.375rem; height: 1.375rem; border-radius: var(--rayon-xs); font-weight: 700; font-size: var(--t-xs); }
-
-.pied-en-bref :is(.legende, .filtres) { margin: 0; background: transparent; border: 0; border-radius: 0; max-width: none; padding: 0; }
-.pied-en-bref .legende { margin-left: auto; }
-.pied-en-bref :is(.legende, .filtres) > summary {
-  display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--cible-min); padding: 0 var(--e-2);
-  cursor: pointer; font-weight: 500; font-size: var(--t-s); color: var(--primaire); list-style: none; border-radius: var(--rayon-s);
-  transition: background var(--duree) var(--courbe);
-}
-.pied-en-bref :is(.legende, .filtres) > summary::-webkit-details-marker { display: none; }
-.pied-en-bref :is(.legende, .filtres) > summary:hover { background: var(--primaire-pale); text-decoration: none; }
-.pied-en-bref .filtres > summary .icone { color: var(--bleu); }
-.pied-en-bref .legende-apercu { display: none; }
-.pied-en-bref :is(.legende, .filtres)[open] { flex-basis: 100%; order: 5; margin-left: 0; }
-.pied-en-bref .legende-corps { padding: var(--e-1) 0 var(--e-2); border-top: 0; }
-.pied-en-bref .legende-code { grid-template-columns: 10rem minmax(0, 1fr); padding: var(--e-2) 0; }
-
-.corps-filtres { padding: var(--e-2) 0 var(--e-2); }
-.corps-filtres > .aide { margin: 0 0 var(--e-2); font-size: var(--t-s); color: var(--texte-doux); }
-.groupes-filtres {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  border: 1px solid var(--ligne); border-radius: var(--rayon-s); overflow: hidden;
-}
-.groupes-filtres fieldset { margin: 0; border: 0; border-radius: 0; padding: var(--e-2) var(--e-4) var(--e-3); min-width: 0; box-shadow: -1px 0 0 var(--ligne), 0 -1px 0 var(--ligne); }
-.groupes-filtres legend { float: left; width: 100%; font-size: var(--t-xs); font-weight: 500; letter-spacing: var(--surtitre-approche); text-transform: uppercase; color: var(--bleu); padding: var(--e-2) 0 var(--e-1); }
-.groupes-filtres legend + * { clear: both; }
-.groupes-filtres label { display: flex; align-items: center; gap: var(--e-2); min-height: var(--cible-min); font-size: var(--t-s); }
-.groupes-filtres input { width: 1.1rem; height: 1.1rem; accent-color: var(--primaire); flex: none; }
-.groupes-filtres .aide { margin: 0; font-size: var(--t-s); color: var(--texte-pale); }
-.corps-filtres > .bouton { margin-top: var(--e-3); }
-
-.en-bref .rappel {
-  display: flex; gap: var(--e-2); align-items: flex-start; margin: var(--e-3) 0 0; padding-top: var(--e-3);
-  border-top: 1px solid var(--ligne); font-size: var(--t-s); line-height: 1.5; color: var(--texte-doux); max-width: none;
-}
-.en-bref .rappel .icone { flex: none; margin-top: 1px; color: var(--bleu); }
-.en-bref .rappel strong { color: var(--texte); font-weight: 500; }
 
 /* ---------- États vides et accueil ---------- */
 .etat-vide, .accueil-resultats {
@@ -190,29 +47,6 @@ a.compte-niveau:focus-visible { outline: 3px solid var(--focus); outline-offset:
   border: 1px solid var(--ligne); color: var(--bleu); font-size: var(--t-s); font-weight: 500;
 }
 
-/* ---------- Panneau par niveau (grille à filets) ---------- */
-.groupe-niveau { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon-m); box-shadow: var(--ombre); }
-.tete-groupe {
-  position: relative; padding: var(--e-5) var(--e-5) var(--e-4); border-bottom: 1px solid var(--ligne);
-  background: linear-gradient(var(--surface-douce), var(--surface));
-  border-radius: var(--rayon-m) var(--rayon-m) 0 0;
-}
-/* Réglette décorative sous l’en-tête du panneau */
-.tete-groupe::after {
-  content: ''; position: absolute; left: var(--e-5); right: var(--e-5); bottom: 0; height: 6px;
-  background: var(--graduations); opacity: 0.9; pointer-events: none;
-}
-.surtitre-groupe { margin: 0 0 var(--e-2); }
-.tete-groupe h3 {
-  display: block; position: relative; padding-left: calc(22px + var(--e-2)); margin: 0; font-size: var(--t-l); font-weight: var(--graisse-titre);
-  line-height: var(--interligne-titre); scroll-margin-top: calc(var(--hauteur-entete) + var(--e-6));
-}
-.tete-groupe h3 .rond-niveau { position: absolute; left: 0; top: 0.05em; }
-.tete-groupe h3:focus { outline: none; }
-.tete-groupe h3:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: var(--rayon-xs); }
-.groupe-niveau.niveau-indication .tete-groupe .mot { color: var(--ok); }
-.groupe-niveau.niveau-a_preciser .tete-groupe .mot { color: var(--precis); }
-.groupe-niveau.niveau-piste .tete-groupe .mot { color: var(--piste); }
 .compte-groupe { color: var(--texte-pale); font-weight: 400; font-variant-numeric: tabular-nums; }
 .aide-groupe { margin: var(--e-1) 0 0 calc(22px + var(--e-2)); font-size: var(--t-s); color: var(--texte-doux); max-width: var(--mesure); }
 
@@ -529,3 +363,101 @@ div.pourquoi .etiquette { flex: none; margin-right: 0; }
 /* Options Oui / Non / Inconnu dans un produit : le bouton radio (invisible) couvre toute l’étiquette,
  * pour qu’un clic sur le champ lui-même (tests, aides techniques) l’atteigne. Style visuel : base.css. */
 .carte-produit .option-3 input { inset: 0; width: 100%; height: 100%; pointer-events: auto; cursor: pointer; }
+
+/* =====================================================================
+ * v5 — Onglet Produits épuré : une ligne de compteurs, rangées en deux lignes.
+ * ===================================================================== */
+.panneau-resultats { font-size: var(--t-corps-local, 1rem); }
+.tete-produits { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-5); }
+.tete-produits h2 {
+  margin: 0; font-family: var(--police-titres); font-weight: var(--graisse-titre); letter-spacing: var(--approche-titre);
+  font-size: var(--t-xl); line-height: var(--interligne-titre); color: var(--navy);
+}
+.compteurs-produits { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-4); margin: 0; flex: 1; font-size: var(--t-s); color: var(--texte-doux); }
+.total-produits { color: var(--texte); font-weight: 500; }
+.compteur-niveau { display: inline-flex; align-items: center; gap: 0.375rem; min-height: var(--cible-min); color: var(--texte-doux); text-decoration: none; }
+.compteur-niveau .nb { font-weight: 600; color: var(--texte); }
+.compteur-niveau:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 0.2em; }
+.compteur-niveau .rond-niveau svg { width: 16px; height: 16px; }
+.tete-produits .filtres { margin: 0 0 0 auto; background: none; border: 0; padding: 0; }
+.tete-produits .filtres[open] { flex-basis: 100%; margin-left: 0; }
+.tete-produits .filtres > summary {
+  display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--cible-min); padding: 0 var(--e-2);
+  cursor: pointer; font-weight: 500; font-size: var(--t-s); color: var(--lien); list-style: none; border-radius: var(--rayon-s);
+}
+.tete-produits .filtres > summary::-webkit-details-marker { display: none; }
+.tete-produits .filtres > summary:hover { background: var(--primaire-pale); }
+
+.groupe-niveau { display: flex; flex-direction: column; gap: var(--e-2); background: none; border: 0; box-shadow: none; }
+.titre-niveau {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-2); margin: 0; padding: 0 var(--e-1);
+  font-family: var(--police-titres); font-weight: var(--graisse-titre); letter-spacing: var(--approche-titre); font-size: var(--t-l); color: var(--navy);
+  scroll-margin-top: calc(var(--hauteur-entete) + var(--e-6));
+}
+.titre-niveau:focus { outline: none; }
+.titre-niveau:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: var(--rayon-xs); }
+.titre-niveau .compte-groupe {
+  font-family: var(--police); font-size: var(--t-s); font-weight: 500; letter-spacing: 0; color: var(--texte-doux);
+  background: var(--surface-2); border-radius: var(--rayon-pilule); padding: 0 0.5rem;
+}
+.titre-niveau .aide-groupe { flex-basis: 100%; margin: 0 0 0 calc(20px + var(--e-2)); font-family: var(--police); font-weight: 400; letter-spacing: 0; }
+.rangees-produits {
+  list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon-m);
+  box-shadow: var(--ombre); overflow: hidden;
+}
+.rangees-produits > li + li { border-top: 1px solid var(--ligne); }
+.rangee-produit { transition: background var(--duree) var(--courbe); }
+.rangee-produit:hover { background: var(--surface-douce); }
+.carte-rangee {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: 'tuile l1 details' 'tuile l2 details' '. q q';
+  column-gap: var(--e-4); row-gap: 2px; align-items: center; padding: var(--e-3) var(--e-4);
+}
+.tuile-rangee.picto-nature { grid-area: tuile; align-self: start; width: 40px; height: 40px; border-radius: var(--rayon-m); margin-top: 2px; }
+.tuile-rangee.petite { width: 28px; height: 28px; border-radius: var(--rayon-s); }
+.carte-rangee .ligne-1 { grid-area: l1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); min-width: 0; }
+.nom-produit { display: flex; align-items: baseline; gap: var(--e-2); margin: 0; min-width: 0; scroll-margin-top: calc(var(--hauteur-entete) + var(--e-6)); }
+.nom-produit .sigle { font-family: var(--police-titres); font-weight: var(--graisse-titre); letter-spacing: var(--approche-titre); font-size: 1.125rem; color: var(--navy); white-space: nowrap; }
+.nom-produit .titre-fiche { font-size: var(--t-s); font-weight: 400; color: var(--texte-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.carte-rangee .badge.etat-carte { font-size: var(--t-xs); font-weight: 500; }
+.etiquette-verifier { font-size: var(--t-xs); font-weight: 500; color: var(--precis); border: 1px dashed color-mix(in srgb, var(--precis) 55%, transparent); border-radius: var(--rayon-pilule); padding: 0 0.5rem; }
+.carte-rangee .ligne-2 { grid-area: l2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-4); margin: 0; font-size: var(--t-s); color: var(--texte-doux); min-width: 0; }
+.pourquoi-court { color: var(--texte); min-width: 0; }
+.carte-rangee .codes-carte .resume-codes-etiquette { color: var(--texte-pale); }
+.carte-rangee > .bouton-details { grid-area: details; }
+.a-preciser-rangee {
+  grid-area: q; margin-top: var(--e-2); padding: var(--e-3) var(--e-4); background: var(--precis-pale); border-radius: var(--rayon-s);
+  display: flex; flex-direction: column; gap: var(--e-3);
+}
+.a-preciser-rangee .question-3 { border: 0; background: none; padding: 0; margin: 0; min-width: 0; }
+.a-preciser-rangee .question-3 legend { font-weight: 500; font-size: var(--t-s); padding: 0; margin-bottom: var(--e-2); color: var(--texte); }
+.a-preciser-rangee .option-3 input { inset: 0; width: 100%; height: 100%; pointer-events: auto; cursor: pointer; }
+.a-preciser-rangee .origine-question { display: none; }
+
+/* Bas de liste : écartés, calendriers, légende — discrets, sans cadre lourd. */
+.panneau-resultats .non-retenus, .panneau-resultats details.vaccination-base { background: none; border: 0; border-top: 1px solid var(--ligne); border-radius: 0; padding: 0 var(--e-1); }
+.panneau-resultats details.vaccination-base > summary, .panneau-resultats .non-retenus > summary {
+  display: flex; align-items: center; gap: var(--e-2); min-height: var(--cible-min); cursor: pointer; list-style: none;
+  font-family: var(--police); letter-spacing: 0; font-size: var(--t-m); font-weight: 500; color: var(--texte);
+}
+.panneau-resultats details.vaccination-base > summary::-webkit-details-marker { display: none; }
+.panneau-resultats details.vaccination-base[open] { padding-bottom: var(--e-3); }
+.legende-compacte { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-4); padding: var(--e-2) var(--e-1) 0; border-top: 1px solid var(--ligne); }
+.legende-compacte .codes-legende { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-4); margin: 0; font-size: var(--t-s); color: var(--texte-doux); }
+.legende-compacte .etiquette-legende { font-size: var(--t-xs); font-weight: 600; text-transform: uppercase; letter-spacing: var(--surtitre-approche); color: var(--bleu); }
+.legende-compacte .code-legende { display: inline-flex; align-items: center; gap: var(--e-2); }
+.legende-compacte .code-legende .lettre-seule { width: 1.25rem; height: 1.25rem; border-radius: var(--rayon-xs); font-weight: 700; font-size: var(--t-xs); }
+.legende-compacte .legende { margin: 0 0 0 auto; background: none; border: 0; padding: 0; }
+.legende-compacte .legende[open] { flex-basis: 100%; margin-left: 0; }
+.legende-compacte .legende > summary { min-height: var(--cible-min); display: inline-flex; align-items: center; font-size: var(--t-s); color: var(--lien); cursor: pointer; }
+.legende-compacte .legende-apercu { display: none; }
+.accueil-resultats { box-shadow: none; }
+
+@media (max-width: 640px) {
+  .carte-rangee { grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: 'tuile l1' 'tuile l2' '. details' 'q q'; column-gap: var(--e-3); padding: var(--e-3); }
+  .tuile-rangee.picto-nature { width: 36px; height: 36px; }
+  .carte-rangee > .bouton-details { justify-self: start; margin-left: calc(-1 * var(--e-3)); }
+  .tete-produits .filtres { margin-left: 0; }
+}
+@media print {
+  .carte-rangee > .bouton-details, .tete-produits .filtres { display: none; }
+}

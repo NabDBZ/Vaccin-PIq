@@ -7,11 +7,11 @@ import { PageRecherche } from './pages/PageRecherche';
 import { PageFiche, PageIntrouvable, PageListeFiches } from './pages/PageFiche';
 import { PagePassage } from './pages/PagePassage';
 import { PageCouverture } from './pages/PageCouverture';
-import { allerAuxResultats, dateLisible } from './composants/PanneauProfil';
+import { allerAuxResultats, dateCourte } from './composants/PanneauProfil';
+import { preferenceModeEssai } from './pages/PageProfil';
 import type { Donnees } from './etat/donnees';
-import { Icone, type NomIcone } from './composants/icones/Icone';
+import { Icone } from './composants/icones/Icone';
 import { MarqueOutil } from './composants/icones/MarqueOutil';
-import { Reglette } from './composants/communs';
 
 const NOM_OUTIL = 'Consultation du PIQ';
 
@@ -32,12 +32,26 @@ function titrePage(chemin: string, donnees: Donnees | null): string {
   return `${fixes[chemin] ?? 'Page introuvable'} — ${NOM_OUTIL}`;
 }
 
-const ONGLETS: { vers: string; libelle: string; icone: NomIcone; fin: boolean }[] = [
-  { vers: '/', libelle: 'Consultation', icone: 'profil', fin: true },
-  { vers: '/recherche', libelle: 'Recherche', icone: 'recherche', fin: false },
-  { vers: '/fiches', libelle: 'Fiches', icone: 'fiches', fin: false },
-  { vers: '/couverture', libelle: 'Couverture', icone: 'donnees', fin: false },
+// « Couverture des données » (page technique) passe dans le pied de page.
+const ONGLETS: { vers: string; libelle: string; fin: boolean }[] = [
+  { vers: '/', libelle: 'Consultation', fin: true },
+  { vers: '/recherche', libelle: 'Recherche', fin: false },
+  { vers: '/fiches', libelle: 'Fiches', fin: false },
 ];
+
+/** Avertit avant un rechargement ou une fermeture qui effacerait un profil en cours (rien n’est conservé ailleurs). */
+function useAvertirAvantDeQuitter(actif: boolean) {
+  useEffect(() => {
+    if (!actif) return;
+    const avertir = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      // Requis par certains navigateurs; le texte affiché est celui du navigateur.
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', avertir);
+    return () => window.removeEventListener('beforeunload', avertir);
+  }, [actif]);
+}
 
 /** Place le focus dans le champ Âge dès qu’il est rendu (après navigation et réinitialisation du profil). */
 function focaliserAge(essais = 10) {
@@ -53,7 +67,7 @@ function focaliserAge(essais = 10) {
 
 function Gabarit() {
   const { donnees, erreur } = useDonnees();
-  const { nouveauProfil } = useConsultation();
+  const { nouveauProfil, profil, numero, demo, etape, setModeEssai } = useConsultation();
   const lieu = useLocation();
   const naviguer = useNavigate();
   const principal = useRef<HTMLElement>(null);
@@ -63,6 +77,15 @@ function Gabarit() {
   useEffect(() => {
     document.title = titrePage(lieu.pathname, donnees);
   }, [lieu.pathname, donnees]);
+
+  // Règles non encore validées : affichées par défaut (badge « à vérifier »), sauf si l’utilisateur les a masquées
+  // dans Options. Réappliqué après « Nouveau profil » et le chargement d’un exemple (qui réinitialisent ce réglage).
+  useEffect(() => {
+    setModeEssai(preferenceModeEssai());
+  }, [numero, demo, setModeEssai]);
+
+  const profilEnCours = profil.age.valeur !== null || !!profil.age.date_naissance || Object.keys(profil.concepts).length > 0;
+  useAvertirAvantDeQuitter(profilEnCours);
 
   // À chaque changement de page : remonter en haut et placer le focus sur le contenu principal
   // (sauf après « Nouveau profil », où le focus va dans le champ Âge).
@@ -92,7 +115,7 @@ function Gabarit() {
       <a href="#contenu" className="lien-evitement">
         Aller au contenu
       </a>
-      {lieu.pathname === '/' && (
+      {lieu.pathname === '/' && etape === 'resultat' && (
         // Second lien d’évitement : passe le profil et mène aux onglets et à l’exportation (sans changer l’URL).
         <a
           href="#colonne-resultats"
@@ -114,10 +137,9 @@ function Gabarit() {
           </Link>
           <nav aria-label="Navigation principale" className="nav-principale">
             <ul>
-              {ONGLETS.map(({ vers, libelle, icone, fin }) => (
+              {ONGLETS.map(({ vers, libelle, fin }) => (
                 <li key={vers}>
                   <NavLink to={vers} end={fin}>
-                    <Icone nom={icone} taille={18} />
                     {libelle}
                   </NavLink>
                 </li>
@@ -126,15 +148,12 @@ function Gabarit() {
           </nav>
           {donnees && (
             <p className="date-corpus">
-              <span className="date-corpus-etiquette">
-                Corpus<span className="sr-only"> du</span>
-              </span>{' '}
-              <time dateTime={donnees.edition.date_collecte}>{dateLisible(donnees.edition.date_collecte)}</time>
+              PIQ à jour du <time dateTime={donnees.edition.date_collecte}>{dateCourte(donnees.edition.date_collecte)}</time>
             </p>
           )}
           <div className="entete-actions">
             <button type="button" className="bouton secondaire petit nouveau" onClick={nouveau}>
-              <Icone nom="reinitialiser" taille={16} />
+              <Icone nom="ajouter" taille={16} />
               Nouveau profil
             </button>
           </div>
@@ -164,18 +183,23 @@ function Gabarit() {
         )}
       </main>
       <footer className="pied">
-        <Reglette className="pied-reglette" />
         <div className="pied-interieur">
-          <MarqueOutil variante="compacte" hauteur={24} titre={null} className="pied-marque" />
-        <p>
-          Contenu repris du <cite>Protocole d’immunisation du Québec</cite> (Gouvernement du Québec) à des fins de consultation
-{' '}
-          <span className="sep" aria-hidden="true">·</span>{' '}
-          Règles candidates à la révision clinique : toujours vérifier le texte officiel
-{' '}
-          <span className="sep" aria-hidden="true">·</span>{' '}
-          Aucun renseignement de profil n’est conservé, transmis ni placé dans les adresses.
-        </p>
+          <MarqueOutil variante="compacte" hauteur={20} titre={null} className="pied-marque" />
+          <p>
+            Contenu repris du <cite>Protocole d’immunisation du Québec</cite> (Gouvernement du Québec)
+            <span className="sep" aria-hidden="true">·</span>
+            Toujours vérifier le texte officiel avant d’administrer
+            <span className="sep" aria-hidden="true">·</span>
+            Aucun renseignement n’est conservé ni transmis
+            {donnees && (
+              <span className="pied-date">
+                <span className="sep" aria-hidden="true">·</span>
+                PIQ à jour du {dateCourte(donnees.edition.date_collecte)}
+              </span>
+            )}
+            <span className="sep" aria-hidden="true">·</span>
+            <Link to="/couverture">Couverture des données</Link>
+          </p>
         </div>
       </footer>
     </>

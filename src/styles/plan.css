@@ -1,0 +1,349 @@
+/* Plan vaccinal (onglet Plan) et tiroir de détail partagé avec la liste des produits.
+ * Propriété : lot D (v5). Esprit : calme, aéré, un seul niveau de boîte par groupe, rangées en deux lignes.
+ * Jeton manquant signalé : taille de texte 17 px (`--t-corps`) — valeur locale ci-dessous en attendant tokens.css. */
+
+.vue-plan, .tiroir, .panneau-resultats { --t-corps-local: 1.0625rem; }
+
+.vue-plan { display: flex; flex-direction: column; gap: var(--e-5); min-width: 0; font-size: var(--t-corps-local); line-height: 1.5; }
+.vue-plan > * { margin: 0; }
+.vue-plan :is(h2, h3, h4, h5) { margin: 0; }
+
+/* ---------- En-tête ---------- */
+.tete-plan { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--e-2) var(--e-5); }
+.tete-plan h2 {
+  font-family: var(--police-titres); font-weight: var(--graisse-titre); letter-spacing: var(--approche-titre);
+  font-size: var(--t-xl); line-height: var(--interligne-titre); color: var(--navy);
+}
+.sous-titre-plan { margin: var(--e-1) 0 0; color: var(--texte-doux); font-size: var(--t-m); }
+.compteurs-plan { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) 0; margin: 0; font-size: var(--t-m); color: var(--texte-doux); }
+.compteur-plan { display: inline-flex; align-items: center; }
+.compteur-plan::before { content: ''; width: 8px; height: 8px; border-radius: 50%; margin-right: var(--e-2); background: var(--couleur-statut); }
+.compteur-plan .sep { width: 1px; height: 1em; background: var(--ligne); margin: 0 var(--e-3); order: -1; }
+.compteur-plan.statut-a_faire { color: var(--navy); font-weight: 500; }
+
+/* Couleur de statut (toujours doublée du mot) */
+.statut-a_faire { --couleur-statut: var(--ciel); }
+.statut-a_preciser { --couleur-statut: var(--precis); }
+.statut-a_verifier { --couleur-statut: var(--piste); }
+.statut-recu_complet { --couleur-statut: var(--ok); }
+
+/* ---------- Message d’information unique (repliable) ---------- */
+.info-plan { border-radius: var(--rayon-m); background: var(--surface-pale); color: var(--texte-doux); font-size: var(--t-s); }
+.info-plan > summary {
+  display: flex; align-items: center; gap: var(--e-2); min-height: var(--cible-min); padding: var(--e-2) var(--e-4);
+  cursor: pointer; list-style: none; border-radius: var(--rayon-m);
+}
+.info-plan > summary::-webkit-details-marker { display: none; }
+.info-plan > summary .icone { color: var(--bleu); flex: none; }
+.info-plan > summary > span:first-of-type { flex: 1; color: var(--texte); }
+.info-plan .voir-plus { color: var(--lien); text-decoration: underline; text-underline-offset: 0.2em; white-space: nowrap; }
+.info-plan[open] .voir-plus { display: none; }
+.info-plan > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.corps-info-plan { padding: 0 var(--e-4) var(--e-3) calc(var(--e-4) + 18px + var(--e-2)); }
+.corps-info-plan p { margin: 0 0 var(--e-2); max-width: var(--mesure); }
+
+/* ---------- Interrupteur « Historique vaccinal inconnu » ---------- */
+.historique-plan { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-4); margin-top: calc(-1 * var(--e-2)) !important; }
+.interrupteur {
+  display: inline-flex; align-items: center; gap: var(--e-3); min-height: var(--cible-min); padding: 0 var(--e-2) 0 0;
+  background: none; border: 0; font: inherit; font-weight: 500; color: var(--navy); cursor: pointer; border-radius: var(--rayon-s);
+}
+.interrupteur:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.piste-interrupteur {
+  position: relative; width: 44px; height: 26px; flex: none; border-radius: 13px; background: var(--surface);
+  border: 1.5px solid var(--bordure); transition: background var(--duree) var(--courbe), border-color var(--duree) var(--courbe);
+}
+.bouton-interrupteur {
+  position: absolute; top: 2.5px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--bordure);
+  transition: transform var(--duree) var(--courbe), background var(--duree) var(--courbe);
+}
+.interrupteur[aria-checked='true'] .piste-interrupteur { background: var(--navy); border-color: var(--navy); }
+.interrupteur[aria-checked='true'] .bouton-interrupteur { transform: translateX(17px); background: var(--surface); }
+.aide-interrupteur { margin: 0; flex: 1 1 20rem; font-size: var(--t-s); color: var(--texte-doux); max-width: 70ch; }
+.historique-plan.actif .aide-interrupteur { color: var(--texte); }
+
+/* ---------- Groupes ---------- */
+.groupe-plan { display: flex; flex-direction: column; gap: var(--e-2); }
+.titre-groupe-plan {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e-1) var(--e-2);
+  font-family: var(--police-titres); font-weight: var(--graisse-titre); letter-spacing: var(--approche-titre);
+  font-size: var(--t-l); line-height: 1.25; color: var(--navy); padding: 0 var(--e-1);
+}
+.pastille-statut { align-self: center; width: 10px; height: 10px; border-radius: 3px; background: var(--couleur-statut); transform: rotate(45deg); margin-right: var(--e-1); }
+.titre-groupe-plan .compte {
+  font-family: var(--police); font-size: var(--t-s); font-weight: 500; color: var(--texte-doux); letter-spacing: 0;
+  background: var(--surface-2); border-radius: var(--rayon-pilule); padding: 0 0.5rem; line-height: 1.5;
+}
+.aide-groupe-plan { flex-basis: 100%; font-family: var(--police); font-size: var(--t-s); font-weight: 400; letter-spacing: 0; color: var(--texte-doux); padding-left: calc(10px + var(--e-3)); }
+
+/* Une seule surface par groupe ; les visites sont des intertitres dans la surface. */
+.groupe-plan > .rangees-plan, .groupe-plan > .visite-plan:first-of-type {
+  border-top-left-radius: var(--rayon-m); border-top-right-radius: var(--rayon-m);
+}
+.groupe-plan > .rangees-plan, .groupe-plan > .visite-plan {
+  background: var(--surface); border: 1px solid var(--ligne); box-shadow: var(--ombre);
+}
+.groupe-plan > .rangees-plan { border-radius: var(--rayon-m); overflow: hidden; }
+.groupe-plan > .visite-plan { border-radius: 0; margin-top: calc(-1 * var(--e-2) - 1px); }
+.groupe-plan > .visite-plan:first-of-type { margin-top: 0; }
+.groupe-plan > .visite-plan:last-child { border-bottom-left-radius: var(--rayon-m); border-bottom-right-radius: var(--rayon-m); }
+.groupe-plan > .visite-plan { overflow: hidden; }
+
+.titre-visite {
+  position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--e-2);
+  padding: var(--e-3) var(--e-4) var(--e-2) var(--e-4); font-family: var(--police); font-size: var(--t-s); font-weight: 500; color: var(--texte-doux);
+  background: linear-gradient(var(--surface-douce), var(--surface));
+}
+/* Graduations fines sous l’intertitre de visite (décor, comme une échelle de seringue). */
+.titre-visite::after {
+  content: ''; position: absolute; left: var(--e-4); right: var(--e-4); bottom: 0; height: 5px;
+  background: var(--graduations) left bottom / 100% 5px no-repeat; opacity: 0.7;
+}
+.numero-visite { font-size: var(--t-xs); font-weight: 600; text-transform: uppercase; letter-spacing: var(--surtitre-approche); color: var(--bleu); }
+.date-visite { color: var(--navy); font-weight: 500; font-size: var(--t-m); }
+
+.rangees-plan { list-style: none; margin: 0; padding: 0; }
+.rangees-plan > li + li { border-top: 1px solid var(--ligne); }
+
+/* ---------- Rangée (deux lignes) ---------- */
+.rangee-plan { position: relative; transition: background var(--duree) var(--courbe); }
+.rangee-plan:hover { background: var(--surface-douce); }
+.corps-rangee {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-areas: 'tuile l1 actions' 'tuile l2 actions' '. l3 l3';
+  column-gap: var(--e-4); row-gap: 2px; align-items: center; padding: var(--e-3) var(--e-4);
+}
+.tuile-plan.picto-nature { grid-area: tuile; align-self: start; width: 40px; height: 40px; border-radius: var(--rayon-m); margin-top: 2px; }
+.tuile-plan.petite { width: 28px; height: 28px; border-radius: var(--rayon-s); }
+
+.ligne-1 { grid-area: l1; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--e-1) var(--e-3); min-width: 0; }
+.nom-plan { display: flex; align-items: baseline; gap: var(--e-2); min-width: 0; flex: 0 1 auto; overflow: hidden; }
+.ligne-1 > :not(.nom-plan) { flex: none; }
+.nom-plan .sigle, .dose-suivante .sigle, .resultats-ajout strong {
+  font-family: var(--police-titres); font-weight: var(--graisse-titre); letter-spacing: var(--approche-titre); color: var(--navy);
+}
+.nom-plan .sigle { font-size: 1.125rem; white-space: nowrap; }
+.nom-long { color: var(--texte-doux); font-size: var(--t-s); font-weight: 400; font-family: var(--police); letter-spacing: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.etiquette-manuel {
+  font-size: var(--t-xs); color: var(--bleu); background: var(--primaire-pale); border-radius: var(--rayon-pilule); padding: 0.0625rem 0.5rem;
+}
+.code-plan { display: inline-flex; align-items: center; gap: var(--e-2); margin-left: auto; font-size: var(--t-s); color: var(--texte-doux); white-space: nowrap; }
+.codes-plan { display: inline-flex; gap: 3px; }
+.codes-plan .lettre-seule { width: 20px; height: 20px; border-radius: var(--rayon-xs); font-size: 0.75rem; font-weight: 700; display: inline-grid; place-items: center; }
+
+.ligne-2 { grid-area: l2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-4); margin: 0; font-size: var(--t-s); color: var(--texte-doux); min-width: 0; }
+.ligne-2 > span { display: inline-flex; align-items: center; gap: 0.375rem; min-width: 0; }
+.ligne-2 .icone { flex: none; color: var(--ciel-texte); }
+.fait-pourquoi { color: var(--texte); }
+.fait-pourquoi::after { content: ''; width: 1px; height: 1em; background: var(--ligne); margin-left: var(--e-4); }
+.fait-dose { color: var(--navy); font-weight: 500; }
+.fait-dose .moment { font-weight: 400; color: var(--texte-doux); }
+.fait-recu { color: var(--ok); font-weight: 500; }
+.ligne-2 .lien-officiel { font-size: inherit; }
+
+.ligne-3 { grid-area: l3; display: flex; flex-direction: column; gap: var(--e-2); padding-top: var(--e-2); }
+.remarque-plan { display: flex; gap: var(--e-2); align-items: flex-start; margin: 0; font-size: var(--t-s); color: var(--texte); max-width: var(--mesure); }
+.remarque-plan .icone { color: var(--precis); flex: none; margin-top: 2px; }
+
+.actions-rangee { grid-area: actions; display: flex; align-items: center; gap: var(--e-1); align-self: center; }
+.bouton-recu, .bouton-details, .bouton-retirer, .bouton-texte, .bouton-ok, .question-rapide button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; min-height: var(--cible-min); padding: 0 var(--e-3);
+  font: inherit; font-size: var(--t-s); font-weight: 500; border-radius: var(--rayon-s); cursor: pointer; white-space: nowrap;
+  transition: background var(--duree) var(--courbe), border-color var(--duree) var(--courbe), color var(--duree) var(--courbe);
+}
+.bouton-recu { background: var(--surface); color: var(--navy); border: 1px solid var(--bordure-douce); }
+.bouton-recu:hover { border-color: var(--bordure); background: var(--surface); }
+.bouton-recu .icone { color: var(--texte-pale); }
+.bouton-recu.renseigne { background: var(--ok-pale); border-color: transparent; color: var(--ok); }
+.bouton-recu.renseigne .icone { color: var(--ok); }
+.bouton-recu[aria-expanded='true'] { border-color: var(--navy); }
+.bouton-details { background: none; border: 1px solid transparent; color: var(--lien); padding-right: var(--e-2); }
+.bouton-details:hover { background: var(--primaire-pale); color: var(--navy); }
+.bouton-retirer { background: none; border: 1px solid transparent; color: var(--texte-pale); padding: 0 var(--e-2); min-width: var(--cible-min); }
+.bouton-retirer:hover { color: var(--alerte); background: var(--alerte-pale); }
+:is(.bouton-recu, .bouton-details, .bouton-retirer, .bouton-texte, .bouton-ok, .question-rapide button, .badge-verifier button):focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 2px;
+}
+
+/* Dose suivante (visite ultérieure d’un vaccin déjà listé) : une ligne compacte. */
+.dose-suivante { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-1) var(--e-4) var(--e-1) calc(var(--e-4) + 6px); font-size: var(--t-s); color: var(--texte-doux); }
+.dose-suivante .texte-suivante { flex: 1; min-width: 0; }
+.dose-suivante .sigle { font-size: var(--t-m); margin-right: var(--e-1); }
+.dose-suivante .moment { color: var(--texte-pale); }
+.dose-suivante .tuile-plan { margin: 0 6px; }
+
+/* ---------- Badge « à vérifier » (règle candidate) ---------- */
+.badge-verifier { position: relative; display: inline-flex; }
+.badge-verifier > button {
+  display: inline-flex; align-items: center; gap: 0.25rem; min-height: 28px; padding: 0 0.5rem; margin: -4px 0;
+  font: inherit; font-size: var(--t-xs); font-weight: 500; color: var(--precis); background: var(--surface);
+  border: 1px dashed color-mix(in srgb, var(--precis) 55%, transparent); border-radius: var(--rayon-pilule); cursor: pointer;
+}
+.badge-verifier > button:hover, .badge-verifier > button[aria-expanded='true'] { background: var(--precis-pale); border-style: solid; }
+.bulle-verifier {
+  position: absolute; z-index: 5; top: calc(100% + 8px); left: 0; width: min(22rem, 80vw); padding: var(--e-3) var(--e-4);
+  background: var(--navy); color: var(--sur-sombre); border-radius: var(--rayon-s); box-shadow: var(--ombre-haute);
+  font-size: var(--t-s); line-height: 1.45; font-weight: 400;
+}
+.bulle-verifier[hidden] { display: none; }
+
+/* ---------- Éditeur « Déjà reçu » ---------- */
+.rangee-plan.edition { background: var(--surface-douce); }
+.editeur-recu {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-3) var(--e-5);
+  margin: 0 var(--e-4) var(--e-3) calc(40px + 2 * var(--e-4)); padding: var(--e-3) var(--e-4);
+  background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon-m);
+}
+.champ-editeur { display: flex; flex-direction: column; gap: var(--e-1); }
+.etiquette-editeur { font-size: var(--t-s); font-weight: 500; color: var(--texte); }
+.facultatif { font-weight: 400; color: var(--texte-pale); }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--bordure); border-radius: var(--rayon-s); overflow: hidden; }
+.stepper button {
+  display: grid; place-items: center; width: var(--cible-min); height: var(--cible-min); background: var(--surface); border: 0; color: var(--navy); cursor: pointer;
+}
+.stepper button:hover:not(:disabled) { background: var(--primaire-pale); }
+.stepper button:disabled { color: var(--texte-pale); opacity: 0.5; cursor: not-allowed; }
+.stepper button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.stepper output {
+  min-width: 2.5rem; text-align: center; font-family: var(--police-titres); font-weight: var(--graisse-titre); font-size: var(--t-l); color: var(--navy);
+  border-inline: 1px solid var(--ligne); line-height: var(--cible-min);
+}
+.date-editeur { display: flex; align-items: center; gap: var(--e-1); }
+.date-editeur input, .champ-semaines input {
+  min-height: var(--cible-min); padding: 0 var(--e-3); font: inherit; font-size: var(--t-m); color: var(--navy);
+  border: 1px solid var(--bordure); border-radius: var(--rayon-s); background: var(--surface);
+}
+.date-editeur input:focus-visible, .champ-semaines input:focus-visible, .champ-ajout input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.case-editeur { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--cible-min); font-size: var(--t-s); font-weight: 500; cursor: pointer; }
+.case-editeur input { width: 1.25rem; height: 1.25rem; accent-color: var(--navy); }
+.pied-editeur { display: flex; gap: var(--e-2); margin-left: auto; }
+.bouton-texte { background: none; border: 1px solid transparent; color: var(--lien); }
+.bouton-texte:hover { background: var(--primaire-pale); }
+.bouton-ok { background: var(--navy); color: var(--sur-primaire); border: 1px solid var(--navy); min-width: 4rem; }
+.bouton-ok:hover { background: var(--primaire-fonce); }
+
+/* ---------- Précisions rapides et semaines ---------- */
+.question-rapide { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); font-size: var(--t-s); }
+.texte-question { color: var(--texte); font-weight: 500; }
+.options-rapides { display: inline-flex; gap: var(--e-1); }
+.question-rapide button { background: var(--surface); border: 1px solid var(--bordure-douce); color: var(--navy); min-width: 4.5rem; }
+.question-rapide button:hover { border-color: var(--bordure); }
+.question-rapide button[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: var(--sur-primaire); }
+.champ-semaines { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); margin: 0; font-size: var(--t-s); }
+.champ-semaines label { font-weight: 500; }
+.champ-semaines input { width: 5.5rem; }
+.aide-semaines { color: var(--texte-doux); }
+
+/* ---------- Ajout manuel ---------- */
+.ajout-plan { display: flex; flex-direction: column; gap: var(--e-2); padding: var(--e-4); border: 1px dashed var(--bordure-douce); border-radius: var(--rayon-m); }
+.titre-ajout { display: flex; align-items: center; gap: var(--e-2); font-family: var(--police); font-size: var(--t-m); font-weight: 500; color: var(--navy); }
+.titre-ajout .icone { color: var(--bleu); }
+.champ-ajout { position: relative; max-width: 30rem; }
+.champ-ajout .icone-champ { position: absolute; left: var(--e-3); top: 50%; translate: 0 -50%; color: var(--texte-pale); pointer-events: none; }
+.champ-ajout input {
+  width: 100%; min-height: var(--cible-min); padding: 0 var(--e-3) 0 calc(var(--e-3) + 18px + var(--e-2)); font: inherit; font-size: var(--t-m);
+  border: 1px solid var(--bordure); border-radius: var(--rayon-s); background: var(--surface); color: var(--navy);
+}
+.aide-ajout { margin: 0; font-size: var(--t-s); color: var(--texte-doux); }
+.resultats-ajout { list-style: none; margin: 0; padding: 0; max-width: 36rem; border: 1px solid var(--ligne); border-radius: var(--rayon-s); background: var(--surface); overflow: hidden; }
+.resultats-ajout li + li { border-top: 1px solid var(--ligne); }
+.resultats-ajout button {
+  display: flex; align-items: center; gap: var(--e-3); width: 100%; min-height: var(--cible-min); padding: var(--e-1) var(--e-3);
+  font: inherit; font-size: var(--t-s); text-align: left; background: none; border: 0; cursor: pointer; color: var(--texte);
+}
+.resultats-ajout button > span:nth-child(2) { flex: 1; min-width: 0; display: flex; gap: var(--e-2); align-items: baseline; overflow: hidden; }
+.resultats-ajout button:hover { background: var(--primaire-pale); }
+.resultats-ajout button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.mot-ajouter { color: var(--lien); font-weight: 500; }
+.aucun-ajout { padding: var(--e-2) var(--e-3); font-size: var(--t-s); color: var(--texte-doux); }
+
+/* ---------- États vides ---------- */
+.vide-plan { padding: var(--e-5); border-radius: var(--rayon-m); background: var(--surface); border: 1px solid var(--ligne); }
+.vide-plan p { margin: 0; max-width: var(--mesure); color: var(--texte-doux); }
+.titre-vide-plan { font-family: var(--police-titres); font-weight: var(--graisse-titre); font-size: var(--t-l); color: var(--navy) !important; margin-bottom: var(--e-2) !important; }
+
+/* ---------- Tiroir de détail ---------- */
+.tiroir {
+  position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; width: min(36rem, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh;
+  border: 0; border-left: 1px solid var(--ligne); background: var(--surface); color: var(--texte); box-shadow: var(--ombre-haute);
+  font-size: var(--t-corps-local); line-height: 1.5;
+}
+.tiroir[open] { animation: entree-tiroir calc(var(--duree) * 1.6) var(--courbe); }
+@keyframes entree-tiroir { from { transform: translateX(24px); opacity: 0; } }
+.tiroir::backdrop { background: rgb(0 20 73 / 0.32); }
+.tiroir-panneau { display: flex; flex-direction: column; height: 100%; }
+.tiroir-tete {
+  position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--e-3); align-items: center;
+  padding: var(--e-4) var(--e-4) var(--e-4) var(--e-5); border-bottom: 1px solid var(--ligne);
+}
+.tiroir-tete::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--degrade-signature); }
+.tiroir-tete .tuile-plan { grid-area: auto; width: 44px; height: 44px; margin: 0; }
+.tiroir-surtitre { margin: 0; font-size: var(--t-xs); font-weight: 600; text-transform: uppercase; letter-spacing: var(--surtitre-approche); color: var(--bleu); }
+.tiroir-titres h2 { margin: 0; display: flex; flex-direction: column; }
+.tiroir-titres .sigle { font-family: var(--police-titres); font-weight: var(--graisse-titre); letter-spacing: var(--approche-titre); font-size: var(--t-xl); line-height: 1.1; color: var(--navy); }
+.tiroir-nom { font-size: var(--t-s); font-weight: 400; color: var(--texte-doux); line-height: 1.35; }
+.fermer-tiroir {
+  display: grid; place-items: center; width: var(--cible-min); height: var(--cible-min); border-radius: var(--rayon-s);
+  background: none; border: 1px solid transparent; color: var(--navy); cursor: pointer;
+}
+.fermer-tiroir:hover { background: var(--surface-2); }
+.fermer-tiroir:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tiroir-defilement { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--e-5); display: flex; flex-direction: column; gap: var(--e-5); }
+.tiroir-section { display: flex; flex-direction: column; gap: var(--e-3); }
+.tiroir-section > h3 { margin: 0; font-family: var(--police); font-size: var(--t-xs); font-weight: 600; text-transform: uppercase; letter-spacing: var(--surtitre-approche); color: var(--bleu); }
+.faits-tiroir { margin: 0; display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); border-top: 1px solid var(--ligne); }
+.faits-tiroir > div { display: contents; }
+.faits-tiroir dt, .faits-tiroir dd { margin: 0; padding: var(--e-2) 0; border-bottom: 1px solid var(--ligne); }
+.faits-tiroir dt { font-size: var(--t-s); color: var(--texte-doux); padding-right: var(--e-3); }
+.faits-tiroir dd { color: var(--texte); }
+.doses-tiroir { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-1); }
+.doses-tiroir strong { color: var(--navy); font-weight: 500; }
+.doses-tiroir .moment, .doses-tiroir .intervalle { color: var(--texte-doux); font-size: var(--t-s); }
+.remarques-tiroir { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); font-size: var(--t-s); }
+.remarques-tiroir li { display: flex; gap: var(--e-2); align-items: flex-start; }
+.remarques-tiroir .icone { flex: none; color: var(--bleu); margin-top: 2px; }
+.extrait-schema { margin: 0; padding: var(--e-3) var(--e-4); background: var(--surface-douce); border-left: 3px solid var(--glacier); border-radius: 0 var(--rayon-s) var(--rayon-s) 0; }
+.extrait-schema figcaption { font-size: var(--t-xs); color: var(--texte-doux); margin-bottom: var(--e-1); }
+.extrait-schema blockquote { margin: 0; font-size: var(--t-s); color: var(--texte); }
+.liens-tiroir { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.liens-tiroir a { display: inline-flex; align-items: center; gap: var(--e-2); min-height: 40px; font-size: var(--t-s); font-weight: 500; }
+.liens-tiroir .icone-lien { color: var(--bleu); }
+
+/* Carte produit dans le tiroir : sans cadre, sans tuile ni titre (portés par le tiroir). */
+.tiroir .carte-produit.dans-tiroir { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0; background: none; }
+.tiroir .carte-produit.dans-tiroir::before { display: none; }
+.tiroir .carte-produit.dans-tiroir .entete-carte { display: flex; flex-wrap: wrap; gap: var(--e-2); align-items: center; padding: 0; background: none; border: 0; }
+
+/* ---------- Petit écran ---------- */
+@media (max-width: 640px) {
+  .corps-rangee { grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: 'tuile l1' 'tuile l2' '. l3' '. actions'; column-gap: var(--e-3); padding: var(--e-3); }
+  .tuile-plan.picto-nature { width: 36px; height: 36px; }
+  .actions-rangee { justify-self: start; margin-left: calc(-1 * var(--e-3)); }
+  .code-plan { margin-left: 0; }
+  .ligne-1 { flex-wrap: wrap; }
+  .fait-pourquoi::after { display: none; }
+  .ligne-2 { gap: 2px var(--e-3); }
+  .editeur-recu { margin: 0 var(--e-3) var(--e-3); }
+  .pied-editeur { margin-left: 0; }
+  .tiroir { width: 100vw; border-left: 0; }
+  .tiroir-defilement { padding: var(--e-4); }
+  .tiroir-tete { padding: var(--e-3) var(--e-3) var(--e-3) var(--e-4); }
+  .faits-tiroir { grid-template-columns: minmax(0, 1fr); }
+  .faits-tiroir dt { border-bottom: 0; padding-bottom: 0; }
+  .titre-visite { padding-inline: var(--e-3); }
+  .dose-suivante { padding-inline: var(--e-3); }
+  .dose-suivante .moment, .dose-suivante .tuile-plan { display: none; }
+  .nom-plan { flex-wrap: wrap; overflow: visible; }
+  .nom-plan .sigle { white-space: normal; }
+  .nom-long { white-space: normal; }
+}
+
+@media (forced-colors: active) {
+  .pastille-statut, .compteur-plan::before { forced-color-adjust: none; background: CanvasText; }
+  .interrupteur[aria-checked='true'] .piste-interrupteur { background: Highlight; }
+}
+
+@media print {
+  .vue-plan .actions-rangee, .vue-plan .ajout-plan, .vue-plan .historique-plan .interrupteur, .badge-verifier button .icone, .tiroir { display: none !important; }
+}

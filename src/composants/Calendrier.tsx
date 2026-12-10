@@ -26,7 +26,9 @@ import {
   type RepereProfil,
   type StatutRepere,
 } from '../moteur/synthese';
-import { LienOfficiel, ResumeCodes, libelleNature } from './communs';
+import { LienOfficiel, ResumeCodes } from './communs';
+import type { ElementPlan } from '../moteur/plan';
+import { doseEnClair, recuEnClair, usePlanCourant } from './planCommun';
 import { Icone, type NomIcone } from './icones/Icone';
 import { Illustration } from './icones/Illustrations';
 
@@ -65,6 +67,24 @@ export function LiensAdministration({ fiche }: { fiche: Fiche }) {
           {local ? 'Rubrique officielle' : `Posologie et calendrier (${fiche.sigle}) — rubrique officielle`}
         </LienOfficiel>
       )}
+    </span>
+  );
+}
+
+/** Doses déjà reçues déclarées (onglet Plan) pour l’une des fiches d’un produit du calendrier. */
+function useRecu() {
+  const { recus } = useConsultation();
+  return (fiches: string[]) => fiches.map((f) => recus[f]).find((r) => !!r) ?? null;
+}
+
+/** Mention « déjà reçu » à côté d’un sigle (cohérente avec le plan). */
+function MarqueRecu({ fiches, court = false }: { fiches: string[]; court?: boolean }) {
+  const r = useRecu()(fiches);
+  if (!r) return null;
+  return (
+    <span className="marque-recu" title={recuEnClair(r) ?? undefined}>
+      <Icone nom="coche" taille={12} epaisseur={2.75} />
+      {court ? <span className="sr-only"> (déjà reçu)</span> : <span>{recuEnClair(r)}</span>}
     </span>
   );
 }
@@ -154,19 +174,16 @@ export function VueCalendrier({ donnees, resultat, voc }: { donnees: Donnees; re
   const ligne0 = reperes[0]?.ligne;
   const age = decrireAge(profil.age, profil.date_reference);
   const { ref, frise } = useFrise();
+  const { plan } = usePlanCourant();
 
   return (
     <section className="vue-calendrier" aria-labelledby="titre-calendrier" ref={ref}>
       <header className="tete-vue">
-        <p className="surtitre-vue" aria-hidden="true">
-          <span className="num-surtitre">01</span> · Calendrier régulier
-        </p>
-        <h2 id="titre-calendrier">Calendrier selon le profil</h2>
+        <h2 id="titre-calendrier">Calendrier régulier</h2>
         <p className="intro-vue">
-          Repères du <strong>calendrier régulier du PIQ</strong>
-          {age && <> pour {age}</>}
-          {profil.date_reference && <> au {dateLongue(profil.date_reference)}</>}. Un repère dépassé invite à vérifier le statut
-          vaccinal : il ne signifie pas qu’une dose manque.
+          {age && <>{age} · </>}
+          {profil.date_reference && <>au {dateLongue(profil.date_reference)}. </>}Un repère dépassé invite à vérifier le statut
+          vaccinal ; les doses inscrites comme reçues dans le plan sont cochées.
         </p>
       </header>
 
@@ -244,28 +261,22 @@ export function VueCalendrier({ donnees, resultat, voc }: { donnees: Donnees; re
         </details>
       )}
 
-      <div className="reglette-section" aria-hidden="true" />
       <header className="tete-vue tete-situation-vue">
-        <p className="surtitre-vue" aria-hidden="true">
-          <span className="num-surtitre">02</span> · Selon la situation
-        </p>
         <h2 id="titre-situation">Calendrier propre à chaque produit</h2>
         {selonSituation.length > 0 && (
-          <p className="intro-vue">
-            Produits ressortis pour ce profil (âge, conditions, milieux, situations). Le nombre de doses et les intervalles figurent dans
-            la rubrique « Administration » de chaque fiche.
-          </p>
+          <p className="intro-vue">Nombre de doses et prochaine dose selon le plan vaccinal ; intervalles dans la posologie de chaque fiche.</p>
         )}
       </header>
       {selonSituation.length === 0 ? (
         <p className="intro-vue">
-          Aucun produit ne ressort encore pour ce profil. Saisir l’âge ou ajouter une condition, un milieu ou une situation pour voir les
-          produits visés et leur calendrier propre.
+          {ageSaisi || Object.keys(profil.concepts).length > 0
+            ? 'Aucun calendrier propre à un produit pour ce profil : voir le calendrier régulier ci-dessus et l’onglet Plan vaccinal.'
+            : 'Saisir l’âge ou ajouter une condition pour voir les produits visés et leur calendrier propre.'}
         </p>
       ) : (
         <ul className="liste-situation">
           {selonSituation.map((p) => (
-            <ProduitSituation key={p.fiche.id} p={p} />
+            <ProduitSituation key={p.fiche.id} p={p} element={plan?.elements.find((e) => e.produitId === p.fiche.id) ?? null} dateReference={profil.date_reference} />
           ))}
         </ul>
       )}
@@ -403,6 +414,7 @@ function Frise({
                     {r.ligne.produits.map((p, k) => (
                       <span key={p.texte_source} className="jalon-sigle">
                         <SigleCoupable sigle={p.sigle} />
+                        <MarqueRecu fiches={p.fiches} court />
                         {k < r.ligne.produits.length - 1 && <span className="sr-only">, </span>}
                       </span>
                     ))}
@@ -435,7 +447,10 @@ function Frise({
                 <span className="age-passe">{r.ligne.age_ou_moment}</span>
                 <span className="sigles-passe">
                   {r.ligne.produits.map((p) => (
-                    <SigleProduit key={p.texte_source} sigle={p.sigle} idFiche={p.fiches[0]} donnees={donnees} precision={p.precision} />
+                    <span key={p.texte_source}>
+                      <SigleProduit sigle={p.sigle} idFiche={p.fiches[0]} donnees={donnees} precision={p.precision} />
+                      <MarqueRecu fiches={p.fiches} court />
+                    </span>
                   ))}
                 </span>
               </li>
@@ -520,6 +535,7 @@ function DetailRepere({ r, donnees, situation }: { r: RepereProfil; donnees: Don
                 <span className="titre-detail">
                   {fiche ? fiche.titre.replace(/^[^:]+:\s*/, '') : ''}
                   {p.precision && <span className="precision-produit"> ({p.precision})</span>}
+                  <MarqueRecu fiches={p.fiches} />
                 </span>
               </li>
             );
@@ -556,6 +572,7 @@ function Repere({ r, donnees, situation }: { r: RepereProfil; donnees: Donnees; 
           {r.ligne.produits.map((p) => (
             <li key={p.texte_source}>
               <SigleProduit sigle={p.sigle} idFiche={p.fiches[0]} donnees={donnees} precision={p.precision} />
+              <MarqueRecu fiches={p.fiches} />
             </li>
           ))}
         </ul>
@@ -575,7 +592,8 @@ function Repere({ r, donnees, situation }: { r: RepereProfil; donnees: Donnees; 
 /* Calendrier propre à chaque produit                                   */
 /* ------------------------------------------------------------------ */
 
-function ProduitSituation({ p }: { p: ResultatProduit }) {
+function ProduitSituation({ p, element, dateReference }: { p: ResultatProduit; element: ElementPlan | null; dateReference: string }) {
+  const recu = useRecu()([p.fiche.id]);
   const motifs = [...new Set(p.pistes.filter((x) => x.origine !== 'calendrier').map((x) => x.libelle_ligne))];
   const indications = p.evaluations
     .filter((e) => (p.niveau === 'indication' ? e.etat === 'applicable' : e.etat === 'applicable' || e.etat === 'a_preciser'))
@@ -599,10 +617,21 @@ function ProduitSituation({ p }: { p: ResultatProduit }) {
             {indications.length > 0 && <ResumeCodes indications={indications} />}
           </span>
         </div>
-        <p className="nature-situation">{libelleNature(p.fiche.nature)}</p>
-        {motifs.length > 0 && (
-          <p className="motifs-situation">
-            <span className="etiquette-motifs">Selon le tableau :</span> {motifs.join(' · ')}
+        {motifs.length > 0 && <p className="motifs-situation">{motifs.join(' · ')}</p>}
+        {(recu || element?.prochaines[0]) && (
+          <p className="plan-situation">
+            {recu && (
+              <span className="marque-recu">
+                <Icone nom="coche" taille={12} epaisseur={2.75} />
+                {recuEnClair(recu)}
+              </span>
+            )}
+            {element?.prochaines[0] && element.statut !== 'recu_complet' && (
+              <span className="prochaine-situation">
+                <Icone nom="calendrier-dose" taille={16} />
+                {doseEnClair(element.prochaines[0], dateReference)}
+              </span>
+            )}
           </p>
         )}
         <LiensAdministration fiche={p.fiche} />

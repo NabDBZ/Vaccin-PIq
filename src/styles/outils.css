@@ -700,3 +700,58 @@ a.sigle-detail:hover .icone { transform: translateX(2px); }
   .zone-impression a { text-decoration: none; overflow-wrap: anywhere; }
   .zone-impression * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* =====================================================================
+ * v5 (lot D) — calendrier allégé, doses reçues, synthèse « plan d’abord ».
+ * ===================================================================== */
+.vue-calendrier .tete-vue h2 { font-size: var(--t-xl); }
+.tete-situation-vue { margin-top: var(--e-6); }
+.marque-recu {
+  display: inline-flex; align-items: center; gap: 0.25rem; margin-left: 0.375rem; padding: 0 0.375rem; vertical-align: middle;
+  font-size: var(--t-xs); font-weight: 500; color: var(--ok); background: var(--ok-pale); border-radius: var(--rayon-pilule); white-space: nowrap;
+}
+.jalon-sigle .marque-recu { margin-left: 2px; padding: 1px 3px; }
+.plan-situation { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-4); margin: var(--e-1) 0 0; font-size: var(--t-s); }
+.plan-situation .marque-recu { margin-left: 0; }
+.prochaine-situation { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--navy); font-weight: 500; }
+.prochaine-situation .icone { color: var(--ciel-texte); }
+.motifs-situation { color: var(--texte-doux); }
+
+/* Synthèse : en-tête de document remis, tableau du plan, notes et signature, annexe. */
+.document-synthese .titre-synthese { font-size: var(--t-xxl); margin-top: var(--e-1); }
+.profil-court-synthese { margin: var(--e-2) 0 0; font-size: var(--t-l); font-weight: 500; color: var(--navy); }
+.dates-synthese-ligne { margin: var(--e-2) 0 0; font-size: var(--t-s); color: var(--texte-doux); max-width: var(--mesure); }
+.plan-synthese { margin-top: var(--e-5); }
+.table-plan { width: 100%; }
+.table-plan th[scope='row'] { white-space: normal; min-width: 7rem; }
+.table-plan .sigle-synthese { display: block; }
+.code-plan-synthese { display: block; font-size: var(--t-xs); font-weight: 400; color: var(--texte-doux); }
+.mention-plan { color: var(--texte-doux); font-size: var(--t-s); }
+.recu-plan-synthese { display: block; color: var(--ok); font-size: var(--t-s); }
+.dose-plan-synthese { display: block; }
+.dose-plan-synthese + .dose-plan-synthese { margin-top: 2px; }
+.statut-plan-synthese { display: inline-flex; gap: 0.375rem; white-space: nowrap; }
+.avis-plan { margin-top: var(--e-3) !important; }
+.notes-synthese { break-inside: avoid; }
+.lignes-notes { display: flex; flex-direction: column; gap: var(--e-6); padding-top: var(--e-5); }
+.lignes-notes span { display: block; border-bottom: 1px solid var(--bordure-douce); }
+.signature-synthese { display: flex; flex-direction: column; gap: var(--e-3); margin-top: var(--e-6); font-size: var(--t-s); color: var(--texte-doux); }
+.signature-synthese p { margin: 0; }
+.annexe-synthese { margin-top: var(--e-7); padding-top: var(--e-4); border-top: 2px solid var(--ligne); }
+.titre-annexe { margin: 0; font-size: var(--t-xs); font-weight: 600; text-transform: uppercase; letter-spacing: var(--surtitre-approche); color: var(--bleu); }
+
+@media print {
+  .zone-impression .document-synthese a[href^='http']:not(.url-visible)::after { content: none; }
+  .zone-impression .titre-synthese { font-size: 20pt; }
+  .zone-impression .profil-court-synthese { font-size: 12pt; margin-top: 1mm; }
+  .zone-impression .dates-synthese-ligne { font-size: 8.5pt; }
+  .zone-impression .plan-synthese { margin-top: 5mm; }
+  .zone-impression .table-plan { font-size: 9.5pt; }
+  .zone-impression .table-plan th, .zone-impression .table-plan td { vertical-align: top; }
+  .zone-impression .mention-plan, .zone-impression .code-plan-synthese, .zone-impression .recu-plan-synthese { font-size: 8.5pt; }
+  .zone-impression .lignes-notes { gap: 8mm; padding-top: 6mm; }
+  .zone-impression .lignes-notes span { border-bottom: 0.5pt solid #555; }
+  .zone-impression .signature-synthese { margin-top: 9mm; font-size: 9.5pt; }
+  .zone-impression .annexe-synthese { break-before: page; margin-top: 0; border-top: 0; padding-top: 0; }
+  .zone-impression .notes-synthese { margin-top: 6mm; }
+}

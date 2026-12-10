@@ -1,22 +1,16 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import type { Concept, Etat3, Profil, SaisieAge as Saisie, UniteAge } from '../contrat/types';
 import { decrireAge, intervalleNaissance } from '../moteur/age';
 import { Vocabulaire } from '../moteur/logique';
 import { rechercherConcepts } from '../moteur/recherche';
+import { pucesRapides } from '../moteur/questionnaire';
 import { aujourdhuiQuebec, profilVide, useConsultation } from '../etat/consultation';
-import { useDonnees } from '../etat/donnees';
 import { PROFILS_DEMO } from '../demo/profils';
-import { estQuestionFermee } from './communs';
 import { Icone, type NomIcone } from './icones/Icone';
 
-const UNITES: { v: UniteAge; l: string }[] = [
-  { v: 'jours', l: 'jours' },
-  { v: 'semaines', l: 'semaines' },
-  { v: 'mois', l: 'mois' },
-  { v: 'ans', l: 'ans' },
-];
-
-const GROUPES_LISTES = ['Conditions médicales', 'Milieux et habitudes de vie', 'Situations'];
+/* ------------------------------------------------------------------ */
+/* Utilitaires partagés (exports conservés pour les autres pages)       */
+/* ------------------------------------------------------------------ */
 
 /** Pictogrammes des catégories de condition (docs/marque/assets.md). */
 export type CategorieCondition =
@@ -69,20 +63,20 @@ export function PastilleCategorie({ nom, taille = 16 }: { nom: NomIcone; taille?
   );
 }
 
-/** Numéro éditorial « 01 » (décoratif) devant un surtitre. */
-function Numero({ n }: { n: number }) {
-  return (
-    <span className="numero-section" aria-hidden="true">
-      {String(n).padStart(2, '0')}
-    </span>
-  );
-}
-
 /** Date AAAA-MM-JJ affichée en toutes lettres (ex. 7 décembre 2026, 1er mars 2025). Présentation seulement. */
 export function dateLisible(iso: string): string {
   const d = new Date(`${iso}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    .format(d)
+    .replace(/^1 /, '1er ');
+}
+
+/** Date AAAA-MM-JJ abrégée (ex. 7 déc. 2026). Présentation seulement. */
+export function dateCourte(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
     .format(d)
     .replace(/^1 /, '1er ');
 }
@@ -108,16 +102,17 @@ export const RACCOURCIS: { id: string; court: string }[] = [
   { id: 'immunodepression', court: 'Immunodépression' },
   { id: 'asthme', court: 'Asthme' },
   { id: 'cardiaque_chronique', court: 'Maladie cardiaque chronique' },
-  { id: 'chsld', court: 'Résidence en CHSLD' },
-  { id: 'travailleur_sante', court: 'Travailleur de la santé' },
+  { id: 'chsld', court: 'Réside en CHSLD (usager)' },
+  { id: 'travailleur_sante', court: 'Travaille en santé ou en CHSLD' },
 ];
 
 /**
  * Libellé du profil fictif seulement tant que le profil n’a pas été modifié depuis son chargement :
  * dès qu’un âge, une date ou une condition change, le profil n’est plus « le » profil fictif.
+ * Les réponses déduites de l’âge (ajoutées automatiquement) ne comptent pas comme une modification.
  */
 export function useDemoEffectif(): string | null {
-  const { demo, profil } = useConsultation();
+  const { demo, profil, deduites } = useConsultation();
   return useMemo(() => {
     if (!demo) return null;
     const d = PROFILS_DEMO.find((p) => p.libelle === demo);
@@ -126,9 +121,10 @@ export function useDemoEffectif(): string | null {
     const memeAge = (a: Saisie, b: Saisie) =>
       a.mode === b.mode && (a.mode === 'age' ? a.valeur === b.valeur && a.unite === b.unite : a.date_naissance === b.date_naissance);
     const ca = Object.entries(attendu.concepts);
-    const memesConcepts = ca.length === Object.keys(profil.concepts).length && ca.every(([k, v]) => profil.concepts[k] === v);
+    const donnes = Object.entries(profil.concepts).filter(([k, v]) => deduites[k] !== v || k in attendu.concepts);
+    const memesConcepts = ca.length === donnes.length && ca.every(([k, v]) => profil.concepts[k] === v);
     return memeAge({ ...profilVide().age, ...attendu.age }, profil.age) && memesConcepts && attendu.date_reference === profil.date_reference ? demo : null;
-  }, [demo, profil]);
+  }, [demo, profil, deduites]);
 }
 
 export interface Contradiction {
@@ -171,223 +167,143 @@ export function allerAQuestion(e: MouseEvent | null, ancre: string, avant?: () =
   requestAnimationFrame(() => requestAnimationFrame(aller));
 }
 
-/** Statut d’une section du profil, à droite du titre (icône + mot). */
-function Statut({ genre, children }: { genre: 'ok' | 'vide' | 'precis'; children: ReactNode }) {
-  return (
-    <span className={`statut-section statut-${genre}`}>
-      <Icone nom={genre === 'ok' ? 'coche' : genre === 'precis' ? 'a-preciser' : 'moins'} taille={14} />
-      {children}
-    </span>
-  );
+export function resumeProfil(voc: Vocabulaire, concepts: Record<string, Etat3>, ageDecrit: string | null, dateRef: string): string {
+  const parties: string[] = [];
+  parties.push(ageDecrit ? `${ageDecrit} au ${dateLisible(dateRef)}` : 'âge non saisi');
+  const presents = Object.entries(concepts).filter(([, e]) => e === 'present').map(([id]) => voc.libelle(id));
+  const absents = Object.entries(concepts).filter(([, e]) => e === 'absent').length;
+  if (presents.length) parties.push(presents.join(' · '));
+  if (absents) parties.push(`${absents} élément(s) absent(s)`);
+  return parties.join(' — ');
 }
 
-export function PanneauProfil({
-  questionsEnAttente,
-  id,
-  replieMobile = false,
-  onVoirResultats,
-  nResultats,
-}: {
-  questionsEnAttente: QuestionEnAttente[];
-  id?: string;
-  /** Sur petit écran : panneau masqué derrière le résumé du profil. */
-  replieMobile?: boolean;
-  /** Sur petit écran : masquer le panneau et aller aux résultats. */
-  onVoirResultats?: () => void;
-  nResultats?: number;
-}) {
-  const { donnees } = useDonnees();
+/** Focus sur l’onglet actif des résultats (évite de traverser tout l’écran au clavier). */
+export function allerAuxResultats() {
+  const onglet = document.querySelector<HTMLElement>('.onglets-vues [role="tab"][aria-selected="true"]');
+  const cible = onglet && onglet.getClientRects().length ? onglet : document.getElementById('colonne-resultats');
+  cible?.scrollIntoView({ block: 'nearest' });
+  cible?.focus({ preventScroll: true });
+}
+
+/* ------------------------------------------------------------------ */
+/* Puces rapides : libellés en langage clair                           */
+/* ------------------------------------------------------------------ */
+
+/** Libellé clair, précision et pictogramme des puces rapides (le moteur fournit la liste adaptée à l’âge). */
+export const PUCES_CLAIRES: Record<string, { libelle: string; precision?: string; icone: NomIcone }> = {
+  grossesse: { libelle: 'Enceinte', icone: 'grossesse' },
+  naissance_moins_37_semaines: { libelle: 'Né prématurément', precision: 'avant 37 semaines', icone: 'nouveau-ne' },
+  travailleur_sante: { libelle: 'Travaille en santé ou en CHSLD', precision: 'soins, clinique, préposé', icone: 'milieu-travail' },
+  voyage_prevu: { libelle: 'Voyage prévu', precision: 'hors du Canada', icone: 'voyage' },
+  maladie_chronique: { libelle: 'Maladie chronique', precision: 'cœur, poumons, diabète, reins…', icone: 'maladie-chronique' },
+  immunodepression: { libelle: 'Immunité affaiblie', precision: 'immunodépression, traitement', icone: 'immunosuppression' },
+  eleve_4e_primaire: { libelle: 'En 4e année du primaire', icone: 'ecole' },
+  eleve_3e_secondaire: { libelle: 'En 3e secondaire', icone: 'ecole' },
+  milieu_vie_collectif: { libelle: 'Réside en CHSLD ou en RPA', precision: 'ou autre milieu collectif', icone: 'milieu-vie' },
+};
+
+/** Libellé court d’un concept pour les résumés (puce claire, sinon libellé du vocabulaire). */
+export function libelleCourt(voc: Vocabulaire, id: string): string {
+  return PUCES_CLAIRES[id]?.libelle ?? voc.libelle(id);
+}
+
+/* ------------------------------------------------------------------ */
+/* Étape ① Profil                                                       */
+/* ------------------------------------------------------------------ */
+
+export function EtapeProfil({ voc, onContinuer }: { voc: Vocabulaire; onContinuer: () => void }) {
   const c = useConsultation();
-  const { profil } = c;
-  const voc = useMemo(() => new Vocabulaire(donnees?.regles.concepts ?? []), [donnees]);
-  const selectionnes = Object.entries(profil.concepts);
-  const nPresents = selectionnes.filter(([, e]) => e === 'present').length;
-  const nAbsents = selectionnes.length - nPresents;
-  const recherche = useRef<HTMLInputElement>(null);
   const [annonce, setAnnonce] = useState('');
+  const [manque, setManque] = useState<string | null>(null);
+  const age = etatAge(c.profil);
+  // L’unité est un choix explicite : elle n’est connue du profil qu’une fois choisie.
+  const uniteRef = useRef<{ demander: () => void; aUnite: () => boolean; nombreSansUnite: () => boolean }>(null);
 
-  const changerEtat = (cid: string, e: Etat3) => {
-    if (e === 'inconnu') {
-      c.retirerConcept(cid);
-      setAnnonce(`${voc.libelle(cid)} : retiré du profil.`);
-      recherche.current?.focus();
-    } else {
-      c.setConcept(cid, e);
-      setAnnonce(`${voc.libelle(cid)} : ${e === 'present' ? 'présent' : 'absent'}.`);
+  const puces = useMemo(() => (age.valide ? pucesRapides(c.profil, voc, 6) : []), [age.valide, c.profil, voc]);
+
+  const continuer = (e?: FormEvent) => {
+    e?.preventDefault();
+    if (c.profil.age.mode === 'age' && uniteRef.current?.nombreSansUnite()) {
+      uniteRef.current.demander();
+      return;
     }
+    if (!age.valide) {
+      setManque(age.invalide ? 'Corrigez l’âge pour continuer.' : 'Indiquez l’âge pour continuer.');
+      requestAnimationFrame(() => (document.getElementById('age-valeur') ?? document.getElementById('date-naissance'))?.focus());
+      return;
+    }
+    setManque(null);
+    onContinuer();
   };
 
-  const repondre = (q: QuestionEnAttente, e: Etat3, i: number) => {
-    c.setConcept(q.cle, e);
-    const fermee = estQuestionFermee(q.question);
-    setAnnonce(`${voc.libelle(q.cle)} : ${e === 'present' ? (fermee ? 'oui' : 'présent') : fermee ? 'non' : 'absent'}. Résultats mis à jour.`);
-    // Le focus passe à la précision suivante, sinon à la recherche de conditions.
-    requestAnimationFrame(() => {
-      const boutons = document.querySelectorAll<HTMLButtonElement>('.precisions-profil .reponse-precision:first-child');
-      (boutons[Math.min(i, boutons.length - 1)] ?? recherche.current)?.focus();
-    });
+  const basculer = (id: string) => {
+    const actif = c.profil.concepts[id] === 'present';
+    c.appliquerReponses({ [id]: actif ? null : 'present' });
+    setAnnonce(`${libelleCourt(voc, id)} : ${actif ? 'retiré' : 'ajouté'}.`);
   };
-
-  const conflits = contradictions(voc, profil.concepts);
-  // Numérotation éditoriale des sections visibles (01 · Âge, 02 · Précisions, 03 · Conditions).
-  const numConditions = questionsEnAttente.length > 0 ? 3 : 2;
 
   return (
-    <section id={id} className={`panneau-profil${replieMobile ? ' replie-mobile' : ''}`} aria-labelledby="titre-profil">
-      <div className="entete-panneau">
-        <span className="icone-panneau" aria-hidden="true">
-          <Icone nom="profil" taille={20} />
-        </span>
-        <div>
-          <p className="surtitre-panneau" aria-hidden="true">
-            Consultation
+    <form className="etape etape-profil" onSubmit={continuer} noValidate aria-labelledby="titre-profil">
+      <div className="carte-etape">
+        <header className="tete-etape">
+          <h1 id="titre-profil" className="titre-etape" tabIndex={-1}>
+            Qui vaccinez-vous aujourd’hui&nbsp;?
+          </h1>
+        </header>
+
+        <SaisieAge refUnite={uniteRef} onSaisie={() => setManque(null)} />
+        {manque && (
+          <p className="manque-age" role="alert">
+            {manque}
           </p>
-          <h2 id="titre-profil">Profil</h2>
-        </div>
-      </div>
-      <div className="reglette-profil" aria-hidden="true" />
+        )}
 
-      <SaisieAge rechercheRef={recherche} />
-
-      {questionsEnAttente.length > 0 && (
-        <section className="section-profil precisions-profil" id="precisions-profil" aria-labelledby="titre-questions" tabIndex={-1}>
-          <div className="tete-section">
-            <h3 id="titre-questions" className="surtitre-section">
-              <Numero n={2} />
-              Précisions demandées
-            </h3>
-            <Statut genre="precis">
-              {questionsEnAttente.length} à préciser
-            </Statut>
-          </div>
-          <p className="aide-section">Une réponse peut changer les passages à examiner.</p>
-          <ul className="liste-precisions">
-            {questionsEnAttente.map((q, i) => (
-              <li key={q.cle}>
-                <p className="texte-precision" id={`precision-${q.cle}`}>
-                  {q.question}
-                </p>
-                <div className="actions-precision" role="group" aria-labelledby={`precision-${q.cle}`}>
-                  <button type="button" className="reponse-precision" onClick={() => repondre(q, 'present', i)}>
-                    <Icone nom="coche" taille={16} />
-                    {estQuestionFermee(q.question) ? 'Oui' : 'Présent'}
-                  </button>
-                  <button type="button" className="reponse-precision" onClick={() => repondre(q, 'absent', i)}>
-                    <Icone nom="moins" taille={16} />
-                    {estQuestionFermee(q.question) ? 'Non' : 'Absent'}
-                  </button>
-                  {q.ancre && (
-                    // Bouton (et non lien) : l’ancre contient un identifiant de condition, qui ne doit jamais aller dans une URL.
-                    <button
-                      type="button"
-                      className="voir-precision"
-                      onClick={() => q.ancre && allerAQuestion(null, q.ancre, () => c.setVue('produits'))}
-                    >
-                      Voir la ligne<span className="sr-only"> du PIQ concernée</span>
-                      <Icone nom="fleche-droite" taille={16} />
+        {age.valide && puces.length > 0 && (
+          <fieldset className="bloc-puces">
+            <legend className="titre-bloc">
+              Une situation particulière&nbsp;? <span className="facultatif">Facultatif</span>
+            </legend>
+            <ul className="tuiles-puces">
+              {puces.map((p) => {
+                const claire = PUCES_CLAIRES[p.concept];
+                const actif = c.profil.concepts[p.concept] === 'present';
+                return (
+                  <li key={p.concept}>
+                    <button type="button" className="tuile-puce" aria-pressed={actif} onClick={() => basculer(p.concept)}>
+                      <span className="picto-puce" aria-hidden="true">
+                        <Icone nom={claire?.icone ?? categorieConcept(voc, p.concept)} taille={22} />
+                      </span>
+                      <span className="texte-puce">
+                        <span className="libelle-puce">{claire?.libelle ?? p.libelle}</span>
+                        {claire?.precision && <span className="precision-puce">{claire.precision}</span>}
+                      </span>
+                      <span className="coche-puce" aria-hidden="true">
+                        <Icone nom={actif ? 'coche' : 'ajouter'} taille={16} epaisseur={2.2} />
+                      </span>
                     </button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="section-profil section-conditions" aria-labelledby="titre-conditions">
-        <div className="tete-section">
-          <h3 id="titre-conditions" className="surtitre-section">
-            <Numero n={numConditions} />
-            <label htmlFor="recherche-concept">Conditions et situations</label>
-          </h3>
-          {selectionnes.length ? (
-            <Statut genre="ok">
-              {nPresents > 0 && `${nPresents} présent${nPresents > 1 ? 's' : ''}`}
-              {nPresents > 0 && nAbsents > 0 && ' · '}
-              {nAbsents > 0 && `${nAbsents} absent${nAbsents > 1 ? 's' : ''}`}
-            </Statut>
-          ) : (
-            <Statut genre="vide">Non précisé</Statut>
-          )}
-        </div>
-        <SelecteurConcepts voc={voc} entree={recherche} onAjout={(l) => setAnnonce(`${l} : ajouté comme présent.`)} />
-        {conflits.length > 0 && (
-          <div className="alerte-contradiction" role="alert">
-            <p className="titre-contradiction">
-              <Icone nom="alerte" taille={16} />
-              Réponses contradictoires
-            </p>
-            <ul>
-              {conflits.map((x) => (
-                <li key={`${x.parent}-${x.enfant}`}>
-                  <span>
-                    « {voc.libelle(x.parent)} » est marqué absent, alors que « {voc.libelle(x.enfant)} », qui en fait partie, est présent.
-                  </span>
-                  <span className="actions-contradiction">
-                    <button
-                      type="button"
-                      className="lien-bouton"
-                      onClick={() => {
-                        c.retirerConcept(x.parent);
-                        setAnnonce(`${voc.libelle(x.parent)} : réponse « absent » retirée.`);
-                      }}
-                    >
-                      Retirer « absent » pour {voc.libelle(x.parent)}
-                    </button>
-                    <button
-                      type="button"
-                      className="lien-bouton"
-                      onClick={() => {
-                        c.retirerConcept(x.enfant);
-                        setAnnonce(`${voc.libelle(x.enfant)} : retiré du profil.`);
-                      }}
-                    >
-                      Retirer {voc.libelle(x.enfant)}
-                    </button>
-                  </span>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
-          </div>
+          </fieldset>
         )}
 
-        {selectionnes.length > 0 && (
-          <ul className="selection" aria-label="Éléments précisés dans le profil">
-            {selectionnes.map(([cid, etat]) => (
-              <PuceConcept
-                key={cid}
-                libelle={voc.libelle(cid)}
-                categorie={categorieConcept(voc, cid)}
-                etat={etat}
-                onChange={(e) => changerEtat(cid, e)}
-              />
-            ))}
-          </ul>
-        )}
-        {selectionnes.length === 0 && (profil.age.valeur !== null || !!profil.age.date_naissance) && (
-          <RaccourcisProfil voc={voc} onAjout={(l) => setAnnonce(`${l} : ajouté comme présent.`)} />
-        )}
-        <p className="sr-only" role="status" aria-live="polite">
-          {annonce}
-        </p>
-        <ParcourirListes voc={voc} annoncer={setAnnonce} />
-      </section>
-
-      {onVoirResultats && (
-        <button type="button" className="bouton-discret voir-resultats" onClick={onVoirResultats}>
-          Voir les résultats{nResultats !== undefined && ` (${nResultats})`}
-          <Icone nom="fleche-droite" taille={16} />
-        </button>
-      )}
-
-      <div className="pied-panneau">
-        <ChoixDemo />
-        <p className="mention">
-          <Icone nom="cadenas" taille={14} />
-          <span>Profil anonyme, en mémoire seulement; « Nouveau profil » efface tout.</span>
-        </p>
+        <div className="pied-etape">
+          <button type="submit" className="bouton bouton-principal">
+            Continuer
+            <Icone nom="fleche-droite" taille={18} />
+          </button>
+          <ChoixExemple />
+        </div>
       </div>
-    </section>
+      <p className="mention-confidentialite">
+        <Icone nom="cadenas" taille={14} />
+        Anonyme : rien n’est conservé ni transmis.
+      </p>
+      <p className="sr-only" role="status" aria-live="polite">
+        {annonce}
+      </p>
+    </form>
   );
 }
 
@@ -395,133 +311,181 @@ export function PanneauProfil({
 const PLAUSIBLE_ANS = 120;
 const EN_ANS: Record<UniteAge, number> = { jours: 365.25, semaines: 365.25 / 7, mois: 12, ans: 1 };
 
-/** Lecture explicite de la saisie : chiffres seulement (la virgule et le point sont refusés, jamais ignorés). */
-function lireAge(texte: string): { valeur: number | null; erreur: string | null } {
-  const t = texte.trim();
+const UNITES: { v: UniteAge; l: string; un: string }[] = [
+  { v: 'ans', l: 'ans', un: 'an' },
+  { v: 'mois', l: 'mois', un: 'mois' },
+  { v: 'semaines', l: 'semaines', un: 'semaine' },
+  { v: 'jours', l: 'jours', un: 'jour' },
+];
+
+const SUFFIXES: [RegExp, UniteAge][] = [
+  [/^(a|an|ans)$/, 'ans'],
+  [/^(m|mo|mois)$/, 'mois'],
+  [/^(s|sem|sems|semaine|semaines)$/, 'semaines'],
+  [/^(j|jr|jrs|jour|jours)$/, 'jours'],
+];
+
+/**
+ * Lecture explicite de la saisie : nombre entier, suivi au besoin d’une unité écrite (« 30 ans », « 2 m »,
+ * « 6 sem »). La virgule et le point sont refusés, jamais ignorés.
+ */
+function lireAge(texte: string): { valeur: number | null; unite?: UniteAge; erreur: string | null } {
+  const t = texte.trim().toLowerCase();
   if (!t) return { valeur: null, erreur: null };
   if (/^\d+$/.test(t)) return { valeur: Number(t), erreur: null };
-  if (/^\d*[.,]\d*$/.test(t)) return { valeur: Number.NaN, erreur: 'Entrer un nombre entier d’unités révolues (ex. 6 mois, et non 6,5 ans).' };
+  const m = /^(\d+)\s*([a-zé]+)\.?$/.exec(t);
+  if (m) {
+    const u = SUFFIXES.find(([re]) => re.test(m[2]))?.[1];
+    if (u) return { valeur: Number(m[1]), unite: u, erreur: null };
+  }
+  if (/^\d*[.,]\d*/.test(t)) return { valeur: Number.NaN, erreur: 'Entrez un nombre entier (ex. 6 mois, et non 6,5 ans).' };
   if (/^-/.test(t)) return { valeur: Number.NaN, erreur: 'L’âge ne peut pas être négatif.' };
-  return { valeur: Number.NaN, erreur: 'Entrer l’âge en chiffres seulement (ex. 65).' };
+  return { valeur: Number.NaN, erreur: 'Entrez l’âge en chiffres (ex. 65).' };
 }
 
-/** Âge : valeur + unité (ou date de naissance), date de référence repliée. Entrée passe aux conditions. */
-function SaisieAge({ rechercheRef }: { rechercheRef: React.RefObject<HTMLInputElement | null> }) {
+/** Âge : grand champ + unité choisie explicitement (ans / mois / semaines / jours), ou date de naissance. */
+function SaisieAge({
+  refUnite,
+  onSaisie,
+}: {
+  refUnite: React.RefObject<{ demander: () => void; aUnite: () => boolean; nombreSansUnite: () => boolean } | null>;
+  onSaisie: () => void;
+}) {
   const c = useConsultation();
   const { profil } = c;
   const [texte, setTexte] = useState(profil.age.valeur === null || Number.isNaN(profil.age.valeur) ? '' : String(profil.age.valeur));
-  // Erreur affichée à la sortie du champ ou après une courte pause, pas à chaque frappe.
+  // Aucune unité par défaut : connue seulement si un âge est déjà dans le profil (retour à l’étape, exemple chargé).
+  const [unite, setUnite] = useState<UniteAge | null>(profil.age.valeur !== null && !Number.isNaN(profil.age.valeur) ? profil.age.unite : null);
+  const [demande, setDemande] = useState(false);
   const [montrer, setMontrer] = useState(false);
   const minuterie = useRef<number | undefined>(undefined);
-  // Valeur changée ailleurs (profil fictif, retrait de la puce d’âge) : resynchroniser le texte.
+  const groupeUnite = useRef<HTMLDivElement>(null);
+
+  // Âge changé ailleurs (exemple chargé) : resynchroniser le texte et l’unité.
   useEffect(() => {
     const v = profil.age.valeur;
-    if (!Object.is(lireAge(texte).valeur, v) && !(v !== null && Number.isNaN(v))) setTexte(v === null ? '' : String(v));
+    if (v === null || Number.isNaN(v)) return;
+    if (!Object.is(lireAge(texte).valeur, v)) setTexte(String(v));
+    setUnite(profil.age.unite);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profil.age.valeur]);
+  }, [profil.age.valeur, profil.age.unite]);
   useEffect(() => () => window.clearTimeout(minuterie.current), []);
 
   const lu = lireAge(texte);
+  const nombreValide = lu.valeur !== null && !Number.isNaN(lu.valeur);
+  refUnite.current = {
+    aUnite: () => unite !== null,
+    nombreSansUnite: () => nombreValide && unite === null,
+    demander: () => {
+      setDemande(true);
+      requestAnimationFrame(() => groupeUnite.current?.querySelector<HTMLInputElement>('input')?.focus());
+    },
+  };
+
   const ivAge = intervalleNaissance(profil.age, profil.date_reference);
   const erreurMoteur = ivAge && 'erreur' in ivAge ? ivAge.erreur : null;
   const naissanceVide = profil.age.mode === 'naissance' && !profil.age.date_naissance && profil.age.valeur !== null;
   const erreurAge =
     profil.age.mode === 'age'
-      ? (lu.erreur ?? erreurMoteur)
-      : (erreurMoteur ?? (naissanceVide ? 'Saisir la date de naissance, ou revenir à l’âge en nombre : aucun résultat sans âge valide.' : null));
+      ? (lu.erreur ?? (unite ? erreurMoteur : null))
+      : (erreurMoteur ?? (naissanceVide ? 'Saisissez la date de naissance, ou revenez à l’âge en nombre.' : null));
   const erreurVisible = erreurAge && (montrer || profil.age.mode === 'naissance') ? erreurAge : null;
   const ageDecrit = decrireAge(profil.age, profil.date_reference);
-  const renseigne = !!ageDecrit && !erreurAge;
-  const enAns = profil.age.mode === 'age' && lu.valeur !== null && !Number.isNaN(lu.valeur) ? lu.valeur / EN_ANS[profil.age.unite] : 0;
-  const avertissement = renseigne && enAns > PLAUSIBLE_ANS ? `Plus de ${PLAUSIBLE_ANS} ans : vérifier la valeur et l’unité.` : null;
-  const decrit = [erreurVisible && 'age-erreur', avertissement && 'age-avertissement', 'age-aide'].filter(Boolean).join(' ');
-  const versConditions = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      setMontrer(true);
-      if (!erreurAge) rechercheRef.current?.focus();
-    }
-  };
+  const enAns = profil.age.mode === 'age' && nombreValide && unite ? lu.valeur! / EN_ANS[unite] : 0;
+  const avertissement = enAns > PLAUSIBLE_ANS ? `Plus de ${PLAUSIBLE_ANS} ans : vérifiez la valeur et l’unité.` : null;
+  const questionUnite = profil.age.mode === 'age' && nombreValide && unite === null;
+  const decrit = [erreurVisible && 'age-erreur', avertissement && 'age-avertissement', questionUnite && 'age-question-unite'].filter(Boolean).join(' ');
+
   const changer = (t: string) => {
     setTexte(t);
     setMontrer(false);
+    onSaisie();
     window.clearTimeout(minuterie.current);
     minuterie.current = window.setTimeout(() => setMontrer(true), 800);
-    c.setAge({ valeur: lireAge(t).valeur });
+    const l = lireAge(t);
+    const u = l.unite ?? unite;
+    if (l.unite) {
+      setUnite(l.unite);
+      setDemande(false);
+    }
+    // Tant que l’unité n’est pas choisie, l’âge n’entre pas dans le profil (aucune unité par défaut).
+    c.setAge(u ? { valeur: l.valeur, unite: u } : { valeur: l.valeur !== null && Number.isNaN(l.valeur) ? l.valeur : null });
   };
+  const choisirUnite = (u: UniteAge) => {
+    setUnite(u);
+    setDemande(false);
+    onSaisie();
+    c.setAge({ valeur: lu.valeur, unite: u });
+  };
+  const n = nombreValide ? lu.valeur! : null;
 
   return (
-    <section className="section-profil section-age" aria-labelledby="titre-age">
-      <div className="tete-section">
-        <h3 id="titre-age" className="surtitre-section">
-          <Numero n={1} />
-          Âge
-        </h3>
-        {renseigne ? (
-          <Statut genre="ok">Renseigné</Statut>
-        ) : erreurVisible ? (
-          <Statut genre="precis">À corriger</Statut>
-        ) : (
-          <Statut genre="vide">Non précisé</Statut>
-        )}
-      </div>
-
+    <div className="bloc-age">
       {profil.age.mode === 'age' ? (
-        <div className="ligne-age">
-          <label htmlFor="age-valeur" className="sr-only">
-            Âge (nombre entier)
+        <>
+          <label htmlFor="age-valeur" className="titre-bloc">
+            Âge
           </label>
-          <input
-            id="age-valeur"
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="ex. 65"
-            value={texte}
-            aria-invalid={!!erreurVisible}
-            aria-describedby={decrit}
-            onKeyDown={versConditions}
-            onBlur={() => texte && setMontrer(true)}
-            onChange={(e) => changer(e.target.value)}
-          />
-          <label htmlFor="age-unite" className="sr-only">
-            Unité de l’âge
-          </label>
-          <select
-            id="age-unite"
-            value={profil.age.unite}
-            onChange={(e) => c.setAge({ unite: e.target.value as UniteAge })}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !erreurAge) {
-                e.preventDefault();
-                rechercheRef.current?.focus();
-              }
-            }}
-          >
-            {UNITES.map((u) => (
-              <option key={u.v} value={u.v}>
-                {u.l}
-              </option>
-            ))}
-          </select>
-        </div>
+          <div className="ligne-age">
+            <input
+              id="age-valeur"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="ex. 30"
+              value={texte}
+              aria-invalid={!!erreurVisible}
+              aria-describedby={decrit || undefined}
+              onBlur={() => texte && setMontrer(true)}
+              onChange={(e) => changer(e.target.value)}
+            />
+            <div
+              ref={groupeUnite}
+              className={`segments-unite${demande ? ' a-choisir' : ''}`}
+              role="radiogroup"
+              aria-label="Unité de l’âge"
+              aria-describedby={questionUnite ? 'age-question-unite' : undefined}
+            >
+              {UNITES.map((u) => (
+                <label key={u.v} className={`segment${unite === u.v ? ' choisi' : ''}`}>
+                  <input type="radio" name="age-unite" value={u.v} checked={unite === u.v} onChange={() => choisirUnite(u.v)} />
+                  {n === 1 ? u.un : u.l}
+                </label>
+              ))}
+            </div>
+          </div>
+          {questionUnite && (
+            <p id="age-question-unite" className={`question-unite${demande ? ' insistante' : ''}`} role={demande ? 'alert' : undefined}>
+              <Icone nom="question" taille={16} />
+              {n} {n === 1 ? 'an' : 'ans'} ou {n} mois&nbsp;? Choisissez l’unité.
+            </p>
+          )}
+        </>
       ) : (
-        <div className="ligne-age naissance">
-          <label htmlFor="date-naissance" className="sr-only">
+        <>
+          <label htmlFor="date-naissance" className="titre-bloc">
             Date de naissance
           </label>
-          <input
-            id="date-naissance"
-            type="date"
-            value={profil.age.date_naissance ?? ''}
-            aria-invalid={!!erreurVisible}
-            aria-describedby={decrit}
-            onKeyDown={versConditions}
-            onChange={(e) => c.setAge({ date_naissance: e.target.value || null })}
-          />
-        </div>
+          <div className="ligne-age naissance">
+            <input
+              id="date-naissance"
+              type="date"
+              value={profil.age.date_naissance ?? ''}
+              aria-invalid={!!erreurVisible}
+              aria-describedby={decrit || undefined}
+              onChange={(e) => {
+                onSaisie();
+                c.setAge({ date_naissance: e.target.value || null });
+              }}
+            />
+          </div>
+          {ageDecrit && !erreurAge && (
+            <p className="age-calcule">
+              {ageDecrit} {revolus(ageDecrit)} au {dateLisible(profil.date_reference)}
+            </p>
+          )}
+        </>
       )}
       <p id="age-erreur" className="erreur-champ" role="alert">
         {erreurVisible}
@@ -532,106 +496,62 @@ function SaisieAge({ rechercheRef }: { rechercheRef: React.RefObject<HTMLInputEl
           {avertissement}
         </p>
       )}
-      <p id="age-aide" className="aide-section">
-        {renseigne ? (
-          <>
-            <strong>{ageDecrit}</strong> {revolus(ageDecrit!)} au {dateLisible(profil.date_reference)}
-          </>
-        ) : profil.age.mode === 'naissance' ? (
-          'Calcul local; la date n’est jamais transmise.'
-        ) : (
-          'Nombre entier, en unités révolues. Entrée : passer aux conditions.'
-        )}
-      </p>
       <div className="options-age">
         <button
           type="button"
           className="lien-discret"
           onClick={() => {
             const versNaissance = profil.age.mode === 'age';
-            c.setAge({ mode: versNaissance ? 'naissance' : 'age' });
+            c.setAge(versNaissance ? { mode: 'naissance' } : { mode: 'age', ...(unite ? { unite } : {}) });
             requestAnimationFrame(() => document.getElementById(versNaissance ? 'date-naissance' : 'age-valeur')?.focus());
           }}
         >
           {profil.age.mode === 'age' ? 'Saisir la date de naissance' : 'Saisir l’âge en nombre'}
         </button>
-        <details className="date-reference avec-chevron">
-          <summary>
-            <span className="lien-discret">Date de référence</span>
-          </summary>
-          <label htmlFor="date-reference">Âge calculé au</label>
-          <input
-            id="date-reference"
-            type="date"
-            value={profil.date_reference}
-            onChange={(e) => e.target.value && c.setDateReference(e.target.value)}
-          />
-        </details>
+        {profil.age.mode === 'naissance' && (
+          <details className="date-reference">
+            <summary className="lien-discret">Calculer l’âge à une autre date</summary>
+            <label htmlFor="date-reference">Âge calculé au</label>
+            <input
+              id="date-reference"
+              type="date"
+              value={profil.date_reference}
+              onChange={(e) => e.target.value && c.setDateReference(e.target.value)}
+            />
+          </details>
+        )}
       </div>
-    </section>
+    </div>
   );
 }
 
-/** Élément précisé : libellé, Présent / Absent compact, retrait. */
-function PuceConcept({
-  libelle,
-  categorie,
-  etat,
-  onChange,
-}: {
-  libelle: string;
-  categorie: CategorieCondition;
-  etat: Etat3;
-  onChange: (e: Etat3) => void;
-}) {
-  const nom = useId();
-  const options: { v: Etat3; l: string }[] = [
-    { v: 'present', l: 'Présent' },
-    { v: 'absent', l: 'Absent' },
-  ];
-  return (
-    <li className={`puce-profil etat-${etat}`}>
-      <PastilleCategorie nom={categorie} />
-      <span className="puce-libelle" id={`${nom}-l`}>
-        {libelle}
-      </span>
-      <div className="bascule-etat" role="radiogroup" aria-labelledby={`${nom}-l`}>
-        {options.map((o) => (
-          <label key={o.v} className={etat === o.v ? 'choisi' : undefined}>
-            <input type="radio" name={nom} value={o.v} checked={etat === o.v} onChange={() => onChange(o.v)} />
-            {etat === o.v && <Icone nom={o.v === 'present' ? 'coche' : 'moins'} taille={14} />}
-            {o.l}
-          </label>
-        ))}
-      </div>
-      <button type="button" className="retirer" onClick={() => onChange('inconnu')} aria-label={`Retirer : ${libelle}`} title="Retirer du profil">
-        <Icone nom="fermer" taille={16} />
-      </button>
-    </li>
-  );
-}
-
-function ChoixDemo() {
+/**
+ * « Essayer avec un exemple » : lien discret qui ouvre la liste des profils fictifs (menu natif).
+ * Charger un exemple mène directement au résultat.
+ */
+export function ChoixExemple({ onCharge, compact }: { onCharge?: () => void; compact?: boolean }) {
   const c = useConsultation();
   const groupes = [...new Set(PROFILS_DEMO.map((p) => p.groupe))];
   const demo = useDemoEffectif();
   const actif = PROFILS_DEMO.find((p) => p.libelle === demo);
   return (
-    <div className="demo">
-      <label htmlFor="profil-demo">
-        <Icone nom="essai" taille={16} />
-        Profil fictif
+    <div className={`choix-exemple${compact ? ' compact' : ''}`}>
+      <Icone nom="profil-fictif" taille={16} />
+      <label htmlFor="profil-demo" className="libelle-exemple">
+        {actif ? (compact ? 'Exemple' : 'Autre exemple') : 'Essayer avec un exemple'}
       </label>
       <select
         id="profil-demo"
         value={actif?.id ?? ''}
-        aria-describedby="demo-aide"
         onChange={(e) => {
           const p = PROFILS_DEMO.find((x) => x.id === e.target.value);
-          if (p) c.chargerDemo(p.libelle, p.profil);
+          if (!p) return;
+          c.chargerDemo(p.libelle, p.profil);
+          c.setEtape('resultat');
+          onCharge?.();
         }}
       >
-        <option value="">Choisir (active le mode d’essai)</option>
+        <option value="">{actif ? actif.libelle : 'Choisir un profil fictif…'}</option>
         {groupes.map((g) => (
           <optgroup key={g} label={g}>
             {PROFILS_DEMO.filter((p) => p.groupe === g).map((p) => (
@@ -642,24 +562,32 @@ function ChoixDemo() {
           </optgroup>
         ))}
       </select>
-      <p id="demo-aide" className="aide-section">
-        {actif ? <>À observer : {actif.aEssayer}</> : 'Démonstration seulement; aucune donnée réelle.'}
-      </p>
+      <Icone nom="chevron-bas" taille={14} className="chevron-exemple" />
     </div>
   );
 }
 
-/** Sélecteur avec recherche (combobox accessible au clavier). Entrée = Présent. */
-function SelecteurConcepts({
+/* ------------------------------------------------------------------ */
+/* Recherche d’une condition (combobox accessible)                     */
+/* ------------------------------------------------------------------ */
+
+/** Sélecteur avec recherche (combobox accessible au clavier). Entrée = ajoute comme présent. */
+export function SelecteurConcepts({
   voc,
   entree,
   onAjout,
+  placeholder = 'Chercher : asthme, dialyse, RPA…',
+  decritPar,
 }: {
   voc: Vocabulaire;
-  entree: React.RefObject<HTMLInputElement | null>;
-  onAjout: (libelle: string) => void;
+  entree?: React.RefObject<HTMLInputElement | null>;
+  onAjout: (concept: Concept) => void;
+  placeholder?: string;
+  decritPar?: string;
 }) {
   const c = useConsultation();
+  const interne = useRef<HTMLInputElement>(null);
+  const champ = entree ?? interne;
   const [texte, setTexte] = useState('');
   const [actif, setActif] = useState(0);
   const [ouvert, setOuvert] = useState(false);
@@ -667,10 +595,10 @@ function SelecteurConcepts({
   const suggestions = useMemo(() => (saisie ? rechercherConcepts(voc.concepts, saisie).slice(0, 12) : []), [voc, saisie]);
   const choisir = (concept: Concept) => {
     c.setConcept(concept.id, 'present');
-    onAjout(concept.libelle);
+    onAjout(concept);
     setTexte('');
     setOuvert(false);
-    entree.current?.focus();
+    champ.current?.focus();
   };
   const clavier = (e: KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
@@ -685,18 +613,11 @@ function SelecteurConcepts({
       e.preventDefault();
       setActif((a) => Math.max(a - 1, 0));
     } else if (e.key === 'Enter') {
-      if (!saisie) {
-        // Champ vide : Entrée mène aux résultats (onglet actif), comme Entrée dans l’âge mène ici.
-        e.preventDefault();
-        allerAuxResultats();
-        return;
-      }
+      if (!saisie) return;
       // Liste ouverte : suggestion active; liste fermée (Échap, retour dans le champ) : première suggestion.
       const choix = ouvert ? suggestions[actif] : suggestions[0];
-      if (choix) {
-        e.preventDefault();
-        choisir(choix);
-      }
+      e.preventDefault();
+      if (choix) choisir(choix);
     } else if (e.key === 'Escape') {
       if (ouvert) setOuvert(false);
       else setTexte('');
@@ -708,7 +629,7 @@ function SelecteurConcepts({
         <Icone nom="recherche" taille={18} className="loupe" />
         <input
           id="recherche-concept"
-          ref={entree}
+          ref={champ}
           type="text"
           role="combobox"
           autoComplete="off"
@@ -716,14 +637,15 @@ function SelecteurConcepts({
           aria-expanded={ouvert && !!saisie}
           aria-controls="liste-concepts"
           aria-activedescendant={ouvert && suggestions[actif] ? `concept-${suggestions[actif].id}` : undefined}
-          aria-describedby="aide-concept"
-          placeholder="Chercher : diabète, dialyse, RPA…"
+          aria-describedby={decritPar}
+          placeholder={placeholder}
           value={texte}
           onChange={(e) => {
             setTexte(e.target.value);
             setActif(0);
             setOuvert(!!e.target.value.trim());
           }}
+          onFocus={(e) => e.currentTarget.select()}
           onKeyDown={clavier}
           onBlur={() => setTimeout(() => setOuvert(false), 150)}
         />
@@ -731,7 +653,7 @@ function SelecteurConcepts({
           <ul id="liste-concepts" role="listbox" className="suggestions" aria-label="Suggestions">
             {suggestions.length === 0 && (
               <li className="vide" role="option" aria-selected={false} aria-disabled="true">
-                Aucun terme du vocabulaire ne correspond. Essayer la recherche dans le texte du PIQ.
+                Aucune condition ne correspond. Essayez un autre mot, ou la Recherche dans le PIQ (menu du haut).
               </li>
             )}
             {suggestions.map((s, i) => (
@@ -747,173 +669,51 @@ function SelecteurConcepts({
                 }}
               >
                 <span className="libelle-suggestion">{s.libelle}</span>
-                <span className="groupe-suggestion">
-                  {s.groupe}
-                  {s.parents?.length ? ` · précise : ${s.parents.map((p) => voc.libelle(p)).join(', ')}` : ''}
-                  {c.profil.concepts[s.id] ? ' · déjà précisé' : ''}
-                </span>
+                {(s.parents?.length || c.profil.concepts[s.id]) && (
+                  <span className="groupe-suggestion">
+                    {s.parents?.length ? `précise : ${s.parents.map((p) => voc.libelle(p)).join(', ')}` : ''}
+                    {c.profil.concepts[s.id] ? `${s.parents?.length ? ' · ' : ''}déjà répondu` : ''}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
         )}
       </div>
-      <p id="aide-concept" className="aide-section aide-clavier">
-        <Icone nom="entree" taille={14} />
-        <span>Entrée : ajouter comme « présent » · champ vide : aller aux résultats</span>
-      </p>
     </div>
   );
 }
 
-/** Parcours des listes du PIQ avec cases à cocher et « Aucune des conditions de cette liste ». */
-function ParcourirListes({ voc, annoncer }: { voc: Vocabulaire; annoncer: (t: string) => void }) {
-  const c = useConsultation();
-  // Cases rendues à la première ouverture seulement (allège chaque recalcul).
-  const [ouverts, setOuverts] = useState<Set<string>>(() => new Set());
+/** Ligne de profil compacte : âge, puis éléments présents (hors déductions). */
+export function ElementsProfil({ voc, max = 3 }: { voc: Vocabulaire; max?: number }): ReactNode {
+  const { profil, deduites } = useConsultation();
+  const ageDecrit = decrireAge(profil.age, profil.date_reference);
+  const presents = Object.entries(profil.concepts)
+    .filter(([id, e]) => e === 'present' && deduites[id] !== e)
+    // Une ligne courte : on ne répète pas une précision quand son concept général est déjà affiché.
+    .filter(([id]) => !(voc.parId.get(id)?.parents ?? []).some((p) => profil.concepts[p] === 'present' && deduites[p] !== 'present'))
+    .map(([id]) => libelleCourt(voc, id));
+  const visibles = presents.slice(0, max);
+  const reste = presents.length - visibles.length;
   return (
-    <div className="listes">
-      <p className="sur-titre" id="titre-parcourir">
-        Parcourir les listes
-      </p>
-      <ul className="listes-groupes" aria-labelledby="titre-parcourir">
-        {GROUPES_LISTES.map((g, i) => {
-          const items = voc.concepts.filter((x) => x.groupe === g);
-          if (!items.length) return null;
-          const etats = items.map((x) => voc.resoudre(x.id, c.profil.concepts).etat);
-          const nPresents = etats.filter((e) => e === 'present').length;
-          const nAbsents = etats.filter((e) => e === 'absent').length;
-          const aucune = () => {
-            // Seulement les éléments encore inconnus : un élément déduit (présent par un élément plus précis, ou absent par
-            // un élément plus général) n’est jamais contredit.
-            const maj: Record<string, Etat3> = {};
-            for (const x of items) if (voc.resoudre(x.id, c.profil.concepts).etat === 'inconnu') maj[x.id] = 'absent';
-            c.setConcepts(maj);
-            const n = Object.keys(maj).length;
-            annoncer(`${n} élément${n > 1 ? 's' : ''} marqué${n > 1 ? 's' : ''} absent${n > 1 ? 's' : ''}.`);
-          };
-          return (
-            <li key={g}>
-              <details
-                className="avec-chevron liste-groupe"
-                onToggle={(e) => {
-                  const o = e.currentTarget.open;
-                  if (o && !ouverts.has(g)) setOuverts((s) => new Set(s).add(g));
-                }}
-              >
-                <summary>
-                  <span className="nom-liste">{g}</span>
-                  <span className="meta-liste">
-                    {nPresents > 0 && <span className="marque-present">{nPresents} présent{nPresents > 1 ? 's' : ''}</span>}
-                    {nAbsents > 0 && <span className="marque-absent">{nAbsents} absent{nAbsents > 1 ? 's' : ''}</span>}
-                    <span className="total">
-                      {items.length}
-                      <span className="sr-only"> éléments</span>
-                    </span>
-                  </span>
-                </summary>
-                {ouverts.has(g) && <ul className="liste-cases">
-                  {items.map((x) => {
-                    const r = voc.resoudre(x.id, c.profil.concepts);
-                    const decocher = () => {
-                      if (c.profil.concepts[x.id]) {
-                        c.retirerConcept(x.id);
-                        annoncer(`${x.libelle} : retiré du profil.`);
-                        return;
-                      }
-                      // Coché par déduction : décocher retire les éléments plus précis qui l’entraînent.
-                      const sources = voc.descendants(x.id).filter((d) => c.profil.concepts[d] === 'present');
-                      sources.forEach((d) => c.retirerConcept(d));
-                      annoncer(`${sources.map((d) => voc.libelle(d)).join(', ')} : retiré du profil (entraînait « ${x.libelle} »).`);
-                    };
-                    const idAide = `deduit-${x.id}`;
-                    return (
-                      <li key={x.id} className={`etat-${r.etat}`}>
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={r.etat === 'present'}
-                            aria-describedby={r.par ? idAide : undefined}
-                            onChange={(e) => (e.target.checked ? c.setConcept(x.id, 'present') : decocher())}
-                          />
-                          <span>
-                            {x.libelle}
-                            {r.etat === 'absent' && <span className="etiquette-absent">Absent</span>}
-                            {r.par && (
-                              <span className="deduit-de" id={idAide}>
-                                {' '}
-                                (déduit de : {voc.libelle(r.par)}
-                                {r.etat === 'present' ? ' — décocher retire cet élément' : ''})
-                              </span>
-                            )}
-                          </span>
-                        </label>
-                      </li>
-                    );
-                  })}
-                </ul>}
-                <div className="action-liste">
-                  <button type="button" className="bouton-discret" onClick={aucune} aria-describedby={`aide-aucune-${i}`}>
-                    Aucune des conditions de cette liste
-                  </button>
-                  <p className="aide-section" id={`aide-aucune-${i}`}>
-                    Marque « absent » les éléments non encore précisés (ni cochés, ni déduits).
-                  </p>
-                </div>
-              </details>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-export function resumeProfil(voc: Vocabulaire, concepts: Record<string, Etat3>, ageDecrit: string | null, dateRef: string): string {
-  const parties: string[] = [];
-  parties.push(ageDecrit ? `${ageDecrit} au ${dateLisible(dateRef)}` : 'âge non saisi');
-  const presents = Object.entries(concepts).filter(([, e]) => e === 'present').map(([id]) => voc.libelle(id));
-  const absents = Object.entries(concepts).filter(([, e]) => e === 'absent').length;
-  if (presents.length) parties.push(presents.join(' · '));
-  if (absents) parties.push(`${absents} élément(s) absent(s)`);
-  return parties.join(' — ');
-}
-
-/** Focus sur l’onglet actif des résultats (évite de traverser tout le profil au clavier). */
-export function allerAuxResultats() {
-  const onglet = document.querySelector<HTMLElement>('.onglets-vues [role="tab"][aria-selected="true"]');
-  const cible = onglet && onglet.getClientRects().length ? onglet : document.getElementById('colonne-resultats');
-  cible?.scrollIntoView({ block: 'nearest' });
-  cible?.focus({ preventScroll: true });
-}
-
-/** Conditions fréquentes, en puces compactes sous la recherche : toujours accessibles après la saisie de l’âge. */
-function RaccourcisProfil({ voc, onAjout }: { voc: Vocabulaire; onAjout: (l: string) => void }) {
-  const c = useConsultation();
-  const liste = RACCOURCIS.filter((r) => voc.parId.has(r.id));
-  return (
-    <div className="raccourcis-profil">
-      <p className="sur-titre" id="titre-raccourcis-profil">
-        Conditions fréquentes
-      </p>
-      <ul aria-labelledby="titre-raccourcis-profil">
-        {liste.map((r) => (
-          <li key={r.id}>
-            <button
-              type="button"
-              className="raccourci-compact"
-              title={voc.libelle(r.id)}
-              onClick={() => {
-                c.setConcept(r.id, 'present');
-                onAjout(voc.libelle(r.id));
-              }}
-            >
-              <Icone nom={categorieConcept(voc, r.id)} taille={16} className="picto" />
-              {r.court}
-              <Icone nom="ajouter" taille={14} className="icone-ajout" />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <>
+      <span className="resume-age">{ageDecrit ?? 'Âge non saisi'}</span>
+      {visibles.map((l) => (
+        <span key={l} className="resume-element">
+          <span className="sep" aria-hidden="true">
+            ·
+          </span>{' '}
+          {l}
+        </span>
+      ))}
+      {reste > 0 && (
+        <span className="resume-element">
+          <span className="sep" aria-hidden="true">
+            ·
+          </span>{' '}
+          +{reste}
+        </span>
+      )}
+    </>
   );
 }
