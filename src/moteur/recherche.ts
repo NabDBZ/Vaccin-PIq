@@ -23,7 +23,7 @@ const SYNONYMES: Record<string, string[]> = {
   rsv: ['virus respiratoire syncytial'],
   vph: ['papillome'],
   hpv: ['papillome'],
-  zona: ['zoster'],
+  zona: ['zoster', 'zona-su'],
   pneumocoque: ['pneu'],
   pneumonie: ['pneumocoque'],
   meningocoque: ['men'],
@@ -347,4 +347,74 @@ export function rechercherConcepts(concepts: Concept[], texte: string): Concept[
     .map((x) => ({ ...x, d: profondeur(x.c), t: rangType(x.c) }))
     .sort((a, b) => b.s - a.s || a.d - b.d || a.t - b.t || a.c.libelle.localeCompare(b.c.libelle, 'fr'))
     .map((x) => x.c);
+}
+
+/* ------------------------------------------------------------------ */
+/* Informations de recherche (conditions non cochables)                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Réponse informative à une recherche de condition qui n’est pas une condition du profil
+ * (ex. tabac). Chaque information cite un passage du PIQ (extrait vérifié par les tests).
+ */
+export interface InformationRecherche {
+  id: string;
+  titre: string;
+  texte: string;
+  citation: { passage_id: string; extrait: string } | null;
+  /** Action proposée à l’interface : ajouter un vaccin au plan, ou cocher « historique inconnu ». */
+  action?: { type: 'ajouter_vaccin'; fiche: string } | { type: 'historique_inconnu' };
+}
+
+interface EntreeInformation extends InformationRecherche {
+  /** Termes (normalisés) qui déclenchent l’information : mot entier ou expression contenue. */
+  termes: string[];
+}
+
+export const INFORMATIONS_CONDITIONS: readonly EntreeInformation[] = [
+  {
+    id: 'tabagisme',
+    termes: ['tabac', 'tabagisme', 'fumeur', 'fumeuse', 'fume', 'fumer', 'cigarette', 'cigarettes', 'vapotage'],
+    titre: 'Tabagisme',
+    texte:
+      'Le tabagisme n’est pas, à lui seul, une indication de vaccination dans le PIQ. Le PIQ le cite parmi les facteurs associés à une réponse moins satisfaisante au vaccin contre l’hépatite B.',
+    citation: {
+      passage_id: 'piq-vaccins__hb-vaccin-contre-l-hepatite-b~18',
+      extrait:
+        'les facteurs suivants ont été associés à une réponse immunitaire moins satisfaisante : âge supérieur à 40 ans, présence d’une maladie chronique, sexe masculin, tabagisme et obésité.',
+    },
+  },
+  {
+    id: 'zona',
+    termes: ['zona', 'zoster', 'zona-su', 'shingrix'],
+    titre: 'Zona : vaccin Zona-SU',
+    texte: 'Le zona n’est pas une condition du profil. Le vaccin Zona-SU s’ajoute au plan; les doses déjà reçues se notent dans le plan avec « Déjà reçu ».',
+    citation: null,
+    action: { type: 'ajouter_vaccin', fiche: 'zona-su' },
+  },
+  {
+    id: 'statut-non-prouve',
+    termes: ['carnet', 'pas de carnet', 'sans carnet', 'preuve de vaccination', 'aucune preuve', 'statut vaccinal inconnu', 'historique inconnu'],
+    titre: 'Pas de carnet ni de preuve de vaccination',
+    texte:
+      'Sans preuve de vaccination, cocher « Historique vaccinal inconnu » : le plan suit la rubrique « Personnes qui ne peuvent pas prouver leur statut vaccinal » (amorcer la vaccination).',
+    citation: {
+      passage_id: 'piq-calendriers-de-vaccination__personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal~0',
+      extrait: 'la conduite à tenir variera selon l’âge de la personne, son milieu de travail et ses antécédents vaccinaux.',
+    },
+    action: { type: 'historique_inconnu' },
+  },
+];
+
+/**
+ * Informations à afficher pour une recherche de condition (sélecteur « Autre condition »), en plus
+ * ou à la place des concepts trouvés. Ce ne sont pas des conditions cochables.
+ */
+export function informationsConditions(texte: string): InformationRecherche[] {
+  const q = normaliser(texte).trim().replace(/\s+/g, ' ');
+  if (q.length < 3) return [];
+  const mots = q.split(/[^a-z0-9-]+/).filter(Boolean);
+  return INFORMATIONS_CONDITIONS.filter((i) =>
+    i.termes.some((t) => (t.includes(' ') ? q.includes(t) : mots.includes(t) || (q.length >= 4 && t.startsWith(q)))),
+  ).map(({ termes: _t, ...info }) => info);
 }

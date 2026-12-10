@@ -19,7 +19,11 @@ import { normaliser, normaliserBlancs } from '../src/moteur/normaliser.ts';
 import { validerRegles } from '../src/moteur/validation.ts';
 import type {
   CategoriePage,
+  CitationPIQ,
   CodePIQ,
+  FichePlan,
+  ReglesPlan,
+  ReperesCalendrier,
   Concept,
   Edition,
   Fiche,
@@ -593,6 +597,69 @@ const verif = validerRegles({
 });
 erreurs.push(...verif.erreurs);
 
+/* Règles du plan vaccinal (regles/plan.json) : chaque extrait doit figurer mot pour mot dans son passage. */
+const reglesPlan = lireOuVide<ReglesPlan | null>('regles/plan.json', null);
+if (reglesPlan) {
+  const passagesParId = new Map(passages.map((p) => [p.id, p] as const));
+  const fichesParId = new Map(fiches.map((f) => [f.id, f] as const));
+  const verifierCitation = (c: CitationPIQ, ou: string) => {
+    const p = passagesParId.get(c.passage_id);
+    if (!p) return void erreurs.push(`Plan (${ou}) : passage ${c.passage_id} introuvable.`);
+    if (!normaliserBlancs(p.texte).includes(normaliserBlancs(c.extrait)))
+      erreurs.push(`Plan (${ou}) : extrait introuvable dans ${c.passage_id} : « ${c.extrait.slice(0, 80)}… »`);
+    c.url = p.url_officielle;
+    c.rubrique = p.rubrique.join(' › ');
+  };
+  const completerFiche = (f: FichePlan, ou: string) => {
+    const fiche = fichesParId.get(f.fiche);
+    if (!fiche) return void erreurs.push(`Plan (${ou}) : fiche ${f.fiche} introuvable.`);
+    f.sigle = fiche.sigle;
+    f.titre = fiche.titre;
+    f.url = fiche.url;
+    return fiche;
+  };
+  for (const g of reglesPlan.grossesse) {
+    completerFiche(g, `grossesse ${g.fiche}`);
+    verifierCitation(g.citation, `grossesse ${g.fiche}`);
+  }
+  for (const c of reglesPlan.combines) {
+    if (!fichesParId.has(c.combine)) erreurs.push(`Plan : fiche combinée ${c.combine} introuvable.`);
+    for (const m of c.couvre) {
+      const fiche = completerFiche(m, `combiné ${m.fiche}`);
+      for (const l of m.lignes)
+        if (fiche && !fiche.indications.some((i) => i.repere === l)) erreurs.push(`Plan : ligne ${m.fiche} ${l} introuvable.`);
+      verifierCitation(m.citation, `combiné ${m.fiche}`);
+    }
+  }
+  const snp = reglesPlan.statut_non_prouve;
+  for (const c of snp.conduites) verifierCitation(c.citation, `statut non prouvé ${c.id}`);
+  verifierCitation(snp.calendrier_adultes.citation, 'calendrier des adultes');
+  verifierCitation(snp.renvoi_enfants, 'renvoi enfants');
+  for (const p of snp.calendrier_adultes.produits) {
+    const fiche = completerFiche(p, `amorce ${p.fiche}`);
+    const ind = fiche?.indications.find((i) => i.repere === p.ligne);
+    if (fiche && !ind) erreurs.push(`Plan : ligne ${p.fiche} ${p.ligne} introuvable.`);
+    p.code = ind?.code_piq;
+    for (const c of p.citations) verifierCitation(c, `amorce ${p.fiche}`);
+  }
+  // Repères du calendrier régulier du nourrisson (jusqu’à 18 mois), par fiche, tirés de tableaux.json.
+  const reperes = new Map<string, ReperesCalendrier>();
+  for (const l of calendrier) {
+    const m = /^(\d+)\s*(mois|ans?)$/.exec(l.age_ou_moment.trim());
+    if (!m) continue;
+    const valeur = Number(m[1]);
+    const unite = m[2] === 'mois' ? 'mois' : 'ans';
+    if ((unite === 'mois' ? valeur : valeur * 12) > 18) continue;
+    for (const p of l.produits)
+      for (const f of p.fiches) {
+        const r = reperes.get(f) ?? { fiche: f, reperes: [] };
+        r.reperes.push({ libelle: l.age_ou_moment.trim(), valeur, unite, ligne: l.id });
+        reperes.set(f, r);
+      }
+  }
+  reglesPlan.reperes_calendrier = [...reperes.values()].sort((a, b) => a.fiche.localeCompare(b.fiche));
+}
+
 /* ------------------------------------------------------------------ */
 /* Contrôle des totaux                                                 */
 /* ------------------------------------------------------------------ */
@@ -662,7 +729,7 @@ edition.empreintes_entrees['corpus/pages/* (empreinte combinée)'] = sha256(
     .map(([k, v]) => `${k}:${v}`)
     .join('\n'),
 );
-for (const f of ['regles/produits.json', 'regles/concepts.json', 'regles/pistes.json']) {
+for (const f of ['regles/produits.json', 'regles/concepts.json', 'regles/pistes.json', 'regles/plan.json']) {
   if (existsSync(join(RACINE, f))) edition.empreintes_entrees[f] = sha256(readFileSync(join(RACINE, f)));
 }
 
@@ -683,6 +750,7 @@ const fichiersSortie = [
     fenetres_calendrier: pistesConf.fenetres_calendrier,
     qualificatifs: pistesConf.qualificatifs,
     regles: verif.regles,
+    ...(reglesPlan ? { plan: reglesPlan } : {}),
   }),
 ];
 writeFileSync(join(SORTIE, 'edition.json'), JSON.stringify({ ...edition, fichiers: fichiersSortie }, null, 2));

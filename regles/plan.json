@@ -1,0 +1,351 @@
+{
+ "_description": "Règles du plan vaccinal rédigées le 2026-12-10 (agent E) à partir du texte du PIQ importé : conduite pendant la grossesse (Contre-indications, Précautions des fiches), vaccins combinés du calendrier régulier, rubrique « Personnes qui ne peuvent pas prouver leur statut vaccinal ». Chaque règle cite un passage et un extrait exact, vérifié à l’import. Règles candidates : voir docs/audit/decisions-cliniques-en-attente.md, § 12.",
+ "grossesse": [
+  {
+   "fiche": "vph",
+   "conduite": "reporte",
+   "citation": {
+    "passage_id": "piq-vaccins__vph-vaccin-contre-les-virus-du-papillome-humain~5",
+    "extrait": "les données demeurent toutefois insuffisantes pour recommander l’utilisation du vaccin pendant la grossesse. Ainsi, si une femme devient enceinte après avoir commencé la vaccination, les doses manquantes lui seront administrées après l’accouchement."
+   }
+  },
+  {
+   "fiche": "rro",
+   "conduite": "reporte",
+   "citation": {
+    "passage_id": "piq-vaccins__rro-vaccin-contre-la-rougeole-la-rubeole-et-les-oreillons~8",
+    "extrait": "Grossesse (voir Vaccinologie pratique, Grossesse)."
+   }
+  },
+  {
+   "fiche": "rro-var",
+   "conduite": "reporte",
+   "citation": {
+    "passage_id": "piq-vaccins__rro-var-vaccin-contre-la-rougeole-la-rubeole-les-oreillons-et-la-varicelle~3",
+    "extrait": "Grossesse (voir Vaccinologie pratique, Grossesse)."
+   }
+  },
+  {
+   "fiche": "var",
+   "conduite": "reporte",
+   "citation": {
+    "passage_id": "piq-vaccins__var-vaccin-contre-la-varicelle~4",
+    "extrait": "Grossesse (voir Vaccinologie pratique, Grossesse)."
+   }
+  },
+  {
+   "fiche": "inf-intranasal",
+   "conduite": "reporte",
+   "citation": {
+    "passage_id": "piq-vaccins__inf-intranasal-vaccin-intranasal-contre-l-influenza~3",
+    "extrait": "Grossesse (voir Vaccinologie pratique, Grossesse)."
+   }
+  },
+  {
+   "fiche": "typh-o",
+   "conduite": "reporte",
+   "citation": {
+    "passage_id": "piq-vaccins__typh-o-vaccin-oral-contre-la-typhoide~3",
+    "extrait": "Grossesse (voir Vaccinologie pratique, Grossesse)."
+   }
+  },
+  {
+   "fiche": "fj",
+   "conduite": "reporte",
+   "citation": {
+    "passage_id": "piq-vaccins__fj-vaccin-contre-la-fievre-jaune~3",
+    "extrait": "Grossesse (voir Précautions)."
+   }
+  },
+  {
+   "fiche": "bcg",
+   "conduite": "reporte",
+   "citation": {
+    "passage_id": "piq-vaccins__tuberculose-bcg~4",
+    "extrait": "Reporter après l’accouchement la vaccination de la femme enceinte, même si aucun effet nocif n’a été observé chez le fœtus."
+   }
+  },
+  {
+   "fiche": "zona-su",
+   "conduite": "reporte",
+   "citation": {
+    "passage_id": "piq-vaccins__zona-su-vaccin-sous-unitaire-contre-le-zona~4",
+    "extrait": "L’utilisation du vaccin Zona-SU n’a pas été étudiée chez les femmes enceintes ou allaitantes. Étant donné le caractère non urgent de cette vaccination, on attendra après cette situation avant d’administrer le vaccin s’il est indiqué."
+   }
+  },
+  {
+   "fiche": "inf-aviaire",
+   "conduite": "reporte",
+   "citation": {
+    "passage_id": "piq-vaccins__inf-aviaire-a-h5n1-vaccin-injectable-contre-influenza-aviaire-a-h5n1~5",
+    "extrait": "les données spécifiques au vaccin contre la grippe aviaire A(H5N1) demeurent toutefois insuffisantes pour recommander l’utilisation du vaccin pendant la grossesse. Ainsi, si une femme devient enceinte après avoir commencé la vaccination, la dose manquante lui sera administrée après l’accouchement."
+   }
+  },
+  {
+   "fiche": "chik",
+   "conduite": "precaution",
+   "citation": {
+    "passage_id": "piq-vaccins__chikungunya-chik~3",
+    "extrait": "Pour le vaccin vivant atténué (Ixchiq) s’ajoutent les contre-indications suivantes : Âge de 65 ans et plus, voir Manifestations cliniques après la vaccination, Manifestations cliniques observées. États d’immunodépression (voir Vaccinologie pratique, Contre-indications). Grossesse (voir Vaccinologie pratique, Grossesse)."
+   }
+  },
+  {
+   "fiche": "chol-ecol-o",
+   "conduite": "precaution",
+   "citation": {
+    "passage_id": "piq-vaccins__cholera-et-la-diarrhee-a-ecet-chol-ecol-o~3",
+    "extrait": "Pour le Vaxchora, s’ajoutent les contre-indications générales aux vaccins vivants atténués : États d’immunodépression (voir Vaccinologie pratique, Contre-indications). Grossesse (voir Vaccinologie pratique, Grossesse)."
+   }
+  },
+  {
+   "fiche": "variole",
+   "conduite": "precaution",
+   "citation": {
+    "passage_id": "piq-vaccins__variole-vaccin-contre-variole-et-contre-mpox-variole-simienne~6",
+    "extrait": "Le CIQ considère que les avantages et les risques de la vaccination d’une femme enceinte devront être évalués au cas par cas."
+   }
+  }
+ ],
+ "combines": [
+  {
+   "combine": "dcat-hb-vpi-hib",
+   "vaccin": "DCaT-HB-VPI-Hib",
+   "couvre": [
+    {
+     "fiche": "hb",
+     "lignes": [
+      "L1",
+      "L3"
+     ],
+     "citation": {
+      "passage_id": "piq-vaccins__hb-vaccin-contre-l-hepatite-b~17",
+      "extrait": "Le calendrier régulier de vaccination des enfants nés à partir du 1er juin 2019 inclut l’administration de 2 doses du vaccin DCaT-HB-VPI-Hib à l’âge de 2 et 4 mois"
+     }
+    },
+    {
+     "fiche": "hib",
+     "lignes": [
+      "L1"
+     ],
+     "citation": {
+      "passage_id": "piq-vaccins__hib-vaccin-conjugue-contre-haemophilus-influenzae-de-type-b~8",
+      "extrait": "Le calendrier régulier des nourrissons inclut 3 doses du composant contre Hæmophilus influenzæ de type b avec le vaccin DCaT-HB-VPI-Hib à l’âge de 2 et 4 mois ainsi qu'avec le vaccin DCaT-VPI-Hib à l’âge de 1 an"
+     }
+    },
+    {
+     "fiche": "vpi",
+     "lignes": [
+      "L1"
+     ],
+     "citation": {
+      "passage_id": "piq-vaccins__vpi-vaccin-inactive-contre-la-poliomyelite~9",
+      "extrait": "Le calendrier régulier inclut 4 doses du composant contre la poliomyélite avec le vaccin DCaT-HB-VPI-Hib à l’âge de 2 et 4 mois, le vaccin DCaT-VPI-Hib à l’âge de 1 an ainsi que le vaccin dcaT-VPI vers l’âge de 4-6 ans"
+     }
+    }
+   ]
+  }
+ ],
+ "statut_non_prouve": {
+  "conduites": [
+   {
+    "id": "moins-de-18-ans",
+    "age_max_exclu": 18,
+    "conduite": "amorcer",
+    "libelle": "Moins de 18 ans sans preuve de vaccination : amorcer la vaccination selon le calendrier adapté à l’âge",
+    "citation": {
+     "passage_id": "piq-calendriers-de-vaccination__personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal~1",
+     "extrait": "Pour les enfants de moins de 18 ans qui ne possèdent pas de preuves de vaccination (dossier médical, carnet de vaccination ou registre de vaccination du Québec), le vaccinateur doit amorcer leur vaccination selon le calendrier adapté à leur âge."
+    }
+   },
+   {
+    "id": "18-ans-et-plus-sante",
+    "age_min": 18,
+    "concept": "travailleur_sante",
+    "conduite": "amorcer",
+    "libelle": "18 ans et plus, travail dans le milieu de la santé, sans preuve de vaccination : amorcer la vaccination",
+    "citation": {
+     "passage_id": "piq-calendriers-de-vaccination__personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal~2",
+     "extrait": "18 ans et plus Oui Non Amorcer la vaccination"
+    }
+   },
+   {
+    "id": "18-ans-et-plus-antecedents-inconnus",
+    "age_min": 18,
+    "conduite": "amorcer",
+    "libelle": "18 ans et plus, sans preuve de vaccination et antécédents inconnus : amorcer la vaccination selon le calendrier des adultes",
+    "citation": {
+     "passage_id": "piq-calendriers-de-vaccination__personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal~2",
+     "extrait": "18 ans et plus Non Non (histoire de refus de vaccination, antécédents inconnus) Amorcer la vaccination"
+    }
+   }
+  ],
+  "calendrier_adultes": {
+   "citation": {
+    "passage_id": "piq-calendriers-de-vaccination__personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal~2",
+    "extrait": "Dans le cas contraire, on amorcera la vaccination selon le calendrier pour les adultes âgés de 18 ans et plus."
+   },
+   "produits": [
+    {
+     "fiche": "dcat-dt",
+     "ligne": "L1",
+     "doses": [
+      {
+       "vaccin": "dcaT",
+       "moment": "1re visite",
+       "apres_precedente": null
+      },
+      {
+       "vaccin": "dT",
+       "moment": "4 semaines à 2 mois après la 1re visite",
+       "apres_precedente": "4 semaines"
+      },
+      {
+       "vaccin": "dT",
+       "moment": "6 à 12 mois après la 2e visite",
+       "apres_precedente": "6 mois"
+      }
+     ],
+     "citations": [
+      {
+       "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+       "extrait": "1re visite dcaT RRO ou RRO-Var VPH-9"
+      },
+      {
+       "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+       "extrait": "4 semaines à 2 mois après la 1re visite dT"
+      },
+      {
+       "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+       "extrait": "6 à 12 mois après la 2e visite dT"
+      },
+      {
+       "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+       "extrait": "Diphtérie, tétanos 3 doses, dont 1 dose à l’âge de 10 ans ou plus ET 1 dose additionnelle à l’âge de 50 ans sauf à ceux qui ont reçu une dose à partir de l’âge de 40 ans 4 semaines entre les 1re et 2e doses 6 mois entre les 2e et 3e doses"
+      }
+     ]
+    },
+    {
+     "fiche": "rro",
+     "ligne": "L3",
+     "sauf_si": "protege_rro",
+     "selon_naissance": [
+      {
+       "nes_depuis": "1980-01-01",
+       "doses": 2,
+       "libelle": "2 doses à l’âge de 1 an ou plus si la personne est née depuis 1980"
+      },
+      {
+       "nes_depuis": "1970-01-01",
+       "nes_avant": "1980-01-01",
+       "doses": 1,
+       "doses_si": {
+        "concepts": [
+         "travailleur_sante",
+         "voyage_prevu"
+        ],
+        "doses": 2
+       },
+       "libelle": "1 dose si la personne est née entre 1970 et 1979 (2 doses pour les travailleurs de la santé et les voyageurs)"
+      },
+      {
+       "nes_avant": "1970-01-01",
+       "doses": null,
+       "libelle": "Née avant 1970 : le tableau ne prévoit pas de dose contre la rougeole; rubéole : 1 dose; voir les critères de protection du vaccin RRO"
+      }
+     ],
+     "doses": [
+      {
+       "vaccin": "RRO",
+       "moment": "1re visite",
+       "apres_precedente": null
+      },
+      {
+       "vaccin": "RRO",
+       "moment": "4 semaines à 2 mois après la 1re visite",
+       "apres_precedente": "4 semaines"
+      }
+     ],
+     "remarques": [
+      "Le calendrier des adultes nomme « RRO ou RRO-Var » : le RRO-Var couvre aussi la varicelle."
+     ],
+     "citations": [
+      {
+       "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+       "extrait": "1re visite dcaT RRO ou RRO-Var VPH-9"
+      },
+      {
+       "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+       "extrait": "Rougeole* 1 dose à l’âge de 1 an ou plus si la personne est née entre 1970 et 1979 (2 doses pour les travailleurs de la santé et les voyageurs) s. o. OU 2 doses à l’âge de 1 an ou plus si la personne est née depuis 1980 4 semaines"
+      },
+      {
+       "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+       "extrait": "Rubéole* 1 dose"
+      },
+      {
+       "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+       "extrait": "Oreillons* 1 dose si la personne est née depuis 1970"
+      }
+     ]
+    },
+    {
+     "fiche": "var",
+     "ligne": "L2",
+     "sauf_si": "protege_varicelle",
+     "doses": [
+      {
+       "vaccin": "Var",
+       "moment": "1re visite",
+       "apres_precedente": null
+      },
+      {
+       "vaccin": "Var",
+       "moment": "4 semaines à 2 mois après la 1re visite",
+       "apres_precedente": "4 semaines"
+      }
+     ],
+     "remarques": [
+      "Le calendrier des adultes nomme « RRO ou RRO-Var » : le RRO-Var couvre aussi la rougeole, la rubéole et les oreillons.",
+      "Sauf protection selon les critères du vaccin Var (ex. antécédent de varicelle, sérologie)."
+     ],
+     "citations": [
+      {
+       "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+       "extrait": "Varicelle* 1 dose à l’âge de 1 an ou plus si la personne est née avant le 1er avril 2009 et si la dose est donnée avant l'âge de 13 ans s. o. OU 2 doses à l’âge de 1 an ou plus 4 semaines"
+      },
+      {
+       "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+       "extrait": "Pour la rougeole, la rubéole, les oreillons et la varicelle, des doses de vaccin pourraient ne pas être administrées en raison d’autres critères que le nombre de doses de vaccin reçues (ex. : année de naissance, sérologie démontrant la présence d’anticorps). Pour connaître ces autres critères de protection, voir les sections des vaccins."
+      }
+     ]
+    },
+    {
+     "fiche": "vph",
+     "ligne": "L2",
+     "age_min": 18,
+     "age_max": 20,
+     "doses": [
+      {
+       "vaccin": "VPH-9",
+       "moment": "1re visite",
+       "apres_precedente": null
+      }
+     ],
+     "citations": [
+      {
+       "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+       "extrait": "VPH-9 : pour les adultes de 18 à 20 ans"
+      },
+      {
+       "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+       "extrait": "Adultes âgés de 18 à 20 ans : 1 dose de VPH-9"
+      }
+     ]
+    }
+   ]
+  },
+  "renvoi_enfants": {
+   "passage_id": "piq-calendriers-de-vaccination__personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal~1",
+   "extrait": "le vaccinateur doit amorcer leur vaccination selon le calendrier adapté à leur âge."
+  }
+ }
+}

@@ -26,6 +26,8 @@
 .statut-a_preciser { --couleur-statut: var(--precis); }
 .statut-a_verifier { --couleur-statut: var(--piste); }
 .statut-recu_complet { --couleur-statut: var(--ok); }
+.statut-reporte { --couleur-statut: var(--neutre); }
+.statut-inclus { --couleur-statut: var(--glacier); }
 
 /* ---------- Message d’information unique (repliable) ---------- */
 .info-plan { border-radius: var(--rayon-m); background: var(--surface-pale); color: var(--texte-doux); font-size: var(--t-s); }
@@ -77,27 +79,12 @@
 .aide-groupe-plan { flex-basis: 100%; font-family: var(--police); font-size: var(--t-s); font-weight: 400; letter-spacing: 0; color: var(--texte-doux); padding-left: calc(10px + var(--e-3)); }
 
 /* Une seule surface par groupe ; les visites sont des intertitres dans la surface. */
-.groupe-plan > .rangees-plan, .groupe-plan > .visite-plan:first-of-type {
-  border-top-left-radius: var(--rayon-m); border-top-right-radius: var(--rayon-m);
-}
-.groupe-plan > .rangees-plan, .groupe-plan > .visite-plan {
-  background: var(--surface); border: 1px solid var(--ligne); box-shadow: var(--ombre);
-}
-.groupe-plan > .rangees-plan { border-radius: var(--rayon-m); overflow: hidden; }
-.groupe-plan > .visite-plan { border-radius: 0; margin-top: calc(-1 * var(--e-2) - 1px); }
-.groupe-plan > .visite-plan:first-of-type { margin-top: 0; }
-.groupe-plan > .visite-plan:last-child { border-bottom-left-radius: var(--rayon-m); border-bottom-right-radius: var(--rayon-m); }
-.groupe-plan > .visite-plan { overflow: hidden; }
+.surface-groupe { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon-m); box-shadow: var(--ombre); overflow: hidden; }
+.visite-plan + .visite-plan { border-top: 1px solid var(--ligne); }
 
 .titre-visite {
-  position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--e-2);
-  padding: var(--e-3) var(--e-4) var(--e-2) var(--e-4); font-family: var(--police); font-size: var(--t-s); font-weight: 500; color: var(--texte-doux);
-  background: linear-gradient(var(--surface-douce), var(--surface));
-}
-/* Graduations fines sous l’intertitre de visite (décor, comme une échelle de seringue). */
-.titre-visite::after {
-  content: ''; position: absolute; left: var(--e-4); right: var(--e-4); bottom: 0; height: 5px;
-  background: var(--graduations) left bottom / 100% 5px no-repeat; opacity: 0.7;
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--e-3);
+  padding: var(--e-3) var(--e-4) var(--e-1); font-family: var(--police); font-size: var(--t-s); font-weight: 500; color: var(--texte-doux);
 }
 .numero-visite { font-size: var(--t-xs); font-weight: 600; text-transform: uppercase; letter-spacing: var(--surtitre-approche); color: var(--bleu); }
 .date-visite { color: var(--navy); font-weight: 500; font-size: var(--t-m); }
@@ -109,11 +96,11 @@
 .rangee-plan { position: relative; transition: background var(--duree) var(--courbe); }
 .rangee-plan:hover { background: var(--surface-douce); }
 .corps-rangee {
-  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto;
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto;
   grid-template-areas: 'tuile l1 actions' 'tuile l2 actions' '. l3 l3';
   column-gap: var(--e-4); row-gap: 2px; align-items: center; padding: var(--e-3) var(--e-4);
 }
-.tuile-plan.picto-nature { grid-area: tuile; align-self: start; width: 40px; height: 40px; border-radius: var(--rayon-m); margin-top: 2px; }
+.tuile-plan.picto-nature { grid-area: tuile; align-self: start; width: 36px; height: 36px; border-radius: var(--rayon-s); margin-top: 2px; }
 .tuile-plan.petite { width: 28px; height: 28px; border-radius: var(--rayon-s); }
 
 .ligne-1 { grid-area: l1; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--e-1) var(--e-3); min-width: 0; }
@@ -155,8 +142,12 @@
 .bouton-recu { background: var(--surface); color: var(--navy); border: 1px solid var(--bordure-douce); }
 .bouton-recu:hover { border-color: var(--bordure); background: var(--surface); }
 .bouton-recu .icone { color: var(--texte-pale); }
-.bouton-recu.renseigne { background: var(--ok-pale); border-color: transparent; color: var(--ok); }
-.bouton-recu.renseigne .icone { color: var(--ok); }
+.bouton-recu { border-color: transparent; color: var(--lien); }
+.bouton-recu:hover { border-color: var(--bordure-douce); background: var(--primaire-pale); }
+.bouton-recu .icone { color: currentColor; opacity: 0.7; }
+.bouton-recu.renseigne { background: var(--surface-2); border-color: transparent; color: var(--navy); }
+.bouton-recu.renseigne.complet { background: var(--ok-pale); color: var(--ok); }
+.bouton-recu.renseigne.complet .icone { color: var(--ok); opacity: 1; }
 .bouton-recu[aria-expanded='true'] { border-color: var(--navy); }
 .bouton-details { background: none; border: 1px solid transparent; color: var(--lien); padding-right: var(--e-2); }
 .bouton-details:hover { background: var(--primaire-pale); color: var(--navy); }
@@ -172,6 +163,35 @@
 .dose-suivante .sigle { font-size: var(--t-m); margin-right: var(--e-1); }
 .dose-suivante .moment { color: var(--texte-pale); }
 .dose-suivante .tuile-plan { margin: 0 6px; }
+
+/* ---------- Marque « ◦ » : lien en cours de validation clinique ---------- */
+.marque-validation-texte { font-weight: 700; color: var(--precis); }
+.marque-validation { position: relative; display: inline-flex; }
+.marque-validation > button {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; margin: -4px 0; padding: 0;
+  font: inherit; font-size: 1.125rem; font-weight: 700; line-height: 1; color: var(--precis); background: none; border: 0;
+  border-radius: 50%; cursor: help;
+}
+.marque-validation > button:hover, .marque-validation > button[aria-expanded='true'] { background: var(--precis-pale); }
+.marque-validation > button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.mention-validation { color: var(--texte-doux); font-size: var(--t-s); }
+
+/* ---------- Historique inconnu : amorcer la vaccination ---------- */
+.amorcer-plan { padding: var(--e-3) var(--e-4); background: var(--primaire-pale); border-left: 3px solid var(--navy); border-radius: 0 var(--rayon-m) var(--rayon-m) 0; }
+.titre-amorcer { display: flex; align-items: center; gap: var(--e-2); font-family: var(--police-titres) !important; font-weight: var(--graisse-titre);
+  letter-spacing: var(--approche-titre); font-size: var(--t-l); color: var(--navy); }
+.titre-amorcer .icone { color: var(--bleu); }
+.amorcer-plan p { margin: var(--e-1) 0 0; font-size: var(--t-s); color: var(--texte); max-width: var(--mesure); }
+.liste-amorcer { font-weight: 600; color: var(--navy); }
+
+/* ---------- Produits inclus dans un combiné ---------- */
+.inclus-plan { margin: 0; font-size: var(--t-s); color: var(--texte-doux); }
+.inclus-plan::before { content: '↳ '; color: var(--ciel-texte); }
+
+/* ---------- Outils en bas du plan : ajout manuel, historique inconnu ---------- */
+.outils-plan { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--e-4); align-items: start; }
+.outils-plan .historique-plan { margin: 0 !important; padding: var(--e-4); border: 1px dashed var(--bordure-douce); border-radius: var(--rayon-m); flex-direction: column; align-items: flex-start; }
+.outils-plan .aide-interrupteur { flex: none; }
 
 /* ---------- Badge « à vérifier » (règle candidate) ---------- */
 .badge-verifier { position: relative; display: inline-flex; }
@@ -230,18 +250,20 @@
 .question-rapide button { background: var(--surface); border: 1px solid var(--bordure-douce); color: var(--navy); min-width: 4.5rem; }
 .question-rapide button:hover { border-color: var(--bordure); }
 .question-rapide button[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: var(--sur-primaire); }
-.champ-semaines { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); margin: 0; font-size: var(--t-s); }
-.champ-semaines label { font-weight: 500; }
-.champ-semaines input { width: 5.5rem; }
-.aide-semaines { color: var(--texte-doux); }
+.champ-semaines-plan { font-size: var(--t-s); }
+.champ-semaines-plan .ligne-semaines { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); }
+.champ-semaines-plan .libelle-semaines { font-weight: 500; }
+.champ-semaines-plan .saisie-semaines input[type] { width: 6.5rem; min-height: 40px; font-size: var(--t-m); }
+.champ-semaines-plan .aide-semaines { margin: var(--e-1) 0 0; color: var(--texte-doux); }
+.date-lue { font-size: var(--t-s); color: var(--texte-doux); }
 
 /* ---------- Ajout manuel ---------- */
-.ajout-plan { display: flex; flex-direction: column; gap: var(--e-2); padding: var(--e-4); border: 1px dashed var(--bordure-douce); border-radius: var(--rayon-m); }
+.ajout-plan { margin: 0; display: flex; flex-direction: column; gap: var(--e-2); padding: var(--e-4); border: 1px dashed var(--bordure-douce); border-radius: var(--rayon-m); }
 .titre-ajout { display: flex; align-items: center; gap: var(--e-2); font-family: var(--police); font-size: var(--t-m); font-weight: 500; color: var(--navy); }
 .titre-ajout .icone { color: var(--bleu); }
 .champ-ajout { position: relative; max-width: 30rem; }
-.champ-ajout .icone-champ { position: absolute; left: var(--e-3); top: 50%; translate: 0 -50%; color: var(--texte-pale); pointer-events: none; }
-.champ-ajout input {
+.champ-ajout .icone-champ { position: absolute; z-index: 1; left: var(--e-3); top: 50%; translate: 0 -50%; color: var(--texte-pale); pointer-events: none; }
+.champ-ajout input[type] {
   width: 100%; min-height: var(--cible-min); padding: 0 var(--e-3) 0 calc(var(--e-3) + 18px + var(--e-2)); font: inherit; font-size: var(--t-m);
   border: 1px solid var(--bordure); border-radius: var(--rayon-s); background: var(--surface); color: var(--navy);
 }
@@ -332,6 +354,7 @@
   .faits-tiroir { grid-template-columns: minmax(0, 1fr); }
   .faits-tiroir dt { border-bottom: 0; padding-bottom: 0; }
   .titre-visite { padding-inline: var(--e-3); }
+  .outils-plan { grid-template-columns: minmax(0, 1fr); }
   .dose-suivante { padding-inline: var(--e-3); }
   .dose-suivante .moment, .dose-suivante .tuile-plan { display: none; }
   .nom-plan { flex-wrap: wrap; overflow: visible; }

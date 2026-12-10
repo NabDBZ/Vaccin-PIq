@@ -20,7 +20,7 @@ import type {
   ResultatProduit,
   Valeur3,
 } from '../contrat/types';
-import { et, evaluer, Vocabulaire, type Contradiction } from './logique';
+import { estCritereNie, et, evaluer, Vocabulaire, type Contradiction } from './logique';
 
 export interface DonneesMoteur {
   fiches: Fiche[];
@@ -70,7 +70,9 @@ export function evaluerRegle(
   return {
     ...base,
     etat,
-    satisfaits: app.feuilles.filter((f) => f.valeur === 'vrai'),
+    // Une exclusion non remplie (« non » vrai) ne relie le produit au profil que si la règle s’applique :
+    // sinon elle ferait passer un produit pour relié au profil (ex. HB à 67 ans, v5, correction 6).
+    satisfaits: app.feuilles.filter((f) => f.valeur === 'vrai' && (etat === 'applicable' || !estCritereNie(f))),
     manquants: dedoublonner(manquants),
     contraires: [
       ...app.feuilles.filter((f) => f.valeur === 'faux'),

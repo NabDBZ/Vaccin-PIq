@@ -2,58 +2,85 @@
  * Données partagées du plan vaccinal (onglet Plan, Produits, Calendrier, Synthèse et PDF).
  *
  * - `usePlanCourant` calcule le résultat du moteur et le plan à partir de l’état de la consultation
- *   (profil, vaccins reçus, historique inconnu, règles candidates) et des ajouts manuels.
- * - Les ajouts manuels et les semaines de grossesse vivent dans un petit magasin EN MÉMOIRE
- *   (jamais dans l’URL ni le stockage), lié au numéro de consultation : « Nouveau profil » les efface.
- *   Provisoire : à déplacer dans `src/etat/consultation.tsx` (champs `ajoutsPlan` et `semainesGrossesse`).
+ *   (profil, vaccins reçus, historique inconnu, semaines de grossesse, ajouts manuels, règles candidates)
+ *   et des règles du plan (`reglesPlanDe(donnees.regles)` : grossesse, combinés, statut non prouvé).
+ * - Tout l’état vit dans `src/etat/consultation.tsx`, en mémoire seulement : « Nouveau profil » l’efface.
  */
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
-import type { ResultatProduit } from '../contrat/types';
+import { useCallback, useMemo } from 'react';
+import type { Etat3, ResultatProduit } from '../contrat/types';
 import { useConsultation, aujourdhuiQuebec } from '../etat/consultation';
 import { schemasDe, useDonnees } from '../etat/donnees';
 import { Vocabulaire } from '../moteur/logique';
 import { consulter, type ResultatConsultation } from '../moteur/moteur';
-import { construirePlan, planEnTexte, LIBELLES_STATUT, type ElementPlan, type PlanVaccinal, type ProchaineDose } from '../moteur/plan';
+import { deductionsSemaines as deductionsMoteur } from '../moteur/questionnaire';
+import {
+  construirePlan,
+  planEnTexte,
+  reglesPlanDe,
+  LIBELLES_STATUT,
+  type ElementPlan,
+  type PlanVaccinal,
+  type ProchaineDose,
+  type StatutPlan,
+} from '../moteur/plan';
 import { dateLongue } from '../moteur/synthese';
 
 /* ------------------------------------------------------------------ */
-/* Magasin en mémoire : ajouts manuels et semaines de grossesse          */
+/* Semaines de grossesse                                                */
 /* ------------------------------------------------------------------ */
 
-interface EtatLocal {
-  cle: string;
-  ajouts: string[];
-  semaines: number | null;
+/** Semaines de grossesse révolues (état de la consultation) : `[valeur, modifier]`. */
+export function useSemainesGrossesse(): [number | null, (n: number | null) => void] {
+  const c = useConsultation();
+  return [c.semainesGrossesse, c.setSemainesGrossesse];
 }
-const AUCUN: string[] = [];
-let etatLocal: EtatLocal = { cle: '', ajouts: AUCUN, semaines: null };
-const abonnes = new Set<() => void>();
-const abonner = (f: () => void) => {
-  abonnes.add(f);
-  return () => abonnes.delete(f);
-};
-const lire = () => etatLocal;
 
-export function useEtatLocalPlan() {
-  const { numero, demo } = useConsultation();
-  const cle = `${numero}|${demo ?? ''}`;
-  const snap = useSyncExternalStore(abonner, lire, lire);
-  const courant = snap.cle === cle ? snap : null;
-  const maj = useCallback(
-    (f: (e: EtatLocal) => Partial<EtatLocal>) => {
-      const base = etatLocal.cle === cle ? etatLocal : { cle, ajouts: AUCUN, semaines: null };
-      etatLocal = { ...base, ...f(base) };
-      abonnes.forEach((x) => x());
-    },
-    [cle],
-  );
-  return {
-    ajouts: courant?.ajouts ?? AUCUN,
-    semaines: courant?.semaines ?? null,
-    ajouter: useCallback((id: string) => maj((e) => ({ ajouts: e.ajouts.includes(id) ? e.ajouts : [...e.ajouts, id] })), [maj]),
-    retirer: useCallback((id: string) => maj((e) => ({ ajouts: e.ajouts.filter((x) => x !== id) })), [maj]),
-    setSemaines: useCallback((n: number | null) => maj(() => ({ semaines: n })), [maj]),
-  };
+/** Concepts « trimestre » et « 32e à 36e semaine » remplacés par le champ des semaines dans le questionnaire. */
+export const CONCEPTS_SEMAINES = ['grossesse_13_semaines_plus', 'grossesse_32_36_semaines'];
+
+/**
+ * Réponses déduites d’un nombre de semaines de grossesse (`deductionsSemaines` du moteur), à appliquer au
+ * profil. « Enceinte » est déjà répondu (le champ n’apparaît que sous Oui) : seules les semaines sont
+ * reprises. Un concept non déduit (ex. 32 à 36 semaines après la 36e) est remis à blanc plutôt que gardé périmé.
+ */
+export function deductionsSemaines(semaines: number): Record<string, Etat3 | null> {
+  const { grossesse: _g, ...reste } = deductionsMoteur(semaines);
+  void _g;
+  return { ...Object.fromEntries(CONCEPTS_SEMAINES.map((x) => [x, null])), ...reste };
+}
+
+/* ------------------------------------------------------------------ */
+/* Champs facultatifs des éléments du plan                              */
+/* ------------------------------------------------------------------ */
+
+/** Produit combiné qui contient cet élément (ex. HB inclus dans DCaT-HB-VPI-Hib), s’il y a lieu. */
+export function inclusDans(e: ElementPlan): string | null {
+  return e.inclusDans?.trim() || null;
+}
+
+/** Citation du PIQ qui justifie un report (« après la grossesse »). */
+export function citationReport(e: ElementPlan): string | null {
+  return e.citationReport?.trim() || null;
+}
+
+/** Vrai si l’élément vient de la rubrique « Personnes qui ne peuvent pas prouver leur statut vaccinal ». */
+export function estAmorcage(e: ElementPlan): boolean {
+  return !!e.amorcer;
+}
+
+/** Extraits du PIQ qui justifient le statut (règles du plan), s’il y en a. */
+export function citationsStatut(e: ElementPlan): { motif: string | null; extraits: { texte: string; url?: string; rubrique?: string }[] } {
+  const extraits = (e.citations ?? [])
+    .filter((c) => c && typeof c.extrait === 'string' && c.extrait.trim())
+    .map((c) => ({ texte: c.extrait, url: c.url ?? undefined, rubrique: c.rubrique ?? undefined }));
+  // Un même extrait peut être cité deux fois (ex. conduite et calendrier) : une seule fois à l’écran.
+  const vus = new Set<string>();
+  return { motif: e.motifStatut?.trim() || null, extraits: extraits.filter((x) => !vus.has(x.texte) && vus.add(x.texte)) };
+}
+
+/** Libellé d’un statut du plan. */
+export function libelleStatut(statut: StatutPlan): string {
+  return LIBELLES_STATUT[statut] ?? statut;
 }
 
 /* ------------------------------------------------------------------ */
@@ -86,7 +113,8 @@ export interface PlanCourant {
 export function usePlanCourant(): PlanCourant {
   const { donnees } = useDonnees();
   const c = useConsultation();
-  const { ajouts, semaines } = useEtatLocalPlan();
+  const ajouts = c.ajoutsPlan;
+  const semaines = c.semainesGrossesse;
   const voc = useMemo(() => new Vocabulaire(donnees?.regles.concepts ?? []), [donnees]);
   const resultat = useMemo(() => (donnees ? consulter(donnees, c.profil, { modeEssai: c.modeEssai }) : null), [donnees, c.profil, c.modeEssai]);
   const proches = useMemo(() => {
@@ -109,7 +137,7 @@ export function usePlanCourant(): PlanCourant {
   const calcul = useMemo(() => {
     const manuels = new Set<string>();
     const synthetiques = new Map<string, ResultatProduit>();
-    if (!donnees || !principaux) return { plan: null, manuels, synthetiques };
+    if (!donnees || !principaux) return { plan: null, manuels, synthetiques, horsResultat: new Map<string, ResultatProduit>() };
     const presents = new Set(principaux.produits.map((p) => p.fiche.id));
     for (const id of ajouts) {
       const f = donnees.ficheParId.get(id);
@@ -128,17 +156,29 @@ export function usePlanCourant(): PlanCourant {
         inclureCandidates: true,
         historiqueInconnu: c.historiqueInconnu,
         semainesGrossesse: grossesse ? semaines : null,
+        // Règles du plan : report après la grossesse (VPH, RRO, Var, RRO-Var), monovalents inclus dans un
+        // combiné du calendrier régulier, conduite « statut vaccinal non prouvé ».
+        reglesPlan: reglesPlanDe(donnees.regles),
       });
       plan.elements = plan.elements.map((e) => (manuels.has(e.produitId) ? { ...e, pourquoi: ['Ajouté manuellement'], regleCandidate: false } : e));
-      return { plan, manuels, synthetiques };
+      // Éléments ajoutés par les règles du plan sans produit du moteur (ex. RRO pour amorcer la vaccination) :
+      // produit synthétique pour le tiroir de détails.
+      const horsResultat = new Map<string, ResultatProduit>();
+      for (const e of plan.elements) {
+        const f = donnees.ficheParId.get(e.produitId);
+        if (f && !principaux.produits.some((p) => p.fiche.id === e.produitId) && !synthetiques.has(e.produitId))
+          horsResultat.set(e.produitId, { fiche: f, pistes: [], evaluations: [], niveau: 'piste' });
+      }
+      return { plan, manuels, synthetiques, horsResultat };
     } catch {
-      return { plan: null, manuels, synthetiques };
+      return { plan: null, manuels, synthetiques, horsResultat: new Map<string, ResultatProduit>() };
     }
   }, [donnees, principaux, ajouts, c.recus, c.profil, voc, c.historiqueInconnu, grossesse, semaines]);
 
   const produit = useCallback(
-    (id: string) => resultat?.produits.find((p) => p.fiche.id === id) ?? calcul.synthetiques.get(id) ?? null,
-    [resultat, calcul.synthetiques],
+    (id: string) =>
+      resultat?.produits.find((p) => p.fiche.id === id) ?? calcul.synthetiques.get(id) ?? calcul.horsResultat.get(id) ?? null,
+    [resultat, calcul.synthetiques, calcul.horsResultat],
   );
   return { plan: saisi ? calcul.plan : null, manuels: calcul.manuels, resultat, principaux, voc, proches, saisi, produit };
 }
@@ -153,7 +193,7 @@ const pluriel = (n: number, s: string, p = `${s}s`) => `${n} ${n > 1 ? p : s}`;
  *  qui restent visibles dans le tiroir de détails. */
 export function pourquoiEnClair(e: ElementPlan): string {
   const motifs = e.pourquoi.filter((m) => !/^Exclusion non remplie/i.test(m));
-  return motifs.length ? motifs.join(' · ') : 'Relié au profil par le PIQ';
+  return motifs.length ? motifs.join(' · ') : 'Selon l’âge et la situation (voir Détails)';
 }
 
 /** « 7 janvier 2027 » */
@@ -167,6 +207,8 @@ export function quandReference(dateReference: string): string {
 /** Schéma en clair : « 2 doses · intervalle minimal 4 semaines ». Null si le schéma n’est pas utilisable. */
 export function schemaEnClair(e: ElementPlan, avecRecu = false): string | null {
   const s = e.schema;
+  // Conduite « statut vaccinal non prouvé » : doses du calendrier des adultes (sans schéma de fiche).
+  if (!s && e.amorcer && e.dosesRestantes) return `${pluriel(e.dosesRestantes, 'dose')} · calendrier des adultes`;
   if (!s || s.confiance === 'aucune') return null;
   if (s.doses === null) return s.doses_libelle ? `Doses : ${s.doses_libelle} selon la situation` : null;
   const morceaux = [pluriel(s.doses, 'dose')];
@@ -226,7 +268,8 @@ export const STATUTS_COURTS = LIBELLES_STATUT;
  */
 export function planEnTexteClair(plan: PlanVaccinal, recus: Record<string, { doses: number | null; derniere: string | null; complet?: boolean }>): string {
   const texte = planEnTexte(plan)
-    .replace(/règle candidate, à vérifier/g, 'à vérifier : lien non validé par un clinicien')
+    .replace(/ — règle candidate, à vérifier/g, ' (◦ lien en cours de validation clinique)')
+    .replace(/règle candidate, à vérifier/g, '◦ lien en cours de validation clinique')
     .replace(/voir la posologie PIQ/g, 'voir la posologie du PIQ')
     .replace(/Vaccinologie pratique\./g, 'la section Vaccinologie pratique du PIQ.')
     .replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (iso) => dateFr(iso));

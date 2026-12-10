@@ -2,14 +2,26 @@
  * Synthèse de consultation : document lisible à l’écran, imprimable (PDF) et copiable.
  * Rien n’est conservé ni transmis : copier et imprimer sont déclenchés par l’utilisateur.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { Icone } from './icones/Icone';
 import { MarqueOutil } from './icones/MarqueOutil';
 import type { CodePIQ } from '../contrat/types';
 import { useConsultation } from '../etat/consultation';
-import { LIBELLES_STATUT as STATUTS_PLAN, type StatutPlan } from '../moteur/plan';
-import { dateFr, doseEnClair, gratuiteEnClair, momentEnClair, planEnTexteClair, pourquoiEnClair, recuEnClair, schemaEnClair, usePlanCourant } from './planCommun';
+import type { ElementPlan } from '../moteur/plan';
+import {
+  dateFr,
+  doseEnClair,
+  gratuiteEnClair,
+  inclusDans,
+  libelleStatut,
+  momentEnClair,
+  planEnTexteClair,
+  pourquoiEnClair,
+  recuEnClair,
+  schemaEnClair,
+  usePlanCourant,
+} from './planCommun';
 import {
   LIBELLES_CODE,
   LIBELLES_STATUT,
@@ -51,18 +63,28 @@ function CodeSynthese({ code }: { code: CodePIQ }) {
   );
 }
 
-const ORDRE_PLAN: StatutPlan[] = ['a_faire', 'a_preciser', 'a_verifier', 'recu_complet'];
+const ORDRE_PLAN: string[] = ['a_faire', 'a_preciser', 'reporte', 'a_verifier', 'inclus', 'recu_complet'];
+
+/** Format du document exporté : à l’écran (tout), dossier clinique (plan + annexe ciblée), plan pour la personne. */
+export type FormatSynthese = 'ecran' | 'clinique' | 'personne';
 
 /** Plan vaccinal en tableau, en tête du document (à remettre ou à classer). */
 function PlanSynthese() {
   const { plan, manuels } = usePlanCourant();
   const { recus, historiqueInconnu } = useConsultation();
   if (!plan) return null;
-  const elements = ORDRE_PLAN.flatMap((st) => plan.elements.filter((e) => e.statut === st));
+  const elements = ordonner(plan.elements);
+  const enValidation = elements.some((e) => e.regleCandidate);
   return (
     <section className="bloc-synthese plan-synthese" aria-labelledby="titre-plan-synthese">
       <h3 id="titre-plan-synthese">Plan vaccinal</h3>
-      {historiqueInconnu && <p className="note-synthese">Historique vaccinal inconnu : vérifier le carnet ou le registre avant chaque vaccin.</p>}
+      {historiqueInconnu && (
+        <p className="note-synthese">
+          {elements.some((e) => e.amorcer)
+            ? 'Aucune preuve de vaccination : vaccination amorcée selon le PIQ (« Personnes qui ne peuvent pas prouver leur statut vaccinal »).'
+            : 'Historique vaccinal inconnu : vérifier le carnet ou le registre avant chaque vaccin.'}
+        </p>
+      )}
       {elements.length === 0 ? (
         <p className="note-synthese">Aucun vaccin ne ressort des tableaux du PIQ pour ce profil : voir le calendrier régulier.</p>
       ) : (
@@ -92,16 +114,17 @@ function PlanSynthese() {
                     )}
                   </th>
                   <td>
-                    {pourquoiEnClair(e)}
+                    {pourquoiEnClair(e).replace('(voir Détails)', '(voir l’annexe)')}
                     {manuels.has(e.produitId) && <span className="mention-plan"> (ajouté manuellement)</span>}
-                    {e.regleCandidate && <span className="mention-plan"> (à vérifier : règle non validée)</span>}
+                    {e.regleCandidate && <span className="marque-plan-synthese" title="Lien en cours de validation clinique"> ◦</span>}
+                    {inclusDans(e) && <span className="mention-plan"> (inclus dans {inclusDans(e)})</span>}
                   </td>
                   <td>
                     {schema ?? 'Voir la posologie du PIQ'}
                     {recu && <span className="recu-plan-synthese">{recu}</span>}
                   </td>
                   <td>
-                    {e.statut === 'recu_complet'
+                    {e.statut === 'recu_complet' || e.statut === 'inclus'
                       ? '—'
                       : e.prochaines.length
                         ? e.prochaines.map((p) => (
@@ -112,14 +135,16 @@ function PlanSynthese() {
                           ))
                         : e.statut === 'a_verifier'
                           ? 'Après vérification du carnet'
-                          : 'Voir la posologie du PIQ'}
+                          : e.statut === 'reporte'
+                            ? 'Après la grossesse'
+                            : 'Voir la posologie du PIQ'}
                   </td>
                   <td>
                     <span className="statut-plan-synthese">
                       <span className="glyphe-table" aria-hidden="true">
-                        {GLYPHES_PLAN[e.statut]}
+                        {GLYPHES_PLAN[e.statut] ?? '·'}
                       </span>
-                      {STATUTS_PLAN[e.statut]}
+                      {libelleStatut(e.statut)}
                     </span>
                   </td>
                 </tr>
@@ -129,6 +154,7 @@ function PlanSynthese() {
         </table>
       )}
       <p className="note-synthese avis-plan">
+        {enValidation && <>◦ Lien tiré d’une règle en cours de validation clinique : lire le texte du PIQ. </>}
         {plan.avertissement} Les dates « à partir du » sont calculées avec les intervalles minimaux du PIQ ; les intervalles entre vaccins
         différents ne sont pas vérifiés.
       </p>
@@ -136,9 +162,147 @@ function PlanSynthese() {
   );
 }
 
-const GLYPHES_PLAN: Record<StatutPlan, string> = { a_faire: '○', a_preciser: '?', a_verifier: '!', recu_complet: '✓' };
+const GLYPHES_PLAN: Record<string, string> = { a_faire: '○', a_preciser: '?', reporte: '◷', a_verifier: '!', inclus: '⊂', recu_complet: '✓' };
 
-export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: string; complet?: boolean }) {
+function ordonner<T extends { statut: string }>(elements: T[]): T[] {
+  const rang = (x: T) => {
+    const i = ORDRE_PLAN.indexOf(x.statut);
+    return i < 0 ? ORDRE_PLAN.length : i;
+  };
+  return [...elements].sort((a, b) => rang(a) - rang(b));
+}
+
+/** En-tête commun : marque MDose, date, titre. */
+function TeteDocument({ s, titre, sousTitre }: { s: Synthese; titre: string; sousTitre: ReactNode }) {
+  return (
+    <header className="tete-synthese">
+      <div className="bandeau-synthese">
+        <MarqueOutil variante="complete" hauteur={30} titre="Consultation du PIQ" className="marque-synthese" />
+        <p className="surtitre">Établi le {dateFr(s.date_reference)}</p>
+      </div>
+      <div className="filet-synthese" aria-hidden="true" />
+      <p className="titre-synthese">{titre}</p>
+      {sousTitre}
+    </header>
+  );
+}
+
+/** Nom du vaccin en langage simple : « contre … » tiré du nom officiel, sinon le nom tel quel. */
+function nomSimple(e: ElementPlan): string {
+  // « dcaT, dcaT-VPI et dT : vaccins contre la diphtérie… » → « Contre la diphtérie… »
+  const apres = (e.nom || '').includes(' : ') ? e.nom.slice(e.nom.indexOf(' : ') + 3) : e.nom || '';
+  const t = apres.replace(/^vaccins?\s+(injectables?\s+|oraux?\s+|intranasal\s+)?/i, '').trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : e.sigle;
+}
+
+/** Une ligne par vaccin : quand, et une case pour la date donnée. */
+function PlanPersonne() {
+  const { plan } = usePlanCourant();
+  const { recus } = useConsultation();
+  if (!plan) return null;
+  const tous = ordonner(plan.elements).filter((e) => e.statut !== 'recu_complet' && e.statut !== 'inclus' && !inclusDans(e));
+  // Vaccins « à préciser » : une seule ligne sous le tableau (la feuille tient sur une page).
+  const elements = tous.filter((e) => e.statut !== 'a_preciser');
+  const aConfirmer = tous.filter((e) => e.statut === 'a_preciser');
+  const recusComplets = plan.elements.filter((e) => e.statut === 'recu_complet');
+  const quand = (e: ElementPlan): string[] => {
+    if (e.statut === 'reporte') return ['Après l’accouchement'];
+    if (e.statut === 'a_verifier') return ['À voir avec votre carnet de vaccination'];
+    if (e.statut === 'a_preciser') return ['À confirmer avec votre professionnel de la santé'];
+    if (!e.prochaines.length) return ['Selon l’avis de votre professionnel de la santé'];
+    return e.prochaines.map((p) => {
+      // Langage simple : la date suffit pour les repères de calendrier (« RRO : 1re visite (calendrier des adultes) »).
+      const brut = momentEnClair(p)?.replace(/\s*\(actuellement [^)]*\)/, '');
+      const m = brut && !/\(calendrier (des adultes|régulier)\)$/.test(brut) ? brut : null;
+      // Minuscule initiale seulement pour un mot ordinaire (« Vacciner » → « vacciner », jamais « RRO » → « rRO »).
+      const debut = m ? (/^\p{Lu}\p{Ll}/u.test(m) ? m.charAt(0).toLowerCase() + m.slice(1) : m) : null;
+      const d = doseEnClair(p, plan.dateReference) + (debut ? ` (${debut})` : '');
+      // « Dose 2 : dès aujourd’hui » quand une série est commencée; « Dès aujourd’hui » pour une 1re dose seule.
+      return e.prochaines.length > 1 || p.numero > 1 ? `Dose ${p.numero} : ${d.replace(/^Dose \d+\s*:?\s*/i, '')}` : d.replace(/^Dose \d+\s*:?\s*/i, '');
+    });
+  };
+  return (
+    <section className="bloc-synthese plan-personne" aria-labelledby="titre-plan-personne">
+      <h3 id="titre-plan-personne">Vos prochains vaccins</h3>
+      {elements.length === 0 ? (
+        <p className="note-synthese">Aucun vaccin supplémentaire n’est prévu pour le moment.</p>
+      ) : (
+        <table className="table-synthese table-personne">
+          <thead>
+            <tr>
+              <th scope="col">Vaccin</th>
+              <th scope="col">Quand</th>
+              <th scope="col">Date reçue</th>
+            </tr>
+          </thead>
+          <tbody>
+            {elements.map((e) => (
+              <tr key={e.produitId}>
+                <th scope="row">
+                  <span className="nom-personne">{nomSimple(e)}</span>
+                  <span className="sigle-personne">{e.sigle}</span>
+                </th>
+                <td>
+                  {quand(e).map((q) => (
+                    <span key={q} className="dose-plan-synthese">
+                      {q.charAt(0).toUpperCase() + q.slice(1)}
+                    </span>
+                  ))}
+                  {recuEnClair(recus[e.produitId]) && <span className="recu-plan-synthese">Déjà reçu : {recuEnClair(recus[e.produitId])}</span>}
+                </td>
+                <td className="case-date" aria-label="à remplir" />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {aConfirmer.length > 0 && (
+        <p className="note-synthese a-confirmer-personne">
+          À confirmer avec votre professionnel de la santé : {aConfirmer.map((e) => e.sigle).join(', ')}.
+        </p>
+      )}
+      {recusComplets.length > 0 && (
+        <p className="note-synthese">Déjà à jour : {recusComplets.map((e) => e.sigle).join(', ')}.</p>
+      )}
+    </section>
+  );
+}
+
+/** « Plan pour la personne » : une page, langage simple, sans code, sans adresse web, sans annexe. */
+export function DocumentPersonne({ s }: { s: Synthese }) {
+  return (
+    <article className="document-synthese document-personne" aria-label="Plan de vaccination pour la personne">
+      <TeteDocument
+        s={s}
+        titre="Votre plan vaccinal"
+        sousTitre={<p className="profil-court-synthese">{s.age ? `${s.age.charAt(0).toUpperCase()}${s.age.slice(1)}` : ''}</p>}
+      />
+      <PlanPersonne />
+      <section className="bloc-synthese notes-synthese" aria-label="Notes">
+        <h3>Notes</h3>
+        <div className="lignes-notes" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+      </section>
+      <footer className="rappel-synthese rappel-personne">
+        <p>
+          Ce plan a été préparé avec votre professionnel de la santé, selon le Protocole d’immunisation du Québec. Apportez cette feuille et votre
+          carnet de vaccination à votre prochain rendez-vous. Les dates peuvent changer selon votre état de santé.
+        </p>
+      </footer>
+    </article>
+  );
+}
+
+export function DocumentSynthese({ s, id, complet = true, format = 'ecran' }: { s: Synthese; id?: string; complet?: boolean; format?: FormatSynthese }) {
+  const { plan } = usePlanCourant();
+  if (format === 'personne') return <DocumentPersonne s={s} />;
+  const clinique = format === 'clinique';
+  // Dossier clinique : l’annexe ne garde que les produits du plan.
+  const duPlan = new Set(plan?.elements.map((e) => e.produitId) ?? []);
+  const produits = clinique && plan ? s.produits.filter((p) => duPlan.has(p.id)) : s.produits;
   const visibles = s.calendrier.filter((r) => r.statut !== 'non_concerne');
   const passes = visibles.filter((r) => r.statut === 'passe');
   const reperes = passes.length >= 2 ? visibles.filter((r) => r.statut !== 'passe') : visibles;
@@ -178,7 +342,7 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
       </section>
 
       <div className="annexe-synthese">
-        <p className="titre-annexe">Annexe — Détail des lignes du PIQ</p>
+        <p className="titre-annexe">{clinique ? 'Annexe — Texte du PIQ pour les vaccins du plan' : 'Annexe — Détail des lignes du PIQ'}</p>
       {s.contradictions && s.contradictions.length > 0 && (
         <section className="contradictions-synthese">
           <h3>
@@ -204,7 +368,7 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
             <dt>Présent</dt>
             <dd>{s.presents.length ? s.presents.join(' · ') : 'aucune condition déclarée'}</dd>
           </div>
-          {s.absents.length > 0 && (
+          {!clinique && s.absents.length > 0 && (
             <div className="large">
               <dt>Absent</dt>
               <dd>{s.absents.join(' · ')}</dd>
@@ -219,7 +383,7 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
         </dl>
         <p className="note-regles">
           {s.mode_essai
-            ? 'Certains liens entre un vaccin et la situation viennent de règles pas encore validées par un clinicien (« à vérifier ») : vérifier la ligne du PIQ.'
+            ? 'Certains liens entre un vaccin et la situation viennent de règles en cours de validation clinique (marqués ◦) : lire le texte du PIQ.'
             : avertissementRegles(s)}
         </p>
         {s.vaccination_de_base && s.vaccination_de_base.length > 0 && (
@@ -246,7 +410,7 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
       )}
 
       {NIVEAUX.map((n) => {
-        const ps = s.produits.filter((p) => p.niveau === n);
+        const ps = produits.filter((p) => p.niveau === n);
         if (!ps.length) return null;
         return (
           <section key={n} className={`bloc-synthese niveau-synthese niveau-${n}-synthese`}>
@@ -273,7 +437,7 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
                 {p.lignes.map((l) => (
                   <div className="ligne-synthese" key={l.repere}>
                     <p className="tete-ligne-synthese">
-                      <CodeSynthese code={l.code} /> <span className="repere-synthese">Ligne {l.repere}</span>
+                      <CodeSynthese code={l.code} /> <span className="repere-synthese">Indication {l.repere.replace(/^L/, '')} de la fiche</span>
                       {l.etat === 'a_preciser' && <span className="etat-ligne-synthese"> — à préciser</span>}
                     </p>
                     <p className="texte-preserve texte-ligne-synthese">{complet ? l.texte : l.resume}</p>
@@ -322,7 +486,7 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
         );
       })}
 
-      {s.exclus && s.exclus.length > 0 && (
+      {!clinique && s.exclus && s.exclus.length > 0 && (
         <section className="bloc-synthese exclus-synthese">
           <h3>
             Produits écartés selon les réponses
@@ -360,10 +524,11 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
         </section>
       )}
 
-      {s.autres.length > 0 && (
+      {!clinique && s.autres.length > 0 && (
         <p className="note-synthese autres-synthese">Autres indications possibles selon des renseignements non fournis : {s.autres.join(', ')}.</p>
       )}
 
+      {!clinique && (
       <section className="bloc-synthese">
         <h3>Calendrier régulier du PIQ — repères</h3>
         <table className="table-synthese">
@@ -401,8 +566,11 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
                       {GLYPHES_STATUT[r.statut]}
                     </span>
                     <span>
-                      {LIBELLES_STATUT[r.statut]}
+                      {r.statut === 'situation' && r.prolongement?.length ? 'Selon la situation : voir le plan' : LIBELLES_STATUT[r.statut]}
                       {r.statut === 'a_venir' && r.echeance && ` (${libelleEcheance(r.echeance)})`}
+                      {r.statut !== 'situation' && r.prolongement?.length
+                        ? ` · ${r.prolongement.map((x) => x.sigle).join(', ')} : selon la situation, voir le plan`
+                        : ''}
                     </span>
                   </span>
                 </td>
@@ -416,6 +584,7 @@ export function DocumentSynthese({ s, id, complet = true }: { s: Synthese; id?: 
           </p>
         )}
       </section>
+      )}
 
       <section className="bloc-synthese">
         <h3>Légende officielle des codes</h3>
@@ -491,7 +660,8 @@ async function copier(texte: string, html: string | null): Promise<boolean> {
 }
 
 /** Boutons Copier / Exporter en PDF, et document d’impression hors écran. Compact : prévu pour la barre de contexte.
- * La synthèse n’est construite et rendue qu’à la demande (copie, exportation, impression du navigateur). */
+ * « Exporter en PDF » ouvre un petit choix : « Plan pour la personne » (1 page, langage simple) ou « Dossier clinique »
+ * (plan, puis le texte du PIQ des seuls vaccins du plan). La synthèse n’est construite et rendue qu’à la demande. */
 export function ActionsSynthese({
   obtenir,
   complet,
@@ -508,7 +678,12 @@ export function ActionsSynthese({
   const { recus } = useConsultation();
   // Synthèse rendue dans la zone d’impression : null tant que personne n’a copié ni exporté.
   const [rendue, setRendue] = useState<Synthese | null>(null);
+  const [format, setFormat] = useState<'clinique' | 'personne'>('clinique');
+  const [menuOuvert, setMenuOuvert] = useState(false);
+  const idMenu = useId();
   const impression = useRef<HTMLDivElement>(null);
+  const boutonExport = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const minuterie = useRef<number | undefined>(undefined);
 
   // Une fois rendue, la zone d’impression suit le profil (Ctrl+P reste à jour).
@@ -528,6 +703,7 @@ export function ActionsSynthese({
   }, [preparer]);
 
   const surCopier = async () => {
+    flushSync(() => setFormat('clinique'));
     const s = preparer();
     const html = htmlACopier(impression.current);
     const texte = plan ? `${planEnTexteClair(plan, recus)}\n\n————————————————\nANNEXE — DÉTAIL DES LIGNES DU PIQ\n\n${syntheseEnTexte(s, { complet })}` : syntheseEnTexte(s, { complet });
@@ -539,18 +715,53 @@ export function ActionsSynthese({
     window.clearTimeout(minuterie.current);
     minuterie.current = window.setTimeout(() => setMessage(''), 6000);
   };
-  const surImprimer = () => {
+  // Ouvrir le choix du format : le dossier clinique est rendu tout de suite (Ctrl+P reste possible).
+  const ouvrirMenu = () => {
+    if (menuOuvert) {
+      setMenuOuvert(false);
+      return;
+    }
+    flushSync(() => setFormat('clinique'));
+    preparer();
+    setMenuOuvert(true);
+  };
+  const imprimer = (f: 'clinique' | 'personne') => {
+    flushSync(() => setFormat(f));
     const s = preparer();
+    setMenuOuvert(false);
     const titre = document.title;
     // Nom de fichier proposé sans donnée de profil.
-    document.title = `Plan-vaccinal-PIQ-${s.date_reference}`;
+    document.title = `${f === 'personne' ? 'Plan-vaccinal' : 'Dossier-vaccinal-PIQ'}-${s.date_reference}`;
     window.print();
     document.title = titre;
+    boutonExport.current?.focus();
   };
 
-  // Raccourcis clavier annoncés (aria-keyshortcuts) : Alt+Maj+C copier, Alt+Maj+P exporter.
-  const actions = useRef({ surCopier, surImprimer });
-  actions.current = { surCopier, surImprimer };
+  // Menu : Échap ou clic ailleurs le ferme; premier choix focalisé à l’ouverture.
+  useEffect(() => {
+    if (!menuOuvert) return;
+    menu.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    const surTouche = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOuvert(false);
+        boutonExport.current?.focus();
+      }
+    };
+    const surClic = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!menu.current?.contains(t) && !boutonExport.current?.contains(t)) setMenuOuvert(false);
+    };
+    document.addEventListener('keydown', surTouche);
+    document.addEventListener('pointerdown', surClic);
+    return () => {
+      document.removeEventListener('keydown', surTouche);
+      document.removeEventListener('pointerdown', surClic);
+    };
+  }, [menuOuvert]);
+
+  // Raccourcis clavier annoncés (aria-keyshortcuts) : Alt+Maj+C copier, Alt+Maj+P choix d’exportation.
+  const actions = useRef({ surCopier, ouvrirMenu });
+  actions.current = { surCopier, ouvrirMenu };
   useEffect(() => {
     const surTouche = (e: KeyboardEvent) => {
       if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
@@ -559,7 +770,7 @@ export function ActionsSynthese({
         void actions.current.surCopier();
       } else if (e.code === 'KeyP') {
         e.preventDefault();
-        actions.current.surImprimer();
+        actions.current.ouvrirMenu();
       }
     };
     document.addEventListener('keydown', surTouche);
@@ -572,10 +783,34 @@ export function ActionsSynthese({
         <Icone nom="copier" taille={18} />
         Copier la synthèse
       </button>
-      <button type="button" className="bouton bouton-action bouton-export" onClick={surImprimer} aria-keyshortcuts="Alt+Shift+P" title="Alt+Maj+P">
-        <Icone nom="pdf" taille={18} />
-        Exporter en PDF
-      </button>
+      <div className="export-synthese">
+        <button
+          ref={boutonExport}
+          type="button"
+          className="bouton bouton-action bouton-export"
+          onClick={ouvrirMenu}
+          aria-expanded={menuOuvert}
+          aria-controls={idMenu}
+          aria-keyshortcuts="Alt+Shift+P"
+          title="Alt+Maj+P"
+        >
+          <Icone nom="pdf" taille={18} />
+          Exporter en PDF
+        </button>
+        {menuOuvert && (
+          <div className="menu-export" id={idMenu} ref={menu} role="group" aria-label="Choisir le document à exporter">
+            <p className="aide-export">Dans la fenêtre qui s’ouvre, choisissez « Enregistrer au format PDF ».</p>
+            <button type="button" className="choix-export" onClick={() => imprimer('personne')}>
+              <span className="titre-choix">Plan pour la personne</span>
+              <span className="detail-choix">1 page, langage simple : vaccins, dates, notes.</span>
+            </button>
+            <button type="button" className="choix-export" onClick={() => imprimer('clinique')}>
+              <span className="titre-choix">Dossier clinique</span>
+              <span className="detail-choix">Le plan, puis le texte du PIQ des vaccins du plan.</span>
+            </button>
+          </div>
+        )}
+      </div>
       <p className={`message-copie${ok ? '' : ' echec'}`} role="status" aria-live="polite">
         {message && ok && <Icone nom="ok" taille={18} epaisseur={2} />}
         {message}
@@ -583,7 +818,7 @@ export function ActionsSynthese({
       {rendue &&
         createPortal(
           <div className="zone-impression" ref={impression} aria-hidden="true">
-            <DocumentSynthese s={rendue} complet={complet} />
+            <DocumentSynthese s={rendue} complet={complet} format={format} />
           </div>,
           document.body,
         )}

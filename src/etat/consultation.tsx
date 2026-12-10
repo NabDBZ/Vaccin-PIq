@@ -125,6 +125,13 @@ interface Consultation {
   /** « Je ne connais pas l’historique vaccinal ». */
   historiqueInconnu: boolean;
   setHistoriqueInconnu: (v: boolean) => void;
+  /** Semaines de grossesse révolues saisies (nombre entier), null si non saisies. Voir `deductionsSemaines`. */
+  semainesGrossesse: number | null;
+  setSemainesGrossesse: (n: number | null) => void;
+  /** Vaccins ajoutés à la main au plan (identifiants de fiche). */
+  ajoutsPlan: string[];
+  ajouterAuPlan: (produitId: string) => void;
+  retirerDuPlan: (produitId: string) => void;
 }
 
 const Contexte = createContext<Consultation | null>(null);
@@ -135,6 +142,8 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
   const [etape, setEtape] = useState<EtapeParcours>('profil');
   const [recus, setRecus] = useState<Record<string, VaccinRecu>>({});
   const [historiqueInconnu, setHistoriqueInconnu] = useState(false);
+  const [semainesGrossesse, setSemainesGrossesse] = useState<number | null>(null);
+  const [ajoutsPlan, setAjoutsPlan] = useState<string[]>([]);
   const [modeEssai, setModeEssai] = useState(false);
   const [demo, setDemo] = useState<string | null>(null);
   const [filtres, setFiltres] = useState<FiltresLecture>(filtresVides);
@@ -182,12 +191,18 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
     // Nouvelle personne : les vaccins reçus déclarés pour la précédente ne s’appliquent plus.
     setRecus({});
     setHistoriqueInconnu(false);
+    setSemainesGrossesse(null);
+    setAjoutsPlan([]);
   }, []);
+  const ajouterAuPlan = useCallback((id: string) => setAjoutsPlan((a) => (a.includes(id) ? a : [...a, id])), []);
+  const retirerDuPlan = useCallback((id: string) => setAjoutsPlan((a) => a.filter((x) => x !== id)), []);
   const setRecherche = useCallback((r: Partial<EtatRecherche>) => setRechercheEtat((x) => ({ ...x, ...r })), []);
   const nouveauProfil = useCallback(() => {
     setEtatProfil({ profil: profilVide(), deduites: {} });
     setRecus({});
     setHistoriqueInconnu(false);
+    setSemainesGrossesse(null);
+    setAjoutsPlan([]);
     setEtape('profil');
     setDemo(null);
     setModeEssai(false);
@@ -202,10 +217,12 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
       profil, modeEssai, demo, filtres, recherche, numero, vue, setVue,
       setAge, setDateReference, setConcept, setConcepts, retirerConcept, setModeEssai, chargerDemo, setFiltres, setRecherche, nouveauProfil,
       appliquerReponses, deduites, etape, setEtape, recus, setRecu, historiqueInconnu, setHistoriqueInconnu,
+      semainesGrossesse, setSemainesGrossesse, ajoutsPlan, ajouterAuPlan, retirerDuPlan,
     }),
     [
       profil, modeEssai, demo, filtres, recherche, numero, vue, setAge, setDateReference, setConcept, setConcepts, retirerConcept, chargerDemo,
       setRecherche, nouveauProfil, appliquerReponses, deduites, etape, recus, setRecu, historiqueInconnu,
+      semainesGrossesse, ajoutsPlan, ajouterAuPlan, retirerDuPlan,
     ],
   );
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;

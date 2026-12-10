@@ -40,7 +40,19 @@ export interface QuestionProfil {
   impact: number;
   /** Concept parent dans le questionnaire (absent pour une question de premier niveau). */
   parent?: string;
+  /**
+   * « essentielle » : affichée d’emblée; « complementaire » : dans le groupe replié
+   * « Autres situations (facultatif) », sans réponse le résultat reste « à préciser ».
+   */
+  niveau: NiveauQuestion;
+  /**
+   * Sous-question complémentaire détachée de son parent essentiel (groupe replié) : vraie tant que le
+   * parent n’est pas répondu Oui. L’interface ne l’affiche pas (comme une sous-question d’un parent sans Oui).
+   */
+  masquee?: boolean;
 }
+
+export type NiveauQuestion = 'essentielle' | 'complementaire';
 
 export interface GroupeQuestions {
   id: IdGroupeQuestions;
@@ -49,11 +61,26 @@ export interface GroupeQuestions {
 }
 
 export interface Questionnaire {
+  /** Questions essentielles, par thème (affichées d’emblée). */
   groupes: GroupeQuestions[];
-  /** Questions visibles (premier niveau et sous-questions d’un Oui). */
+  /**
+   * Questions complémentaires, par thème, à rendre dans un groupe replié `TITRE_COMPLEMENTAIRES`.
+   * Une sous-question complémentaire d’une question essentielle répondue Oui y figure avec `parent`.
+   */
+  complementaires: GroupeQuestions[];
+  /** Questions essentielles visibles (premier niveau et sous-questions d’un Oui). */
   total: number;
-  /** Questions visibles répondues. */
+  /** Questions essentielles visibles répondues. */
   repondues: number;
+  /** Questions complémentaires visibles. */
+  totalComplementaires: number;
+  reponduesComplementaires: number;
+  /** Ordre d’affichage de toutes les questions (concepts), à repasser dans `opts.precedent`. */
+  ordre: string[];
+  /** Niveau de chaque question posée. */
+  niveaux: Record<string, NiveauQuestion>;
+  /** Parent de chaque sous-question (concept → concept parent). */
+  parents: Record<string, string>;
   /**
    * Réponses déduites de l’âge, à appliquer au profil (`appliquerReponses(q.deductions, { deduites: true })`) :
    * ces concepts ne sont jamais posés. Seuls les concepts sans réponse explicite y figurent.
@@ -66,6 +93,11 @@ export interface Questionnaire {
 export interface OptionsQuestionnaire {
   /** Exerce les règles candidates (non validées), comme le mode d’essai du moteur. */
   inclureCandidates: boolean;
+  /**
+   * Ordre et niveaux du questionnaire affiché juste avant (`ordreQuestions(q)`) : les questions déjà
+   * affichées gardent leur place et leur niveau, les nouvelles vont à la fin de leur groupe.
+   */
+  precedent?: OrdreQuestions;
 }
 
 export interface ConceptDecisif {
@@ -74,6 +106,8 @@ export interface ConceptDecisif {
   impact: number;
   /** Fiches dont le résultat change. */
   fiches: string[];
+  /** Vrai si la réponse change l’état d’une ligne d’indication de code G (produit gratuit). */
+  gratuit?: boolean;
 }
 
 export const TITRES_GROUPES: Record<IdGroupeQuestions, string> = {
@@ -126,6 +160,8 @@ function vocMemo(voc: Vocabulaire): VocabulaireMemo {
  */
 interface Unite {
   fiches: string[];
+  /** Vrai si l’unité est une ligne d’indication de code G (produit gratuit). */
+  gratuit?: boolean;
   /** Concepts dont la réponse peut changer la valeur de l’unité. */
   deps: Set<string>;
   valeur: (p: Profil) => string;
@@ -179,6 +215,7 @@ function construireIndex(d: DonneesMoteur, voc: VocabulaireMemo, inclureCandidat
     const valeur = (p: Profil) => evaluerRegle(regle, ind, p, voc).etat;
     unites.push({
       fiches: [ind.fiche_id],
+      gratuit: ind.code_piq === 'G',
       deps: depsDe(voc, [regle.applicabilite, ...(regle.exceptions ?? []).map((e) => e.expr)]),
       valeur,
       ouverte: (p) => valeur(VIDE(p)) === 'a_preciser',
@@ -348,12 +385,16 @@ export function conceptsDecisifs(d: DonneesMoteur, profil: Profil, voc: Vocabula
       variantes.push({ ...profil, concepts: sans });
     }
     const fiches = new Set<string>();
+    let gratuit = false;
     for (const i of unites) {
       const u = ix.unites[i];
       const vb = valeurBase(i);
-      if (variantes.some((v) => u.valeur(v) !== vb)) for (const f of u.fiches) fiches.add(f);
+      if (variantes.some((v) => u.valeur(v) !== vb)) {
+        for (const f of u.fiches) fiches.add(f);
+        if (u.gratuit) gratuit = true;
+      }
     }
-    if (fiches.size) res.push({ concept: c, impact: fiches.size, fiches: [...fiches].sort() });
+    if (fiches.size) res.push({ concept: c, impact: fiches.size, fiches: [...fiches].sort(), ...(gratuit ? { gratuit: true } : {}) });
   }
   res.sort((a, b) => b.impact - a.impact || rangFrequence(a.concept) - rangFrequence(b.concept));
   return memoriser(memo, cle, res);
@@ -390,6 +431,9 @@ export const PLAUSIBILITE_AGE: { concept: string; min?: Borne; max?: Borne; moti
   { concept: 'famille_elargie_hb', max: ans(18, false), motif: 'vise l’enfant' },
   { concept: 'garderie_vhb', max: ans(13, false), motif: 'vise l’enfant en service de garde' },
   { concept: 'travail_milieu_risque', min: ans(12), motif: 'travail, études professionnelles ou bénévolat' },
+  { concept: 'travailleur_sante', min: ans(12), motif: 'travail' },
+  { concept: 'detenu_provincial', min: ans(12), motif: 'détention : adolescents et adultes seulement' },
+  { concept: 'detenu_federal', min: ans(12), motif: 'détention : adolescents et adultes seulement' },
   { concept: 'habitudes_risque_its', min: ans(10), motif: 'habitudes sexuelles ou consommation de drogues' },
 ];
 
@@ -419,6 +463,28 @@ export function deductionsAge(profil: Profil, voc: Vocabulaire): Record<string, 
     if (iv.min >= j) r[id] = 'present';
     else if (iv.max < j) r[id] = 'absent';
   }
+  return r;
+}
+
+/**
+ * Réponses déduites du nombre de semaines de grossesse révolues (fonction pure, appelée par l’interface
+ * avec `appliquerReponses(deductionsSemaines(n), { deduites: true })`).
+ *
+ * - Fiche Inf injectable, Indications (passage piq-vaccins__inf-injectable-vaccin-injectable-contre-l-influenza~2) : « Femmes enceintes en bonne santé qui sont au 2e ou au 3e trimestre
+ *   de la grossesse (13 semaines et plus) » → `grossesse_13_semaines_plus` présent dès 13 semaines.
+ * - Fiche VRS, Administration (passage piq-vaccins__vrs-vaccin-contre-virus-respiratoire-syncytial~14) :
+ *   « De 32 à 36 semaines de grossesse […] De préférence, le vaccin sera administré avant la fin de la
+ *   36e semaine de grossesse, mais peut être donné jusqu’à la fin de la grossesse » → `grossesse_32_36_semaines`
+ *   présent de 32 à 36 semaines révolues, absent avant 32. Après 36 semaines, rien n’est déduit (le texte
+ *   permet la dose jusqu’à la fin de la grossesse) : la question reste posée (decisions-cliniques-en-attente, E4).
+ *
+ * Un nombre invalide (non entier, négatif ou au-delà de 45) ne déduit rien.
+ */
+export function deductionsSemaines(semaines: number | null | undefined): Record<string, Etat3> {
+  if (semaines === null || semaines === undefined || !Number.isInteger(semaines) || semaines < 0 || semaines > 45) return {};
+  const r: Record<string, Etat3> = { grossesse: 'present', grossesse_13_semaines_plus: semaines >= 13 ? 'present' : 'absent' };
+  if (semaines < 32) r.grossesse_32_36_semaines = 'absent';
+  else if (semaines <= 36) r.grossesse_32_36_semaines = 'present';
   return r;
 }
 
@@ -511,27 +577,40 @@ function groupeDe(voc: Vocabulaire, id: string): IdGroupeQuestions {
 /** Ordre de fréquence clinique (départage à impact égal; les autres suivent l’ordre du vocabulaire). */
 const FREQUENCE = [
   'grossesse',
+  'grossesse_13_semaines_plus',
+  'naissance_moins_37_semaines',
+  'mere_hepatite_b',
   'maladie_chronique',
   'immunodepression',
+  'vih',
+  'traitement_immunodepresseur',
+  'hemato_malin',
+  'transplantation_organe',
+  'autre_maladie_immunodepression',
   'travail_milieu_risque',
   'travailleur_sante',
-  'voyage_prevu',
+  'travailleur_sante_risque_sang',
   'milieu_vie_collectif',
   'chsld',
   'rpa',
+  'naissance_pendant_saison_vrs',
+  'debut_saison_vrs_moins_19_mois',
+  'dose_ac_vrs_anterieure',
   'diabete',
   'cardiaque_chronique',
   'pulmonaire_chronique',
-  'asthme',
   'renale_chronique',
   'hepatique_chronique',
+  'ligne_asplenie',
   'tumeur_solide',
-  'entourage_a_risque',
-  'exposition_recente',
-  'habitudes_risque_its',
-  'souhait_reduire_risque',
+  'asthme',
   'protege_rro',
   'protege_varicelle',
+  'voyage_prevu',
+  'habitudes_risque_its',
+  'exposition_recente',
+  'entourage_a_risque',
+  'souhait_reduire_risque',
   'hb_serie_commencee_avant_18_ans',
 ];
 const RANG = new Map(FREQUENCE.map((id, i) => [id, i]));
@@ -556,11 +635,129 @@ export function avecDeductions(profil: Profil, voc: Vocabulaire): { profil: Prof
   return { profil: { ...profil, concepts: { ...profil.concepts, ...deductions } }, deductions, masques };
 }
 
+/* ------------------------------------------------------------------ */
+/* Niveaux : questions essentielles et complémentaires                  */
+/* ------------------------------------------------------------------ */
+
+/** Au plus ce nombre de questions essentielles visibles d’emblée (premier niveau et sous-questions d’un Oui). */
+export const MAX_ESSENTIELLES = 10;
+/** Au plus ce nombre de sous-questions essentielles sous une même question. */
+export const MAX_SOUS_ESSENTIELLES = 6;
+/** Titre du groupe replié des questions complémentaires (rendu par l’interface). */
+export const TITRE_COMPLEMENTAIRES = 'Autres situations (facultatif)';
+
+/**
+ * Questions toujours complémentaires : détails de traitement ou de produit, précisions de ligne,
+ * préférences (lignes de code A « souhaite réduire son risque ») et métiers rares. Elles restent posées
+ * (garantie « aucun oubli ») dans le groupe replié, et le résultat les laisse « à préciser » sans réponse.
+ * Choix d’ergonomie, sans effet clinique : seule la place de la question change.
+ */
+export const QUESTIONS_COMPLEMENTAIRES: Record<string, string> = {
+  prise_eculizumab: 'détail de traitement',
+  car_t: 'détail de traitement',
+  car_t_moins_2_ans: 'détail de traitement',
+  gcsh: 'détail de traitement',
+  gcsh_moins_2_ans: 'détail de traitement',
+  greffe_pulmonaire: 'détail de traitement',
+  prevision_gcsh_car_t_greffe_pulmonaire: 'détail de traitement',
+  attente_transplantation_organe: 'détail de traitement',
+  implant_cochleaire: 'détail de produit',
+  ecoulement_lcr: 'condition rare',
+  asthme_grave_ci: 'contre-indication propre à une fiche',
+  detenu_federal_ligne_confirmee: 'précision de ligne',
+  rpa_criteres_vrs: 'précision de ligne',
+  souhait_reduire_risque: 'préférence de la personne (lignes « souhaite réduire son risque »)',
+  recherche_vhb: 'métier rare',
+  recherche_vha_production: 'métier rare',
+  travail_primates: 'métier rare',
+  travail_eaux_usees: 'métier rare',
+  services_essentiels: 'métier rare',
+  etudiant_risque_sang: 'situation moins fréquente (le travail en santé est posé à part)',
+  benevole_risque_sang: 'situation moins fréquente (le travail en santé est posé à part)',
+  travailleur_communautaire_risque_sang: 'situation moins fréquente (le travail en santé est posé à part)',
+};
+
+/**
+ * Plausibilité d’une question selon l’âge, sans déduction : hors de la plage, la question n’est jamais
+ * essentielle (elle reste complémentaire, donc « à préciser » sans réponse). Sert aux antécédents qu’un
+ * nourrisson ne peut pas encore avoir (doses prévues à partir de 1 an au calendrier régulier).
+ */
+export const PLAUSIBILITE_ESSENTIELLE: { concept: string; min?: Borne; max?: Borne; motif: string }[] = [
+  { concept: 'protege_rro', min: { valeur: 12, unite: 'mois', inclusif: true }, motif: 'antécédent improbable avant 1 an' },
+  { concept: 'protege_varicelle', min: { valeur: 12, unite: 'mois', inclusif: true }, motif: 'antécédent improbable avant 1 an' },
+  { concept: 'var_2_doses_recues', min: { valeur: 12, unite: 'mois', inclusif: true }, motif: 'antécédent improbable avant 1 an' },
+  { concept: 'protege_ha', min: { valeur: 12, unite: 'mois', inclusif: true }, motif: 'antécédent improbable avant 1 an' },
+  { concept: 'hib_vaccine_anterieurement', min: { valeur: 5, unite: 'ans', inclusif: true }, motif: 'vise les 5 ans et plus' },
+];
+
+/** Concepts propres à un sexe : non essentiels quand le sexe connu les rend invraisemblables (grossesse déclarée). */
+const PROPRES_HOMMES = new Set(['harsah']);
+
+export interface OrdreQuestions {
+  /** Concepts dans l’ordre d’affichage du questionnaire précédent. */
+  ordre: string[];
+  /** Niveau de chaque concept dans le questionnaire précédent. */
+  niveaux: Record<string, NiveauQuestion>;
+  /** Parent de chaque sous-question dans le questionnaire précédent (gardé tant qu’il reste possible). */
+  parents?: Record<string, string>;
+}
+
+const memoBase = new WeakMap<DonneesMoteur, Map<string, Map<string, ConceptDecisif>>>();
+
+/**
+ * Concepts décisifs du profil « de base » (âge, date de référence et déductions de l’âge, sans aucune
+ * réponse) : leur impact sert au niveau et à l’ordre des questions, qui ne bougent donc pas quand on répond.
+ */
+function decisifsDeBase(d: DonneesMoteur, profil: Profil, vm: VocabulaireMemo, opts: OptionsQuestionnaire): Map<string, ConceptDecisif> {
+  let m = memoBase.get(d);
+  if (!m) memoBase.set(d, (m = new Map()));
+  const cle = `${opts.inclureCandidates ? 1 : 0}|${cleAge(profil)}`;
+  const connu = m.get(cle);
+  if (connu) return connu;
+  const base = avecDeductions({ ...profil, concepts: {} }, vm).profil;
+  return memoriser(m, cle, new Map(conceptsDecisifs(d, base, vm, opts).map((x) => [x.concept, x])));
+}
+
+/** Clé d’ordre stable (indépendante des réponses) : fréquence clinique, poids de base, ordre du vocabulaire. */
+function cleOrdre(vm: VocabulaireMemo, base: Map<string, ConceptDecisif>) {
+  const poids = new Map<string, number>();
+  const poidsDe = (id: string) => {
+    let v = poids.get(id);
+    if (v === undefined) {
+      v = Math.max(base.get(id)?.impact ?? 0, ...vm.descendants(id).map((x) => base.get(x)?.impact ?? 0));
+      poids.set(id, v);
+    }
+    return v;
+  };
+  return (a: string, b: string) => rangFrequence(a) - rangFrequence(b) || poidsDe(b) - poidsDe(a) || ordreVoc(vm, a) - ordreVoc(vm, b);
+}
+
+/* ------------------------------------------------------------------ */
+/* Construction du questionnaire                                       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Questionnaire du profil. Fonction pure et déterministe.
+ *
+ * - `groupes` : questions essentielles (au plus `MAX_ESSENTIELLES` visibles d’emblée), par thème;
+ * - `complementaires` : questions complémentaires, à rendre dans un groupe replié `TITRE_COMPLEMENTAIRES`;
+ * - ordre stable : sans `opts.precedent`, ordre fixe indépendant des réponses (fréquence, poids de base,
+ *   vocabulaire). Avec `opts.precedent` (ordre et niveaux du questionnaire affiché juste avant), les
+ *   questions déjà affichées gardent leur place et leur niveau; les nouvelles vont à la fin de leur groupe
+ *   ou de la liste des sous-questions de leur parent.
+ */
 export function construireQuestionnaire(d: DonneesMoteur, profil: Profil, voc: Vocabulaire, opts: OptionsQuestionnaire): Questionnaire {
   const vm = vocMemo(voc);
   const { profil: p, deductions, masques } = avecDeductions(profil, vm);
   const decisifs = conceptsDecisifs(d, p, vm, opts);
   const impact = new Map(decisifs.map((x) => [x.concept, x.impact]));
+  const courant = new Map(decisifs.map((x) => [x.concept, x]));
+  const base = decisifsDeBase(d, profil, vm, opts);
+  const comparer = cleOrdre(vm, base);
+  const precedent = opts.precedent;
+  const rangPrecedent = new Map((precedent?.ordre ?? []).map((id, i) => [id, i]));
+  const trier = (ids: string[]) =>
+    ids.sort((a, b) => (rangPrecedent.get(a) ?? Number.MAX_SAFE_INTEGER) - (rangPrecedent.get(b) ?? Number.MAX_SAFE_INTEGER) || comparer(a, b));
 
   // Concepts posés : décisifs et réponses explicites (sauf celles qui reprennent une déduction de l’âge).
   const poses = new Set<string>(decisifs.map((x) => x.concept).filter((id) => !masques.has(id)));
@@ -570,14 +767,17 @@ export function construireQuestionnaire(d: DonneesMoteur, profil: Profil, voc: V
   // Parent dans le questionnaire : parent déjà Oui, sinon celui que la précision vise (demande_si),
   // sinon un parent lui-même posé, sinon le premier. Un parent absent rend l’enfant absent : jamais choisi.
   const parentDe = new Map<string, string>();
-  const aTraiter = [...poses];
+  const aTraiter = [...poses].sort();
   while (aTraiter.length) {
     const id = aTraiter.pop()!;
     if (parentDe.has(id)) continue;
     const parents = (vm.parId.get(id)?.parents ?? []).filter((x) => vm.parId.has(x) && !masques.has(x) && etat(x).etat !== 'absent');
     if (!parents.length) continue;
     const demande = vm.parId.get(id)?.demande_si ?? [];
+    const avant = precedent?.parents?.[id];
     const choix =
+      (avant && parents.includes(avant) ? avant : undefined) ??
+      parents.find((x) => etat(x).etat === 'present' && demande.includes(x)) ??
       parents.find((x) => etat(x).etat === 'present') ??
       parents.find((x) => demande.includes(x)) ??
       parents.find((x) => poses.has(x)) ??
@@ -588,58 +788,172 @@ export function construireQuestionnaire(d: DonneesMoteur, profil: Profil, voc: V
       aTraiter.push(choix);
     }
   }
-
   const enfants = new Map<string, string[]>();
   for (const [e, par] of parentDe) {
     if (!enfants.has(par)) enfants.set(par, []);
     enfants.get(par)!.push(e);
   }
+  for (const l of enfants.values()) trier(l);
 
-  const construire = (id: string, parent?: string): QuestionProfil => {
+  // Niveau propre (sans plafond) : fort impact, plausible, pas un détail.
+  const iv = intervalleNaissance(profil.age, profil.date_reference);
+  const ageConnu = !!iv && !('erreur' in iv);
+  const grossesseDeclaree = etat('grossesse').etat === 'present';
+  const plausible = (id: string) => {
+    if (grossesseDeclaree && PROPRES_HOMMES.has(id)) return false;
+    const pl = PLAUSIBILITE_ESSENTIELLE.find((x) => x.concept === id);
+    if (!pl || !ageConnu) return true;
+    return evaluer({ age: { ...(pl.min ? { min: pl.min } : {}), ...(pl.max ? { max: pl.max } : {}) } }, profil, vm).valeur !== 'faux';
+  };
+  const memoPropre = new Map<string, boolean>();
+  const essentiellePropre = (id: string): boolean => {
+    let v = memoPropre.get(id);
+    if (v !== undefined) return v;
+    memoPropre.set(id, false);
+    if (QUESTIONS_COMPLEMENTAIRES[id] || !plausible(id)) v = false;
+    else {
+      const info = base.get(id) ?? courant.get(id);
+      v = (!!info && (info.impact >= 2 || !!info.gratuit)) || (enfants.get(id) ?? []).some(essentiellePropre);
+    }
+    memoPropre.set(id, v);
+    return v;
+  };
+
+  const niveaux: Record<string, NiveauQuestion> = {};
+  const reponse = (id: string): Etat3 => {
+    const x = profil.concepts[id];
+    return x === 'present' || x === 'absent' ? x : etat(id).etat;
+  };
+  // Sous-questions d’un parent essentiel : niveau propre, plafonné par parent.
+  const classerSous = (id: string) => {
+    let n = 0;
+    for (const e of enfants.get(id) ?? []) {
+      const prec = precedent?.niveaux[e];
+      const ess = prec ? prec === 'essentielle' : essentiellePropre(e) && n < MAX_SOUS_ESSENTIELLES;
+      niveaux[e] = ess ? 'essentielle' : 'complementaire';
+      if (ess) {
+        n++;
+        classerSous(e);
+      } else marquerComplementaire(e);
+    }
+  };
+  const marquerComplementaire = (id: string) => {
+    niveaux[id] = 'complementaire';
+    for (const e of enfants.get(id) ?? []) marquerComplementaire(e);
+  };
+  const coutVisible = (id: string): number =>
+    1 + (reponse(id) === 'present' ? (enfants.get(id) ?? []).filter((e) => niveaux[e] === 'essentielle').reduce((s, e) => s + coutVisible(e), 0) : 0);
+
+  const racines = trier([...poses].filter((id) => !parentDe.has(id)));
+  // Priorité du plafond : questions déjà affichées (précédent), puis réponses déjà données Oui (puces de
+  // l’étape Profil), puis ordre stable.
+  const priorite = [...racines].sort(
+    (a, b) =>
+      (rangPrecedent.has(a) ? 0 : 1) - (rangPrecedent.has(b) ? 0 : 1) ||
+      (reponse(a) === 'present' ? 0 : 1) - (reponse(b) === 'present' ? 0 : 1) ||
+      comparer(a, b),
+  );
+  let utilise = 0;
+  for (const id of priorite) {
+    const prec = precedent?.niveaux[id];
+    // Une réponse Oui déjà donnée (puce de l’étape Profil, ou déduite d’une sous-question) reste en vue.
+    const dejaOui = reponse(id) === 'present';
+    let ess = prec ? prec === 'essentielle' : dejaOui || essentiellePropre(id);
+    if (ess) {
+      niveaux[id] = 'essentielle';
+      classerSous(id);
+      const cout = coutVisible(id);
+      if (!prec && !dejaOui && utilise + cout > MAX_ESSENTIELLES) ess = false;
+      else utilise += cout;
+    }
+    if (!ess) marquerComplementaire(id);
+  }
+
+  const construire = (id: string, garder: (x: string) => boolean): QuestionProfil => {
     const explicite = profil.concepts[id];
     const r = etat(id);
-    const sous = (enfants.get(id) ?? []).map((e) => construire(e, id));
-    trier(sous);
+    const sous = (enfants.get(id) ?? []).filter(garder).map((e) => construire(e, garder));
     const deduite = explicite === undefined && r.etat !== 'inconnu';
     return {
       concept: id,
       ...formulation(vm, id),
-      reponse: explicite === 'present' || explicite === 'absent' ? explicite : r.etat,
+      reponse: reponse(id),
       repondue: explicite !== undefined || deduite,
       ...(deduite ? { deduite: true } : {}),
       sousQuestions: sous,
       impact: impact.get(id) ?? Math.max(0, ...sous.map((s) => s.impact)),
-      ...(parent ? { parent } : {}),
+      niveau: niveaux[id],
+      ...(parentDe.has(id) ? { parent: parentDe.get(id) } : {}),
     };
   };
-  const trier = (qs: QuestionProfil[]) =>
-    qs.sort(
-      (a, b) =>
-        b.impact - a.impact ||
-        rangFrequence(a.concept) - rangFrequence(b.concept) ||
-        ordreVoc(vm, a.concept) - ordreVoc(vm, b.concept),
-    );
 
-  const parGroupe = new Map<IdGroupeQuestions, QuestionProfil[]>();
-  for (const id of poses) {
-    if (parentDe.has(id)) continue;
+  // Questions essentielles : racines essentielles et leurs sous-questions essentielles.
+  const essentiels = new Map<IdGroupeQuestions, QuestionProfil[]>();
+  const complementaires = new Map<IdGroupeQuestions, QuestionProfil[]>();
+  const ajouterA = (m: Map<IdGroupeQuestions, QuestionProfil[]>, g: IdGroupeQuestions, q: QuestionProfil) => {
+    if (!m.has(g)) m.set(g, []);
+    m.get(g)!.push(q);
+  };
+  const estEss = (x: string) => niveaux[x] === 'essentielle';
+  // Sous-questions complémentaires d’un parent essentiel : dans le groupe replié, avec `parent`, et
+  // masquées tant que le parent (et ses ancêtres) n’est pas répondu Oui, comme toute sous-question.
+  const complementairesSous: [IdGroupeQuestions, string, boolean][] = [];
+  const parcourirEss = (id: string, g: IdGroupeQuestions, visible: boolean) => {
+    const ouvert = visible && reponse(id) === 'present';
+    for (const e of enfants.get(id) ?? []) {
+      if (estEss(e)) parcourirEss(e, g, ouvert);
+      else complementairesSous.push([g, e, !ouvert]);
+    }
+  };
+  for (const id of racines) {
     const g = groupeDe(vm, id);
-    if (!parGroupe.has(g)) parGroupe.set(g, []);
-    parGroupe.get(g)!.push(construire(id));
+    if (estEss(id)) {
+      ajouterA(essentiels, g, construire(id, estEss));
+      parcourirEss(id, g, true);
+    } else ajouterA(complementaires, g, construire(id, () => true));
   }
-  const groupes: GroupeQuestions[] = ORDRE_GROUPES.filter((g) => parGroupe.get(g)?.length).map((g) => ({
-    id: g,
-    titre: TITRES_GROUPES[g],
-    questions: trier(parGroupe.get(g)!),
-  }));
+  for (const [g, id, masquee] of complementairesSous) ajouterA(complementaires, g, { ...construire(id, () => true), ...(masquee ? { masquee: true } : {}) });
+
+  const enGroupes = (m: Map<IdGroupeQuestions, QuestionProfil[]>): GroupeQuestions[] =>
+    ORDRE_GROUPES.filter((g) => m.get(g)?.length).map((g) => {
+      const qs = m.get(g)!;
+      // Racines puis sous-questions détachées, chacune à sa place stable (précédent, puis clé d’ordre).
+      const ordre = trier(qs.map((x) => x.concept));
+      return { id: g, titre: TITRES_GROUPES[g], questions: ordre.map((c) => qs.find((x) => x.concept === c)!) };
+    });
+  const groupes = enGroupes(essentiels);
+  const autres = enGroupes(complementaires);
   const visibles = groupes.flatMap((g) => questionsVisibles(g.questions));
+  const visiblesComp = autres.flatMap((g) => questionsVisibles(g.questions));
+  const ordre = [...groupes, ...autres].flatMap((g) => toutesQuestions(g.questions)).map((x) => x.concept);
   return {
     groupes,
+    complementaires: autres,
     total: visibles.length,
     repondues: visibles.filter((q) => q.repondue).length,
+    totalComplementaires: visiblesComp.length,
+    reponduesComplementaires: visiblesComp.filter((q) => q.repondue).length,
+    ordre,
+    niveaux,
+    parents: Object.fromEntries(parentDe),
     deductions,
     decisifs,
   };
+}
+
+/** Ordre et niveaux à repasser au calcul suivant (`opts.precedent`) pour garder les questions en place. */
+export function ordreQuestions(q: Questionnaire): OrdreQuestions {
+  return { ordre: q.ordre, niveaux: q.niveaux, parents: q.parents };
+}
+
+/** Toutes les questions posées (essentielles et complémentaires), visibles ou non. */
+export function toutesLesQuestions(q: Questionnaire): QuestionProfil[] {
+  return [...q.groupes, ...q.complementaires].flatMap((g) => toutesQuestions(g.questions));
+}
+
+/** Questions visibles, essentielles puis complémentaires (groupe replié compris). */
+export function questionsAccessibles(q: Questionnaire): QuestionProfil[] {
+  return [...q.groupes, ...q.complementaires].flatMap((g) => questionsVisibles(g.questions));
 }
 
 const memoOrdre = new WeakMap<Concept[], Map<string, number>>();
@@ -649,9 +963,9 @@ function ordreVoc(voc: Vocabulaire, id: string): number {
   return m.get(id) ?? Number.MAX_SAFE_INTEGER;
 }
 
-/** Questions visibles : premier niveau, puis sous-questions des questions répondues Oui. */
+/** Questions visibles : premier niveau (sauf sous-question détachée masquée), puis sous-questions des questions répondues Oui. */
 export function questionsVisibles(questions: QuestionProfil[]): QuestionProfil[] {
-  return questions.flatMap((q) => [q, ...(q.reponse === 'present' ? questionsVisibles(q.sousQuestions) : [])]);
+  return questions.flatMap((q) => (q.masquee ? [] : [q, ...(q.reponse === 'present' ? questionsVisibles(q.sousQuestions) : [])]));
 }
 
 /** Toutes les questions de l’arbre, visibles ou non. */

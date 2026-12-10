@@ -7,14 +7,14 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import type { ResultatProduit } from '../contrat/types';
 import type { Vocabulaire } from '../moteur/logique';
-import { LIBELLES_STATUT, type ElementPlan } from '../moteur/plan';
+import type { ElementPlan } from '../moteur/plan';
 import { urlAdministration } from '../moteur/synthese';
 import { useConsultation } from '../etat/consultation';
 import { LienOfficiel, PictoNature, libelleNature } from './communs';
 import { Icone } from './icones/Icone';
 import { CarteProduit } from './Resultats';
 import { usePassageAdministration } from './Calendrier';
-import { doseEnClair, gratuiteEnClair, momentEnClair, recuEnClair, schemaEnClair } from './planCommun';
+import { citationReport, citationsStatut, doseEnClair, gratuiteEnClair, libelleStatut, momentEnClair, recuEnClair, schemaEnClair } from './planCommun';
 import '../styles/plan.css';
 
 export const nomCourt = (titre: string) => titre.split(' : ').slice(1).join(' : ') || titre;
@@ -66,6 +66,9 @@ export function TiroirProduit({
   const schema = element ? schemaEnClair(element, true) : null;
   const gratuite = element ? gratuiteEnClair(element.code) : null;
   const recu = recuEnClair(recus[fiche.id]);
+  const citation = element ? citationReport(element) : null;
+  const statutPIQ = element ? citationsStatut(element) : null;
+  const autresExtraits = statutPIQ ? statutPIQ.extraits.filter((x) => x.texte !== citation) : [];
 
   return (
     <dialog
@@ -101,8 +104,11 @@ export function TiroirProduit({
                 <div>
                   <dt>Statut</dt>
                   <dd>
-                    {LIBELLES_STATUT[element.statut]}
+                    {libelleStatut(element.statut)}
                     {manuel && ' · ajouté manuellement'}
+                    {element.regleCandidate && !manuel && (
+                      <span className="mention-validation"> · ◦ lien en cours de validation clinique : lire le texte du PIQ ci-dessous</span>
+                    )}
                   </dd>
                 </div>
                 {element.pourquoi.length > 0 && (
@@ -154,6 +160,26 @@ export function TiroirProduit({
                   </div>
                 )}
               </dl>
+              {citation && (
+                <figure className="extrait-schema citation-report">
+                  <figcaption>Pourquoi après la grossesse : texte du PIQ</figcaption>
+                  <blockquote>{citation}</blockquote>
+                </figure>
+              )}
+              {autresExtraits.map((x) => (
+                <figure key={x.texte} className="extrait-schema citation-report">
+                  <figcaption>
+                    {statutPIQ?.motif ? `${statutPIQ.motif} : texte du PIQ` : 'Texte du PIQ'}
+                    {x.rubrique ? ` · ${x.rubrique}` : ''}
+                  </figcaption>
+                  <blockquote>{x.texte}</blockquote>
+                  {x.url && (
+                    <a href={x.url} target="_blank" rel="noreferrer" className="lien-officiel">
+                      Lire dans le PIQ ↗
+                    </a>
+                  )}
+                </figure>
+              ))}
               {element.remarques.length > 0 && (
                 <ul className="remarques-tiroir">
                   {element.remarques.map((r) => (

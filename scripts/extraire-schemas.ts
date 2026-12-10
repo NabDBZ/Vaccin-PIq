@@ -179,6 +179,11 @@ interface PrecisionsLues {
   partiel: string[];
   /** Paires (numéro de la dose d’arrivée) visées par une exception : intervalle minimal non retenu. */
   exceptions: Set<number>;
+  /**
+   * Intervalles minimaux plus stricts propres à une situation (exception, « pour les doses administrées avant
+   * l’âge de 1 an ») : par prudence, le plus long des intervalles minimaux est retenu pour la paire.
+   */
+  minimauxStricts: Map<number, { iv: Intervalle; libelle: string }>;
 }
 
 const NEGATIF_RAPPEL = /aucune dose de rappel|n’est pas recommandé|n'est pas recommandé|ne sont pas établis|n’ont pas été établis|n'ont pas été établis|pas recommandé de façon systématique|n’est requise|ne pas redonner/i;
@@ -199,6 +204,15 @@ function lirePrecisions(lignes: string[]): PrecisionsLues {
     notes: [],
     partiel: [],
     exceptions: new Set(),
+    minimauxStricts: new Map(),
+  };
+  const retenirStrict = (seg: string, ligne: string) => {
+    const sp = /^(.*?)\s+entre\s+(?:la|les)\s+(\d)(?:re|e)\s+et\s+(?:la\s+)?(\d)e\s+doses?/i.exec(seg.trim().replace(/^.*?:\s*/, '').replace(/^exception\s*:\s*/i, ''));
+    if (!sp) return;
+    const iv = lireIntervalle(sp[1]);
+    const a = Number(sp[3]);
+    const avant = p.minimauxStricts.get(a);
+    if (iv && (!avant || iv.min.jours > avant.iv.min.jours)) p.minimauxStricts.set(a, { iv, libelle: ligne });
   };
   let sousCalendrier = false;
   for (const brute of lignes) {
@@ -253,6 +267,8 @@ function lirePrecisions(lignes: string[]): PrecisionsLues {
       if (qualif) {
         p.notes.push(ligne);
         p.partiel.push(`intervalle conditionnel : « ${ligne} »`);
+        // Intervalles minimaux propres à une situation : le plus strict est retenu par paire (prudence).
+        if (genre === 'minimal') for (const seg of valeur.split(';')) retenirStrict(seg, ligne);
         continue;
       }
       for (const seg of valeur.split(';')) {
@@ -262,6 +278,8 @@ function lirePrecisions(lignes: string[]): PrecisionsLues {
           // Par prudence, l’intervalle minimal de la paire visée par l’exception n’est pas retenu.
           const visee = /entre\s+(?:la|les)\s+(\d)(?:re|e)\s+et\s+(?:la\s+)?(\d)e\s+doses?/i.exec(seg);
           if (visee) p.exceptions.add(Number(visee[2]));
+          // L’intervalle de l’exception (plus long) devient l’intervalle minimal de la paire : jamais plus court que le texte.
+          if (genre !== 'recommande') retenirStrict(seg, ligne);
           continue;
         }
         const sp = /^(.*?)\s+entre\s+(?:la|les)\s+(\d)(?:re|e)\s+et\s+(?:la\s+)?(\d)e\s+doses?/i.exec(seg.trim());
@@ -309,8 +327,14 @@ function intervallesPour(p: PrecisionsLues, doses: number | null, partiel: strin
   for (let a = 2; a <= doses; a++) {
     const s = p.parPaire.get(a);
     const recommande = s?.recommande ?? p.generique.recommande;
-    const minimal = p.exceptions.has(a) ? (s?.minimal ?? null) : (s?.minimal ?? p.generique.minimal);
-    const libelles = [...new Set([...(s?.libelles ?? []), ...p.generique.libelles])];
+    let minimal = p.exceptions.has(a) ? (s?.minimal ?? null) : (s?.minimal ?? p.generique.minimal);
+    const strict = p.minimauxStricts.get(a);
+    const libellesStricts: string[] = [];
+    if (strict && (!minimal || strict.iv.min.jours > minimal.min.jours)) {
+      minimal = strict.iv;
+      libellesStricts.push(strict.libelle);
+    }
+    const libelles = [...new Set([...(s?.libelles ?? []), ...p.generique.libelles, ...libellesStricts])];
     if (!recommande && !minimal) partiel.push(`intervalle entre la dose ${a - 1} et la dose ${a} non donné`);
     res.push({ de: a - 1, a, recommande, minimal, libelles });
   }

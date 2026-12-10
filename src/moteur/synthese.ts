@@ -35,6 +35,13 @@ export interface RepereProfil {
   fenetre: string | null;
   /** Pour un repère à venir : dates (AAAA-MM-JJ) entre lesquelles l’âge du repère sera atteint. */
   echeance: { debut: string; fin: string } | null;
+  /**
+   * Repère dépassé dont des produits restent possibles selon leur fiche (ligne d’indication bornée par
+   * l’âge, applicable ou à préciser). Si tous les produits du repère le sont, le statut devient
+   * « situation » au lieu de « passe » (v5, ex. Ac-VRS chez un nourrisson de 2 mois : fiche Ac-VRS,
+   * lignes L1 à L4 jusqu’à 2 ans); sinon le repère reste « passe » et ce champ informe.
+   */
+  prolongement?: { fiche: string; sigle: string; lignes: string[] }[];
 }
 
 function bornesAge(e: Expr): { min?: Borne; max?: Borne } | null {
@@ -46,6 +53,25 @@ function bornesAge(e: Expr): { min?: Borne; max?: Borne } | null {
     }
   }
   return null;
+}
+
+/**
+ * Produits d’un repère dépassé que leur fiche prévoit encore pour l’âge du profil : le produit n’a pas
+ * de repère plus tardif au calendrier, et une ligne de sa fiche bornée par un âge maximal (ex. Ac-VRS,
+ * « au plus 2 ans ») est applicable ou à préciser. Règles candidates comprises (comme les fenêtres).
+ */
+function prolongementsFiche(d: DonneesMoteur, ligne: LigneCalendrier, profil: Profil, voc: Vocabulaire): NonNullable<RepereProfil['prolongement']> {
+  const res: NonNullable<RepereProfil['prolongement']> = [];
+  for (const p of ligne.produits)
+    for (const fiche of p.fiches) {
+      if (d.calendrier.some((l) => l.rang > ligne.rang && l.produits.some((x) => x.fiches.includes(fiche)))) continue;
+      const lignes = d.regles.regles
+        .filter((r) => r.indication.startsWith(`${fiche}#`) && !r.source_modifiee && r.validation.etat !== 'suspendue' && r.validation.etat !== 'retiree')
+        .filter((r) => !!bornesAge(r.applicabilite)?.max && evaluer(r.applicabilite, profil, voc).valeur !== 'faux')
+        .map((r) => r.indication.split('#')[1]);
+      if (lignes.length) res.push({ fiche, sigle: p.sigle, lignes: [...new Set(lignes)].sort() });
+    }
+  return res;
 }
 
 /** Situe chaque repère du calendrier régulier par rapport au profil. */
@@ -73,6 +99,14 @@ export function calendrierPourProfil(d: DonneesMoteur, profil: Profil, voc: Voca
       else if (vMin === 'faux') statut = 'a_venir';
       else if (vMax === 'faux') statut = 'passe';
       else statut = 'inconnu';
+      if (statut === 'passe') {
+        // Tous les produits du repère restent possibles selon leur fiche : « selon la situation »;
+        // sinon le repère reste dépassé, avec les produits encore possibles en information.
+        const prolongement = prolongementsFiche(d, ligne, profil, voc);
+        const tous = ligne.produits.every((p) => p.fiches.some((fi) => prolongement.some((x) => x.fiche === fi)));
+        if (prolongement.length && tous) return { ligne, statut: 'situation' as const, fenetre: f.libelle, echeance: null, prolongement };
+        if (prolongement.length) return { ligne, statut, fenetre: f.libelle, echeance: null, prolongement };
+      }
       let echeance: RepereProfil['echeance'] = null;
       if (statut === 'a_venir' && bornes.min) {
         const n = bornes.min.valeur;

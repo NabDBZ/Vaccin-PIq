@@ -250,8 +250,7 @@ export function VueCalendrier({ donnees, resultat, voc }: { donnees: Donnees; re
       {ligne0 && (
         <p className="source-vue">
           Source : <LienOfficiel href={ligne0.source_url}>Calendrier régulier de vaccination</LienOfficiel> · mis à jour le{' '}
-          {ligne0.mise_a_jour_affichee}. Fenêtres d’âge autour des repères : rédigées pendant le développement, candidates à la révision
-          clinique.
+          {ligne0.mise_a_jour_affichee}. Les périodes d’âge autour de chaque repère sont en cours de validation clinique.
         </p>
       )}
       {ligne0?.note_de_tableau && (
@@ -407,7 +406,7 @@ function Frise({
                   <span className="jalon-age">{r.ligne.age_ou_moment}</span>
                   <span className="sr-only">
                     {' '}
-                    — {LIBELLES_STATUT[r.statut]}
+                    — {libelleRepere(r)}
                     {r.statut === 'a_venir' && r.echeance && ` (${libelleEcheance(r.echeance)})`} — produits :{' '}
                   </span>
                   <span className="jalon-sigles">
@@ -487,14 +486,30 @@ const ICONES_ETAT: Record<StatutRepere, NomIcone | null> = {
   inconnu: null,
 };
 
+/** Texte affiché pour un repère prolongé par une fiche (ex. Ac-VRS à 2 mois) : renvoi au plan. */
+const SELON_SITUATION_PLAN = 'Selon la situation : voir le plan';
+
+/** Libellé du statut d’un repère; un repère que la fiche prolonge renvoie au plan au lieu de « Âge dépassé ». */
+function libelleRepere(r: RepereProfil): string {
+  if (r.statut === 'situation' && r.prolongement?.length) return SELON_SITUATION_PLAN;
+  return LIBELLES_STATUT[r.statut];
+}
+
 function EtatRepere({ r }: { r: RepereProfil }) {
   const icone = ICONES_ETAT[r.statut];
+  const partiel = r.statut !== 'situation' && r.prolongement?.length ? r.prolongement : null;
   return (
     <span className={`etat-repere statut-${r.statut}`}>
       {icone ? <Icone nom={icone} taille={16} epaisseur={2} /> : <span className="glyphe-etat" aria-hidden="true" />}
       <span>
-        {LIBELLES_STATUT[r.statut]}
+        {libelleRepere(r)}
         {r.statut === 'a_venir' && r.echeance && <> — {libelleEcheance(r.echeance)}</>}
+        {partiel && (
+          <span className="prolongement-repere">
+            {' '}
+            · {partiel.map((x) => x.sigle).join(', ')} : {SELON_SITUATION_PLAN.charAt(0).toLowerCase() + SELON_SITUATION_PLAN.slice(1)}
+          </span>
+        )}
       </span>
     </span>
   );

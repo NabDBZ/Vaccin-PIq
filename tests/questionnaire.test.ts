@@ -19,8 +19,13 @@ import {
   deductionsAge,
   formulation,
   nonATout,
+  ordreQuestions,
   pucesRapides,
+  questionsAccessibles,
   questionsVisibles,
+  toutesLesQuestions,
+  MAX_ESSENTIELLES,
+  QUESTIONS_COMPLEMENTAIRES,
   signatureResultat,
   toutesQuestions,
   type Questionnaire,
@@ -75,12 +80,15 @@ function decisifsExhaustifs(d: DonneesMoteur, p: Profil, voc: Vocabulaire, modeE
 
 /** Chemin (concepts parents, de la racine au parent direct) de chaque question de l’arbre. */
 function chemins(q: Questionnaire): Map<string, string[]> {
+  // Questions essentielles et complémentaires; une sous-question complémentaire détachée garde son `parent`.
+  const parent = new Map<string, string | undefined>();
+  for (const x of toutesLesQuestions(q)) parent.set(x.concept, x.parent);
   const m = new Map<string, string[]>();
-  const visiter = (x: QuestionProfil, ch: string[]) => {
-    m.set(x.concept, ch);
-    for (const s of x.sousQuestions) visiter(s, [...ch, x.concept]);
-  };
-  for (const g of q.groupes) for (const x of g.questions) visiter(x, []);
+  for (const c of parent.keys()) {
+    const ch: string[] = [];
+    for (let x = parent.get(c); x; x = parent.get(x)) ch.unshift(x);
+    m.set(c, ch);
+  }
   return m;
 }
 
@@ -178,9 +186,7 @@ describe('Couverture : aucun oubli, aucune question inutile', () => {
           }
           for (const [k, cs] of parChemin) {
             const p2 = avec(p1, Object.fromEntries(k.split('>').map((x) => [x, 'present' as Etat3])));
-            const visibles = new Set(
-              construireQuestionnaire(d, p2, voc, opts).groupes.flatMap((g) => questionsVisibles(g.questions)).map((x) => x.concept),
-            );
+            const visibles = new Set(questionsAccessibles(construireQuestionnaire(d, p2, voc, opts)).map((x) => x.concept));
             const base = sig(d, p2, modeEssai);
             for (const c of cs) {
               if (visibles.has(c)) continue;
@@ -191,14 +197,25 @@ describe('Couverture : aucun oubli, aucune question inutile', () => {
 
           // 3. Aucune question inutile : chaque question change le résultat, ou c’est le parent nécessaire d’une telle question.
           const utile = (x: QuestionProfil): boolean => decisifs.has(x.concept) || x.sousQuestions.some(utile);
-          for (const x of q.groupes.flatMap((g) => toutesQuestions(g.questions))) expect(utile(x), `${x.concept} inutile`).toBe(true);
+          for (const x of toutesLesQuestions(q)) expect(utile(x), `${x.concept} inutile`).toBe(true);
           // Rien n’est posé deux fois.
-          const tous = q.groupes.flatMap((g) => toutesQuestions(g.questions)).map((x) => x.concept);
+          const tous = toutesLesQuestions(q).map((x) => x.concept);
           expect(new Set(tous).size).toBe(tous.length);
+          // Niveaux : chaque question en a un; les questions essentielles ne contiennent que des essentielles.
+          for (const x of toutesLesQuestions(q)) expect(q.niveaux[x.concept], x.concept).toBe(x.niveau);
+          for (const x of q.groupes.flatMap((g) => toutesQuestions(g.questions))) expect(x.niveau, x.concept).toBe('essentielle');
+          for (const x of q.complementaires.flatMap((g) => toutesQuestions(g.questions))) expect(x.niveau, x.concept).toBe('complementaire');
+          // Les détails de traitement ou de produit ne sont jamais essentiels.
+          for (const c of Object.keys(QUESTIONS_COMPLEMENTAIRES)) if (c in q.niveaux) expect(q.niveaux[c], c).toBe('complementaire');
+          // Ordre exposé = ordre d’affichage.
+          expect(q.ordre).toEqual(tous);
           // Compteurs.
           const vis = q.groupes.flatMap((g) => questionsVisibles(g.questions));
           expect(q.total).toBe(vis.length);
+          expect(q.total).toBeLessThanOrEqual(MAX_ESSENTIELLES + Object.values(p0.concepts).filter((v) => v === 'present').length * 6);
           expect(q.repondues).toBe(vis.filter((x) => x.repondue).length);
+          const comp = q.complementaires.flatMap((g) => questionsVisibles(g.questions));
+          expect(q.totalComplementaires).toBe(comp.length);
         });
       }
   }
@@ -212,9 +229,11 @@ function parcourir(d: DonneesMoteur, p0: Profil, voc: Vocabulaire, modeEssai: bo
   etat = appliquerChangements(etat, q.deductions, { deduites: true });
   p = etat.profil;
   const reponses: Record<string, Etat3> = {};
-  for (let tour = 0; tour < 50; tour++) {
-    q = construireQuestionnaire(d, p, voc, { inclureCandidates: modeEssai });
-    const restantes = q.groupes.flatMap((g) => questionsVisibles(g.questions)).filter((x) => !x.repondue);
+  for (let tour = 0; tour < 80; tour++) {
+    // Comme l’interface : l’ordre et les niveaux du questionnaire précédent sont repassés.
+    q = construireQuestionnaire(d, p, voc, { inclureCandidates: modeEssai, precedent: ordreQuestions(q) });
+    // Essentielles, puis complémentaires (groupe replié ouvert).
+    const restantes = questionsAccessibles(q).filter((x) => !x.repondue);
     if (!restantes.length) return { profil: p, reponses, questionnaire: q };
     // Une question à la fois, dans l’ordre d’affichage.
     const x = restantes[0];
@@ -343,37 +362,65 @@ describe('Déductions de l’âge et puces rapides', () => {
 describe('Cas concrets', () => {
   const voc = new Vocabulaire(conceptsSource);
   const visibles = (q: Questionnaire) => q.groupes.flatMap((g) => questionsVisibles(g.questions)).map((x) => x.concept);
-  const poses = (q: Questionnaire) => q.groupes.flatMap((g) => toutesQuestions(g.questions)).map((x) => x.concept);
+  const accessibles = (q: Questionnaire) => questionsAccessibles(q).map((x) => x.concept);
+  const poses = (q: Questionnaire) => toutesLesQuestions(q).map((x) => x.concept);
+  const REF = '2026-12-10';
 
-  it('30 ans + grossesse : semaines de grossesse, travail en santé, immunodépression, maladies chroniques, voyage', () => {
-    const p = profil({ ans: 30, concepts: { grossesse: 'present' } });
+  it('30 ans + grossesse : 10 questions essentielles au plus; 32-36 semaines est une sous-question de « 13 semaines et plus »', () => {
+    const p = profil({ ans: 30, concepts: { grossesse: 'present' }, date_reference: REF });
     const q = construireQuestionnaire(source, p, voc, { inclureCandidates: true });
     const v = visibles(q);
-    // Sous-questions de la grossesse, visibles puisque la grossesse est déclarée.
-    expect(v).toEqual(expect.arrayContaining(['grossesse', 'grossesse_13_semaines_plus', 'grossesse_32_36_semaines']));
-    expect(v).toEqual(expect.arrayContaining(['immunodepression', 'maladie_chronique', 'voyage_prevu', 'travail_milieu_risque']));
-    expect(poses(q)).toContain('travailleur_sante');
-    expect(q.groupes.flatMap((g) => g.questions).find((x) => x.concept === 'travail_milieu_risque')!.sousQuestions.map((x) => x.concept)).toContain('travailleur_sante');
-    // Rien sur l’école ni le nouveau-né.
+    expect(q.total).toBeLessThanOrEqual(10);
+    expect(v).toEqual(expect.arrayContaining(['grossesse', 'grossesse_13_semaines_plus', 'immunodepression', 'maladie_chronique', 'travail_milieu_risque']));
+    // 32-36 semaines : sous-question de « 13 semaines et plus », visible seulement après Oui.
+    const g13 = q.groupes.flatMap((g) => toutesQuestions(g.questions)).find((x) => x.concept === 'grossesse_13_semaines_plus')!;
+    expect(g13.parent).toBe('grossesse');
+    expect(g13.sousQuestions.map((x) => x.concept)).toContain('grossesse_32_36_semaines');
+    expect(v).not.toContain('grossesse_32_36_semaines');
+    const q2 = construireQuestionnaire(source, avec(p, { grossesse_13_semaines_plus: 'present' }), voc, { inclureCandidates: true, precedent: ordreQuestions(q) });
+    expect(visibles(q2)).toContain('grossesse_32_36_semaines');
+    // Travail en santé et voyage restent posés (sous-question ou groupe replié).
+    expect(poses(q)).toEqual(expect.arrayContaining(['travailleur_sante', 'voyage_prevu']));
+    // Rien sur l’école ni le nouveau-né; HARSAH jamais essentielle quand la grossesse est déclarée.
     for (const c of ['eleve_4e_primaire', 'mere_aghbs_positive', 'mere_hepatite_b', 'naissance_pendant_saison_vrs']) expect(poses(q)).not.toContain(c);
-    expect(q.total).toBeLessThanOrEqual(25);
-    // Sans règles candidates : seules les lignes des tableaux comptent (pas de semaine de grossesse).
+    if ('harsah' in q.niveaux) expect(q.niveaux.harsah).toBe('complementaire');
+    // Sans règles candidates.
     const q0 = construireQuestionnaire(source, p, voc, { inclureCandidates: false });
     expect(visibles(q0)).toEqual(expect.arrayContaining(['immunodepression', 'maladie_chronique']));
     expect(q0.total).toBeLessThanOrEqual(10);
   });
-  it('67 ans : ni grossesse, ni école, ni nouveau-né', () => {
-    const q = construireQuestionnaire(source, profil({ ans: 67 }), voc, { inclureCandidates: true });
+  it('67 ans + maladie chronique : 10 questions essentielles au plus; éculizumab, LCR, GCSH, CAR-T en complémentaires', () => {
+    const p = profil({ ans: 67, concepts: { maladie_chronique: 'present' }, date_reference: REF });
+    const q = construireQuestionnaire(source, p, voc, { inclureCandidates: true });
+    expect(q.total).toBeLessThanOrEqual(10);
+    expect(visibles(q)).toEqual(expect.arrayContaining(['maladie_chronique', 'diabete', 'cardiaque_chronique', 'pulmonaire_chronique', 'renale_chronique', 'immunodepression']));
+    for (const c of ['prise_eculizumab', 'ecoulement_lcr', 'implant_cochleaire', 'prevision_gcsh_car_t_greffe_pulmonaire']) {
+      expect(q.niveaux[c], c).toBe('complementaire');
+      expect(accessibles(q), c).toContain(c);
+    }
     for (const c of ['grossesse', 'eleve_4e_primaire', 'eleve_3e_secondaire', 'mere_hepatite_b', 'debut_saison_vrs_moins_19_mois']) expect(poses(q)).not.toContain(c);
-    expect(visibles(q)).toEqual(expect.arrayContaining(['maladie_chronique', 'immunodepression', 'milieu_vie_collectif']));
-    expect(q.total).toBeLessThanOrEqual(25);
+    // Immunodépression : Oui, puis « Laquelle? » (GCSH et CAR-T en complémentaires).
+    const q2 = construireQuestionnaire(source, avec(p, { immunodepression: 'present' }), voc, { inclureCandidates: true, precedent: ordreQuestions(q) });
+    const im = q2.groupes.flatMap((g) => g.questions).find((x) => x.concept === 'immunodepression')!;
+    expect(im.sousQuestions.length).toBeGreaterThan(0);
+    expect(im.sousQuestions.length).toBeLessThanOrEqual(6);
+    expect(q2.niveaux.gcsh).toBe('complementaire');
+    expect(accessibles(q2)).toContain('gcsh');
   });
-  it('2 mois : la mère et la saison du VRS, jamais la grossesse ni le travail', () => {
-    const q = construireQuestionnaire(source, profil({ age: age(2, 'mois') }), voc, { inclureCandidates: true });
-    expect(visibles(q)).toEqual(expect.arrayContaining(['mere_hepatite_b', 'maladie_chronique', 'immunodepression']));
-    for (const c of ['grossesse', 'eleve_4e_primaire', 'vrs_recu_grossesse_anterieure', 'travail_milieu_risque', 'travailleur_sante', 'habitudes_risque_its'])
+  it('2 mois : la mère et la saison du VRS, jamais la grossesse, le travail ni la détention', () => {
+    const q = construireQuestionnaire(source, profil({ age: age(2, 'mois'), date_reference: REF }), voc, { inclureCandidates: true });
+    expect(q.total).toBeLessThanOrEqual(10);
+    expect(visibles(q)).toEqual(expect.arrayContaining(['mere_hepatite_b', 'maladie_chronique', 'immunodepression', 'naissance_pendant_saison_vrs']));
+    for (const c of ['grossesse', 'eleve_4e_primaire', 'vrs_recu_grossesse_anterieure', 'travail_milieu_risque', 'travailleur_sante', 'habitudes_risque_its', 'detenu_provincial', 'detenu_federal'])
       expect(poses(q)).not.toContain(c);
-    expect(q.total).toBeLessThanOrEqual(25);
+    // Antécédents de RRO et de varicelle : jamais essentiels avant 1 an.
+    for (const c of ['protege_rro', 'protege_varicelle', 'var_2_doses_recues']) if (c in q.niveaux) expect(q.niveaux[c], c).toBe('complementaire');
+  });
+  it('45 ans, travailleuse de la santé : exposition au sang, RRO et varicelle essentiels; 10 questions au plus', () => {
+    const q = construireQuestionnaire(source, profil({ ans: 45, concepts: { travailleur_sante: 'present' }, date_reference: REF }), voc, { inclureCandidates: true });
+    expect(q.total).toBeLessThanOrEqual(10);
+    expect(visibles(q)).toEqual(expect.arrayContaining(['travail_milieu_risque', 'travailleur_sante', 'travailleur_sante_risque_sang', 'protege_rro', 'protege_varicelle']));
+    for (const c of ['travail_primates', 'travail_eaux_usees', 'recherche_vhb']) expect(q.niveaux[c], c).toBe('complementaire');
   });
   it('45 ans en CHSLD : CHSLD répondu, les autres milieux en sous-questions', () => {
     const q = construireQuestionnaire(source, profil({ ans: 45, concepts: { chsld: 'present' } }), voc, { inclureCandidates: true });
@@ -382,8 +429,46 @@ describe('Cas concrets', () => {
     expect(milieu.deduite).toBe(true);
     expect(milieu.sousQuestions.find((x) => x.concept === 'chsld')).toMatchObject({ reponse: 'present', repondue: true });
     expect(q.repondues).toBeGreaterThanOrEqual(2);
-    expect(q.total).toBeLessThanOrEqual(30);
+    expect(q.total).toBeLessThanOrEqual(12);
   });
+});
+
+describe('Ordre stable et déterministe', () => {
+  const voc = new Vocabulaire(conceptsSource);
+  const CAS: [string, Profil][] = [
+    ['30 ans + grossesse', profil({ ans: 30, concepts: { grossesse: 'present' } })],
+    ['67 ans + maladie chronique', profil({ ans: 67, concepts: { maladie_chronique: 'present' } })],
+    ['2 mois', profil({ age: age(2, 'mois') })],
+    ['45 ans, travailleuse de la santé', profil({ ans: 45, concepts: { travailleur_sante: 'present' } })],
+  ];
+  for (const [nom, p0] of CAS) {
+    it(`${nom} : même profil → même ordre; une réponse ne déplace jamais une question déjà affichée`, () => {
+      const opts = { inclureCandidates: true };
+      const q0 = construireQuestionnaire(source, p0, voc, opts);
+      expect(construireQuestionnaire(source, { ...p0, concepts: { ...p0.concepts } }, voc, opts).ordre).toEqual(q0.ordre);
+      // Sans précédent, l’ordre relatif ne dépend pas des réponses (clé fixe).
+      let p = avec(p0, q0.deductions);
+      let q = q0;
+      // Répond Oui puis Non en alternance, dans l’ordre d’affichage, en repassant l’ordre précédent.
+      for (let i = 0; i < 25; i++) {
+        const x = questionsAccessibles(q).find((y) => !y.repondue);
+        if (!x) break;
+        p = avec(p, { [x.concept]: i % 3 === 0 ? 'present' : 'absent' });
+        const q2 = construireQuestionnaire(source, p, voc, { ...opts, precedent: ordreQuestions(q) });
+        // Les questions encore posées gardent leur ordre relatif et leur niveau.
+        const restees = q.ordre.filter((c) => q2.ordre.includes(c));
+        expect(q2.ordre.filter((c) => restees.includes(c)), `après ${x.concept}`).toEqual(restees);
+        for (const c of restees) expect(q2.niveaux[c], c).toBe(q.niveaux[c]);
+        // Les nouvelles questions vont à la fin de leur groupe (ou sous leur parent).
+        for (const g of [...q2.groupes, ...q2.complementaires]) {
+          const ids = g.questions.map((y) => y.concept);
+          const anciens = ids.filter((c) => q.ordre.includes(c));
+          expect(ids.slice(0, anciens.length), `${g.id} après ${x.concept}`).toEqual(anciens);
+        }
+        q = q2;
+      }
+    });
+  }
 });
 
 describe('Temps de calcul', () => {

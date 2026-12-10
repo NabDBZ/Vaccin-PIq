@@ -1205,7 +1205,7 @@
    "type": "precision",
    "groupe": "Précisions",
    "parents": [
-    "grossesse"
+    "grossesse_13_semaines_plus"
    ],
    "synonymes": [
     "Abrysvo grossesse"
@@ -1896,7 +1896,10 @@
     "TS",
     "personnel soignant",
     "infirmière",
-    "médecin"
+    "médecin",
+    "préposée aux bénéficiaires",
+    "préposé aux bénéficiaires",
+    "PAB"
    ],
    "question": "La personne est-elle un travailleur de la santé?",
    "source": "Fiche Inf injectable — Indications; Fiche COVID-19 — Indications"

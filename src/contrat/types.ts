@@ -324,6 +324,114 @@ export interface PaquetRegles {
   fenetres_calendrier: FenetreCalendrier[];
   qualificatifs: Qualificatif[];
   regles: RegleCompilee[];
+  /** Règles du plan vaccinal (regles/plan.json, enrichies par l’import). Absent dans les anciens paquets. */
+  plan?: ReglesPlan;
+}
+
+/* ------------------------------------------------------------------ */
+/* Règles du plan vaccinal (regles/plan.json)                          */
+/* ------------------------------------------------------------------ */
+
+/** Extrait du PIQ cité par une règle du plan : vérifié mot pour mot dans le passage à l’import. */
+export interface CitationPIQ {
+  passage_id: string;
+  /** Extrait exact du texte du passage. */
+  extrait: string;
+  /** Rempli par l’import : adresse officielle et rubrique du passage. */
+  url?: string;
+  rubrique?: string;
+}
+
+/** Fiche visée par une règle du plan (sigle, titre et adresse remplis par l’import). */
+export interface FichePlan {
+  fiche: string;
+  sigle?: string;
+  titre?: string;
+  url?: string;
+}
+
+/**
+ * Conduite pendant la grossesse énoncée dans la fiche du produit (Contre-indications, Précautions) :
+ * « reporte » → après la grossesse; « precaution » → à préciser (évaluation au cas par cas).
+ */
+export interface ConduiteGrossesse extends FichePlan {
+  conduite: 'reporte' | 'precaution';
+  citation: CitationPIQ;
+}
+
+/** Vaccin combiné du calendrier régulier qui couvre les lignes d’un produit monovalent. */
+export interface CouvertureCombine {
+  /** Fiche du vaccin combiné (ex. « dcat-hb-vpi-hib »). */
+  combine: string;
+  /** Vaccin nommé dans le libellé (ex. « DCaT-HB-VPI-Hib »). */
+  vaccin: string;
+  couvre: (FichePlan & { lignes: string[]; citation: CitationPIQ })[];
+}
+
+/** Repères du calendrier régulier du nourrisson pour un produit (calculé par l’import depuis tableaux.json). */
+export interface ReperesCalendrier {
+  fiche: string;
+  /** Âges des repères, dans l’ordre (ex. 2 mois, 4 mois, 1 an). */
+  reperes: { libelle: string; valeur: number; unite: 'mois' | 'ans'; ligne: string }[];
+}
+
+/** Dose d’un produit du calendrier des adultes (« amorcer la vaccination »). */
+export interface DoseAmorce {
+  vaccin: string;
+  /** Moment tel qu’écrit dans le PIQ (ex. « 4 semaines à 2 mois après la 1re visite »). */
+  moment: string;
+  /** Délai minimal depuis la dose précédente (borne basse du moment), ex. « 4 semaines ». Null pour la 1re visite. */
+  apres_precedente: string | null;
+}
+
+export interface ProduitAmorce extends FichePlan {
+  /** Ligne d’indication de la fiche qui justifie la dose (code repris de la fiche par l’import). */
+  ligne: string;
+  code?: CodePIQ;
+  /** Âge (années révolues) minimal et maximal, inclus. */
+  age_min?: number;
+  age_max?: number;
+  /** Doses selon l’année de naissance (rougeole); sinon `doses`. */
+  selon_naissance?: {
+    nes_depuis?: string;
+    nes_avant?: string;
+    doses: number | null;
+    /** Doses si l’un de ces concepts est présent (ex. 2 doses pour les travailleurs de la santé). */
+    doses_si?: { concepts: string[]; doses: number };
+    libelle: string;
+  }[];
+  doses?: DoseAmorce[];
+  /** Le produit n’est pas ajouté si ce concept est présent (personne protégée selon les critères du PIQ). */
+  sauf_si?: string;
+  remarques?: string[];
+  citations: CitationPIQ[];
+}
+
+export interface ConduiteStatutNonProuve {
+  id: string;
+  age_min?: number;
+  age_max_exclu?: number;
+  /** Concept requis (ex. travail en santé). */
+  concept?: string;
+  conduite: 'amorcer' | 'poursuivre';
+  libelle: string;
+  citation: CitationPIQ;
+}
+
+export interface ReglesPlan {
+  _description?: string;
+  grossesse: ConduiteGrossesse[];
+  combines: CouvertureCombine[];
+  /** Rubrique « Personnes qui ne peuvent pas prouver leur statut vaccinal ». */
+  statut_non_prouve: {
+    conduites: ConduiteStatutNonProuve[];
+    /** Calendrier pour amorcer la vaccination des adultes âgés de 18 ans et plus. */
+    calendrier_adultes: { citation: CitationPIQ; produits: ProduitAmorce[] };
+    /** Renvoi pour les moins de 18 ans (calendrier adapté à l’âge, non encodé). */
+    renvoi_enfants: CitationPIQ;
+  };
+  /** Calculé par l’import. */
+  reperes_calendrier?: ReperesCalendrier[];
 }
 
 export interface EvaluationRegle {

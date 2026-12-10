@@ -260,19 +260,24 @@ input[aria-invalid='true']#age-valeur, input[aria-invalid='true']#date-naissance
    ② Questions
    ===================================================================== */
 .tete-questions { margin-bottom: var(--e-5); }
-.tete-questions .titre-etape { font-size: var(--t-xxl); }
-.profil-en-cours { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e-2); margin: var(--e-2) 0 var(--e-5); color: var(--texte-doux); }
+.tete-questions .titre-etape { font-size: var(--t-xl); }
+.profil-en-cours { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e-2); margin: var(--e-2) 0 var(--e-4); color: var(--texte-doux); }
+/* Jauge et aide sur une même ligne. */
+.ligne-jauge { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--e-1) var(--e-5); }
+.ligne-jauge .info-etape { margin: 0; grid-column: 2; grid-row: 1; justify-self: end; }
+.ligne-jauge .info-etape[open] { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
+.ligne-jauge .info-etape p { padding-left: 0; }
 .profil-en-cours .resume-age { color: var(--navy); font-weight: 600; }
 .profil-en-cours .lien-discret { margin-left: var(--e-3); }
 .resume-element .sep, .ligne-resume .sep { color: var(--ciel-texte); margin-right: 0.1em; }
 
 /* Jauge graduée : seule réglette de l’écran (motif de la marque). */
-.jauge-reponses { display: grid; gap: var(--e-2); }
+.jauge-reponses { display: grid; gap: var(--e-2); min-width: 0; }
 .libelle-jauge { margin: 0; font-size: var(--t-s); color: var(--texte-doux); font-variant-numeric: tabular-nums; }
 .libelle-jauge strong { font-family: var(--police-titres); font-size: var(--t-l); font-weight: var(--graisse-titre); color: var(--navy); }
 .piste-jauge {
   position: relative;
-  height: 10px;
+  height: 8px;
   overflow: hidden;
   background: var(--graduations) left center / 100% 100% no-repeat, var(--surface-2);
   border-radius: var(--rayon-pilule);
@@ -286,7 +291,7 @@ input[aria-invalid='true']#age-valeur, input[aria-invalid='true']#date-naissance
 }
 
 /* Un seul message d’information, repliable. */
-.info-etape { margin: var(--e-4) 0 0; font-size: var(--t-s); color: var(--texte-doux); }
+.info-etape { margin: var(--e-3) 0 0; font-size: var(--t-s); color: var(--texte-doux); }
 .info-etape > summary { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--cible-min); list-style: none; cursor: pointer;
   color: var(--texte-doux); }
 .info-etape > summary::-webkit-details-marker { display: none; }
@@ -297,12 +302,13 @@ input[aria-invalid='true']#age-valeur, input[aria-invalid='true']#date-naissance
 .aucune-question { color: var(--texte-doux); }
 
 /* Groupes : cartes simples, un seul niveau de boîte. */
-.groupes-questions { display: grid; gap: var(--e-5); }
-.carte-groupe { padding: var(--e-5) var(--e-6) var(--e-3); background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon-l); }
-.tete-carte-groupe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); padding-bottom: var(--e-3); }
-.picto-groupe { display: inline-grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; color: var(--bleu); background: var(--surface-pale);
+.groupes-questions { display: grid; gap: var(--e-4); }
+.carte-groupe { padding: var(--e-4) var(--e-5) var(--e-2); background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon-l); }
+.tete-carte-groupe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); padding-bottom: var(--e-2); }
+.picto-groupe { display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; color: var(--bleu); background: var(--surface-pale);
   border-radius: var(--rayon-s); }
-.titre-groupe { margin: 0; font-size: var(--t-l); }
+.titre-groupe { margin: 0; font-family: var(--police-titres); font-weight: var(--graisse-titre); letter-spacing: var(--approche-titre); font-size: 1.125rem;
+  color: var(--navy); }
 .compte-questions { display: inline-flex; align-items: center; gap: 4px; padding: 0 var(--e-2); font-size: var(--t-xs); font-weight: 600;
   font-variant-numeric: tabular-nums; color: var(--texte-doux); background: var(--surface-2); border-radius: var(--rayon-pilule); line-height: 1.6; }
 .compte-questions.complet { color: var(--ok); background: var(--ok-pale); }
@@ -310,21 +316,23 @@ input[aria-invalid='true']#age-valeur, input[aria-invalid='true']#date-naissance
 .bouton.non-a-tout:disabled { opacity: 0.45; }
 
 .liste-questions, .sous-questions { list-style: none; margin: 0; padding: 0; }
-.item-question { position: relative; margin: 0; padding: var(--e-4) 0; border-top: 1px solid var(--ligne); }
+.item-question { position: relative; margin: 0; padding: var(--e-3) 0 var(--e-4); border-top: 1px solid var(--ligne); }
 .liste-questions > .item-question:first-child { border-top: 0; }
 .question { margin: 0; padding: 0; border: 0; min-width: 0; }
 .libelle-question { display: block; padding: 0; margin: 0; font-weight: 500; line-height: 1.45; color: var(--navy); max-width: var(--mesure); }
 .aide-question { display: block; margin: var(--e-1) 0 0; font-size: var(--t-s); line-height: 1.45; color: var(--texte-pale); max-width: var(--mesure); }
-.reponses { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-3); }
+.reponses { display: inline-flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); vertical-align: middle; }
 .reponse {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--e-2);
-  flex: 0 1 9.5rem;
-  min-height: 3rem;
+  flex: 0 0 auto;
+  min-width: 5.5rem;
+  min-height: var(--cible-min);
   padding: 0 var(--e-4);
+  font-size: var(--t-m);
   font-weight: 500;
   color: var(--texte-doux);
   background: var(--surface);
@@ -334,7 +342,7 @@ input[aria-invalid='true']#age-valeur, input[aria-invalid='true']#date-naissance
   user-select: none;
   transition: background-color var(--duree) var(--courbe), border-color var(--duree) var(--courbe), color var(--duree) var(--courbe);
 }
-.reponse.reponse-inconnu { flex-basis: 11rem; }
+.reponse.reponse-inconnu { min-width: 0; }
 .reponse input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .reponse svg { flex: none; opacity: 0.55; }
 .reponse:hover { color: var(--navy); border-color: var(--navy); background: var(--surface-douce); }
@@ -344,7 +352,10 @@ input[aria-invalid='true']#age-valeur, input[aria-invalid='true']#date-naissance
 .reponse-present.choisie { color: var(--ok); background: var(--ok-pale); border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
 .reponse-absent.choisie { color: var(--navy); background: var(--neutre-pale); border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
 .reponse-inconnu.choisie { color: var(--precis); background: var(--precis-pale); border-color: var(--precis); box-shadow: inset 0 0 0 1px var(--precis); }
-.deduite { margin: var(--e-2) 0 0; font-size: var(--t-s); color: var(--texte-pale); }
+.deduite { display: inline-block; margin-left: var(--e-3); font-size: var(--t-s); font-style: italic; color: var(--texte-pale); vertical-align: middle; }
+/* Question qui ne change plus le résultat : gardée à sa place pour ne rien déplacer, atténuée. */
+.item-question.fantome > .question { opacity: 0.55; }
+.item-question.fantome > .question:hover, .item-question.fantome > .question:focus-within { opacity: 1; }
 
 /* Sous-questions sous un Oui : retrait et filet glacier, apparition douce. */
 .sous-questions { margin: var(--e-3) 0 calc(-1 * var(--e-2)) var(--e-2); padding-left: var(--e-5); border-left: 2px solid var(--glacier);
@@ -352,8 +363,46 @@ input[aria-invalid='true']#age-valeur, input[aria-invalid='true']#date-naissance
 .sous-questions > .item-question { padding: var(--e-3) 0; }
 .sous-questions > .item-question:first-child { border-top: 0; padding-top: var(--e-1); }
 .sous-questions .libelle-question { font-size: var(--t-m); }
-.sous-questions .reponse { min-height: 2.75rem; flex-basis: 8.5rem; }
-.sous-questions .reponse.reponse-inconnu { flex-basis: 10.5rem; }
+
+/* Semaines de grossesse (sous « Enceinte : Oui ») */
+.item-semaines { padding-bottom: var(--e-3); }
+.champ-semaines-questionnaire .ligne-semaines { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-4); }
+.champ-semaines-questionnaire .libelle-semaines { flex-basis: 100%; font-weight: 500; color: var(--navy); }
+.saisie-semaines { position: relative; display: inline-flex; align-items: center; }
+.saisie-semaines input[type] { width: 7.5rem; min-height: var(--cible-min); padding: 0 3.25rem 0 var(--e-3); font-family: var(--police-titres);
+  font-size: var(--t-l); font-weight: var(--graisse-titre); font-variant-numeric: tabular-nums; border-radius: var(--rayon-s); }
+.saisie-semaines input::placeholder { font-family: var(--police); font-size: var(--t-m); font-weight: 400; color: var(--texte-pale); }
+.saisie-semaines input[aria-invalid='true'] { border: 2px solid var(--alerte); }
+.unite-semaines { position: absolute; right: var(--e-3); font-size: var(--t-s); color: var(--texte-pale); pointer-events: none; }
+.case-semaines { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--cible-min); font-size: var(--t-s); color: var(--texte-doux);
+  cursor: pointer; }
+.case-semaines input { width: 1.125rem; height: 1.125rem; margin: 0; }
+.aide-semaines { margin: var(--e-1) 0 0; font-size: var(--t-s); color: var(--texte-pale); }
+.erreur-semaines { display: flex; align-items: center; gap: var(--e-1); margin: var(--e-1) 0 0; font-size: var(--t-s); font-weight: 600; color: var(--alerte); }
+
+/* « Autres situations (facultatif) » : groupe replié des questions complémentaires. */
+.autres-situations > summary { list-style: none; cursor: pointer; padding-bottom: var(--e-2); border-radius: var(--rayon-s); }
+.autres-situations > summary::-webkit-details-marker { display: none; }
+.autres-situations > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.autres-situations .facultatif { font-size: var(--t-s); }
+.resume-autres { margin-left: auto; font-size: var(--t-s); color: var(--texte-pale); }
+.chevron-autres { color: var(--texte-pale); transition: transform var(--duree) var(--courbe); }
+.autres-situations[open] .chevron-autres { transform: rotate(180deg); }
+.autres-situations:not([open]) { padding-bottom: var(--e-2); }
+
+/* Précisions complémentaires d’une question répondue Oui (repliées sous la question) */
+.autres-precisions > details > summary { display: flex; align-items: center; gap: var(--e-2); min-height: var(--cible-min); list-style: none; cursor: pointer;
+  font-weight: 600; font-size: var(--t-s); color: var(--bleu); border-radius: var(--rayon-s); }
+.autres-precisions > details > summary::-webkit-details-marker { display: none; }
+.autres-precisions > details > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.autres-precisions .facultatif { font-weight: 400; }
+.compte-precisions { margin-left: auto; font-weight: 400; color: var(--texte-pale); }
+.chevron-precisions { flex: none; transform: rotate(-90deg); transition: transform var(--duree) var(--courbe); }
+.autres-precisions > details[open] .chevron-precisions { transform: none; }
+.autres-precisions > details > .sous-questions { margin-top: var(--e-1); }
+.aide-autres { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-4); margin: 0 0 var(--e-2);
+  font-size: var(--t-s); color: var(--texte-doux); }
+.confirmation-ajout { display: flex; align-items: center; gap: var(--e-1); margin: var(--e-2) 0 0; font-size: var(--t-s); color: var(--ok); }
 
 /* Question apparue après une réponse : mise en évidence brève. */
 .item-question.nouvelle::before {
@@ -384,7 +433,7 @@ input[aria-invalid='true']#age-valeur, input[aria-invalid='true']#date-naissance
 .case-carnet.cochee .libelle-question { font-weight: 600; }
 
 /* Autre condition : champ discret, ne remplace pas le questionnaire. */
-.autre-condition { max-width: 30rem; margin: var(--e-6) 0 0; }
+.autre-condition { max-width: 30rem; margin: var(--e-5) 0 0; }
 .libelle-autre { display: block; margin: 0 0 var(--e-2); font-size: var(--t-s); font-weight: 500; color: var(--texte-doux); }
 .autre-condition input { background: var(--surface); border-color: var(--ligne); }
 .autre-condition input:hover { border-color: var(--bordure); }
@@ -404,7 +453,13 @@ input[aria-invalid='true']#age-valeur, input[aria-invalid='true']#date-naissance
 }
 .barre-action-interieur { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3) var(--e-5); max-width: var(--colonne-parcours);
   margin-inline: auto; }
+.barre-action-interieur { flex-wrap: wrap; }
 .etat-action { display: flex; align-items: center; gap: var(--e-2); margin: 0; font-size: var(--t-s); color: var(--texte-doux); }
+/* Réponses contradictoires : dans la barre du bas, pour ne rien déplacer dans la liste. */
+.barre-action .alerte-contradiction { display: flex; align-items: flex-start; gap: var(--e-2); flex-basis: 100%; margin: 0; padding: var(--e-2) var(--e-3);
+  font-size: var(--t-s); color: var(--alerte); background: var(--alerte-pale); border-radius: var(--rayon-s); }
+.barre-action .alerte-contradiction svg { flex: none; margin-top: 0.2em; }
+.barre-action .alerte-contradiction ul { list-style: none; margin: 0; padding: 0; }
 .etat-action svg { color: var(--ok); flex: none; }
 
 /* =====================================================================
@@ -488,7 +543,7 @@ input[aria-invalid='true']#age-valeur, input[aria-invalid='true']#date-naissance
    Petits écrans : chaque étape en plein écran, bouton principal collé en bas
    ===================================================================== */
 @media (max-width: 40rem) {
-  .fil-etapes { margin-bottom: var(--e-4); }
+  .fil-etapes { margin: calc(-1 * var(--e-3)) 0 var(--e-2); }
   .etape-fil + .etape-fil::before { width: 1rem; }
   .bouton-etape { padding: 0 var(--e-1); font-size: var(--t-xs); gap: var(--e-1); }
   .numero-etape { width: 1.375rem; height: 1.375rem; }
@@ -499,14 +554,27 @@ input[aria-invalid='true']#age-valeur, input[aria-invalid='true']#date-naissance
   .parcours-profil, .parcours-questions { margin-inline: calc(-1 * var(--e-4)); }
   .parcours-profil .fil-etapes, .parcours-questions .fil-etapes,
   .etape-questions > :not(.barre-action):not(.groupes-questions):not(.autre-condition) { padding-inline: var(--e-4); }
-  .carte-etape { padding: var(--e-5) var(--e-4) 0; border-width: 1px 0 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .carte-etape { padding: var(--e-3) var(--e-4) 0; border-width: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
   .carte-etape::before { display: none; }
-  .etape-profil .tete-etape { margin-bottom: var(--e-5); }
-  #age-valeur { flex: 1 1 100%; width: 100%; }
-  .segments-unite { flex-basis: 100%; }
-  .segment { min-height: 3rem; font-size: var(--t-s); }
-  .tuiles-puces { grid-template-columns: minmax(0, 1fr); gap: var(--e-2); }
-  .tuile-puce { min-height: 4rem; }
+  /* Étape Profil compacte : âge, unité et situations tiennent au-dessus du bouton collé en bas (iPhone 13). */
+  .etape-profil .tete-etape { margin-bottom: var(--e-3); }
+  .etape-profil .titre-etape { font-size: 1.5rem; }
+  .etape-profil .titre-bloc { margin-bottom: var(--e-2); font-size: var(--t-m); }
+  .bloc-age { margin-bottom: var(--e-3); }
+  .ligne-age { gap: var(--e-2); }
+  #age-valeur { flex: 0 0 6.5rem; width: 6.5rem; min-height: 3rem; font-size: 1.75rem; }
+  .segments-unite { flex: 1 1 0; min-width: 0; padding: 3px; gap: 2px; }
+  .segment { min-height: 2.75rem; padding: 0 2px; font-size: var(--t-s); }
+  .options-age { margin-top: 0; }
+  .bloc-puces { margin-bottom: var(--e-3); }
+  .tuiles-puces { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2); }
+  .tuile-puce { min-height: 3.25rem; padding: var(--e-2); gap: var(--e-2); font-size: var(--t-s); }
+  .picto-puce { width: 2rem; height: 2rem; border-radius: var(--rayon-s); }
+  .picto-puce svg { width: 18px; height: 18px; }
+  .coche-puce { display: none; }
+  .precision-puce { font-size: var(--t-xs); line-height: 1.3; }
+  .tuile-puce[aria-pressed='true'] .coche-puce { display: none; }
+  .mention-confidentialite { margin-top: var(--e-3); }
 
   .pied-etape {
     position: sticky;
@@ -528,14 +596,20 @@ input[aria-invalid='true']#age-valeur, input[aria-invalid='true']#date-naissance
   .carte-groupe { padding: var(--e-4) var(--e-4) var(--e-2); border-width: 1px 0; border-radius: 0; }
   .non-a-tout { margin-left: 0; }
   .tete-carte-groupe .titre-groupe { flex: 1 1 auto; }
-  .reponses { display: grid; grid-template-columns: 1fr 1fr 1.4fr; }
-  .reponse { padding: 0 var(--e-2); gap: var(--e-1); font-size: var(--t-s); white-space: nowrap; }
+  .reponses { display: grid; width: 100%; grid-template-columns: 1fr 1fr 1.4fr; }
+  .reponse { min-width: 0; padding: 0 var(--e-2); gap: var(--e-1); font-size: var(--t-s); white-space: nowrap; }
+  .deduite { display: block; margin: var(--e-1) 0 0; }
+  .ligne-jauge { grid-template-columns: minmax(0, 1fr); }
+  .ligne-jauge .info-etape { grid-column: 1; grid-row: 2; justify-self: start; }
+  .tete-questions .titre-etape { font-size: 1.5rem; }
+  .autres-situations > summary { flex-wrap: wrap; }
+  .resume-autres { margin-left: 0; flex-basis: 100%; order: 5; }
   .reponse-inconnu svg { display: none; }
   .sous-questions { margin-left: 0; padding-left: var(--e-3); }
   .sous-questions .reponses { grid-template-columns: 1fr 1fr 1.5fr; }
   .autre-condition { margin: var(--e-5) var(--e-4) 0; }
   .barre-action { margin: var(--e-5) 0 calc(-1 * var(--e-6)); padding: var(--e-3) var(--e-4); }
-  .barre-action-interieur { flex-direction: column; align-items: stretch; gap: var(--e-2); }
+  .barre-action-interieur { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--e-2); }
   .etat-action { justify-content: center; font-size: var(--t-xs); }
   .barre-action .bouton-principal { width: 100%; }
 

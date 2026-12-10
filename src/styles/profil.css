@@ -108,6 +108,19 @@
 .suggestions li.vide { cursor: default; color: var(--texte-doux); font-size: var(--t-s); }
 .suggestions li.vide:hover { background: none; }
 
+/* ---------- Informations de recherche (tabac, zona, pas de carnet) ---------- */
+.infos-condition:empty { display: none; }
+.infos-condition { display: grid; gap: var(--e-3); margin-top: var(--e-3); }
+.info-condition { padding: var(--e-3) var(--e-4); background: var(--surface-pale); border-left: 3px solid var(--ciel); border-radius: var(--rayon-s);
+  font-size: var(--t-s); line-height: 1.5; }
+.info-condition p { margin: 0; }
+.titre-info-condition { display: flex; align-items: center; gap: var(--e-2); font-weight: 700; color: var(--bleu); }
+.texte-info-condition { margin-top: var(--e-1) !important; color: var(--texte); }
+.citation-info-condition { margin: var(--e-2) 0 0; }
+.citation-info-condition blockquote { margin: 0; padding-left: var(--e-3); border-left: 2px solid var(--glacier); color: var(--texte-doux); font-style: italic; }
+.citation-info-condition figcaption { margin-top: var(--e-1); }
+.info-condition .bouton { margin-top: var(--e-3); }
+
 /* ---------- Réponses contradictoires ---------- */
 .alerte-contradiction { margin: 0 0 var(--e-5); padding: var(--e-3) var(--e-4); background: var(--alerte-pale); border-left: 3px solid var(--alerte);
   border-radius: var(--rayon-s); font-size: var(--t-s); }

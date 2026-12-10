@@ -755,3 +755,70 @@ a.sigle-detail:hover .icone { transform: translateX(2px); }
   .zone-impression .annexe-synthese { break-before: page; margin-top: 0; border-top: 0; padding-top: 0; }
   .zone-impression .notes-synthese { margin-top: 6mm; }
 }
+
+/* =====================================================================
+ * v5 (lot F) — Exporter en PDF : choix du document, plan pour la personne.
+ * ===================================================================== */
+.export-synthese { position: relative; display: flex; }
+.menu-export {
+  position: absolute; top: calc(100% + var(--e-2)); right: 0; z-index: 30; width: min(22rem, 92vw);
+  display: flex; flex-direction: column; gap: var(--e-2); padding: var(--e-3);
+  background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon-m); box-shadow: var(--ombre-haute);
+}
+.aide-export { margin: 0 0 var(--e-1); padding: 0 var(--e-1); font-size: var(--t-s); color: var(--texte-doux); line-height: 1.4; }
+.choix-export {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: var(--cible-min);
+  padding: var(--e-2) var(--e-3); text-align: left; font: inherit; color: var(--texte); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon-s);
+}
+.choix-export:hover { background: var(--surface-douce); border-color: var(--bleu); }
+.choix-export:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.titre-choix { font-weight: 600; color: var(--navy); }
+.detail-choix { font-size: var(--t-s); color: var(--texte-doux); }
+.marque-plan-synthese { color: var(--texte-doux); font-weight: 600; }
+@media (max-width: 760px) {
+  .barre-contexte .actions-synthese .export-synthese { flex: 1 1 0; }
+  .barre-contexte .actions-synthese .export-synthese .bouton-action { width: 100%; }
+  .barre-contexte .actions-synthese .menu-export { top: auto; bottom: calc(100% + var(--e-3)); right: 0; width: calc(100vw - 2 * var(--e-4)); }
+}
+
+/* Plan pour la personne : une page, gros caractères, une colonne pour noter la date donnée. */
+.document-personne .titre-synthese { font-size: var(--t-xxl); }
+.plan-personne { margin-top: var(--e-5); }
+.table-personne { width: 100%; }
+.table-personne th[scope='row'] { white-space: normal; }
+.nom-personne { display: block; font-weight: 600; color: var(--navy); }
+.sigle-personne { display: block; font-size: var(--t-xs); font-weight: 400; color: var(--texte-pale); }
+.table-personne .case-date { width: 9rem; border-bottom: 1px solid var(--bordure); }
+.rappel-personne p { max-width: var(--mesure); }
+
+@media print {
+  .zone-impression .document-personne { font-size: 12pt; line-height: 1.45; }
+  .zone-impression .document-personne .titre-synthese { font-size: 22pt; }
+  .zone-impression .document-personne .profil-court-synthese { font-size: 13pt; }
+  .zone-impression .table-personne { font-size: 11pt; line-height: 1.35; }
+  .zone-impression .table-personne th, .zone-impression .table-personne td { padding: 1.8mm 2mm; vertical-align: top; }
+  .zone-impression .table-personne .case-date { width: 32mm; border-bottom: 0.75pt solid #555; }
+  .zone-impression .sigle-personne { font-size: 8.5pt; }
+  .zone-impression .document-personne .notes-synthese { margin-top: 5mm; }
+  .zone-impression .document-personne .lignes-notes { gap: 7mm; padding-top: 4mm; }
+  .zone-impression .rappel-personne { margin-top: 6mm; font-size: 9.5pt; }
+  .zone-impression .document-personne .bloc-synthese, .zone-impression .rappel-personne { break-inside: avoid; }
+}
+@media print {
+  /* Dossier clinique : notes et signature tiennent sous le plan, sur la 1re page si possible. */
+  .zone-impression .document-synthese:not(.document-personne) .notes-synthese { margin-top: 4mm; }
+  .zone-impression .document-synthese:not(.document-personne) .lignes-notes { gap: 6mm; padding-top: 3mm; }
+  .zone-impression .document-synthese:not(.document-personne) .lignes-notes span:nth-child(3) { display: none; }
+  .zone-impression .document-synthese:not(.document-personne) .signature-synthese { margin-top: 5mm; flex-direction: row; flex-wrap: wrap; gap: 2mm 8mm; }
+  .zone-impression .table-plan th, .zone-impression .table-plan td { padding: 1mm 1.6mm; }
+}
+@media print {
+  .zone-impression .table-plan { table-layout: fixed; }
+  .zone-impression .table-plan th:nth-child(1) { width: 17%; }
+  .zone-impression .table-plan th:nth-child(2) { width: 27%; }
+  .zone-impression .table-plan th:nth-child(3) { width: 14%; }
+  .zone-impression .table-plan th:nth-child(4) { width: 29%; }
+  .zone-impression .table-plan th:nth-child(5) { width: 13%; }
+  .zone-impression .table-plan thead th { white-space: normal; letter-spacing: 0.04em; }
+}

@@ -135,12 +135,13 @@ describe('Échantillon vérifié contre le texte du PIQ', () => {
       ['5 mois ou plus', '4 semaines'],
     ]);
   });
-  it('HB, moins de 1 an : l’exception (8 semaines avant 1 an) écarte l’intervalle minimal de 4 semaines entre les doses 2 et 3', () => {
+  it('HB, moins de 1 an : l’exception (8 semaines avant 1 an) devient l’intervalle minimal entre les doses 2 et 3 (v5)', () => {
     const s = parId('hb/t1/moins-de-1-an');
     cite(s, 'Intervalles minimaux : 4 semaines entre les doses; exception : 8 semaines entre la 2e et la 3e dose si cette dernière est donnée avant l’âge de 1 an');
     expect(s.confiance).toBe('moyenne');
     expect(s.intervalles[0].minimal?.libelle).toBe('4 semaines');
-    expect(s.intervalles[1].minimal).toBeNull();
+    // Avant la v5, l’exception écartait l’intervalle minimal (null) : la 3e dose tombait 4 semaines après la 2e.
+    expect(s.intervalles[1].minimal?.min).toMatchObject({ valeur: 8, unite: 'semaines' });
     expect(s.intervalles[1].recommande?.libelle).toBe('5 mois');
   });
   it('HA, 20 ans et plus : 2 doses, recommandé 6 à 12 mois, minimal 5 mois', () => {
@@ -229,5 +230,62 @@ describe('Échantillon vérifié contre le texte du PIQ', () => {
     const manuels = schemas.filter((s) => s.origine === 'transcription');
     expect(manuels.length).toBeGreaterThanOrEqual(10);
     for (const s of manuels) expect(s.source_modifiee, s.id).toBeUndefined();
+  });
+});
+
+/**
+ * Non-régression (v5, correction 5) : intervalles minimaux des schémas comparés au tableau
+ * « Intervalles minimaux selon les vaccins » (Calendriers de vaccination). Un schéma ne doit jamais
+ * permettre une dose plus tôt que ce tableau.
+ */
+describe('Intervalles minimaux : comparaison au tableau du PIQ', () => {
+  const ID = 'piq-calendriers-de-vaccination__intervalles-minimaux-entre-les-doses-d-un-vaccin~0';
+  const tableau = () => norm(passages().find((p) => p.id === ID)!.texte);
+  const min = (id: string, de: number, a: number) => schemas.find((s) => s.id === id)!.intervalles.find((i) => i.de === de && i.a === a)?.minimal?.min ?? null;
+  const jours = (d: Duree | null) => (d ? d.jours : 0);
+
+  it('le passage cité contient les intervalles vérifiés', () => {
+    for (const extrait of [
+      'Hépatite B Enfant de moins de 1 an : 4 semaines entre les 1re et 2e doses et 8 semaines entre les 2e et 3e doses',
+      'Calendrier à 3 doses chez les personnes ≥ 1 an : 4 semaines',
+      'Calendrier à 2 doses chez les 1-19 ans : 5 mois',
+      'VPH Calendrier à 2 doses : 5 mois Calendrier à 3 doses : 4 semaines entre les 2 premières doses et 12 semaines entre les 2e et 3e doses',
+      'Zona-SU 4 semaines',
+      'Hépatite A Personne de 20 ans ou plus : 5 mois',
+    ])
+      expect(tableau()).toContain(norm(extrait));
+  });
+
+  it('HB : moins de 1 an 4 puis 8 semaines; 3 doses ≥ 1 an au moins 4 semaines; 2 doses 1-19 ans 5 mois', () => {
+    expect(min('hb/t1/moins-de-1-an', 1, 2)).toMatchObject({ valeur: 4, unite: 'semaines' });
+    expect(min('hb/t1/moins-de-1-an', 2, 3)).toMatchObject({ valeur: 8, unite: 'semaines' });
+    expect(min('hb/t1/1-a-19-ans', 1, 2)).toMatchObject({ valeur: 5, unite: 'mois' });
+    for (const id of ['hb/t1/20-ans-et-plus', 'hb/t3/20-ans-et-plus']) {
+      expect(jours(min(id, 1, 2))).toBeGreaterThanOrEqual(28);
+      expect(jours(min(id, 2, 3))).toBeGreaterThanOrEqual(28);
+    }
+    // Le texte ne prévoit pas d’intervalle minimal de 8 semaines (2e → 3e) ni de 16 semaines (1re → 3e) chez l’adulte.
+    expect(min('hb/t1/20-ans-et-plus', 2, 3)).toMatchObject({ valeur: 4, unite: 'semaines' });
+    expect(tableau()).not.toContain('16 semaines');
+  });
+
+  it('VPH à 3 doses : 4 semaines puis 12 semaines; VPH à 2 doses : 5 mois', () => {
+    for (const id of ['vph/immunodeprimes-9-a-13-ans', 'vph/immunodeprimes-14-a-20-ans', 'vph/immunodeprimes-21-ans-et-plus']) {
+      expect(min(id, 1, 2)).toMatchObject({ valeur: 4, unite: 'semaines' });
+      expect(min(id, 2, 3)).toMatchObject({ valeur: 12, unite: 'semaines' });
+    }
+    expect(min('vph/t1/21-ans-et-plus', 1, 2)).toMatchObject({ valeur: 5, unite: 'mois' });
+  });
+
+  it('Zona-SU 4 semaines; HAHB et HA 20 ans ou plus : jamais moins que le tableau', () => {
+    expect(min('zona-su/t1/18-ans-ou-plus', 1, 2)).toMatchObject({ valeur: 4, unite: 'semaines' });
+    expect(min('ha/t1/20-ans', 1, 2)).toMatchObject({ valeur: 5, unite: 'mois' });
+    expect(min('hahb/t1/20-ans', 1, 2)).toMatchObject({ valeur: 4, unite: 'semaines' });
+    expect(min('hahb/t1/20-ans', 2, 3)).toMatchObject({ valeur: 5, unite: 'mois' });
+  });
+
+  it('Men-B : 4 semaines au moins entre les doses quand un minimum est écrit (aucun minimum dans le tableau général)', () => {
+    for (const s of schemas.filter((x) => x.produit_id === 'men-b'))
+      for (const i of s.intervalles) if (i.minimal) expect(i.minimal.min.jours).toBeGreaterThanOrEqual(28);
   });
 });

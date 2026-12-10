@@ -324,7 +324,11 @@ function RangeeProduit({
             )}
           </h4>
           <span className={`badge etat-carte niveau-${resultat.niveau}`}>{LIBELLES_NIVEAU[resultat.niveau]}</span>
-          {candidate && <span className="etiquette-verifier" title="Lien tiré d’une règle non encore validée par un clinicien">à vérifier</span>}
+          {candidate && (
+            <span className="etiquette-verifier" title="Lien tiré d’une règle en cours de validation clinique : lire le texte du PIQ">
+              ◦<span className="sr-only"> lien en cours de validation clinique</span>
+            </span>
+          )}
         </div>
         <p className="ligne-2">
           {motifs.length > 0 && (
@@ -599,7 +603,7 @@ function PourquoiRegles({ enAvant }: { enAvant: EvaluationRegle[] }) {
     morceaux.push(
       <span key="a">
         les critères de la {listeReperes(applicables)} correspondent au profil saisi
-        {applicables.some((e) => e.mode_essai) && ' (règle non validée, à vérifier)'}
+        {applicables.some((e) => e.mode_essai) && ' (◦ lien en cours de validation clinique)'}
       </span>,
     );
   if (aPreciser.length) morceaux.push(<span key="p">une donnée manque pour conclure sur la {listeReperes(aPreciser)}</span>);
@@ -986,7 +990,7 @@ export function LigneIndication({
     <li className={`ligne-indication ${e ? `etat-${e.etat}` : 'etat-sans-regle'}`}>
       <div className="entete-ligne">
         <span className="ident-ligne">
-          <span className="repere">Ligne {i.repere}</span>
+          <span className="repere" title={`Repère de l’indication dans la fiche du PIQ (${i.repere.replace(/^L/, '')}e ligne)`}>{i.repere}</span>
           <BadgeCode indication={i} compact={!detail} />
           {i.sous_section && <span className="sous-section">{i.sous_section}</span>}
         </span>
@@ -994,7 +998,7 @@ export function LigneIndication({
           <span className={`badge etat etat-${e.etat}`}>
             <span className="libelle-etat">
               {LIBELLES_ETAT[e.etat]}
-              {e.mode_essai && <span className="suffixe-essai"> — à vérifier (règle non validée)</span>}
+              {e.mode_essai && <span className="suffixe-essai"> — ◦ lien en cours de validation clinique</span>}
             </span>
           </span>
         ) : (
@@ -1083,7 +1087,7 @@ export function LigneIndication({
           )}
           {e && (
             <Bascule ouvert={regleOuverte} onClick={() => setRegleOuverte(!regleOuverte)} controle={`${id}-regle`}>
-              {regleValidee ? 'Règle validée' : `Règle ${e.regle.validation.etat}`}
+              {regleValidee ? 'Règle validée' : e.regle.validation.etat === 'candidate' ? 'Règle en cours de validation' : `Règle ${e.regle.validation.etat}`}
             </Bascule>
           )}
         </div>
@@ -1106,7 +1110,7 @@ export function LigneIndication({
         <div id={`${id}-regle`} className="regle-detail">
           <p>
             <strong>Règle {e.regle.id}</strong> — état de validation :{' '}
-            {e.regle.validation.etat === 'candidate' ? 'candidate à la révision clinique' : e.regle.validation.etat}.
+            {e.regle.validation.etat === 'candidate' ? 'en cours de validation clinique' : e.regle.validation.etat}.
           </p>
           <p>{e.regle.resume}</p>
           <p>
@@ -1125,7 +1129,7 @@ export function LigneIndication({
             </>
           ) : null}
           {e.source_modifiee && <p className="avertissement">Passage modifié depuis la rédaction : la règle est suspendue.</p>}
-          <p className="date-ligne">Ligne {i.repere} — mise à jour affichée : {i.mise_a_jour_affichee}</p>
+          <p className="date-ligne">Indication {i.repere} de la fiche — mise à jour affichée : {i.mise_a_jour_affichee}</p>
         </div>
       )}
     </li>

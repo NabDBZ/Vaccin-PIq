@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import type { Concept, Etat3, Profil, SaisieAge as Saisie, UniteAge } from '../contrat/types';
 import { decrireAge, intervalleNaissance } from '../moteur/age';
 import { Vocabulaire } from '../moteur/logique';
-import { rechercherConcepts } from '../moteur/recherche';
+import { Link } from 'react-router-dom';
+import { informationsConditions, rechercherConcepts, type InformationRecherche } from '../moteur/recherche';
+import { useDonnees } from '../etat/donnees';
 import { pucesRapides } from '../moteur/questionnaire';
 import { aujourdhuiQuebec, profilVide, useConsultation } from '../etat/consultation';
 import { PROFILS_DEMO } from '../demo/profils';
@@ -593,6 +595,8 @@ export function SelecteurConcepts({
   const [ouvert, setOuvert] = useState(false);
   const saisie = texte.trim();
   const suggestions = useMemo(() => (saisie ? rechercherConcepts(voc.concepts, saisie).slice(0, 12) : []), [voc, saisie]);
+  // Informations (ex. tabac, zona, pas de carnet) : ce ne sont pas des conditions cochables.
+  const infos = useMemo(() => (saisie ? informationsConditions(saisie) : []), [saisie]);
   const choisir = (concept: Concept) => {
     c.setConcept(concept.id, 'present');
     onAjout(concept);
@@ -649,7 +653,7 @@ export function SelecteurConcepts({
           onKeyDown={clavier}
           onBlur={() => setTimeout(() => setOuvert(false), 150)}
         />
-        {ouvert && saisie && (
+        {ouvert && saisie && (suggestions.length > 0 || infos.length === 0) && (
           <ul id="liste-concepts" role="listbox" className="suggestions" aria-label="Suggestions">
             {suggestions.length === 0 && (
               <li className="vide" role="option" aria-selected={false} aria-disabled="true">
@@ -680,6 +684,69 @@ export function SelecteurConcepts({
           </ul>
         )}
       </div>
+      <div className="infos-condition" aria-live="polite">
+        {infos.map((x) => (
+          <InformationCondition key={x.id} info={x} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Fiche dont la page contient ce passage (« piq-vaccins__hb-vaccin-…~18 » → HB), pour nommer la référence. */
+function useFichePassage(passageId: string | null) {
+  const { donnees } = useDonnees();
+  if (!passageId || !donnees) return null;
+  const slug = passageId.split('__')[1]?.split('~')[0];
+  return (slug && donnees.fiches.find((f) => f.url.replace(/\/+$/, '').endsWith(`/${slug}`))) || null;
+}
+
+/** Information de recherche (pas une condition) : texte, extrait du PIQ cité, action proposée. */
+function InformationCondition({ info }: { info: InformationRecherche }) {
+  const c = useConsultation();
+  const { donnees } = useDonnees();
+  const fiche = useFichePassage(info.citation?.passage_id ?? null);
+  const action = info.action;
+  const ficheAction = action?.type === 'ajouter_vaccin' ? donnees?.ficheParId.get(action.fiche) : undefined;
+  const dejaFait =
+    action?.type === 'ajouter_vaccin' ? c.ajoutsPlan.includes(action.fiche) : action?.type === 'historique_inconnu' ? c.historiqueInconnu : false;
+  return (
+    <div className="info-condition" role="note">
+      <p className="titre-info-condition">
+        <Icone nom="info" taille={16} />
+        {info.titre}
+      </p>
+      <p className="texte-info-condition">{info.texte}</p>
+      {info.citation && (
+        <figure className="citation-info-condition">
+          <blockquote>« {info.citation.extrait} »</blockquote>
+          <figcaption>
+            <Link to={`/passages/${encodeURIComponent(info.citation.passage_id)}`}>
+              Texte du PIQ{fiche ? ` : ${fiche.sigle}` : ''}
+            </Link>
+          </figcaption>
+        </figure>
+      )}
+      {action && (
+        <button
+          type="button"
+          className="bouton secondaire petit"
+          disabled={dejaFait}
+          onClick={() => {
+            if (action.type === 'ajouter_vaccin') c.ajouterAuPlan(action.fiche);
+            else c.setHistoriqueInconnu(true);
+          }}
+        >
+          <Icone nom={dejaFait ? 'coche' : 'ajouter'} taille={14} />
+          {action.type === 'ajouter_vaccin'
+            ? dejaFait
+              ? `${ficheAction?.sigle ?? action.fiche} ajouté au plan`
+              : `Ajouter ${ficheAction?.sigle ?? action.fiche} au plan`
+            : dejaFait
+              ? 'Historique vaccinal inconnu : coché'
+              : 'Cocher « Pas de carnet ni de preuve »'}
+        </button>
+      )}
     </div>
   );
 }

@@ -112,7 +112,7 @@ export function ResumeCodes({ indications }: { indications: Indication[] }) {
     <span className="resume-codes">
       {/* Explication visible (pas seulement au survol) : chaque pastille compte des lignes d’indication. */}
       <span className="resume-codes-etiquette" aria-hidden="true">
-        Lignes :
+        Indications :
       </span>
       {presents.map((c) => {
         const nb = n(c);

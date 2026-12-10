@@ -10,7 +10,7 @@ import { consulter } from '../moteur/moteur';
 import { Vocabulaire } from '../moteur/logique';
 import { avecDeductions } from '../moteur/questionnaire';
 import { ChoixExemple, ElementsProfil, EtapeProfil, contradictions, etatAge, useDemoEffectif } from '../composants/PanneauProfil';
-import { Questionnaire, useQuestionnaire } from '../composants/Questionnaire';
+import { Questionnaire, allerAuxQuestionsSansReponse, useQuestionnaire } from '../composants/Questionnaire';
 import { Icone, type NomIcone } from '../composants/icones/Icone';
 import { CarteProduit, PanneauResultats } from '../composants/Resultats';
 import { DetailsParesseux } from '../composants/communs';
@@ -407,7 +407,14 @@ function ResumeCompact({ voc, donnees, onAller }: { voc: Vocabulaire; donnees: D
       </p>
       <div className="actions-resume">
         {demo && <ChoixExemple compact />}
-        <button type="button" className="lien-discret" onClick={() => onAller('questions')}>
+        <button
+          type="button"
+          className="lien-discret"
+          onClick={() => {
+            if (restantes > 0) allerAuxQuestionsSansReponse();
+            onAller('questions');
+          }}
+        >
           {restantes > 0 ? `${restantes} question${restantes > 1 ? 's' : ''} à préciser` : 'Revoir les questions'}
         </button>
         <MenuOptions classe="options-resume" />
@@ -463,7 +470,7 @@ function MenuOptions({ classe = '' }: { classe?: string }) {
           />
           <span>
             Masquer les règles non encore validées cliniquement
-            <span className="aide-option">Les éléments marqués « à vérifier » disparaissent du plan et des produits.</span>
+            <span className="aide-option">Les liens marqués ◦ (en cours de validation clinique) disparaissent du plan et des produits.</span>
           </span>
         </label>
       </div>

@@ -4,8 +4,16 @@ import { describe, expect, it } from 'vitest';
 import { donnees, fiches, profil, RACINE } from './aide';
 import { consulter, type ResultatConsultation } from '../src/moteur/moteur';
 import { Vocabulaire } from '../src/moteur/logique';
-import { choisirSchema, construirePlan, planEnTexte, type DosesRecues, type FichierSchemas, type PlanVaccinal } from '../src/moteur/plan';
-import type { Profil } from '../src/contrat/types';
+import {
+  choisirSchema,
+  construirePlan,
+  planEnTexte,
+  reglesPlanDe,
+  type DosesRecues,
+  type FichierSchemas,
+  type PlanVaccinal,
+} from '../src/moteur/plan';
+import type { Profil, ReglesPlan } from '../src/contrat/types';
 
 const actif = JSON.parse(readFileSync(join(RACINE, 'public/donnees/index.json'), 'utf-8')).active as string;
 const schemas = (JSON.parse(readFileSync(join(RACINE, 'public/donnees', actif, 'schemas.json'), 'utf-8')) as FichierSchemas).schemas;
@@ -22,9 +30,11 @@ function resultatPour(...ids: string[]): ResultatConsultation {
   };
 }
 
-function plan(p: Profil, recus: Record<string, DosesRecues> = {}, options: { resultat?: ResultatConsultation; semainesGrossesse?: number | null; historiqueInconnu?: boolean; inclureCandidates?: boolean } = {}) {
+const reglesPlan = reglesPlanDe(donnees.regles);
+type OptionsPlan = { resultat?: ResultatConsultation; semainesGrossesse?: number | null; historiqueInconnu?: boolean; inclureCandidates?: boolean; reglesPlan?: ReglesPlan | null };
+function plan(p: Profil, recus: Record<string, DosesRecues> = {}, options: OptionsPlan = {}) {
   const resultat = options.resultat ?? consulter(donnees, p, { modeEssai: true });
-  return construirePlan({ resultat, schemas, recus, profil: p, voc, dateReference: p.date_reference, ...options });
+  return construirePlan({ resultat, schemas, recus, profil: p, voc, dateReference: p.date_reference, reglesPlan, ...options });
 }
 const element = (pl: PlanVaccinal, id: string) => {
   const e = pl.elements.find((x) => x.produitId === id);
@@ -73,9 +83,9 @@ describe('Plan : doses reçues et dates indicatives', () => {
     expect(element(pl, 'hb').prochaines.map((d) => d.aPartirDu)).toEqual(['2026-12-10', '2027-01-07', '2027-02-04']);
   });
 
-  it('série complète → « reçu », placée après les autres; historique inconnu → « à vérifier »', () => {
+  it('série complète → « reçu », placée après les autres; historique inconnu sans règles du plan → « à vérifier »', () => {
     const p = profil({ ans: 71, date_reference: REF });
-    const pl = plan(p, { 'zona-su': { doses: 2, derniere: '2026-01-10' } }, { resultat: resultatPour('zona-su', 'pneu-p', 'hb'), historiqueInconnu: true });
+    const pl = plan(p, { 'zona-su': { doses: 2, derniere: '2026-01-10' } }, { resultat: resultatPour('zona-su', 'pneu-p', 'hb'), historiqueInconnu: true, reglesPlan: null });
     expect(element(pl, 'zona-su')).toMatchObject({ statut: 'recu_complet', dosesRestantes: 0, prochaines: [] });
     expect(element(pl, 'hb').statut).toBe('a_verifier');
     expect(pl.elements.map((e) => e.statut)).toEqual(['a_verifier', 'a_verifier', 'recu_complet']);
@@ -134,12 +144,13 @@ describe('Plan : profils de référence', () => {
     const pl = plan(p);
     const hexa = element(pl, 'dcat-hb-vpi-hib');
     expect(hexa.schema?.id).toBe('dcat-hb-vpi-hib/hexavalent-2-et-4-mois');
-    expect(hexa.prochaines.map((d) => d.aPartirDu)).toEqual([REF, '2027-01-07']);
+    // v5 : les doses suivent les repères du calendrier régulier (2 mois, 4 mois, 1 an), pas les intervalles minimaux.
+    expect(hexa.prochaines.map((d) => d.aPartirDu)).toEqual([REF, '2027-02-10']);
+    expect(hexa.prochaines.map((d) => d.moment)).toEqual(['2 mois (calendrier régulier)', '4 mois (calendrier régulier)']);
     const pneu = element(pl, 'pneu-c');
     expect(pneu.schema?.id).toBe('pneu-c/bonne-sante-2-4-mois-et-1-an');
-    // 3e dose : âge minimal 1 an (naissance 2026-10-10).
-    expect(pneu.prochaines.map((d) => d.aPartirDu)).toEqual([REF, '2027-01-07', '2027-10-10']);
-    expect(element(pl, 'rota').prochaines.map((d) => d.aPartirDu)).toEqual([REF, '2027-01-07']);
+    expect(pneu.prochaines.map((d) => d.aPartirDu)).toEqual([REF, '2027-02-10', '2027-10-10']);
+    expect(element(pl, 'rota').prochaines.map((d) => d.aPartirDu)).toEqual([REF, '2027-02-10']);
     for (const id of ['dcat-hb-vpi-hib', 'pneu-c', 'rota']) {
       expect(element(pl, id).statut).toBe('a_faire');
       expect(element(pl, id).pourquoi).toContain('Calendrier : 2 mois');
@@ -147,7 +158,7 @@ describe('Plan : profils de référence', () => {
     const v1 = pl.visites[0];
     expect(v1.date).toBe(REF);
     expect(v1.doses.map((d) => d.produitId)).toEqual(expect.arrayContaining(['dcat-hb-vpi-hib', 'pneu-c', 'rota']));
-    expect(pl.visites.find((v) => v.date === '2027-01-07')?.doses.map((d) => d.produitId)).toEqual(expect.arrayContaining(['dcat-hb-vpi-hib', 'pneu-c', 'rota']));
+    expect(pl.visites.find((v) => v.date === '2027-02-10')?.doses.map((d) => d.produitId)).toEqual(expect.arrayContaining(['dcat-hb-vpi-hib', 'pneu-c', 'rota']));
     // Visites triées par date, numérotées.
     expect(pl.visites.map((v) => v.date)).toEqual([...pl.visites.map((v) => v.date)].sort());
     expect(pl.visites.map((v) => v.numero)).toEqual(pl.visites.map((_, i) => i + 1));
@@ -156,13 +167,14 @@ describe('Plan : profils de référence', () => {
   it('âge minimal : la 1re dose n’est jamais placée avant l’âge minimal (DCaT-HB-VPI-Hib, nourrisson de 3 semaines)', () => {
     const p = naissance('2026-11-19');
     const pl = plan(p, {}, { resultat: resultatPour('dcat-hb-vpi-hib') });
-    expect(element(pl, 'dcat-hb-vpi-hib').prochaines.map((d) => d.aPartirDu)).toEqual(['2026-12-31', '2027-01-28']);
-    expect(element(pl, 'dcat-hb-vpi-hib').prochaines[0].intervalleLibelle).toBe('âge minimal 6 semaines selon le PIQ');
+    // Repère du calendrier (2 mois, 4 mois), qui suit l’âge minimal de 6 semaines.
+    expect(element(pl, 'dcat-hb-vpi-hib').prochaines.map((d) => d.aPartirDu)).toEqual(['2027-01-19', '2027-03-19']);
+    expect(element(pl, 'dcat-hb-vpi-hib').prochaines[0].intervalleLibelle).toBe('repère du calendrier régulier : 2 mois');
   });
 
-  it('ordre : à faire, à préciser, à vérifier, reçus', () => {
+  it('ordre : à faire, à préciser, après la grossesse, à vérifier, inclus, reçus', () => {
     const pl = plan(profil({ ans: 30, date_reference: REF, concepts: { grossesse: 'present' } }), { 'covid-19': { doses: 2, derniere: '2026-11-01', complet: true } }, { semainesGrossesse: 28 });
-    const ordre = { a_faire: 0, a_preciser: 1, a_verifier: 2, recu_complet: 3 } as const;
+    const ordre = { a_faire: 0, a_preciser: 1, reporte: 2, a_verifier: 3, inclus: 4, recu_complet: 5 } as const;
     const rangs = pl.elements.map((e) => ordre[e.statut]);
     expect(rangs).toEqual([...rangs].sort((a, b) => a - b));
     expect(pl.elements.at(-1)?.produitId).toBe('covid-19');
