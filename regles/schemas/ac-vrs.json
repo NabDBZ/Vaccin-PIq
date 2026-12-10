@@ -1,0 +1,23 @@
+{
+  "_description": "Ac-VRS : moment de l’administration (saison du VRS), repris des paragraphes de la rubrique Administration.",
+  "produit": "ac-vrs",
+  "redige_le": "2026-12-10",
+  "completer": [
+    {
+      "id": "ac-vrs/t1/moins-de-8-mois",
+      "moment": "le plus tôt possible après la naissance chez les bébés nés pendant la saison du VRS",
+      "notes": [
+        "Beyfortus doit être administré le plus tôt possible après la naissance chez les bébés nés pendant la saison du VRS.",
+        "Chez les nourrissons nés hors saison, Beyfortus doit idéalement être administré avant le début de la saison du VRS.",
+        "Les nouveau-nés et les nourrissons nés à terme, en bonne santé, ne résidant pas dans une communauté isolée ou éloignée, et dont la mère a reçu un vaccin contre le VRS plus de 2 semaines avant l’accouchement n’ont pas besoin de recevoir le Beyfortus à leur 1re saison du VRS."
+      ],
+      "motif": "moment lié à la saison du VRS repris des paragraphes de la rubrique."
+    },
+    {
+      "id": "ac-vrs/t1/8-a-23-mois",
+      "moment": "avant le début de la saison du VRS",
+      "notes": ["Toutefois, le produit peut être administré à tout moment durant la saison."],
+      "motif": "moment lié à la saison du VRS repris des paragraphes de la rubrique."
+    }
+  ]
+}

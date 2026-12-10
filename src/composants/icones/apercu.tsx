@@ -110,4 +110,4 @@ function Zoom() {
 }
 
 const racine = createRoot(document.getElementById('planche')!);
-racine.render(new URLSearchParams(location.search).has('zoom') ? <Zoom /> : <Planche />);
+racine.render(location.search.includes('zoom') ? <Zoom /> : <Planche />);

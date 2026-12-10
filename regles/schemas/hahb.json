@@ -1,0 +1,34 @@
+{
+  "_description": "HAHB, 1 à 19 ans : la cellule « Nombre de doses » vaut « 1 vaccin HAHB + 1 vaccin HB » (série mixte). Pour le produit HAHB, seule la dose HAHB est comptée; la dose HB qui suit relève du produit HB (intervalle recommandé 6 mois, minimal 5 mois).",
+  "produit": "hahb",
+  "redige_le": "2026-12-10",
+  "schemas": [
+    {
+      "id": "hahb/1-a-19-ans-dose-hahb",
+      "remplace": "hahb/t1/1-a-19-ans",
+      "vaccin": "HAHB",
+      "contexte": {
+        "libelle": "1 à 19 ans (âge à la 1re dose)",
+        "condition": { "age": { "min": { "valeur": 1, "unite": "ans", "inclusif": true }, "max": { "valeur": 19, "unite": "ans", "inclusif": true } } }
+      },
+      "doses": 1,
+      "doses_libelle": "1 vaccin HAHB + 1 vaccin HB",
+      "notes": [
+        "Posologie : 0,5 ml",
+        "Intervalle recommandé : 6 mois",
+        "Intervalle minimal : 5 mois",
+        "Administrer de préférence le vaccin HAHB suivi du vaccin HB",
+        "Pour la protection contre l’hépatite A, 1 seule dose de vaccin HAHB est suffisante",
+        "Le calendrier régulier de vaccination des enfants nés à partir du 1er juin 2019 inclut l’administration de 2 doses du vaccin DCaT-HB-VPI-Hib à l’âge de 2 et 4 mois ainsi que l’administration de 1 dose du vaccin HAHB à l’âge de 18 mois."
+      ],
+      "source": {
+        "passage_id": "piq-vaccins__hahb-vaccin-contre-l-hepatite-a-et-l-hepatite-b~11",
+        "tableau": "Calendrier de Twinrix",
+        "extrait": "1 à 19 ans | 1 vaccin HAHB + 1 vaccin HB | Posologie : 0,5 ml Intervalle recommandé : 6 mois Intervalle minimal : 5 mois Administrer de préférence le vaccin HAHB suivi du vaccin HB Pour la protection contre l’hépatite A, 1 seule dose de vaccin HAHB est suffisante"
+      },
+      "empreinte_passage": "c3cee18b019997e5f55e6311bfa86e1969edd03cf6c678e247cdbf77c456824c",
+      "confiance": "moyenne",
+      "motif_confiance": "Série mixte HAHB + HB : 1 dose de HAHB comptée pour ce produit (lecture de la cellule « 1 vaccin HAHB + 1 vaccin HB »); l’intervalle vers la dose HB reste en note."
+    }
+  ]
+}

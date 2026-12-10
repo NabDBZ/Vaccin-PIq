@@ -361,3 +361,22 @@ export interface ResultatProduit {
   /** Synthèse pour le tri et l’affichage. */
   niveau: 'indication' | 'a_preciser' | 'piste';
 }
+
+/* ------------------------------------------------------------------ */
+/* Parcours guidé et vaccins reçus (en mémoire seulement, plan v5)     */
+/* ------------------------------------------------------------------ */
+
+/** Étape du parcours guidé : ① Profil, ② Questions, ③ Résultat et plan. */
+export type EtapeParcours = 'profil' | 'questions' | 'resultat';
+
+/** Vaccin déjà reçu pour un produit (fiche) : nombre de doses et date de la dernière (facultatifs). */
+export interface VaccinRecu {
+  doses: number | null;
+  /** Date de la dernière dose (AAAA-MM-JJ). */
+  derniere: string | null;
+  /** Série déclarée complète. */
+  complet?: boolean;
+}
+
+/** Changements de réponses appliqués en un seul rendu; `null` retire la réponse. */
+export type ChangementsReponses = Record<string, Etat3 | null>;

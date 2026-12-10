@@ -1,0 +1,100 @@
+{
+  "_description": "Pneu-C : calendriers des nourrissons. Les lignes « 2, 4 mois et 1 an », « 2, 4, 6 mois » et « 2, 4 et 6 mois » donnent des âges de calendrier et non une tranche d’âge; leur contexte et leurs intervalles conditionnels (« avant l’âge de 1 an ») sont transcrits ici. Chaque valeur cite le passage.",
+  "produit": "pneu-c",
+  "redige_le": "2026-12-10",
+  "schemas": [
+    {
+      "id": "pneu-c/bonne-sante-2-4-mois-et-1-an",
+      "remplace": "pneu-c/t1/2-4-mois-et-1-an",
+      "vaccin": "Pneu-C-20",
+      "contexte": {
+        "libelle": "Personnes en bonne santé : 2, 4 mois et 1 an (primovaccination jusqu’à 59 mois)",
+        "condition": { "age": { "max": { "valeur": 59, "unite": "mois", "inclusif": true } } }
+      },
+      "doses": 3,
+      "doses_libelle": "3",
+      "intervalles": [
+        { "de": 1, "a": 2, "recommande": "8 semaines", "minimal": "4 semaines", "libelles": ["Intervalle recommandé : 8 semaines", "Intervalle minimal avant l’âge de 1 an : 4 semaines"] },
+        {
+          "de": 2,
+          "a": 3,
+          "recommande": "8 semaines",
+          "minimal": "8 semaines",
+          "libelles": ["Intervalle recommandé : 8 semaines", "Administrer la 3e dose à l’âge de 1 an ou plus, en respectant un intervalle minimal de 8 semaines depuis la dernière dose"]
+        }
+      ],
+      "age_minimal": "6 semaines",
+      "ages_minimaux_doses": ["6 semaines", null, "1 an"],
+      "moment": "2, 4 mois et 1 an",
+      "notes": [
+        "Utiliser le vaccin Pneu-C-20",
+        "Administrer une dose additionnelle à 6 mois aux nourrissons prématurés (< 32 semaines) ou ayant un très faible poids à la naissance (< 1 500 g) (voir Vaccinologie pratique, Prématurés ou bébés de petit poids à la naissance). Si elle a été omise à l’âge de 6 mois, elle est indiquée jusqu’à l’âge de 11 mois pour ces nourrissons.",
+        "Si la primovaccination est en retard, elle peut être débutée ou complétée jusqu’à l’âge de 59 mois, voir les critères de la section Calendriers pour le nombre de doses à administrer selon l’âge."
+      ],
+      "source": {
+        "passage_id": "piq-vaccins__pneu-c-vaccin-conjugue-contre-le-pneumocoque~10",
+        "tableau": "Calendrier de Capvaxive, Prevnar 20 et Vaxneuvance pour les personnes en bonne santé",
+        "extrait": "2, 4 mois et 1 an | 3 | Utiliser le vaccin Pneu-C-20 Âge minimal : 6 semaines Intervalle recommandé : 8 semaines Intervalle minimal avant l’âge de 1 an : 4 semaines Administrer la 3e dose à l’âge de 1 an ou plus, en respectant un intervalle minimal de 8 semaines depuis la dernière dose"
+      },
+      "empreinte_passage": "2b950eb5e66b0e0a1df9962f1c4fd0aee5e157cc5de64c1382a7b69df03ce4bf",
+      "confiance": "moyenne",
+      "motif_confiance": "Âges de calendrier (pas de tranche d’âge) : borne « jusqu’à l’âge de 59 mois » reprise de la précision; intervalle minimal de 4 semaines valable avant 1 an seulement; le nombre de doses d’une primovaccination en retard dépend de l’âge (section Calendriers, non transcrite)."
+    },
+    {
+      "id": "pneu-c/nunavik-2-4-et-6-mois",
+      "remplace": "pneu-c/t4/2-4-et-6-mois",
+      "vaccin": "Pneu-C-20",
+      "contexte": {
+        "libelle": "Communautés autochtones du Nunavik et des Terres-Cries-de-la-Baie-James : 2, 4 et 6 mois",
+        "condition": {
+          "tous": [
+            { "concept": "communaute_nunavik_terres_cries" },
+            { "age": { "max": { "valeur": 11, "unite": "mois", "inclusif": true } } }
+          ]
+        }
+      },
+      "doses": 3,
+      "doses_libelle": "3",
+      "intervalles": [
+        { "de": 1, "a": 2, "recommande": "8 semaines", "minimal": "4 semaines", "libelles": ["Intervalle recommandé : 8 semaines", "Intervalle minimal avant l’âge de 1 an : 4 semaines"] },
+        { "de": 2, "a": 3, "recommande": "8 semaines", "minimal": "4 semaines", "libelles": ["Intervalle recommandé : 8 semaines", "Intervalle minimal avant l’âge de 1 an : 4 semaines"] }
+      ],
+      "age_minimal": "6 semaines",
+      "moment": "2, 4 et 6 mois",
+      "notes": [
+        "Si la dose est omise à 6 mois, elle est indiquée jusqu’à l’âge de 11 mois",
+        "Si la vaccination a été débutée avec un autre vaccin Pneu-C, poursuivre avec le Pneu-C-20"
+      ],
+      "source": {
+        "passage_id": "piq-vaccins__pneu-c-vaccin-conjugue-contre-le-pneumocoque~10",
+        "tableau": "Calendrier de Prevnar 20 pour les personnes vivant dans les communautés autochtones du Nunavik et des Terres-Cries-de-la-Baie-James",
+        "extrait": "2, 4 et 6 mois | 3 | Âge minimal : 6 semaines Intervalle recommandé : 8 semaines Intervalle minimal avant l’âge de 1 an : 4 semaines Si la dose est omise à 6 mois, elle est indiquée jusqu’à l’âge de 11 mois"
+      },
+      "empreinte_passage": "2b950eb5e66b0e0a1df9962f1c4fd0aee5e157cc5de64c1382a7b69df03ce4bf",
+      "confiance": "moyenne",
+      "motif_confiance": "Âges de calendrier : borne « jusqu’à l’âge de 11 mois » reprise de la précision (dose omise à 6 mois); intervalle minimal valable avant 1 an."
+    }
+  ],
+  "completer": [
+    {
+      "id": "pneu-c/t2/2-4-6-mois",
+      "contexte": {
+        "condition": { "tous": [{ "concept": "risque_eleve_iip" }, { "age": { "max": { "valeur": 11, "unite": "mois", "inclusif": true } } }] },
+        "precision_non_encodee": null,
+        "citation": "Si la dose est omise à 6 mois, elle est indiquée jusqu’à l’âge de 11 mois"
+      },
+      "moment": "2, 4, 6 mois",
+      "motif": "âges de calendrier « 2, 4, 6 mois » : borne « jusqu’à l’âge de 11 mois » reprise de la précision."
+    },
+    {
+      "id": "pneu-c/t3/2-4-6-mois",
+      "contexte": {
+        "condition": { "tous": [{ "concept": "risque_tres_eleve_iip" }, { "age": { "max": { "valeur": 11, "unite": "mois", "inclusif": true } } }] },
+        "precision_non_encodee": null,
+        "citation": "Si la dose est omise à 6 mois, elle est indiquée jusqu’à l’âge de 11 mois"
+      },
+      "moment": "2, 4, 6 mois",
+      "motif": "âges de calendrier « 2, 4, 6 mois » : borne « jusqu’à l’âge de 11 mois » reprise de la précision."
+    }
+  ]
+}

@@ -3,7 +3,7 @@
  * Aucune donnée de profil dans l’URL, le stockage du navigateur, les journaux ou une analytique.
  */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import type { CategoriePage, Etat3, Profil, SaisieAge } from '../contrat/types';
+import type { CategoriePage, ChangementsReponses, Etat3, EtapeParcours, Profil, SaisieAge, VaccinRecu } from '../contrat/types';
 
 export function aujourdhuiQuebec(): string {
   // Date civile au Québec (fuseau de l’Est), au format AAAA-MM-JJ.
@@ -45,6 +45,48 @@ export const rechercheVide = (): EtatRecherche => ({
 /** Vue de la colonne de résultats (en mémoire seulement). */
 export type VueResultats = 'produits' | 'calendrier' | 'synthese';
 
+export type { EtapeParcours, VaccinRecu, ChangementsReponses };
+
+/** Profil et réponses déduites (de l’âge), modifiés ensemble pour rester cohérents. */
+export interface EtatProfil {
+  profil: Profil;
+  /** Réponses appliquées par déduction (ex. de l’âge) : retirées dès que l’âge ou la date de référence change. */
+  deduites: Record<string, Etat3>;
+}
+
+/**
+ * Applique des changements de réponses à un profil (fonction pure, utilisée par `appliquerReponses`).
+ * `null` retire la réponse. Avec `deduites`, les réponses sont notées comme déduites; sinon, une réponse
+ * donnée remplace la déduction.
+ */
+export function appliquerChangements(
+  e: EtatProfil,
+  changements: ChangementsReponses,
+  options: { deduites?: boolean } = {},
+): EtatProfil {
+  const concepts = { ...e.profil.concepts };
+  const deduites = { ...e.deduites };
+  for (const [id, v] of Object.entries(changements)) {
+    if (v === null) {
+      delete concepts[id];
+      delete deduites[id];
+      continue;
+    }
+    concepts[id] = v;
+    if (options.deduites) deduites[id] = v;
+    else delete deduites[id];
+  }
+  return { profil: { ...e.profil, concepts }, deduites };
+}
+
+/** Retire les réponses déduites encore inchangées (l’âge ou la date de référence a changé). */
+function sansDeduites(e: EtatProfil): EtatProfil {
+  if (!Object.keys(e.deduites).length) return e;
+  const concepts = { ...e.profil.concepts };
+  for (const [id, v] of Object.entries(e.deduites)) if (concepts[id] === v) delete concepts[id];
+  return { profil: { ...e.profil, concepts }, deduites: {} };
+}
+
 interface Consultation {
   profil: Profil;
   vue: VueResultats;
@@ -66,12 +108,33 @@ interface Consultation {
   setFiltres: (f: FiltresLecture) => void;
   setRecherche: (r: Partial<EtatRecherche>) => void;
   nouveauProfil: () => void;
+  /**
+   * Applique plusieurs réponses en un seul rendu (ex. « Non à tout », déductions de l’âge).
+   * `null` retire une réponse. `{ deduites: true }` : réponses déduites, retirées si l’âge change.
+   */
+  appliquerReponses: (changements: ChangementsReponses, options?: { deduites?: boolean }) => void;
+  /** Réponses actuellement déduites (concept → état), pour les distinguer des réponses données. */
+  deduites: Record<string, Etat3>;
+  /** Étape du parcours guidé. */
+  etape: EtapeParcours;
+  setEtape: (e: EtapeParcours) => void;
+  /** Vaccins déjà reçus, par produit (identifiant de fiche). Jamais hors de la mémoire. */
+  recus: Record<string, VaccinRecu>;
+  /** Déclare un produit reçu (`null` : retire la déclaration). */
+  setRecu: (produitId: string, val: VaccinRecu | null) => void;
+  /** « Je ne connais pas l’historique vaccinal ». */
+  historiqueInconnu: boolean;
+  setHistoriqueInconnu: (v: boolean) => void;
 }
 
 const Contexte = createContext<Consultation | null>(null);
 
 export function FournisseurConsultation({ children }: { children: ReactNode }) {
-  const [profil, setProfil] = useState<Profil>(profilVide);
+  const [etatProfil, setEtatProfil] = useState<EtatProfil>(() => ({ profil: profilVide(), deduites: {} }));
+  const { profil, deduites } = etatProfil;
+  const [etape, setEtape] = useState<EtapeParcours>('profil');
+  const [recus, setRecus] = useState<Record<string, VaccinRecu>>({});
+  const [historiqueInconnu, setHistoriqueInconnu] = useState(false);
   const [modeEssai, setModeEssai] = useState(false);
   const [demo, setDemo] = useState<string | null>(null);
   const [filtres, setFiltres] = useState<FiltresLecture>(filtresVides);
@@ -79,34 +142,53 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
   const [numero, setNumero] = useState(1);
   const [vue, setVue] = useState<VueResultats>('produits');
 
-  const setAge = useCallback((a: Partial<SaisieAge>) => setProfil((p) => ({ ...p, age: { ...p.age, ...a } })), []);
-  const setDateReference = useCallback((d: string) => setProfil((p) => ({ ...p, date_reference: d })), []);
-  const setConcept = useCallback(
-    (id: string, e: Etat3) => setProfil((p) => ({ ...p, concepts: { ...p.concepts, [id]: e } })),
+  // L’âge ou la date de référence change : les réponses déduites de l’ancien âge sont retirées.
+  const setAge = useCallback(
+    (a: Partial<SaisieAge>) => setEtatProfil((e) => {
+      const x = sansDeduites(e);
+      return { ...x, profil: { ...x.profil, age: { ...x.profil.age, ...a } } };
+    }),
     [],
   );
-  const setConcepts = useCallback(
-    (c: Record<string, Etat3>) => setProfil((p) => ({ ...p, concepts: { ...p.concepts, ...c } })),
+  const setDateReference = useCallback(
+    (d: string) => setEtatProfil((e) => {
+      const x = sansDeduites(e);
+      return { ...x, profil: { ...x.profil, date_reference: d } };
+    }),
     [],
   );
-  const retirerConcept = useCallback(
-    (id: string) =>
-      setProfil((p) => {
-        const concepts = { ...p.concepts };
-        delete concepts[id];
-        return { ...p, concepts };
+  const appliquerReponses = useCallback(
+    (changements: ChangementsReponses, options?: { deduites?: boolean }) => setEtatProfil((e) => appliquerChangements(e, changements, options)),
+    [],
+  );
+  const setConcept = useCallback((id: string, e: Etat3) => appliquerReponses({ [id]: e }), [appliquerReponses]);
+  const setConcepts = useCallback((c: Record<string, Etat3>) => appliquerReponses(c), [appliquerReponses]);
+  const retirerConcept = useCallback((id: string) => appliquerReponses({ [id]: null }), [appliquerReponses]);
+  const setRecu = useCallback(
+    (produitId: string, val: VaccinRecu | null) =>
+      setRecus((r) => {
+        const x = { ...r };
+        if (val === null) delete x[produitId];
+        else x[produitId] = val;
+        return x;
       }),
     [],
   );
   const chargerDemo = useCallback((libelle: string, p: Omit<Profil, 'date_reference'> & { date_reference?: string }) => {
-    setProfil({ ...profilVide(), ...p, date_reference: p.date_reference ?? aujourdhuiQuebec() });
+    setEtatProfil({ profil: { ...profilVide(), ...p, date_reference: p.date_reference ?? aujourdhuiQuebec() }, deduites: {} });
     setDemo(libelle);
     setModeEssai(true);
     setFiltres(filtresVides());
+    // Nouvelle personne : les vaccins reçus déclarés pour la précédente ne s’appliquent plus.
+    setRecus({});
+    setHistoriqueInconnu(false);
   }, []);
   const setRecherche = useCallback((r: Partial<EtatRecherche>) => setRechercheEtat((x) => ({ ...x, ...r })), []);
   const nouveauProfil = useCallback(() => {
-    setProfil(profilVide());
+    setEtatProfil({ profil: profilVide(), deduites: {} });
+    setRecus({});
+    setHistoriqueInconnu(false);
+    setEtape('profil');
     setDemo(null);
     setModeEssai(false);
     setFiltres(filtresVides());
@@ -119,8 +201,12 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
     () => ({
       profil, modeEssai, demo, filtres, recherche, numero, vue, setVue,
       setAge, setDateReference, setConcept, setConcepts, retirerConcept, setModeEssai, chargerDemo, setFiltres, setRecherche, nouveauProfil,
+      appliquerReponses, deduites, etape, setEtape, recus, setRecu, historiqueInconnu, setHistoriqueInconnu,
     }),
-    [profil, modeEssai, demo, filtres, recherche, numero, vue, setAge, setDateReference, setConcept, setConcepts, retirerConcept, chargerDemo, setRecherche, nouveauProfil],
+    [
+      profil, modeEssai, demo, filtres, recherche, numero, vue, setAge, setDateReference, setConcept, setConcepts, retirerConcept, chargerDemo,
+      setRecherche, nouveauProfil, appliquerReponses, deduites, etape, recus, setRecu, historiqueInconnu,
+    ],
   );
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;
 }

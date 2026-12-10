@@ -14,6 +14,7 @@ import { join, relative, resolve } from 'node:path';
 import sanitizeHtml from 'sanitize-html';
 import { lireCsv } from './lib/csv.ts';
 import { NOM_PASSAGES_INDEX, passagesPourIndex } from './lib/passages-index.ts';
+import { ecrireSchemas } from './extraire-schemas.ts';
 import { normaliser, normaliserBlancs } from '../src/moteur/normaliser.ts';
 import { validerRegles } from '../src/moteur/validation.ts';
 import type {
@@ -699,3 +700,12 @@ console.log(`  ${totaux.calendrier_regulier} entrées du calendrier régulier, $
 console.log(`  ${totaux.pages} pages inventoriées (${alias} alias au contenu identique), ${totaux.passages} passages indexés, ${totaux.feuillets} feuillets`);
 console.log(`  ${concepts.length} concepts, ${pistesConf.fenetres_calendrier.length} fenêtres de calendrier, ${pistesConf.qualificatifs.length} qualificatifs, ${totaux.regles} règles (${verif.regles.filter((r) => r.source_modifiee).length} suspendue(s) pour source modifiée)`);
 for (const f of fichiersSortie) console.log(`  ${f.nom.padEnd(14)} ${(f.octets / 1024).toFixed(0).padStart(6)} Kio`);
+
+// Schémas de doses structurés (rubrique Administration des fiches + regles/schemas/) : schemas.json,
+// ajouté à la liste des fichiers de edition.json. Même résultat que `npx tsx scripts/extraire-schemas.ts`.
+try {
+  ecrireSchemas(idEdition);
+} catch (e) {
+  console.error((e as Error).message);
+  process.exit(1);
+}

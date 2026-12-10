@@ -1,0 +1,137 @@
+{
+  "_description": "VPH : calendriers à 3 doses des personnes immunodéprimées ou infectées par le VIH, énoncés dans la colonne « Précisions » du tableau « Calendrier de Cervarix et Gardasil 9 ». Âge = âge à la 1re dose. Chaque valeur cite le passage.",
+  "produit": "vph",
+  "redige_le": "2026-12-10",
+  "schemas": [
+    {
+      "id": "vph/immunodeprimes-9-a-13-ans",
+      "vaccin": "VPH-9",
+      "contexte": {
+        "libelle": "9 à 13 ans, jeunes immunodéprimés ou infectés par le VIH",
+        "condition": {
+          "tous": [
+            { "age": { "min": { "valeur": 9, "unite": "ans", "inclusif": true }, "max": { "valeur": 13, "unite": "ans", "inclusif": true } } },
+            { "concept": "immunodepression" }
+          ]
+        }
+      },
+      "doses": 3,
+      "doses_libelle": "Administrer 3 doses de VPH-9 aux jeunes immunodéprimés ou infectés par le VIH selon les intervalles suivants :",
+      "intervalles": [
+        {
+          "de": 1,
+          "a": 2,
+          "recommande": "6 mois",
+          "minimal": "4 semaines",
+          "libelles": [
+            "Intervalles recommandés pour les jeunes âgées de 9 à 13 ans : 6 mois entre les doses",
+            "Intervalles minimaux : 4 semaines entre la 1re et la 2e dose; 12 semaines entre la 2e et la 3e dose"
+          ]
+        },
+        {
+          "de": 2,
+          "a": 3,
+          "recommande": "6 mois",
+          "minimal": "12 semaines",
+          "libelles": [
+            "Intervalles recommandés pour les jeunes âgées de 9 à 13 ans : 6 mois entre les doses",
+            "Intervalles minimaux : 4 semaines entre la 1re et la 2e dose; 12 semaines entre la 2e et la 3e dose"
+          ]
+        }
+      ],
+      "source": {
+        "passage_id": "piq-vaccins__vph-vaccin-contre-les-virus-du-papillome-humain~12",
+        "tableau": "Calendrier de Cervarix et Gardasil 9",
+        "extrait": "9 à 20 ans(1) | Administrer 3 doses de VPH-9 aux jeunes immunodéprimés ou infectés par le VIH selon les intervalles suivants : Intervalles recommandés pour les jeunes âgées de 9 à 13 ans : 6 mois entre les doses | Intervalles minimaux : 4 semaines entre la 1re et la 2e dose; 12 semaines entre la 2e et la 3e dose"
+      },
+      "empreinte_passage": "07403a2ed65c4d5530997724071044f203b95a149d391c3c8655bb50aa387366",
+      "confiance": "moyenne",
+      "motif_confiance": "Sous-calendrier énoncé dans la colonne « Précisions » (transcription) : nombre de doses et intervalles explicites."
+    },
+    {
+      "id": "vph/immunodeprimes-14-a-20-ans",
+      "vaccin": "VPH-9",
+      "contexte": {
+        "libelle": "14 à 20 ans, jeunes immunodéprimés ou infectés par le VIH",
+        "condition": {
+          "tous": [
+            { "age": { "min": { "valeur": 14, "unite": "ans", "inclusif": true }, "max": { "valeur": 20, "unite": "ans", "inclusif": true } } },
+            { "concept": "immunodepression" }
+          ]
+        }
+      },
+      "doses": 3,
+      "doses_libelle": "Administrer 3 doses de VPH-9 aux jeunes immunodéprimés ou infectés par le VIH selon les intervalles suivants :",
+      "intervalles": [
+        {
+          "de": 1,
+          "a": 2,
+          "recommande": "2 mois",
+          "minimal": "4 semaines",
+          "libelles": [
+            "Intervalles recommandés pour les jeunes âgés de 14 à 20 ans : 2 mois entre la 1re et la 2e dose; 4 mois entre la 2e et la 3e dose",
+            "Intervalles minimaux : 4 semaines entre la 1re et la 2e dose; 12 semaines entre la 2e et la 3e dose"
+          ]
+        },
+        {
+          "de": 2,
+          "a": 3,
+          "recommande": "4 mois",
+          "minimal": "12 semaines",
+          "libelles": [
+            "Intervalles recommandés pour les jeunes âgés de 14 à 20 ans : 2 mois entre la 1re et la 2e dose; 4 mois entre la 2e et la 3e dose",
+            "Intervalles minimaux : 4 semaines entre la 1re et la 2e dose; 12 semaines entre la 2e et la 3e dose"
+          ]
+        }
+      ],
+      "source": {
+        "passage_id": "piq-vaccins__vph-vaccin-contre-les-virus-du-papillome-humain~12",
+        "tableau": "Calendrier de Cervarix et Gardasil 9",
+        "extrait": "9 à 20 ans(1) | Administrer 3 doses de VPH-9 aux jeunes immunodéprimés ou infectés par le VIH selon les intervalles suivants : | Intervalles recommandés pour les jeunes âgés de 14 à 20 ans : 2 mois entre la 1re et la 2e dose; 4 mois entre la 2e et la 3e dose Intervalles minimaux : 4 semaines entre la 1re et la 2e dose; 12 semaines entre la 2e et la 3e dose"
+      },
+      "empreinte_passage": "07403a2ed65c4d5530997724071044f203b95a149d391c3c8655bb50aa387366",
+      "confiance": "moyenne",
+      "motif_confiance": "Sous-calendrier énoncé dans la colonne « Précisions » (transcription) : nombre de doses et intervalles explicites."
+    },
+    {
+      "id": "vph/immunodeprimes-21-ans-et-plus",
+      "vaccin": "VPH-9",
+      "contexte": {
+        "libelle": "21 ans et plus, personnes immunodéprimées ou infectées par le VIH",
+        "condition": { "tous": [{ "age": { "min": { "valeur": 21, "unite": "ans", "inclusif": true } } }, { "concept": "immunodepression" }] }
+      },
+      "doses": 3,
+      "doses_libelle": "Administrer 3 doses de VPH-9 aux personnes immunodéprimées ou infectées par le VIH selon les intervalles suivants :",
+      "intervalles": [
+        {
+          "de": 1,
+          "a": 2,
+          "recommande": "2 mois",
+          "minimal": "4 semaines",
+          "libelles": [
+            "Intervalles recommandés : 2 mois entre la 1re et la 2e dose; 4 mois entre la 2e et la 3e dose",
+            "Intervalles minimaux : 4 semaines entre la 1re et la 2e dose; 12 semaines entre la 2e et la 3e dose"
+          ]
+        },
+        {
+          "de": 2,
+          "a": 3,
+          "recommande": "4 mois",
+          "minimal": "12 semaines",
+          "libelles": [
+            "Intervalles recommandés : 2 mois entre la 1re et la 2e dose; 4 mois entre la 2e et la 3e dose",
+            "Intervalles minimaux : 4 semaines entre la 1re et la 2e dose; 12 semaines entre la 2e et la 3e dose"
+          ]
+        }
+      ],
+      "source": {
+        "passage_id": "piq-vaccins__vph-vaccin-contre-les-virus-du-papillome-humain~12",
+        "tableau": "Calendrier de Cervarix et Gardasil 9",
+        "extrait": "21 ans et plus | Administrer 3 doses de VPH-9 aux personnes immunodéprimées ou infectées par le VIH selon les intervalles suivants : Intervalles recommandés : 2 mois entre la 1re et la 2e dose; 4 mois entre la 2e et la 3e dose Intervalles minimaux : 4 semaines entre la 1re et la 2e dose; 12 semaines entre la 2e et la 3e dose"
+      },
+      "empreinte_passage": "07403a2ed65c4d5530997724071044f203b95a149d391c3c8655bb50aa387366",
+      "confiance": "moyenne",
+      "motif_confiance": "Sous-calendrier énoncé dans la colonne « Précisions » (transcription) : nombre de doses et intervalles explicites."
+    }
+  ]
+}

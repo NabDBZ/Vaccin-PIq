@@ -155,3 +155,32 @@ Tous les éléments ci-dessous sont des **règles candidates**. Leur état de va
 | IMP-4 | Lignes « élève en 4e année du primaire » et « 3e secondaire » sans plausibilité d’âge | Inchangé : restent « à préciser ». |
 | IMP-10 | « 4e année du primaire » encodée de 8 à 10 ans | Inchangé : libellé « à confirmer ». |
 | IMP-11 | Convention du 29 février (anniversaire au 28 février) | Inchangé : `src/moteur/age.ts` est hors du périmètre de ces corrections. |
+
+---
+
+## 11. Schémas de doses et plan vaccinal (PLAN-v5, agent A) — points non tranchés
+
+Ces points concernent l’extraction (`scripts/extraire-schemas.ts`, `public/donnees/2026-12-07/schemas.json`), les transcriptions manuelles (`regles/schemas/*.json`) et le plan (`src/moteur/plan.ts`). Chaque choix ci-dessous est **provisoire** et reste à valider. Le plan ne dit jamais qu’une dose est « due » : il indique seulement « à partir du … » et cite le PIQ.
+
+| # | Point | Comportement provisoire | À trancher |
+|---|---|---|---|
+| S1 | Dates calculées à partir d’un 29 février ou d’une fin de mois (ex. 31 janvier + 1 mois) | Unités civiles. Un jour qui n’existe pas devient le dernier jour du mois (29 févr. + 1 an → 28 févr.). Cohérent avec `age.ts` (IMP-11). | Faut-il arrondir vers le jour suivant (1er mars) pour ne jamais raccourcir un intervalle minimal? |
+| S2 | Conversion en jours (champ `jours`) | 1 semaine = 7 j, 1 mois = 30 j, 1 an = 365 j. Ce champ sert aux comparaisons ; les dates sont calculées en unités civiles. | Valider la convention de 30 jours (le PIQ parle parfois de « 4 semaines » et d’« 1 mois » pour des intervalles voisins). |
+| S3 | Colonne « Âge à la 1re dose » des tableaux | Évaluée à l’âge actuel de la personne. | Quand la série a commencé plus tôt, faut-il utiliser l’âge à la 1re dose, ce qui demanderait la date de cette dose? |
+| S4 | Âge ponctuel dans un tableau (« 1 an » RRO-Var, « 50 ans » dT, « 2 mois ») | Lu comme un âge **minimal**, avec une confiance « moyenne » (réserve). | Faut-il borner l’âge supérieur (rattrapage) ou ne retenir la ligne qu’à cet âge? |
+| S5 | Note « administration annuelle » du tableau Inf | Rappel récurrent annuel appliqué à toutes les lignes du tableau. Le schéma n’est jamais « reçu complet » d’office. | Valider l’application de cette note à toutes les tranches d’âge. |
+| S6 | dcaT « à chaque grossesse » | Rappel récurrent. Les doses reçues lors d’une grossesse antérieure n’éteignent pas l’indication (une remarque est ajoutée). | Valider ; préciser si une dose reçue plus tôt pendant la grossesse en cours doit être saisie autrement. |
+| S7 | Fenêtre de grossesse (dcaT 26–32 semaines, VRS) | Date = date de référence + (début de la fenêtre − semaines actuelles). Sans le nombre de semaines, la date reste inconnue. Après la fin de la fenêtre, remarque seulement. | Conduite à tenir hors fenêtre (après 32 semaines) : simple remarque ou statut « à préciser »? |
+| S8 | « Intervalle depuis la dernière dose » (COVID-19, dcaT-VPI, pentavalent à 1 an) | La 1re dose du schéma est placée à partir de la dernière dose reçue + cet intervalle. | Le compteur « doses reçues » doit-il porter sur le produit ou sur tout vaccin contenant le même antigène? |
+| S9 | Bornes d’âge transcrites à la main | DCaT-HB-VPI-Hib : moins de 4 ans ; Pneu-C : au plus 59 mois (calendrier) ou 11 mois (2, 4, 6 mois à risque). Extraits cités dans `regles/schemas/`. | Valider ces bornes. |
+| S10 | Série mixte HAHB puis HB (1 à 19 ans) | Transcription « 1 dose de HAHB ». La suite avec HB n’est pas modélisée entre produits. | Comment présenter une série qui change de produit? |
+| S11 | HB, moins de 1 an : « exception » dans les précisions | L’intervalle minimal de la paire visée est écarté ; seul le recommandé reste. | Valider la lecture de l’exception. |
+| S12 | Nombre de doses « 0 ou 1 » (certaines lignes Pneu-C) et nombre variable (Men-C-C, Chol-Ecol-O) | Libellé conservé, `doses: null`. Le plan affiche « à vérifier » ou « à préciser » sans calculer de date. | Faut-il un champ structuré pour ces cas? |
+| S13 | Contextes non encodés (rage, RRO 1970–1979 ou « nées depuis 1980 », HB « réponse sous-optimale », COVID « n’ayant jamais été vaccinées ») | Gardés en `precision_non_encodee`. Le schéma n’est jamais choisi d’office ; il est seulement proposé comme possibilité « à préciser ». | Faut-il des concepts ou des questions dédiés? |
+| S14 | Vaccins combinés (nourrisson : DCaT-HB-VPI-Hib, HB, Hib, VPI…) | Chaque produit indiqué donne son propre élément de plan. Les antigènes peuvent donc apparaître en double. | Règle de dédoublonnage par antigène? |
+| S15 | Visites (regroupement par date) | Les visites ne vérifient ni l’intervalle entre vaccins vivants différents, ni la coadministration. Le texte le signale. | Faut-il intégrer ces règles générales du PIQ? |
+| S16 | Alternatives proposées | Un schéma « inconnu » plus spécifique, par exemple le schéma de grossesse, peut être cité en remarque à un profil où il est peu plausible (nourrisson, homme de 67 ans), si le sexe ou la grossesse n’est pas renseigné. | Faut-il masquer ces alternatives selon une plausibilité (âge, sexe)? |
+| S17 | Date calculée déjà passée (intervalle écoulé) | La date est ramenée à la date de référence (« dès la date de référence »). | Valider. |
+| S18 | `regleCandidate` | Vrai si le produit n’a ni piste de tableau du calendrier ni règle validée. Les fenêtres du calendrier en mode essai comptent donc comme candidates. | Valider la définition. |
+| S19 | RRO : schémas en confiance « moyenne » seulement | Le contexte (année de naissance) n’est pas encodé, donc aucun schéma RRO n’est choisi d’office chez l’adulte. | Encoder l’année de naissance (1970–1979 / depuis 1980)? |
+| S20 | Produits sans schéma (HBIG, Ig, RIG, TcT, TIG, VarIG) | `confiance: 'aucune'`, avec un lien vers la rubrique à consulter. | Transcriptions manuelles souhaitées? (posologie au poids ou algorithme : hors schéma de doses?) |

@@ -15,13 +15,17 @@
    "type": "condition",
    "groupe": "Conditions médicales",
    "ligne_profil": "conditions-01",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "cardiomyopathie",
     "cardiopathie cyanogène",
     "insuffisance cardiaque",
     "coeur"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une maladie chronique du cœur (ex. : insuffisance cardiaque, cardiomyopathie)?"
   },
   {
    "id": "hepatique_chronique",
@@ -29,12 +33,16 @@
    "type": "condition",
    "groupe": "Conditions médicales",
    "ligne_profil": "conditions-02",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "foie",
     "hépatopathie",
     "hepatite chronique"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une maladie chronique du foie (ex. : hépatite chronique, cirrhose)?"
   },
   {
    "id": "porteur_hb",
@@ -63,7 +71,8 @@
    "synonymes": [
     "VHC"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne est-elle porteuse de l’hépatite C?"
   },
   {
    "id": "cirrhose",
@@ -76,7 +85,8 @@
    "synonymes": [
     "hepatopathie alcoolique"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une cirrhose ou une maladie du foie liée à l’alcool?"
   },
   {
    "id": "renale_chronique",
@@ -84,13 +94,17 @@
    "type": "condition",
    "groupe": "Conditions médicales",
    "ligne_profil": "conditions-03",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "rein",
     "néphropathie",
     "IRC",
     "insuffisance rénale"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une maladie chronique des reins?"
   },
   {
    "id": "dialyse",
@@ -130,7 +144,8 @@
    "parents": [
     "renale_chronique"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle un syndrome néphrotique?"
   },
   {
    "id": "pulmonaire_chronique",
@@ -138,12 +153,16 @@
    "type": "condition",
    "groupe": "Conditions médicales",
    "ligne_profil": "conditions-04",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "poumon",
     "bronchite chronique",
     "emphysème"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une maladie chronique des poumons, ou de la difficulté à dégager ses sécrétions respiratoires?"
   },
   {
    "id": "mpoc",
@@ -172,7 +191,8 @@
    "synonymes": [
     "mucoviscidose"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle la fibrose kystique?"
   },
   {
    "id": "dysplasie_bronchopulmonaire",
@@ -182,7 +202,8 @@
    "parents": [
     "pulmonaire_chronique"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une dysplasie bronchopulmonaire?"
   },
   {
    "id": "evacuation_secretions",
@@ -201,13 +222,17 @@
     "trouble cognitif",
     "trouble neuromusculaire"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle un trouble cognitif, convulsif ou neuromusculaire qui nuit à l’évacuation des sécrétions ou qui augmente le risque d’aspiration?"
   },
   {
    "id": "asthme",
    "libelle": "Asthme bronchique",
    "type": "condition",
    "groupe": "Conditions médicales",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "asthmatique"
    ],
@@ -243,12 +268,16 @@
    "type": "condition",
    "groupe": "Conditions médicales",
    "ligne_profil": "conditions-06",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "obésité importante",
     "erreur innée du métabolisme",
     "tyrosinémie"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une maladie métabolique chronique?"
   },
   {
    "id": "diabete",
@@ -256,10 +285,14 @@
    "type": "condition",
    "groupe": "Conditions médicales",
    "ligne_profil": "conditions-07",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "diabétique"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle le diabète?"
   },
   {
    "id": "diabete_insulinodependant",
@@ -283,11 +316,15 @@
    "type": "condition",
    "groupe": "Conditions médicales",
    "ligne_profil": "conditions-08",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "rate",
     "splénectomie"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une asplénie (pas de rate, ou une rate qui ne fonctionne pas), ou une maladie chronique qui peut l’entraîner?"
   },
   {
    "id": "asplenie",
@@ -318,7 +355,8 @@
     "thalassémie",
     "sphérocytose"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une hémoglobinopathie (ex. : anémie falciforme, thalassémie majeure, sphérocytose)?"
   },
   {
    "id": "thrombocythemie",
@@ -328,7 +366,8 @@
    "parents": [
     "ligne_asplenie"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une thrombocythémie essentielle?"
   },
   {
    "id": "lupus",
@@ -357,7 +396,8 @@
     "coeliaque",
     "gluten"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales » — situation à vérifier cliniquement"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales » — situation à vérifier cliniquement",
+   "question": "La personne a-t-elle la maladie cœliaque (entéropathie au gluten)?"
   },
   {
    "id": "mii",
@@ -382,10 +422,14 @@
    "type": "condition",
    "groupe": "Conditions médicales",
    "ligne_profil": "conditions-09",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "anémie"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une maladie chronique du sang ou du système lymphatique (ex. : anémie, éléphantiasis)?"
   },
   {
    "id": "hemophilie_produits_sanguins",
@@ -393,11 +437,15 @@
    "type": "condition",
    "groupe": "Conditions médicales",
    "ligne_profil": "conditions-10",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "hémophilie",
     "transfusions"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle l’hémophilie, ou une autre maladie chronique qui demande de recevoir souvent des produits sanguins?"
   },
   {
    "id": "immunodepression",
@@ -426,17 +474,22 @@
     "lymphome",
     "myélome"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle un cancer du sang ou du système lymphatique (ex. : leucémie, lymphome)?"
   },
   {
    "id": "tumeur_solide",
    "libelle": "Tumeur solide maligne (cancer non hématologique)",
    "type": "precision",
    "groupe": "Précisions",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "cancer"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales » : « Certaines tumeurs solides malignes (cancers non hématologiques) » (conditions amenant une immunodépression). Ne rend pas l’immunodépression présente : voir tumeur_solide_immunodepression."
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales » : « Certaines tumeurs solides malignes (cancers non hématologiques) » (conditions amenant une immunodépression). Ne rend pas l’immunodépression présente : voir tumeur_solide_immunodepression.",
+   "question": "La personne a-t-elle un cancer autre qu’un cancer du sang (tumeur solide maligne)?"
   },
   {
    "id": "tumeur_solide_immunodepression",
@@ -468,7 +521,8 @@
     "corticostéroïdes",
     "biologique"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne reçoit-elle de la chimiothérapie, de la radiothérapie ou un autre traitement qui affaiblit le système immunitaire?"
   },
   {
    "id": "deficience_anticorps",
@@ -512,7 +566,8 @@
    "synonymes": [
     "Di George"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une autre déficience immunitaire présente depuis la naissance (ex. : syndrome de DiGeorge)?"
   },
   {
    "id": "autre_maladie_immunodepression",
@@ -522,7 +577,8 @@
    "parents": [
     "immunodepression"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle une autre maladie qui affaiblit son système immunitaire?"
   },
   {
    "id": "transplantation_organe",
@@ -536,7 +592,8 @@
     "greffe d’organe",
     "greffé"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle reçu une greffe d’organe (ex. : rein, foie, cœur, poumon)?"
   },
   {
    "id": "car_t",
@@ -565,7 +622,8 @@
     "VIH",
     "SIDA"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne vit-elle avec le VIH?"
   },
   {
    "id": "gcsh",
@@ -604,7 +662,11 @@
    "type": "condition",
    "groupe": "Conditions médicales",
    "ligne_profil": "conditions-12",
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "parents": [
+    "maladie_chronique"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle un implant cochléaire?"
   },
   {
    "id": "ecoulement_lcr",
@@ -612,17 +674,24 @@
    "type": "condition",
    "groupe": "Conditions médicales",
    "ligne_profil": "conditions-13",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "LCR",
     "fistule"
    ],
-   "source": "Tableau « Vaccination à considérer selon les conditions médicales »"
+   "source": "Tableau « Vaccination à considérer selon les conditions médicales »",
+   "question": "La personne a-t-elle un écoulement chronique de liquide céphalorachidien (LCR)?"
   },
   {
    "id": "arthrite_rhumatoide",
    "libelle": "Arthrite rhumatoïde",
    "type": "condition",
    "groupe": "Conditions médicales",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "polyarthrite rhumatoïde"
    ],
@@ -635,12 +704,16 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-01",
+   "parents": [
+    "habitudes_risque_its"
+   ],
    "synonymes": [
     "HARSAH",
     "HSH",
     "gai"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne est-elle un homme qui a des relations sexuelles avec d’autres hommes?"
   },
   {
    "id": "partenaires_multiples_its",
@@ -648,12 +721,16 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-02",
+   "parents": [
+    "habitudes_risque_its"
+   ],
    "synonymes": [
     "ITS",
     "ITSS",
     "partenaires multiples"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne a-t-elle plusieurs partenaires sexuels ou une infection transmissible sexuellement (ITS) récente, ou est-elle le partenaire sexuel d’une personne dans cette situation?"
   },
   {
    "id": "drogues_injection_partage",
@@ -661,13 +738,17 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-03",
+   "parents": [
+    "habitudes_risque_its"
+   ],
    "synonymes": [
     "UDI",
     "injection",
     "crack",
     "cocaïne"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne s’injecte-t-elle des drogues, ou inhale-t-elle des drogues dures en partageant son matériel?"
   },
   {
    "id": "drogues_deterioration",
@@ -675,11 +756,15 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-04",
+   "parents": [
+    "habitudes_risque_its"
+   ],
    "synonymes": [
     "UDI",
     "précarité"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne consomme-t-elle régulièrement des drogues dures (inhalées ou injectées), avec une santé qui se détériore ou des conditions de vie précaires?"
   },
   {
    "id": "drogues_orales",
@@ -687,7 +772,11 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-05",
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "parents": [
+    "habitudes_risque_its"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne prend-elle des drogues par la bouche dans des conditions non hygiéniques?"
   },
   {
    "id": "itinerance",
@@ -695,12 +784,16 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-06",
+   "parents": [
+    "milieu_vie_collectif"
+   ],
    "synonymes": [
     "itinérance",
     "sans-abri",
     "SDF"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne est-elle en situation d’itinérance (sans-abri)?"
   },
   {
    "id": "detenu_provincial",
@@ -708,18 +801,25 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-07",
+   "parents": [
+    "milieu_vie_collectif"
+   ],
    "synonymes": [
     "prison",
     "détention",
     "incarcération"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne est-elle détenue dans un établissement correctionnel provincial?"
   },
   {
    "id": "detenu_federal",
    "libelle": "Détenu d’un établissement correctionnel fédéral",
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
+   "parents": [
+    "milieu_vie_collectif"
+   ],
    "synonymes": [
     "pénitencier",
     "détenu fédéral",
@@ -748,10 +848,14 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-08",
+   "parents": [
+    "milieu_vie_collectif"
+   ],
    "synonymes": [
     "déficience intellectuelle"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne vit-elle dans un établissement pour personnes ayant une déficience intellectuelle?"
   },
   {
    "id": "contact_hb",
@@ -759,11 +863,15 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-09",
+   "parents": [
+    "exposition_recente"
+   ],
    "synonymes": [
     "VHB",
     "contact hépatite B"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne a-t-elle des contacts sexuels avec une personne qui a l’hépatite B (aiguë ou porteuse), ou vit-elle sous le même toit qu’une telle personne?"
   },
   {
    "id": "enfant_menage_vih_vhc_udi",
@@ -771,7 +879,11 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-10",
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "parents": [
+    "entourage_a_risque"
+   ],
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "L’enfant vit-il sous le même toit qu’une personne qui a le VIH ou l’hépatite C, ou qui s’injecte des drogues?"
   },
   {
    "id": "garderie_vhb",
@@ -779,11 +891,15 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-11",
+   "parents": [
+    "entourage_a_risque"
+   ],
    "synonymes": [
     "garderie",
     "CPE"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "L’enfant fréquente-t-il le même service de garde qu’un enfant qui a l’hépatite B?"
   },
   {
    "id": "contact_adopte_hb",
@@ -791,10 +907,14 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-12",
+   "parents": [
+    "entourage_a_risque"
+   ],
    "synonymes": [
     "adoption"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne vit-elle sous le même toit qu’un enfant adopté qui vient d’un pays où l’hépatite B est fréquente (endémicité modérée ou élevée)?"
   },
   {
    "id": "famille_elargie_hb",
@@ -802,10 +922,14 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-13",
+   "parents": [
+    "entourage_a_risque"
+   ],
    "synonymes": [
     "immigration"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La famille élargie de l’enfant vient-elle d’une région où l’hépatite B est fréquente (endémicité modérée ou élevée)?"
   },
   {
    "id": "contact_adopte_ha",
@@ -813,10 +937,14 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-14",
+   "parents": [
+    "entourage_a_risque"
+   ],
    "synonymes": [
     "adoption"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne vit-elle sous le même toit qu’un enfant adopté arrivé depuis moins de 3 mois d’un pays où l’hépatite A est fréquente?"
   },
   {
    "id": "communaute_ha",
@@ -824,10 +952,14 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-15",
+   "parents": [
+    "communaute_particuliere"
+   ],
    "synonymes": [
     "communauté hassidique"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne fait-elle partie d’une communauté où il y a des éclosions d’hépatite A, ou où l’hépatite A est fréquente?"
   },
   {
    "id": "chsld",
@@ -835,13 +967,17 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-16",
+   "parents": [
+    "milieu_vie_collectif"
+   ],
    "synonymes": [
     "CHSLD",
     "soins de longue durée",
     "maison des aînés",
     "RI-SAPA"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne vit-elle en CHSLD, dans une maison des aînés ou dans une ressource intermédiaire pour aînés (RI-SAPA)?"
   },
   {
    "id": "rpa",
@@ -849,11 +985,15 @@
    "type": "milieu",
    "groupe": "Milieux et habitudes de vie",
    "ligne_profil": "milieux-17",
+   "parents": [
+    "milieu_vie_collectif"
+   ],
    "synonymes": [
     "RPA",
     "résidence privée pour aînés"
    ],
-   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »"
+   "source": "Tableau « Vaccination à considérer selon les milieux ou les habitudes de vie »",
+   "question": "La personne vit-elle dans une résidence privée pour aînés (RPA) ou dans un autre milieu de vie collectif où vivent beaucoup d’aînés vulnérables?"
   },
   {
    "id": "rpa_criteres_vrs",
@@ -1105,6 +1245,9 @@
    "libelle": "Nouveau-né dont la mère est AgHBs positif",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "mere_hepatite_b"
+   ],
    "synonymes": [
     "mère porteuse hépatite B",
     "transmission verticale"
@@ -1117,6 +1260,9 @@
    "libelle": "Nouveau-né dont la mère a souffert d’une hépatite B aiguë au cours du 3e trimestre de la grossesse",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "mere_hepatite_b"
+   ],
    "question": "S’agit-il d’un nouveau-né dont la mère a souffert d’une hépatite B aiguë au cours du 3e trimestre de la grossesse?",
    "source": "Fiche HB — Indications"
   },
@@ -1125,6 +1271,9 @@
    "libelle": "Nouveau-né dont la mère présente une hépatite B aiguë après l’accouchement (contagiosité non exclue à l’accouchement)",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "mere_hepatite_b"
+   ],
    "question": "S’agit-il d’un nouveau-né dont la mère présente une hépatite B aiguë après l’accouchement et pour laquelle on ne peut exclure la contagiosité au moment de l’accouchement?",
    "source": "Fiche HB — Indications"
   },
@@ -1133,6 +1282,9 @@
    "libelle": "Nouveau-né dont la mère a un statut inconnu au regard de l’AgHBs",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "mere_hepatite_b"
+   ],
    "question": "S’agit-il d’un nouveau-né dont la mère a un statut inconnu au regard de l’AgHBs?",
    "source": "Fiche HB — Indications"
   },
@@ -1153,6 +1305,9 @@
    "libelle": "En attente d’une transplantation d’organe plein",
    "type": "precision",
    "groupe": "Précisions",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "prégreffe",
     "liste d’attente greffe"
@@ -1188,7 +1343,8 @@
    "type": "precision",
    "groupe": "Précisions",
    "parents": [
-    "condition_vulnerabilite_vrs"
+    "condition_vulnerabilite_vrs",
+    "maladie_chronique"
    ],
    "synonymes": [
     "syndrome de Down",
@@ -1248,6 +1404,9 @@
    "libelle": "En prévision d’une GCSH, d’une thérapie CAR-T ou d’une greffe pulmonaire",
    "type": "precision",
    "groupe": "Précisions",
+   "parents": [
+    "maladie_chronique"
+   ],
    "question": "Une GCSH, une thérapie CAR-T ou une greffe pulmonaire est-elle prévue?",
    "source": "Fiche VRS — Indications"
   },
@@ -1256,6 +1415,9 @@
    "libelle": "Maladie chronique (ligne R de la fiche VRS : personnes de 75 ans et plus avec maladies chroniques)",
    "type": "precision",
    "groupe": "Précisions",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "maladies chroniques"
    ],
@@ -1275,6 +1437,9 @@
    "libelle": "Prise d’éculizumab",
    "type": "precision",
    "groupe": "Précisions",
+   "parents": [
+    "maladie_chronique"
+   ],
    "synonymes": [
     "Soliris",
     "éculizumab",
@@ -1463,6 +1628,9 @@
    "libelle": "Personne vivant dans une communauté éloignée et isolée",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "communaute_particuliere"
+   ],
    "synonymes": [
     "région éloignée",
     "territoire isolé",
@@ -1476,6 +1644,9 @@
    "libelle": "Personne vivant dans une communauté autochtone du Nunavik ou des Terres-Cries-de-la-Baie-James visée par la fiche Pneu-C",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "communaute_particuliere"
+   ],
    "synonymes": [
     "Nunavik",
     "Eeyou Istchee",
@@ -1491,6 +1662,9 @@
    "libelle": "Membre d’une communauté où la prévalence de l’hépatite B est élevée (selon les autorités de santé publique)",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "communaute_particuliere"
+   ],
    "question": "La personne fait-elle partie d’une communauté dans laquelle la prévalence de l’hépatite B est élevée, selon la recommandation des autorités de santé publique?",
    "source": "Fiche HB — Indications"
   },
@@ -1532,6 +1706,9 @@
    "libelle": "Victime d’agression sexuelle",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "exposition_recente"
+   ],
    "synonymes": [
     "agression sexuelle",
     "viol"
@@ -1544,6 +1721,9 @@
    "libelle": "Exposition (percutanée, muqueuse ou cutanée) à du sang contaminé par le VHB ou susceptible de l’être",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "exposition_recente"
+   ],
    "synonymes": [
     "piqûre d’aiguille",
     "exposition au sang",
@@ -1558,6 +1738,9 @@
    "libelle": "Exposition significative à un cas d’hépatite A dans les 14 derniers jours",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "exposition_recente"
+   ],
    "synonymes": [
     "contact hépatite A",
     "postexposition HA"
@@ -1570,6 +1753,9 @@
    "libelle": "Contact étroit d’un cas d’IIM de sérogroupe B (ou de sérogroupe non couvert, non sérogroupable ou indéterminé)",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "exposition_recente"
+   ],
    "synonymes": [
     "contact méningite",
     "méningocoque B"
@@ -1582,6 +1768,9 @@
    "libelle": "Contact étroit d’un cas d’IIM de sérogroupe A, C, W ou Y (ou de sérogroupe inconnu ou indéterminé)",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "exposition_recente"
+   ],
    "synonymes": [
     "contact méningite",
     "méningocoque C"
@@ -1594,6 +1783,9 @@
    "libelle": "Considérée par les autorités de santé publique à risque accru d’IIM de sérogroupe B (éclosion ou émergence)",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "exposition_recente"
+   ],
    "synonymes": [
     "éclosion méningocoque"
    ],
@@ -1617,6 +1809,9 @@
    "libelle": "Séjour prévu dans une région ciblée par le Guide d’intervention santé-voyage (hépatite B)",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "voyage_prevu"
+   ],
    "synonymes": [
     "voyage",
     "voyageur"
@@ -1629,6 +1824,9 @@
    "libelle": "Séjour prévu dans une région où la prévalence de l’hépatite A est de modérée à très élevée",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "voyage_prevu"
+   ],
    "synonymes": [
     "voyage",
     "voyageur"
@@ -1641,6 +1839,9 @@
    "libelle": "Voyage hors du Canada vers une région où les virus de l’influenza circulent",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "voyage_prevu"
+   ],
    "synonymes": [
     "voyage",
     "voyageur",
@@ -1654,6 +1855,9 @@
    "libelle": "Séjour dans une région d’endémie ou d’épidémie d’IIM de sérogroupe B",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "voyage_prevu"
+   ],
    "synonymes": [
     "voyage",
     "voyageur"
@@ -1666,6 +1870,9 @@
    "libelle": "Séjour dans une région d’endémie ou d’épidémie d’IIM de sérogroupe A, C, W ou Y",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "voyage_prevu"
+   ],
    "synonymes": [
     "voyage",
     "voyageur",
@@ -1682,6 +1889,9 @@
    "libelle": "Travailleur de la santé",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "travail_milieu_risque"
+   ],
    "synonymes": [
     "TS",
     "personnel soignant",
@@ -1696,6 +1906,9 @@
    "libelle": "Étudiant qui courra un risque professionnel d’exposition au sang",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "travail_milieu_risque"
+   ],
    "synonymes": [
     "stagiaire",
     "étudiant en soins"
@@ -1708,6 +1921,9 @@
    "libelle": "Bénévole à risque d’exposition au sang (avec preuve d’affiliation)",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "travail_milieu_risque"
+   ],
    "question": "La personne est-elle un bénévole qui court un risque d’être exposé au sang et aux produits sanguins ou de subir des piqûres ou des coupures accidentelles, et peut-elle présenter une preuve d’affiliation?",
    "source": "Fiche HB — Indications"
   },
@@ -1716,6 +1932,9 @@
    "libelle": "Travailleur d’un organisme communautaire à risque d’exposition au sang (avec preuve d’affiliation)",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "travail_milieu_risque"
+   ],
    "synonymes": [
     "organisme communautaire",
     "intervenant de rue"
@@ -1728,6 +1947,9 @@
    "libelle": "Risque professionnel d’exposition au sang (ex. : certains travailleurs de la santé, policiers, pompiers, ambulanciers, embaumeurs)",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "travail_milieu_risque"
+   ],
    "synonymes": [
     "policier",
     "pompier",
@@ -1758,6 +1980,9 @@
    "libelle": "Travail en recherche sur le VHB",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "travail_milieu_risque"
+   ],
    "synonymes": [
     "laboratoire",
     "chercheur"
@@ -1770,6 +1995,9 @@
    "libelle": "Travail en recherche sur le VHA ou en production de vaccins HA",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "travail_milieu_risque"
+   ],
    "synonymes": [
     "laboratoire",
     "chercheur"
@@ -1782,6 +2010,9 @@
    "libelle": "Gardien de zoo, vétérinaire ou chercheur travaillant auprès de primates non humains",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "travail_milieu_risque"
+   ],
    "synonymes": [
     "zoo",
     "vétérinaire",
@@ -1795,6 +2026,9 @@
    "libelle": "Travailleur des eaux usées",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "travail_milieu_risque"
+   ],
    "synonymes": [
     "égouts",
     "assainissement"
@@ -1807,6 +2041,9 @@
    "libelle": "Travail en laboratoire avec manipulation régulière de cultures positives de Neisseria meningitidis",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "travail_milieu_risque"
+   ],
    "synonymes": [
     "laboratoire",
     "méningocoque"
@@ -1819,6 +2056,9 @@
    "libelle": "Personne qui rend des services essentiels dans la communauté",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "travail_milieu_risque"
+   ],
    "synonymes": [
     "services essentiels"
    ],
@@ -1830,6 +2070,9 @@
    "libelle": "Vit sous le même toit qu’une personne à risque élevé de complications de la grippe ou en prend soin à domicile (aidant naturel)",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "entourage_a_risque"
+   ],
    "synonymes": [
     "aidant naturel",
     "proche aidant",
@@ -1854,6 +2097,9 @@
    "libelle": "Utilise des drogues par voie orale, par inhalation ou par injection dans des conditions non hygiéniques",
    "type": "situation",
    "groupe": "Situations",
+   "parents": [
+    "habitudes_risque_its"
+   ],
    "synonymes": [
     "drogues",
     "UDI"
@@ -1976,6 +2222,78 @@
    ],
    "question": "La personne souhaite-t-elle réduire son risque de complications dues à la COVID-19?",
    "source": "Fiche COVID-19 — Indications"
+  },
+  {
+   "id": "maladie_chronique",
+   "libelle": "Maladie chronique ou problème de santé de longue durée",
+   "type": "condition",
+   "groupe": "Regroupements du questionnaire",
+   "question": "La personne a-t-elle une maladie chronique ou un problème de santé de longue durée? Par exemple : cœur, poumons, asthme, reins, foie, diabète, maladie du sang, cancer, rate absente ou qui fonctionne mal, implant cochléaire, trisomie 21, greffe prévue.",
+   "source": "Regroupement rédigé pour le questionnaire (v5) : une réponse « Non » rend absents tous les éléments regroupés; aucune règle ne le cite directement."
+  },
+  {
+   "id": "voyage_prevu",
+   "libelle": "Voyage prévu hors du Canada",
+   "type": "situation",
+   "groupe": "Regroupements du questionnaire",
+   "question": "La personne prévoit-elle voyager hors du Canada? Certaines destinations demandent des vaccins (hépatites A et B, grippe, méningocoque).",
+   "source": "Regroupement rédigé pour le questionnaire (v5) : une réponse « Non » rend absents tous les éléments regroupés; aucune règle ne le cite directement."
+  },
+  {
+   "id": "travail_milieu_risque",
+   "libelle": "Travail, études ou bénévolat exposant à des infections",
+   "type": "situation",
+   "groupe": "Regroupements du questionnaire",
+   "question": "La personne travaille-t-elle, étudie-t-elle ou fait-elle du bénévolat dans un milieu qui l’expose à des infections? Par exemple : soins de santé, contact avec du sang, laboratoire, recherche, eaux usées, primates, services essentiels.",
+   "source": "Regroupement rédigé pour le questionnaire (v5) : une réponse « Non » rend absents tous les éléments regroupés; aucune règle ne le cite directement."
+  },
+  {
+   "id": "milieu_vie_collectif",
+   "libelle": "Milieu de vie particulier (CHSLD, RPA, détention, itinérance…)",
+   "type": "milieu",
+   "groupe": "Regroupements du questionnaire",
+   "question": "La personne vit-elle en CHSLD, en résidence pour aînés, dans un établissement de détention ou pour personnes ayant une déficience intellectuelle, ou est-elle en situation d’itinérance?",
+   "source": "Regroupement rédigé pour le questionnaire (v5) : une réponse « Non » rend absents tous les éléments regroupés; aucune règle ne le cite directement."
+  },
+  {
+   "id": "communaute_particuliere",
+   "libelle": "Communauté visée par une recommandation de santé publique",
+   "type": "milieu",
+   "groupe": "Regroupements du questionnaire",
+   "question": "La personne vit-elle dans une communauté visée par une recommandation particulière de santé publique? Par exemple : communauté éloignée et isolée, communauté du Nunavik ou des Terres-Cries-de-la-Baie-James, communauté où l’hépatite A ou B est fréquente.",
+   "source": "Regroupement rédigé pour le questionnaire (v5) : une réponse « Non » rend absents tous les éléments regroupés; aucune règle ne le cite directement."
+  },
+  {
+   "id": "habitudes_risque_its",
+   "libelle": "Habitudes de vie exposant aux infections transmissibles par le sexe ou le sang",
+   "type": "milieu",
+   "groupe": "Regroupements du questionnaire",
+   "question": "La personne a-t-elle des habitudes de vie qui l’exposent aux infections transmissibles par le sexe ou le sang? Par exemple : relations sexuelles entre hommes, plusieurs partenaires ou ITS récente, consommation de drogues.",
+   "source": "Regroupement rédigé pour le questionnaire (v5) : une réponse « Non » rend absents tous les éléments regroupés; aucune règle ne le cite directement."
+  },
+  {
+   "id": "exposition_recente",
+   "libelle": "Contact avec une personne infectée ou exposition récente",
+   "type": "situation",
+   "groupe": "Regroupements du questionnaire",
+   "question": "La personne est-elle en contact avec une personne infectée, ou a-t-elle été exposée récemment à une infection? Par exemple : contact d’un cas d’hépatite A ou B ou de méningocoque, exposition à du sang, agression sexuelle, éclosion signalée par la santé publique.",
+   "source": "Regroupement rédigé pour le questionnaire (v5) : une réponse « Non » rend absents tous les éléments regroupés; aucune règle ne le cite directement."
+  },
+  {
+   "id": "entourage_a_risque",
+   "libelle": "Entourage proche à risque (même toit, famille, service de garde)",
+   "type": "situation",
+   "groupe": "Regroupements du questionnaire",
+   "question": "Y a-t-il une situation à risque dans l’entourage proche de la personne (même toit, famille, service de garde)? Par exemple : personne à risque élevé de complications de la grippe, personne qui a le VIH ou une hépatite, enfant adopté à l’étranger, famille qui vient d’une région où l’hépatite B est fréquente.",
+   "source": "Regroupement rédigé pour le questionnaire (v5) : une réponse « Non » rend absents tous les éléments regroupés; aucune règle ne le cite directement."
+  },
+  {
+   "id": "mere_hepatite_b",
+   "libelle": "Nouveau-né : mère avec hépatite B ou statut inconnu",
+   "type": "situation",
+   "groupe": "Regroupements du questionnaire",
+   "question": "La mère du bébé a-t-elle l’hépatite B (porteuse ou hépatite aiguë), ou son statut pour l’hépatite B est-il inconnu?",
+   "source": "Regroupement rédigé pour le questionnaire (v5) : une réponse « Non » rend absents tous les éléments regroupés; aucune règle ne le cite directement."
   }
  ]
 }

@@ -8,17 +8,26 @@
  *   n’attend jamais l’index.
  * - Le corpus complet (`passages.json` avec le HTML, `pages.json`) n’est chargé qu’à la première
  *   lecture de `corpus` (page Passage, fiche, couverture, liens de posologie du calendrier).
+ * - Les schémas de doses (`schemas.json`, produit par scripts/extraire-schemas.ts) sont chargés au
+ *   démarrage avec le reste; s’ils sont absents ou illisibles, `schemas` vaut null et le plan affiche
+ *   « Schéma : voir la posologie PIQ » (repli propre, jamais d’erreur bloquante).
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Edition, Fiche, LigneCalendrier, LigneProfil, Page, PaquetRegles, Passage } from '../contrat/types';
 import type { DonneesMoteur } from '../moteur/moteur';
+import type { FichierSchemas, SchemaDoses } from '../moteur/plan';
 import { IndexRecherche, type PassageIndexe } from '../moteur/recherche';
 import { ceder } from './ceder';
 
 export interface Donnees extends DonneesMoteur {
   edition: Edition;
   ficheParId: Map<string, Fiche>;
+  /** Schémas de doses de l’édition; null si le fichier est absent (édition ancienne, extraction non lancée). */
+  schemas: FichierSchemas | null;
 }
+
+/** Liste des schémas (vide si le fichier est absent), pour `construirePlan`. */
+export const schemasDe = (d: Donnees | null): SchemaDoses[] => d?.schemas?.schemas ?? [];
 
 export interface Corpus {
   passages: Passage[];
@@ -80,11 +89,15 @@ export function FournisseurDonnees({ children }: { children: ReactNode }) {
     (async () => {
       try {
         const d = await obtenirDossier();
-        const [edition, fiches, tableaux, regles] = await Promise.all([
+        const [edition, fiches, tableaux, regles, schemas] = await Promise.all([
           charger<Edition>(`${d}/edition.json`),
           charger<Fiche[]>(`${d}/fiches.json`),
           charger<{ lignes_profil: LigneProfil[]; calendrier: LigneCalendrier[] }>(`${d}/tableaux.json`),
           charger<PaquetRegles>(`${d}/regles.json`),
+          // Facultatif : repli sur null si le fichier manque ou n’a pas la forme attendue.
+          charger<FichierSchemas>(`${d}/schemas.json`)
+            .then((s) => (Array.isArray(s?.schemas) ? s : null))
+            .catch(() => null),
         ]);
         if (annule) return;
         setDonnees({
@@ -94,6 +107,7 @@ export function FournisseurDonnees({ children }: { children: ReactNode }) {
           calendrier: tableaux.calendrier,
           regles,
           ficheParId: new Map(fiches.map((f) => [f.id, f])),
+          schemas,
         });
       } catch (e) {
         if (!annule) setErreur(messageErreur(e));

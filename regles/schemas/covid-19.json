@@ -1,0 +1,71 @@
+{
+  "_description": "COVID-19 : calendrier des personnes immunodéprimées ou dialysées jamais vaccinées, énoncé dans la colonne « Précisions » du tableau « Calendrier recommandé de Comirnaty, de Nuvaxovid et de Spikevax pour les personnes âgées de 5 ans ou plus ». La mention « n’ayant jamais été vaccinées » n’est pas encodée : ces schémas ne sont jamais choisis d’office et apparaissent comme « autre schéma possible ».",
+  "produit": "covid-19",
+  "redige_le": "2026-12-10",
+  "schemas": [
+    {
+      "id": "covid-19/5-a-11-ans-immunodeprimes-jamais-vaccines",
+      "contexte": {
+        "libelle": "5 à 11 ans, personnes immunodéprimées ou dialysées n’ayant jamais été vaccinées",
+        "condition": {
+          "tous": [
+            { "age": { "min": { "valeur": 5, "unite": "ans", "inclusif": true }, "max": { "valeur": 11, "unite": "ans", "inclusif": true } } },
+            { "un_parmi": [{ "concept": "immunodepression" }, { "concept": "dialyse" }] }
+          ]
+        },
+        "precision_non_encodee": "n’ayant jamais été vaccinées"
+      },
+      "doses": 2,
+      "doses_libelle": "Administrer 2 doses aux personnes immunodéprimées ou dialysées n’ayant jamais été vaccinées",
+      "intervalles": [
+        {
+          "de": 1,
+          "a": 2,
+          "recommande": "4 semaines",
+          "minimal": "21 jours",
+          "libelles": ["Administrer 2 doses aux personnes immunodéprimées ou dialysées n’ayant jamais été vaccinées, en respectant un intervalle de 4 semaines entre les doses (minimal 21 jours)"]
+        }
+      ],
+      "source": {
+        "passage_id": "piq-vaccins__covid-19-vaccins~16",
+        "tableau": "Calendrier recommandé de Comirnaty, de Nuvaxovid et de Spikevax pour les personnes âgées de 5 ans ou plus",
+        "extrait": "5 à 11 ans | Administrer 2 doses aux personnes immunodéprimées ou dialysées n’ayant jamais été vaccinées, en respectant un intervalle de 4 semaines entre les doses (minimal 21 jours)"
+      },
+      "empreinte_passage": "b682a217e63f3969f5920f43d914aa019c71290a96b1edc90155de21e8223449",
+      "confiance": "moyenne",
+      "motif_confiance": "Sous-calendrier énoncé dans la colonne « Précisions » (transcription); « jamais vaccinées » non encodé."
+    },
+    {
+      "id": "covid-19/12-ans-et-plus-immunodeprimes-jamais-vaccines",
+      "contexte": {
+        "libelle": "12 ans et plus, personnes immunodéprimées ou dialysées n’ayant jamais été vaccinées",
+        "condition": {
+          "tous": [
+            { "age": { "min": { "valeur": 12, "unite": "ans", "inclusif": true } } },
+            { "un_parmi": [{ "concept": "immunodepression" }, { "concept": "dialyse" }] }
+          ]
+        },
+        "precision_non_encodee": "n’ayant jamais été vaccinées"
+      },
+      "doses": 2,
+      "doses_libelle": "Administrer 2 doses aux personnes immunodéprimées ou dialysées n’ayant jamais été vaccinées",
+      "intervalles": [
+        {
+          "de": 1,
+          "a": 2,
+          "recommande": "4 semaines",
+          "minimal": "21 jours",
+          "libelles": ["Administrer 2 doses aux personnes immunodéprimées ou dialysées n’ayant jamais été vaccinées, en respectant un intervalle de 4 semaines entre les doses (minimal 21 jours)"]
+        }
+      ],
+      "source": {
+        "passage_id": "piq-vaccins__covid-19-vaccins~16",
+        "tableau": "Calendrier recommandé de Comirnaty, de Nuvaxovid et de Spikevax pour les personnes âgées de 5 ans ou plus",
+        "extrait": "12 ans et plus | Administrer 2 doses aux personnes immunodéprimées ou dialysées n’ayant jamais été vaccinées, en respectant un intervalle de 4 semaines entre les doses (minimal 21 jours)"
+      },
+      "empreinte_passage": "b682a217e63f3969f5920f43d914aa019c71290a96b1edc90155de21e8223449",
+      "confiance": "moyenne",
+      "motif_confiance": "Sous-calendrier énoncé dans la colonne « Précisions » (transcription); « jamais vaccinées » non encodé."
+    }
+  ]
+}

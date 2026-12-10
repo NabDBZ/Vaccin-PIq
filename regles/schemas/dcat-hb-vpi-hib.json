@@ -1,0 +1,60 @@
+{
+  "_description": "Transcription manuelle du tableau « Calendrier d’Infanrix hexa, Infanrix-IPV/Hib et Pentacel » (rubrique Administration). Le tableau est organisé par vaccin (Vaccin | Âge | Précisions) : le nombre de doses est repris de la note du tableau. Borne d’âge : « À compter de l’âge de 4 ans, utiliser un vaccin réduit en antigènes » (note du tableau), d’où « moins de 4 ans » pour les deux lignes; de 1 à 4 ans, les deux schémas restent possibles et le plan le signale.",
+  "produit": "dcat-hb-vpi-hib",
+  "redige_le": "2026-12-10",
+  "schemas": [
+    {
+      "id": "dcat-hb-vpi-hib/hexavalent-2-et-4-mois",
+      "vaccin": "DCaT-HB-VPI-Hib",
+      "contexte": {
+        "libelle": "DCaT-HB-VPI-Hib : 2 mois et 4 mois",
+        "condition": { "age": { "max": { "valeur": 4, "unite": "ans", "inclusif": false } } }
+      },
+      "doses": 2,
+      "doses_libelle": "Le calendrier régulier des nourrissons inclut l’administration d’un vaccin DCaT-HB-VPI-Hib (hexavalent) à l'âge de 2 et 4 mois",
+      "intervalles": [{ "de": 1, "a": 2, "minimal": "4 semaines", "libelles": ["Intervalle minimal : 4 semaines"] }],
+      "age_minimal": "6 semaines",
+      "moment": "2 mois et 4 mois",
+      "notes": [
+        "Administrer 1 dose additionnelle de vaccin DCaT-VPI-Hib (pentavalent) à l’âge de 6 mois à ces nourrissons en respectant un intervalle de 8 semaines (intervalle minimal de 4 semaines) depuis la dernière dose de vaccin DCaT-HB-VPI-Hib :",
+        "prématurés (< 32 semaines) ou ayant un très faible poids à la naissance (< 1500 g)",
+        "présentant un état d’immunodépression",
+        "présentant une asplénie anatomique ou fonctionnelle",
+        "ayant un implant cochléaire",
+        "Si elle a été omise à l’âge de 6 mois, cette dose est indiquée jusqu’à l’âge de 11 mois pour les nourrissons visés",
+        "À compter de l’âge de 4 ans, utiliser un vaccin réduit en antigènes de la diphtérie et de la coqueluche (voir Calendriers de vaccination et les vaccins dcaT-VPI et dcaT)."
+      ],
+      "source": {
+        "passage_id": "piq-vaccins__dcat-hb-vpi-hib-dcat-vpi-hib-et-dcat-vpi-vaccins-contre-la-diphterie-la-coqueluche-le-tetanos-l-hepatite-b-la-poliomyelite-et-haermophilus-influenzae-de-type-b~11",
+        "tableau": "Calendrier d’Infanrix hexa, Infanrix-IPV/Hib et Pentacel",
+        "extrait": "Le calendrier régulier des nourrissons inclut l’administration d’un vaccin DCaT-HB-VPI-Hib (hexavalent) à l'âge de 2 et 4 mois | DCaT-HB-VPI-Hib | 2 mois et 4 mois | Âge minimal : 6 semaines Intervalle minimal : 4 semaines | À compter de l’âge de 4 ans, utiliser un vaccin réduit en antigènes de la diphtérie et de la coqueluche"
+      },
+      "empreinte_passage": "dae1801afa81ed32cbfdf4b1586f2460a554b5522ea8b2d22020af789ae7f893",
+      "confiance": "moyenne",
+      "motif_confiance": "Tableau par vaccin sans colonne « Nombre de doses » : 2 doses reprises de la note du tableau; aucun intervalle recommandé explicite; dose additionnelle à 6 mois pour certains nourrissons laissée en note."
+    },
+    {
+      "id": "dcat-hb-vpi-hib/pentavalent-1-an",
+      "vaccin": "DCaT-VPI-Hib",
+      "contexte": {
+        "libelle": "DCaT-VPI-Hib : 1 an",
+        "condition": {
+          "age": { "min": { "valeur": 1, "unite": "ans", "inclusif": true }, "max": { "valeur": 4, "unite": "ans", "inclusif": false } }
+        }
+      },
+      "doses": 1,
+      "doses_libelle": "l'administration d’un vaccin DCaT-VPI-Hib (pentavalent) à l'âge de 1 an",
+      "intervalle_depuis_derniere_dose": { "minimal": "6 mois", "libelles": ["Intervalle minimal : 6 mois"] },
+      "age_minimal": "1 an",
+      "moment": "1 an",
+      "source": {
+        "passage_id": "piq-vaccins__dcat-hb-vpi-hib-dcat-vpi-hib-et-dcat-vpi-vaccins-contre-la-diphterie-la-coqueluche-le-tetanos-l-hepatite-b-la-poliomyelite-et-haermophilus-influenzae-de-type-b~11",
+        "tableau": "Calendrier d’Infanrix hexa, Infanrix-IPV/Hib et Pentacel",
+        "extrait": "l'administration d’un vaccin DCaT-VPI-Hib (pentavalent) à l'âge de 1 an | DCaT-VPI-Hib | 1 an | Âge minimal : 1 an Intervalle minimal : 6 mois"
+      },
+      "empreinte_passage": "dae1801afa81ed32cbfdf4b1586f2460a554b5522ea8b2d22020af789ae7f893",
+      "confiance": "moyenne",
+      "motif_confiance": "Tableau par vaccin sans colonne « Nombre de doses » : 1 dose reprise de la note du tableau; « Intervalle minimal : 6 mois » lu comme l’intervalle depuis la dernière dose de la série."
+    }
+  ]
+}

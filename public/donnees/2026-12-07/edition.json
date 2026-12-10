@@ -2,7 +2,7 @@
   "id": "2026-12-07",
   "date_collecte": "2026-12-07",
   "date_miroir_officiel": "2026-11-26",
-  "genere_le": "2026-12-08T22:30:02.932Z",
+  "genere_le": "2026-12-10T17:35:17.674Z",
   "empreintes_entrees": {
     "corpus/inventaire.csv": "98df557f579c9bb61d7365b21aaf9b704032e90ccfd1b960499cfb7984bdb593",
     "donnees/calendrier-regulier.csv": "b1a3f3b10d742e7204069a93afd70569900dedc246927117b05d531d224a2389",
@@ -58,8 +58,8 @@
     "sources/inventaire-pdf.csv": "6dd9ad9eee0e7a5da5d19da00d63d4330e089027431f4d2a1c364c4a018025ba",
     "corpus/pages/* (empreinte combinée)": "6c6f7b3c781e591b4cccf9a9f9dbdf043e1b2b7325a5af3e7569eaf4028b1f55",
     "regles/produits.json": "bb143df743f78f276c7c40d2963ed2a2b8412bde6cb68b7b543356a84db7fee6",
-    "regles/concepts.json": "7b47cd3cc6d68ecf332e167b468f4515248e80dc2dc7be39aa84c76d218e2402",
-    "regles/pistes.json": "86f32ce57b198798b18c034669a09a3ece9f15d7b01dfd47f518bc1ed768abdb"
+    "regles/concepts.json": "f1396f79c2044f87131b9df60f16ca6ed73fe8fb81137a61edc8d4f26618a81e",
+    "regles/pistes.json": "9bb81a90b26672731f89c5eb698fe23e0e1669cca0eb0aaf71a9f5690996e9d3"
   },
   "totaux": {
     "fiches_indications": 40,
@@ -132,8 +132,13 @@
     },
     {
       "nom": "regles.json",
-      "octets": 231217,
-      "sha256": "214b89f33eb5be67e6b8c680be32d27df686d0b1fdd07eb93d7b57a63ccb5a2d"
+      "octets": 243099,
+      "sha256": "5996eeea215754db58983a7eb75233e08cc401f1eecee31a3ec6491a4c5b5d65"
+    },
+    {
+      "nom": "schemas.json",
+      "octets": 248784,
+      "sha256": "c4c899d690e179dbc31b90cb6071f6c2609432b210eea833fdf9e6e17e971f55"
     }
   ]
 }

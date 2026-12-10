@@ -1,0 +1,99 @@
+{
+  "_description": "Transcription manuelle du tableau « Calendrier d’Adacel-Polio, Boostrix-Polio, Adacel, Boostrix et Td Adsorbées » (fiche dcaT, dcaT-VPI et dT, rubrique Administration). Le tableau est organisé par vaccin (Vaccin | Âge | Précisions) sans colonne « Nombre de doses » : le nombre de doses est repris de la note du tableau ou de la précision. Chaque valeur cite le passage; le script vérifie chaque citation.",
+  "produit": "dcat-dt",
+  "redige_le": "2026-12-10",
+  "schemas": [
+    {
+      "id": "dcat-dt/dcat-vpi-4-a-6-ans",
+      "vaccin": "dcaT-VPI",
+      "contexte": {
+        "libelle": "4 à 6 ans",
+        "condition": { "age": { "min": { "valeur": 4, "unite": "ans", "inclusif": true }, "max": { "valeur": 6, "unite": "ans", "inclusif": true } } }
+      },
+      "doses": 1,
+      "doses_libelle": "Le calendrier régulier inclut 1 dose du vaccin dcaT-VPI à l'âge de 4 à 6 ans",
+      "intervalle_depuis_derniere_dose": { "minimal": "6 mois", "libelles": ["Intervalle minimal depuis la dernière dose : 6 mois"] },
+      "age_minimal": "4 ans",
+      "moment": "Cette dose est généralement donnée avant l’entrée scolaire",
+      "notes": [
+        "Si l’enfant n’est pas vacciné contre la diphtérie, la coqueluche, le tétanos et la poliomyélite, administrer 3 doses de vaccin dcaT-VPI (voir Calendriers de vaccination, Vaccination des enfants âgés de 4 à 17 ans, Calendrier pour amorcer la vaccination des enfants âgés de 4 à 17 ans à la 1re visite)"
+      ],
+      "source": {
+        "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~10",
+        "tableau": "Calendrier d’Adacel-Polio, Boostrix-Polio, Adacel, Boostrix et Td Adsorbées",
+        "extrait": "Le calendrier régulier inclut 1 dose du vaccin dcaT-VPI à l'âge de 4 à 6 ans | dcaT-VPI | 4 à 6 ans | Âge minimal : 4 ans Intervalle minimal depuis la dernière dose : 6 mois Cette dose est généralement donnée avant l’entrée scolaire"
+      },
+      "empreinte_passage": "2cce947e96071af0ea31f029ded4a2cd726492e7dc7d162e67dc0719f1c07c31",
+      "confiance": "moyenne",
+      "motif_confiance": "Tableau par vaccin sans colonne « Nombre de doses » : 1 dose reprise de la note du tableau. Série d’amorce (3 doses) laissée en note."
+    },
+    {
+      "id": "dcat-dt/dt-14-a-16-ans",
+      "vaccin": "dT",
+      "contexte": {
+        "libelle": "14 à 16 ans",
+        "condition": { "age": { "min": { "valeur": 14, "unite": "ans", "inclusif": true }, "max": { "valeur": 16, "unite": "ans", "inclusif": true } } }
+      },
+      "doses": 1,
+      "doses_libelle": "1 dose du vaccin dT à l'âge de 14 à 16 ans",
+      "intervalle_depuis_derniere_dose": { "recommande": "5 à 10 ans", "libelles": ["Intervalle recommandé depuis la dernière dose : 5 à 10 ans"] },
+      "moment": "Cette dose est généralement administrée en 3e année du secondaire",
+      "notes": ["Omettre cette dose si 1 dose a été administrée à l’âge de 10 ans ou plus"],
+      "source": {
+        "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~10",
+        "tableau": "Calendrier d’Adacel-Polio, Boostrix-Polio, Adacel, Boostrix et Td Adsorbées",
+        "extrait": "1 dose du vaccin dT à l'âge de 14 à 16 ans | dT | 14 à 16 ans | Intervalle recommandé depuis la dernière dose : 5 à 10 ans Cette dose est généralement administrée en 3e année du secondaire Omettre cette dose si 1 dose a été administrée à l’âge de 10 ans ou plus"
+      },
+      "empreinte_passage": "2cce947e96071af0ea31f029ded4a2cd726492e7dc7d162e67dc0719f1c07c31",
+      "confiance": "moyenne",
+      "motif_confiance": "Tableau par vaccin sans colonne « Nombre de doses » : 1 dose reprise de la note du tableau. Condition « omettre si 1 dose à 10 ans ou plus » non encodée (note)."
+    },
+    {
+      "id": "dcat-dt/dcat-grossesse",
+      "vaccin": "dcaT",
+      "contexte": { "libelle": "Femmes enceintes", "condition": { "concept": "grossesse" } },
+      "doses": 1,
+      "doses_libelle": "Donner 1 dose du composant contre la coqueluche à toute femme enceinte, à chaque grossesse",
+      "rappels": [
+        {
+          "libelle": "Donner 1 dose du composant contre la coqueluche à toute femme enceinte, à chaque grossesse, peu importe ses antécédents vaccinaux et l’intervalle depuis la dernière dose",
+          "recurrent": true
+        }
+      ],
+      "moment": "Vacciner de préférence entre 26 et 32 semaines de gestation",
+      "fenetre_grossesse": { "debut_semaines": 26, "fin_semaines": 32, "libelle": "Vacciner de préférence entre 26 et 32 semaines de gestation" },
+      "notes": [
+        "Ne pas redonner le vaccin à une femme enceinte l’ayant reçu avant 26 semaines de gestation",
+        "Le vaccin peut être donné jusqu’à la fin de la grossesse s’il n’a pas été donné avant 33 semaines de gestation"
+      ],
+      "source": {
+        "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~10",
+        "tableau": "Calendrier d’Adacel-Polio, Boostrix-Polio, Adacel, Boostrix et Td Adsorbées",
+        "extrait": "dcaT | Femmes enceintes | Donner 1 dose du composant contre la coqueluche à toute femme enceinte, à chaque grossesse, peu importe ses antécédents vaccinaux et l’intervalle depuis la dernière dose Vacciner de préférence entre 26 et 32 semaines de gestation"
+      },
+      "empreinte_passage": "2cce947e96071af0ea31f029ded4a2cd726492e7dc7d162e67dc0719f1c07c31",
+      "confiance": "moyenne",
+      "motif_confiance": "Ligne de tableau sans colonne « Nombre de doses » : 1 dose lue dans la précision. Fenêtre de grossesse explicite (de préférence)."
+    },
+    {
+      "id": "dcat-dt/dt-50-ans",
+      "vaccin": "dT",
+      "contexte": { "libelle": "50 ans", "condition": { "age": { "min": { "valeur": 50, "unite": "ans", "inclusif": true } } } },
+      "doses": 1,
+      "doses_libelle": "1 dose du vaccin dT à l’âge de 50 ans",
+      "notes": [
+        "Aucune dose de rappel n’est nécessaire avant l’âge de 50 ans si la primovaccination est complétée",
+        "Aucune dose de rappel n’est nécessaire si une dose a été administrée à partir de l’âge de 40 ans",
+        "Des doses supplémentaires peuvent être nécessaires dans un contexte de prophylaxie antitétanique dans le traitement des plaies"
+      ],
+      "source": {
+        "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~10",
+        "tableau": "Calendrier d’Adacel-Polio, Boostrix-Polio, Adacel, Boostrix et Td Adsorbées",
+        "extrait": "1 dose du vaccin dT à l’âge de 50 ans | dT | 50 ans | Aucune dose de rappel n’est nécessaire avant l’âge de 50 ans si la primovaccination est complétée Aucune dose de rappel n’est nécessaire si une dose a été administrée à partir de l’âge de 40 ans"
+      },
+      "empreinte_passage": "2cce947e96071af0ea31f029ded4a2cd726492e7dc7d162e67dc0719f1c07c31",
+      "confiance": "moyenne",
+      "motif_confiance": "Âge ponctuel « 50 ans » lu comme un âge minimal; condition « aucune dose depuis 40 ans » non encodée (note)."
+    }
+  ]
+}
