@@ -146,9 +146,11 @@ describe('Correction 3 — nourrisson de 2 mois : combinés et repères du calen
 
   it('doses aux repères 2 mois, 4 mois et 1 an, pas aux intervalles minimaux', () => {
     const pl = plan(p);
+    // v6 (agent H) : tous les repères du calendrier régulier importé, y compris DCaT-VPI-Hib à 1 an.
     expect(el(pl, 'dcat-hb-vpi-hib').prochaines.map((d) => [d.aPartirDu, d.moment])).toEqual([
-      [REF, '2 mois (calendrier régulier)'],
-      ['2027-02-10', '4 mois (calendrier régulier)'],
+      [REF, '2 mois (calendrier régulier) : DCaT-HB-VPI-Hib'],
+      ['2027-02-10', '4 mois (calendrier régulier) : DCaT-HB-VPI-Hib'],
+      ['2027-10-10', '1 an (calendrier régulier) : DCaT-VPI-Hib'],
     ]);
     expect(el(pl, 'pneu-c').prochaines.map((d) => d.aPartirDu)).toEqual([REF, '2027-02-10', '2027-10-10']);
     expect(el(pl, 'rota').prochaines.map((d) => d.moment)).toEqual(['2 mois (calendrier régulier)', '4 mois (calendrier régulier)']);

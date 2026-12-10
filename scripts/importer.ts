@@ -38,6 +38,7 @@ import type {
   Qualificatif,
   Regle,
 } from '../src/contrat/types.ts';
+import type { NomCourantFiche, ProduitCommercial, ReglesPlanEtendues, RestrictionSchemaProduits } from '../src/moteur/plan.ts';
 
 const RACINE = resolve(import.meta.dirname, '..');
 
@@ -642,7 +643,56 @@ if (reglesPlan) {
     p.code = ind?.code_piq;
     for (const c of p.citations) verifierCitation(c, `amorce ${p.fiche}`);
   }
-  // Repères du calendrier régulier du nourrisson (jusqu’à 18 mois), par fiche, tirés de tableaux.json.
+  const rpe = reglesPlan as ReglesPlanEtendues;
+  // Motifs cliniques par schéma et renvois des calendriers pour amorcer la vaccination des nourrissons.
+  for (const m of rpe.motifs_schemas ?? []) for (const c of m.citations) verifierCitation(c, `motif ${m.schema}`);
+  if (rpe.calendrier_nourrisson) {
+    verifierCitation(rpe.calendrier_nourrisson.rattrapage_moins_1_an, 'calendrier nourrisson (moins de 1 an)');
+    verifierCitation(rpe.calendrier_nourrisson.rattrapage_1_a_3_ans, 'calendrier nourrisson (1 à 3 ans)');
+  }
+  // Noms en langage courant (regles/noms-courants.json) : chaque mot vient du titre de la fiche ou d’un extrait cité.
+  const VIDES_NOM = new Set(['et', 'la', 'le', 'les', 'de', 'du', 'des', 'a', 'l', 'd', 'contre']);
+  const mots = (t: string) => normaliser(t).split(/[^a-z0-9]+/).filter((m) => m && !VIDES_NOM.has(m));
+  const nc = lireOuVide<{ noms: NomCourantFiche[] } | null>('regles/noms-courants.json', null);
+  if (nc) {
+    for (const n of nc.noms) {
+      const fiche = fichesParId.get(n.fiche);
+      if (!fiche) {
+        erreurs.push(`Noms courants : fiche ${n.fiche} introuvable.`);
+        continue;
+      }
+      const controler = (nom: string, c: CitationPIQ | undefined, ou: string) => {
+        if (c) verifierCitation(c, ou);
+        const permis = new Set([...mots(fiche.titre), ...(c ? mots(c.extrait) : []), ...(n.citation ? mots(n.citation.extrait) : [])]);
+        const absents = mots(nom).filter((m) => !permis.has(m));
+        if (absents.length) erreurs.push(`Noms courants (${ou}) : « ${absents.join(', ')} » ne figure ni dans le titre de la fiche ni dans l’extrait cité.`);
+      };
+      controler(n.nom, n.citation, `nom courant ${n.fiche}`);
+      for (const v of n.par_vaccin ?? []) controler(v.nom, v.citation, `nom courant ${n.fiche} ${v.vaccin}`);
+    }
+    for (const f of fiches) if (!nc.noms.some((n) => n.fiche === f.id)) erreurs.push(`Noms courants : fiche ${f.id} sans nom courant.`);
+    rpe.noms_courants = nc.noms;
+  }
+  // Noms commerciaux (regles/produits-commerciaux.json) : le nom figure dans sa première citation (Composition).
+  const pc = lireOuVide<{ produits: ProduitCommercial[]; restrictions_schemas: RestrictionSchemaProduits[] } | null>('regles/produits-commerciaux.json', null);
+  if (pc) {
+    for (const p of pc.produits) {
+      const ou = `produit commercial ${p.fiche} ${p.nom}`;
+      if (!fichesParId.has(p.fiche)) erreurs.push(`Plan (${ou}) : fiche introuvable.`);
+      if (!p.citations.length) erreurs.push(`Plan (${ou}) : aucune citation.`);
+      for (const c of p.citations) verifierCitation(c, ou);
+      if (p.citations[0] && !normaliserBlancs(p.citations[0].extrait).includes(p.nom)) erreurs.push(`Plan (${ou}) : nom absent de la première citation.`);
+      if (p.vaccin && !p.citations.some((c) => normaliserBlancs(c.extrait).includes(`${p.nom} ${p.vaccin}`)))
+        erreurs.push(`Plan (${ou}) : le vaccin ${p.vaccin} n’est rattaché au nom par aucune citation.`);
+    }
+    for (const r of pc.restrictions_schemas) {
+      verifierCitation(r.citation, `restriction ${r.schema}`);
+      for (const n of r.noms) if (!r.citation.extrait.includes(n)) erreurs.push(`Plan (restriction ${r.schema}) : ${n} absent de l’extrait.`);
+    }
+    rpe.produits_commerciaux = pc;
+  }
+  // Repères du calendrier régulier du nourrisson (jusqu’à 18 mois), par fiche, tirés de tableaux.json,
+  // avec le sigle du vaccin nommé au repère (ex. DCaT-VPI-Hib à 1 an).
   const reperes = new Map<string, ReperesCalendrier>();
   for (const l of calendrier) {
     const m = /^(\d+)\s*(mois|ans?)$/.exec(l.age_ou_moment.trim());
@@ -650,10 +700,16 @@ if (reglesPlan) {
     const valeur = Number(m[1]);
     const unite = m[2] === 'mois' ? 'mois' : 'ans';
     if ((unite === 'mois' ? valeur : valeur * 12) > 18) continue;
+    // Citation de la ligne du calendrier (âge puis vaccins, tels qu’ils figurent dans le passage de la page).
+    const extrait = `${l.age_ou_moment.trim()} ${l.produits.map((p) => p.texte_source.replace(/\s+/g, ' ')).join(' ')}`;
+    const passage = passages.find((x) => x.url_officielle.startsWith(l.source_url) && normaliserBlancs(x.texte).includes(extrait));
+    if (!passage) erreurs.push(`Plan : ligne du calendrier « ${extrait} » introuvable dans la page ${l.source_url}.`);
+    const citation: CitationPIQ | undefined = passage ? { passage_id: passage.id, extrait } : undefined;
+    if (citation) verifierCitation(citation, `calendrier ${l.id}`);
     for (const p of l.produits)
       for (const f of p.fiches) {
         const r = reperes.get(f) ?? { fiche: f, reperes: [] };
-        r.reperes.push({ libelle: l.age_ou_moment.trim(), valeur, unite, ligne: l.id });
+        r.reperes.push({ libelle: l.age_ou_moment.trim(), valeur, unite, ligne: l.id, sigle: p.sigle, ...(citation ? { citation } : {}) } as ReperesCalendrier['reperes'][number]);
         reperes.set(f, r);
       }
   }
@@ -729,7 +785,7 @@ edition.empreintes_entrees['corpus/pages/* (empreinte combinée)'] = sha256(
     .map(([k, v]) => `${k}:${v}`)
     .join('\n'),
 );
-for (const f of ['regles/produits.json', 'regles/concepts.json', 'regles/pistes.json', 'regles/plan.json']) {
+for (const f of ['regles/produits.json', 'regles/concepts.json', 'regles/pistes.json', 'regles/plan.json', 'regles/noms-courants.json', 'regles/produits-commerciaux.json']) {
   if (existsSync(join(RACINE, f))) edition.empreintes_entrees[f] = sha256(readFileSync(join(RACINE, f)));
 }
 

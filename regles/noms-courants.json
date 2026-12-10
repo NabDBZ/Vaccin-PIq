@@ -1,0 +1,221 @@
+{
+ "_description": "Nom en langage courant de chaque fiche (ce que le produit protège), rédigé le 2026-12-10 (agent H) et relu fiche par fiche : titre officiel de la fiche sans les sigles ni les mots « vaccin(s) contre », simplifié. L’import vérifie que chaque mot du nom figure dans le titre de la fiche, ou dans l’extrait cité (ex. « grippe » pour l’influenza), et que chaque extrait figure mot pour mot dans son passage. `par_vaccin` : nom propre au vaccin réellement proposé quand la fiche en regroupe plusieurs (ex. dcaT sans poliomyélite, dT sans coqueluche).",
+ "noms": [
+  {
+   "fiche": "ac-vrs",
+   "nom": "Virus respiratoire syncytial (anticorps monoclonal)"
+  },
+  {
+   "fiche": "chik",
+   "nom": "Chikungunya"
+  },
+  {
+   "fiche": "chol-ecol-o",
+   "nom": "Choléra et diarrhée à Escherichia coli"
+  },
+  {
+   "fiche": "covid-19",
+   "nom": "COVID-19"
+  },
+  {
+   "fiche": "dcat-hb-vpi-hib",
+   "nom": "Diphtérie, coqueluche, tétanos, poliomyélite, Hæmophilus influenzæ de type b",
+   "par_vaccin": [
+    {
+     "vaccin": "DCaT-HB-VPI-Hib",
+     "nom": "Diphtérie, coqueluche, tétanos, hépatite B, poliomyélite, Hæmophilus influenzæ de type b",
+     "citation": {
+      "passage_id": "piq-vaccins__dcat-hb-vpi-hib-dcat-vpi-hib-et-dcat-vpi-vaccins-contre-la-diphterie-la-coqueluche-le-tetanos-l-hepatite-b-la-poliomyelite-et-haermophilus-influenzae-de-type-b~0",
+      "extrait": "Infanrix hexa (GSK), qui contient le composant contre l’hépatite B en plus des 5 composants mentionnés précédemment"
+     }
+    },
+    {
+     "vaccin": "DCaT-VPI-Hib",
+     "nom": "Diphtérie, coqueluche, tétanos, poliomyélite, Hæmophilus influenzæ de type b",
+     "citation": {
+      "passage_id": "piq-vaccins__dcat-hb-vpi-hib-dcat-vpi-hib-et-dcat-vpi-vaccins-contre-la-diphterie-la-coqueluche-le-tetanos-l-hepatite-b-la-poliomyelite-et-haermophilus-influenzae-de-type-b~0",
+      "extrait": "Plusieurs vaccins inactivés contenant les composants contre la diphtérie, la coqueluche, le tétanos, la poliomyélite et Hæmophilus influenzæ de type b sont distribués au Canada"
+     }
+    }
+   ]
+  },
+  {
+   "fiche": "dcat-dt",
+   "nom": "Diphtérie, coqueluche, tétanos, poliomyélite",
+   "par_vaccin": [
+    {
+     "vaccin": "dcaT",
+     "nom": "Coqueluche, diphtérie, tétanos",
+     "citation": {
+      "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~0",
+      "extrait": "Chaque dose d’Adacel contient : 2 unités Lf d’anatoxine diphtérique; 5 antigènes purifiés de Bordetella pertussis"
+     }
+    },
+    {
+     "vaccin": "dcaT-VPI",
+     "nom": "Coqueluche, diphtérie, tétanos, poliomyélite",
+     "citation": {
+      "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~0",
+      "extrait": "Chaque dose d’Adacel-Polio contient : les composants de l’Adacel; une suspension concentrée purifiée de poliovirus inactivés"
+     }
+    },
+    {
+     "vaccin": "dT",
+     "nom": "Diphtérie, tétanos",
+     "citation": {
+      "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~10",
+      "extrait": "il est possible d’utiliser un vaccin dcaT plutôt que dT même si la composante coqueluche est non requise pour la protection"
+     }
+    }
+   ]
+  },
+  {
+   "fiche": "ej",
+   "nom": "Encéphalite japonaise"
+  },
+  {
+   "fiche": "fj",
+   "nom": "Fièvre jaune"
+  },
+  {
+   "fiche": "ha-typh-i",
+   "nom": "Hépatite A et typhoïde"
+  },
+  {
+   "fiche": "hahb",
+   "nom": "Hépatite A et hépatite B"
+  },
+  {
+   "fiche": "hb",
+   "nom": "Hépatite B"
+  },
+  {
+   "fiche": "hbig",
+   "nom": "Hépatite B (immunoglobulines)"
+  },
+  {
+   "fiche": "ha",
+   "nom": "Hépatite A"
+  },
+  {
+   "fiche": "hib",
+   "nom": "Hæmophilus influenzæ de type b"
+  },
+  {
+   "fiche": "ig",
+   "nom": "Immunoglobulines non spécifiques"
+  },
+  {
+   "fiche": "inf-aviaire",
+   "nom": "Grippe aviaire A(H5N1)",
+   "citation": {
+    "passage_id": "piq-vaccins__inf-aviaire-a-h5n1-vaccin-injectable-contre-influenza-aviaire-a-h5n1~1",
+    "extrait": "Un vaccin monovalent contre la grippe aviaire A(H5N1) est distribué au Canada"
+   }
+  },
+  {
+   "fiche": "inf-injectable",
+   "nom": "Grippe",
+   "citation": {
+    "passage_id": "piq-vaccins__inf-injectable-vaccin-injectable-contre-l-influenza~0",
+    "extrait": "Sept vaccins trivalents inactivés contre la grippe sont distribués au Canada"
+   }
+  },
+  {
+   "fiche": "inf-intranasal",
+   "nom": "Grippe (vaccin intranasal)",
+   "citation": {
+    "passage_id": "piq-vaccins__inf-intranasal-vaccin-intranasal-contre-l-influenza~0",
+    "extrait": "Un vaccin trivalent vivant atténué contre la grippe est distribué au Canada"
+   }
+  },
+  {
+   "fiche": "men-b",
+   "nom": "Méningocoque de sérogroupe B"
+  },
+  {
+   "fiche": "men-c-acwy",
+   "nom": "Méningocoque (quadrivalent)"
+  },
+  {
+   "fiche": "men-c-c",
+   "nom": "Méningocoque de sérogroupe C"
+  },
+  {
+   "fiche": "pneu-c",
+   "nom": "Pneumocoque"
+  },
+  {
+   "fiche": "pneu-p",
+   "nom": "Pneumocoque"
+  },
+  {
+   "fiche": "rage",
+   "nom": "Rage"
+  },
+  {
+   "fiche": "rig",
+   "nom": "Rage (immunoglobulines)"
+  },
+  {
+   "fiche": "rota",
+   "nom": "Rotavirus"
+  },
+  {
+   "fiche": "rro",
+   "nom": "Rougeole, rubéole, oreillons"
+  },
+  {
+   "fiche": "rro-var",
+   "nom": "Rougeole, rubéole, oreillons, varicelle"
+  },
+  {
+   "fiche": "tig",
+   "nom": "Tétanos (immunoglobulines)"
+  },
+  {
+   "fiche": "bcg",
+   "nom": "Tuberculose"
+  },
+  {
+   "fiche": "typh-i",
+   "nom": "Typhoïde"
+  },
+  {
+   "fiche": "typh-o",
+   "nom": "Typhoïde (vaccin oral)"
+  },
+  {
+   "fiche": "tct",
+   "nom": "Test cutané à la tuberculine"
+  },
+  {
+   "fiche": "var",
+   "nom": "Varicelle"
+  },
+  {
+   "fiche": "varig",
+   "nom": "Varicelle et zona (immunoglobulines)"
+  },
+  {
+   "fiche": "variole",
+   "nom": "Variole et mpox"
+  },
+  {
+   "fiche": "vph",
+   "nom": "Virus du papillome humain"
+  },
+  {
+   "fiche": "vpi",
+   "nom": "Poliomyélite"
+  },
+  {
+   "fiche": "vrs",
+   "nom": "Virus respiratoire syncytial"
+  },
+  {
+   "fiche": "zona-su",
+   "nom": "Zona"
+  }
+ ]
+}

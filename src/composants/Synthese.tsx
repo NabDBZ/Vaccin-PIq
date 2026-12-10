@@ -8,6 +8,9 @@ import { Icone } from './icones/Icone';
 import { MarqueOutil } from './icones/MarqueOutil';
 import type { CodePIQ } from '../contrat/types';
 import { useConsultation } from '../etat/consultation';
+import { useDonnees } from '../etat/donnees';
+import { decrireAge } from '../moteur/age';
+import { conditionsEnClair } from './libelles';
 import type { ElementPlan } from '../moteur/plan';
 import {
   dateFr,
@@ -16,6 +19,15 @@ import {
   inclusDans,
   libelleStatut,
   momentEnClair,
+  nomCourant,
+  produitsCommerciaux,
+  rangDose,
+  dateAbregee,
+  noteCourte,
+  visitesSuggerees,
+  nomBref,
+  nomDose,
+  sigleVaccin,
   planEnTexteClair,
   pourquoiEnClair,
   recuEnClair,
@@ -105,7 +117,7 @@ function PlanSynthese() {
               return (
                 <tr key={e.produitId} className={`statut-${e.statut}`}>
                   <th scope="row">
-                    <span className="sigle-synthese">{e.sigle}</span>
+                    <span className="sigle-synthese">{sigleVaccin(e)}</span>
                     {e.code && (
                       <span className="code-plan-synthese">
                         {' '}
@@ -187,8 +199,11 @@ function TeteDocument({ s, titre, sousTitre }: { s: Synthese; titre: string; sou
   );
 }
 
+/** « Zona (Shingrix) » : nom courant, puis le nom commercial tiré du PIQ s’il est connu. */
+const nomAvecMarque = (e: ElementPlan) => (produitsCommerciaux(e) ? `${nomBref(e)} (${produitsCommerciaux(e)})` : nomBref(e));
+
 /** Nom du vaccin en langage simple : « contre … » tiré du nom officiel, sinon le nom tel quel. */
-function nomSimple(e: ElementPlan): string {
+export function nomSimple(e: ElementPlan): string {
   // « dcaT, dcaT-VPI et dT : vaccins contre la diphtérie… » → « Contre la diphtérie… »
   const apres = (e.nom || '').includes(' : ') ? e.nom.slice(e.nom.indexOf(' : ') + 3) : e.nom || '';
   const t = apres.replace(/^vaccins?\s+(injectables?\s+|oraux?\s+|intranasal\s+)?/i, '').trim();
@@ -197,14 +212,19 @@ function nomSimple(e: ElementPlan): string {
 
 /** Une ligne par vaccin : quand, et une case pour la date donnée. */
 function PlanPersonne() {
-  const { plan } = usePlanCourant();
+  const courant = usePlanCourant();
   const { recus } = useConsultation();
-  if (!plan) return null;
+  // Après les vaccins donnés aujourd’hui : leurs prochaines doses forment le calendrier suggéré.
+  const plan = courant.planApres;
+  const base = courant.plan;
+  if (!plan || !base) return null;
+  const donnes = courant.donnes.map((id) => base.elements.find((e) => e.produitId === id)).filter((e): e is ElementPlan => !!e);
+  const visites = visitesSuggerees(plan).slice(0, 4);
   const tous = ordonner(plan.elements).filter((e) => e.statut !== 'recu_complet' && e.statut !== 'inclus' && !inclusDans(e));
   // Vaccins « à préciser » : une seule ligne sous le tableau (la feuille tient sur une page).
   const elements = tous.filter((e) => e.statut !== 'a_preciser');
   const aConfirmer = tous.filter((e) => e.statut === 'a_preciser');
-  const recusComplets = plan.elements.filter((e) => e.statut === 'recu_complet');
+  const recusComplets = plan.elements.filter((e) => e.statut === 'recu_complet' && !courant.donnes.includes(e.produitId));
   const quand = (e: ElementPlan): string[] => {
     if (e.statut === 'reporte') return ['Après l’accouchement'];
     if (e.statut === 'a_verifier') return ['À voir avec votre carnet de vaccination'];
@@ -213,7 +233,9 @@ function PlanPersonne() {
     return e.prochaines.map((p) => {
       // Langage simple : la date suffit pour les repères de calendrier (« RRO : 1re visite (calendrier des adultes) »).
       const brut = momentEnClair(p)?.replace(/\s*\(actuellement [^)]*\)/, '');
-      const m = brut && !/\(calendrier (des adultes|régulier)\)$/.test(brut) ? brut : null;
+      const repere = !!brut && /\(calendrier (des adultes|régulier)\)/.test(brut);
+      // Repère du calendrier : la date suffit, avec le vaccin propre à la dose s’il diffère (« DCaT-VPI-Hib » à 1 an).
+      const m = brut && !repere ? brut : p.vaccin && p.vaccin !== sigleVaccin(e) ? p.vaccin : null;
       // Minuscule initiale seulement pour un mot ordinaire (« Vacciner » → « vacciner », jamais « RRO » → « rRO »).
       const debut = m ? (/^\p{Lu}\p{Ll}/u.test(m) ? m.charAt(0).toLowerCase() + m.slice(1) : m) : null;
       const d = doseEnClair(p, plan.dateReference) + (debut ? ` (${debut})` : '');
@@ -222,7 +244,12 @@ function PlanPersonne() {
     });
   };
   return (
-    <section className="bloc-synthese plan-personne" aria-labelledby="titre-plan-personne">
+    <section className={`bloc-synthese plan-personne${elements.length > 5 ? ' dense' : ''}`} aria-labelledby="titre-plan-personne">
+      {donnes.length > 0 && (
+        <p className="donnes-personne">
+          <strong>Donnés aujourd’hui :</strong> {donnes.map((e) => nomAvecMarque(e)).join(', ')}.
+        </p>
+      )}
       <h3 id="titre-plan-personne">Vos prochains vaccins</h3>
       {elements.length === 0 ? (
         <p className="note-synthese">Aucun vaccin supplémentaire n’est prévu pour le moment.</p>
@@ -239,8 +266,11 @@ function PlanPersonne() {
             {elements.map((e) => (
               <tr key={e.produitId}>
                 <th scope="row">
-                  <span className="nom-personne">{nomSimple(e)}</span>
-                  <span className="sigle-personne">{e.sigle}</span>
+                  <span className="nom-personne">{nomCourant(e)}</span>
+                  <span className="sigle-personne">
+                    {sigleVaccin(e)}
+                    {produitsCommerciaux(e) ? ` · ${produitsCommerciaux(e)}` : ''}
+                  </span>
                 </th>
                 <td>
                   {quand(e).map((q) => (
@@ -256,13 +286,28 @@ function PlanPersonne() {
           </tbody>
         </table>
       )}
+      {donnes.length > 0 && visites.length > 0 && (
+        <p className="note-synthese visites-personne">
+          <strong>Prochaines doses :</strong>{' '}
+          {visites
+            .map((v) => {
+              const noms = v.doses.map((d) => {
+                const x = plan.elements.find((y) => y.produitId === d.produitId);
+                return `${nomDose(x, d.numero, d.sigle)}${d.numero > 1 ? ` (${rangDose(d.numero)})` : ''}`;
+              });
+              return `à partir du ${dateAbregee(v.date)} : ${noms.join(', ')}`;
+            })
+            .join(' ; ')}
+          .
+        </p>
+      )}
       {aConfirmer.length > 0 && (
         <p className="note-synthese a-confirmer-personne">
-          À confirmer avec votre professionnel de la santé : {aConfirmer.map((e) => e.sigle).join(', ')}.
+          À confirmer avec votre professionnel de la santé : {aConfirmer.map((e) => nomCourant(e)).join(', ')}.
         </p>
       )}
       {recusComplets.length > 0 && (
-        <p className="note-synthese">Déjà à jour : {recusComplets.map((e) => e.sigle).join(', ')}.</p>
+        <p className="note-synthese">Déjà à jour : {recusComplets.map((e) => nomCourant(e)).join(', ')}.</p>
       )}
     </section>
   );
@@ -674,15 +719,17 @@ export function ActionsSynthese({
 }) {
   const [message, setMessage] = useState('');
   const [ok, setOk] = useState(true);
-  const { plan } = usePlanCourant();
-  const { recus } = useConsultation();
+  const { plan, planApres, donnes, voc } = usePlanCourant();
+  const c = useConsultation();
+  const { donnees } = useDonnees();
   // Synthèse rendue dans la zone d’impression : null tant que personne n’a copié ni exporté.
   const [rendue, setRendue] = useState<Synthese | null>(null);
-  const [format, setFormat] = useState<'clinique' | 'personne'>('clinique');
+  const [format, setFormat] = useState<'clinique' | 'personne'>('personne');
   const [menuOuvert, setMenuOuvert] = useState(false);
   const idMenu = useId();
   const impression = useRef<HTMLDivElement>(null);
   const boutonExport = useRef<HTMLButtonElement>(null);
+  const boutonMenu = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const minuterie = useRef<number | undefined>(undefined);
 
@@ -702,26 +749,42 @@ export function ActionsSynthese({
     return () => window.removeEventListener('beforeprint', preparer);
   }, [preparer]);
 
-  const surCopier = async () => {
-    flushSync(() => setFormat('clinique'));
-    const s = preparer();
-    const html = htmlACopier(impression.current);
-    const texte = plan ? `${planEnTexteClair(plan, recus)}\n\n————————————————\nANNEXE — DÉTAIL DES LIGNES DU PIQ\n\n${syntheseEnTexte(s, { complet })}` : syntheseEnTexte(s, { complet });
-    const reussi = await copier(texte, html);
+  const annoncer = (reussi: boolean, texte: string) => {
     setOk(reussi);
-    setMessage(
-      reussi ? 'Synthèse copiée. Coller dans le dossier ou la note (Ctrl+V).' : 'La copie a échoué : ouvrir l’onglet Synthèse et sélectionner le texte.',
-    );
+    setMessage(reussi ? texte : 'La copie a échoué : ouvrir l’onglet Synthèse et sélectionner le texte.');
     window.clearTimeout(minuterie.current);
     minuterie.current = window.setTimeout(() => setMessage(''), 6000);
   };
-  // Ouvrir le choix du format : le dossier clinique est rendu tout de suite (Ctrl+P reste possible).
+  /** « Copier » : note courte (profil, reçus, recommandés et plan, à préciser, source). */
+  const surCopier = async () => {
+    if (!plan || !planApres) return surCopierDetail();
+    const note = noteCourte({
+      plan,
+      planApres,
+      donnes,
+      recus: c.recus,
+      historiqueInconnu: c.historiqueInconnu,
+      age: decrireAge(c.profil.age, c.profil.date_reference),
+      conditions: conditionsEnClair(voc, c.profil.concepts, c.deduites, c.semainesGrossesse),
+      femme: c.profil.concepts.grossesse === 'present',
+      edition: donnees?.edition.date_collecte ?? null,
+    });
+    annoncer(await copier(note, null), 'Note copiée. Coller dans le dossier (Ctrl+V).');
+  };
+  /** « Copier le détail complet » : plan, puis annexe des lignes du PIQ (comme le dossier clinique). */
+  const surCopierDetail = async () => {
+    setMenuOuvert(false);
+    flushSync(() => setFormat('clinique'));
+    const s = preparer();
+    const html = htmlACopier(impression.current);
+    const texte = plan ? `${planEnTexteClair(plan, c.recus)}\n\n————————————————\nANNEXE — DÉTAIL DES LIGNES DU PIQ\n\n${syntheseEnTexte(s, { complet })}` : syntheseEnTexte(s, { complet });
+    annoncer(await copier(texte, html), 'Détail complet copié. Coller dans le dossier (Ctrl+V).');
+  };
   const ouvrirMenu = () => {
     if (menuOuvert) {
       setMenuOuvert(false);
       return;
     }
-    flushSync(() => setFormat('clinique'));
     preparer();
     setMenuOuvert(true);
   };
@@ -744,12 +807,12 @@ export function ActionsSynthese({
     const surTouche = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMenuOuvert(false);
-        boutonExport.current?.focus();
+        boutonMenu.current?.focus();
       }
     };
     const surClic = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (!menu.current?.contains(t) && !boutonExport.current?.contains(t)) setMenuOuvert(false);
+      if (!menu.current?.contains(t) && !boutonMenu.current?.contains(t)) setMenuOuvert(false);
     };
     document.addEventListener('keydown', surTouche);
     document.addEventListener('pointerdown', surClic);
@@ -759,7 +822,7 @@ export function ActionsSynthese({
     };
   }, [menuOuvert]);
 
-  // Raccourcis clavier annoncés (aria-keyshortcuts) : Alt+Maj+C copier, Alt+Maj+P choix d’exportation.
+  // Raccourcis clavier annoncés (aria-keyshortcuts) : Alt+Maj+C copier, Alt+Maj+P autres formats.
   const actions = useRef({ surCopier, ouvrirMenu });
   actions.current = { surCopier, ouvrirMenu };
   useEffect(() => {
@@ -779,38 +842,43 @@ export function ActionsSynthese({
 
   return (
     <div className="actions-synthese">
-      <button type="button" className="bouton secondaire bouton-action" onClick={surCopier} aria-keyshortcuts="Alt+Shift+C" title="Alt+Maj+C">
-        <Icone nom="copier" taille={18} />
-        Copier la synthèse
-      </button>
       <div className="export-synthese">
+        <button ref={boutonExport} type="button" className="bouton bouton-action bouton-export" onClick={() => imprimer('personne')}>
+          <Icone nom="imprimer" taille={18} />
+          <span>
+            Imprimer / PDF<span className="suite-libelle"> pour la personne</span>
+          </span>
+        </button>
         <button
-          ref={boutonExport}
+          ref={boutonMenu}
           type="button"
-          className="bouton bouton-action bouton-export"
+          className="bouton bouton-action bouton-menu-export"
           onClick={ouvrirMenu}
           aria-expanded={menuOuvert}
           aria-controls={idMenu}
           aria-keyshortcuts="Alt+Shift+P"
-          title="Alt+Maj+P"
+          title="Autres formats (Alt+Maj+P)"
         >
-          <Icone nom="pdf" taille={18} />
-          Exporter en PDF
+          <Icone nom="chevron-bas" taille={16} />
+          <span className="sr-only">Autres formats</span>
         </button>
         {menuOuvert && (
-          <div className="menu-export" id={idMenu} ref={menu} role="group" aria-label="Choisir le document à exporter">
-            <p className="aide-export">Dans la fenêtre qui s’ouvre, choisissez « Enregistrer au format PDF ».</p>
-            <button type="button" className="choix-export" onClick={() => imprimer('personne')}>
-              <span className="titre-choix">Plan pour la personne</span>
-              <span className="detail-choix">1 page, langage simple : vaccins, dates, notes.</span>
-            </button>
+          <div className="menu-export" id={idMenu} ref={menu} role="group" aria-label="Autres formats">
             <button type="button" className="choix-export" onClick={() => imprimer('clinique')}>
               <span className="titre-choix">Dossier clinique</span>
-              <span className="detail-choix">Le plan, puis le texte du PIQ des vaccins du plan.</span>
+              <span className="detail-choix">Le plan et le texte du PIQ (PDF).</span>
+            </button>
+            <button type="button" className="choix-export" onClick={() => void surCopierDetail()}>
+              <span className="titre-choix">Copier le détail complet</span>
+              <span className="detail-choix">Le plan et les lignes du PIQ.</span>
             </button>
           </div>
         )}
       </div>
+      <button type="button" className="bouton secondaire bouton-action bouton-copier" onClick={surCopier} aria-keyshortcuts="Alt+Shift+C" title="Copier une note courte (Alt+Maj+C)">
+        <Icone nom="copier" taille={18} />
+        Copier
+      </button>
       <p className={`message-copie${ok ? '' : ' echec'}`} role="status" aria-live="polite">
         {message && ok && <Icone nom="ok" taille={18} epaisseur={2} />}
         {message}

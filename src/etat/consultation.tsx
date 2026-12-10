@@ -132,6 +132,10 @@ interface Consultation {
   ajoutsPlan: string[];
   ajouterAuPlan: (produitId: string) => void;
   retirerDuPlan: (produitId: string) => void;
+  /** Vaccins cochés « Donner aujourd’hui » (identifiants de fiche) : servent au calendrier suggéré. Mémoire seulement. */
+  donnesAujourdhui: string[];
+  basculerDonneAujourdhui: (produitId: string, oui?: boolean) => void;
+  setDonnesAujourdhui: (ids: string[]) => void;
 }
 
 const Contexte = createContext<Consultation | null>(null);
@@ -144,6 +148,7 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
   const [historiqueInconnu, setHistoriqueInconnu] = useState(false);
   const [semainesGrossesse, setSemainesGrossesse] = useState<number | null>(null);
   const [ajoutsPlan, setAjoutsPlan] = useState<string[]>([]);
+  const [donnesAujourdhui, setDonnesAujourdhui] = useState<string[]>([]);
   const [modeEssai, setModeEssai] = useState(false);
   const [demo, setDemo] = useState<string | null>(null);
   const [filtres, setFiltres] = useState<FiltresLecture>(filtresVides);
@@ -193,7 +198,18 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
     setHistoriqueInconnu(false);
     setSemainesGrossesse(null);
     setAjoutsPlan([]);
+    setDonnesAujourdhui([]);
   }, []);
+  const basculerDonneAujourdhui = useCallback(
+    (id: string, oui?: boolean) =>
+      setDonnesAujourdhui((a) => {
+        const dedans = a.includes(id);
+        const voulu = oui ?? !dedans;
+        if (voulu === dedans) return a;
+        return voulu ? [...a, id] : a.filter((x) => x !== id);
+      }),
+    [],
+  );
   const ajouterAuPlan = useCallback((id: string) => setAjoutsPlan((a) => (a.includes(id) ? a : [...a, id])), []);
   const retirerDuPlan = useCallback((id: string) => setAjoutsPlan((a) => a.filter((x) => x !== id)), []);
   const setRecherche = useCallback((r: Partial<EtatRecherche>) => setRechercheEtat((x) => ({ ...x, ...r })), []);
@@ -203,6 +219,7 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
     setHistoriqueInconnu(false);
     setSemainesGrossesse(null);
     setAjoutsPlan([]);
+    setDonnesAujourdhui([]);
     setEtape('profil');
     setDemo(null);
     setModeEssai(false);
@@ -218,11 +235,12 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
       setAge, setDateReference, setConcept, setConcepts, retirerConcept, setModeEssai, chargerDemo, setFiltres, setRecherche, nouveauProfil,
       appliquerReponses, deduites, etape, setEtape, recus, setRecu, historiqueInconnu, setHistoriqueInconnu,
       semainesGrossesse, setSemainesGrossesse, ajoutsPlan, ajouterAuPlan, retirerDuPlan,
+      donnesAujourdhui, basculerDonneAujourdhui, setDonnesAujourdhui,
     }),
     [
       profil, modeEssai, demo, filtres, recherche, numero, vue, setAge, setDateReference, setConcept, setConcepts, retirerConcept, chargerDemo,
       setRecherche, nouveauProfil, appliquerReponses, deduites, etape, recus, setRecu, historiqueInconnu,
-      semainesGrossesse, ajoutsPlan, ajouterAuPlan, retirerDuPlan,
+      semainesGrossesse, ajoutsPlan, ajouterAuPlan, retirerDuPlan, donnesAujourdhui, basculerDonneAujourdhui,
     ],
   );
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;

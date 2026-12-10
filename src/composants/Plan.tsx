@@ -1,11 +1,17 @@
 /**
- * Onglet « Plan vaccinal » (PLAN-v5 §4) : liste des vaccins à faire, regroupés par visite, puis à préciser,
- * à vérifier et déjà reçus. Chaque rangée tient sur deux lignes ; le texte du PIQ est dans le tiroir de détail.
+ * Écran 2 : « Plan vaccinal », en liste à cocher.
  *
- * Formulation : le plan ne dit jamais qu’une dose est « due » ; il indique « à partir du … » selon le PIQ.
- * Rien n’est conservé hors de la mémoire.
+ * - « À faire » : une rangée par vaccin, avec une case « Donner aujourd’hui » (active seulement si une dose est
+ *   possible aujourd’hui selon le plan), le nom en langage courant, le quand et le pourquoi en une ligne grise,
+ *   « Gratuit » (code G) et un chevron vers le tiroir de détails. « Déjà reçu… » ouvre l’éditeur des doses reçues.
+ * - « Calendrier suggéré » : le plan recalculé en comptant les vaccins cochés comme reçus aujourd’hui
+ *   (`usePlanCourant().planApres`, même moteur `construirePlan`) : prochaines visites, doses et intervalles.
+ * - « À préciser » : une seule carte, questions Oui/Non intégrées. « Après la grossesse », « Déjà reçus » : repliés.
+ *
+ * Formulation : jamais « dû » ni « à administrer » ; « Possible aujourd’hui », « Donné aujourd’hui »,
+ * « à partir du … ». Rien n’est conservé hors de la mémoire.
  */
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Etat3, Fiche, ResultatProduit } from '../contrat/types';
 import { aujourdhuiQuebec, useConsultation } from '../etat/consultation';
@@ -18,20 +24,25 @@ import { Icone, type NomIcone } from './icones/Icone';
 import { ChampSemaines } from './ChampSemaines';
 import {
   CONCEPTS_SEMAINES,
+  dateAbregee,
   dateFr,
-  estAmorcage,
   inclusDans,
-  libelleStatut,
-  useSemainesGrossesse,
-  doseEnClair,
-  gratuiteEnClair,
-  momentEnClair,
-  quandReference,
+  nomCourant,
+  possibleAujourdhui,
+  pourquoiCourt,
+  produitsCommerciaux,
+  quandCourt,
+  rangDose,
   recuEnClair,
-  schemaEnClair,
+  useSemainesGrossesse,
   usePlanCourant,
-  pourquoiEnClair,
+  visitesSuggerees,
+  nomBref,
+  nomDose,
+  sigleVaccin,
 } from './planCommun';
+import { libelleTuile } from './libelles';
+import { construireQuestionnaire, type QuestionProfil } from '../moteur/questionnaire';
 import { TiroirProduit, nomCourt } from './Tiroir';
 import '../styles/plan.css';
 
@@ -41,11 +52,6 @@ const PASSAGE_SANS_PREUVE = 'piq-calendriers-de-vaccination__personnes-qui-ne-pe
 
 const EXPLICATION_VERIFIER =
   'Ce lien entre le vaccin et la situation vient d’une règle en cours de validation clinique : lire le texte du PIQ (Détails) avant de décider.';
-
-type Statut = ElementPlan['statut'];
-const statutDe = (e: ElementPlan): Statut => e.statut;
-/** Ordre des groupes après « À faire » (même ordre que le moteur). */
-const ORDRE_GROUPES: Statut[] = ['a_preciser', 'reporte', 'a_verifier', 'inclus', 'recu_complet'];
 
 /** Sigles d’un produit (« DCaT-HB-VPI-Hib, DCaT-VPI-Hib et DCaT-VPI » → 3 sigles). */
 const siglesDe = (x: ElementPlan) => x.sigle.split(/,\s*|\s+et\s+/).map((t) => t.trim());
@@ -68,6 +74,25 @@ const pluriel = (n: number, s: string, p = `${s}s`) => `${n} ${n > 1 ? p : s}`;
 /** Contrôle de l’éditeur « Déjà reçu » qui avait le focus : rétabli si la rangée change de groupe. */
 let controleActif: string | null = null;
 
+/**
+ * Nom courant raccourci pour un titre (au plus 2 lignes sur mobile) : au-delà de 40 caractères, les deux premières
+ * maladies, « … » et le sigle (« Diphtérie, coqueluche… (DCaT-HB-VPI-Hib) »). Le nom complet reste en infobulle.
+ */
+function nomTitre(e: ElementPlan): string {
+  const nom = nomCourant(e);
+  const m = nom.length > 40 ? /^(.*?)\s*\(([^()]+)\)$/.exec(nom) : null;
+  if (!m) return nom;
+  const parties = m[1].split(/,\s*/);
+  return parties.length > 2 ? `${parties.slice(0, 2).join(', ')}… (${m[2]})` : nom;
+}
+
+/** Nom affiché d’une rangée : « Zona — 2e dose ». */
+function titreRangee(e: ElementPlan): string {
+  const p1 = e.prochaines[0];
+  const rang = p1 && e.statut === 'a_faire' ? rangDose(p1.numero) : '';
+  return rang ? `${nomTitre(e)} — ${rang}` : nomTitre(e);
+}
+
 /* ------------------------------------------------------------------ */
 /* Vue                                                                  */
 /* ------------------------------------------------------------------ */
@@ -79,100 +104,92 @@ export function VuePlan() {
   const [tiroir, setTiroir] = useState<string | null>(null);
   const [editeur, setEditeur] = useState<string | null>(null);
   const plan = pc.plan;
-  const age = decrireAge(c.profil.age, c.profil.date_reference);
 
   if (!donnees) return null;
 
-  const ouvrirDetails = (id: string) => setTiroir(id);
   const separe = plan ? separerInclus(plan) : null;
-  const vue: PlanVaccinal | null = plan && separe ? { ...plan, elements: separe.elements } : null;
-  const commun = {
-    plan: vue as PlanVaccinal,
-    manuels: pc.manuels,
-    editeur,
-    setEditeur,
-    ouvrirDetails,
-    produit: pc.produit,
-    voc: pc.voc,
-    proches: pc.proches,
-    inclus: separe?.inclus ?? new Map<string, ElementPlan[]>(),
-  };
+  const elements = separe?.elements ?? [];
+  const ref = plan?.dateReference ?? c.profil.date_reference;
+  const de = (s: ElementPlan['statut']) => elements.filter((e) => e.statut === s);
+  const aFaire = de('a_faire');
+  // Possibles aujourd’hui d’abord (suggérés), puis les autres par date.
+  const ordonnes = [
+    ...aFaire.filter((e) => possibleAujourdhui(e, ref)),
+    ...aFaire
+      .filter((e) => !possibleAujourdhui(e, ref))
+      .sort((a, b) => (a.prochaines[0]?.aPartirDu ?? '9999').localeCompare(b.prochaines[0]?.aPartirDu ?? '9999')),
+  ];
+  const possibles = ordonnes.filter((e) => possibleAujourdhui(e, ref));
+  const commun = { editeur, setEditeur, ouvrirDetails: setTiroir, manuels: pc.manuels, inclus: separe?.inclus ?? new Map<string, ElementPlan[]>() };
   const aValider = !!plan?.elements.some((e) => e.regleCandidate);
-  const statutsAutres = vue ? ORDRE_GROUPES : [];
   const produitTiroir = tiroir ? pc.produit(tiroir) : null;
   const elementTiroir = tiroir ? plan?.elements.find((e) => e.produitId === tiroir) : null;
+  const tousCoches = possibles.length > 0 && possibles.every((e) => c.donnesAujourdhui.includes(e.produitId));
 
   return (
     <section className="vue-plan" aria-labelledby="titre-plan">
-      <header className="tete-plan">
-        <div>
-          <h2 id="titre-plan">Plan vaccinal</h2>
-          <p className="sous-titre-plan">
-            {age ? `${age} · ` : ''}au {dateFr(c.profil.date_reference)}
-          </p>
-        </div>
-        {plan && plan.elements.length > 0 && <Compteurs plan={plan} />}
-      </header>
+      <h2 id="titre-plan" className="sr-only">
+        Vaccins du plan
+      </h2>
 
-      <details className="info-plan">
-        <summary>
-          <Icone nom="info" taille={18} />
-          <span>
-            Plan indicatif selon le PIQ, à vérifier avant chaque vaccination.
-            {aValider && (
-              <span className="note-validation">
-                {' '}
-                Certains liens viennent de règles en cours de validation clinique (marqués <span className="marque-validation-texte">◦</span>).
-              </span>
-            )}
-          </span>
-          <span className="voir-plus" aria-hidden="true">
-            En savoir plus
-          </span>
-        </summary>
-        <div className="corps-info-plan">
-          <p>{AVERTISSEMENT_PLAN}</p>
-          <p>
-            Les dates sont calculées à partir des intervalles minimaux du PIQ et des doses déjà reçues que vous inscrivez. Les vaccins
-            regroupés dans une même visite le sont seulement par date : les intervalles entre vaccins différents (par exemple deux
-            vaccins vivants) ne sont pas vérifiés.
-          </p>
-          {aValider && <p>{EXPLICATION_VERIFIER} Le réglage « Options » permet de masquer ces liens.</p>}
-          <p>Rien n’est conservé : le plan s’efface avec « Nouveau profil » ou à la fermeture de la page.</p>
-        </div>
-      </details>
-
-      {vue && c.historiqueInconnu && <Amorcer plan={vue} />}
+      {plan && c.historiqueInconnu && <Amorcer plan={plan} />}
 
       {!pc.saisi ? (
         <div className="vide-plan">
-          <p className="titre-vide-plan">Saisir un âge ou ajouter une condition</p>
-          <p>Le plan vaccinal s’établit dès que l’âge est connu.</p>
+          <p className="titre-vide-plan">Saisir un âge</p>
         </div>
       ) : !plan ? (
         <div className="vide-plan">
           <p className="titre-vide-plan">Le plan ne peut pas être calculé</p>
-          <p>Vérifier l’âge et la date de référence du profil.</p>
+          <p>Vérifier l’âge et la date de référence.</p>
         </div>
       ) : (
         <>
-          {plan.elements.length === 0 && (
+          {aFaire.length > 0 ? (
+            <section className="groupe-plan statut-a_faire" aria-labelledby="plan-a-faire">
+              <div className="tete-liste">
+                <h3 id="plan-a-faire" className="titre-liste">
+                  À faire
+                </h3>
+                {possibles.length > 1 && (
+                  <button
+                    type="button"
+                    className="lien-discret tout-selectionner"
+                    onClick={() => c.setDonnesAujourdhui(tousCoches ? [] : possibles.map((e) => e.produitId))}
+                  >
+                    {tousCoches ? 'Tout désélectionner' : 'Tout sélectionner'}
+                  </button>
+                )}
+              </div>
+              <p className="aide-liste">{possibles.length ? 'Cochez les vaccins donnés aujourd’hui.' : 'Aucun vaccin possible aujourd’hui.'}</p>
+              <ul className="checklist">
+                {ordonnes.map((e) => (
+                  <RangeePlan key={e.produitId} e={e} dateReference={ref} {...commun} />
+                ))}
+              </ul>
+            </section>
+          ) : (
             <div className="vide-plan">
-              <p className="titre-vide-plan">Aucun vaccin ne ressort des tableaux du PIQ pour ce profil</p>
-              <p>
-                Cela ne veut pas dire qu’aucun vaccin n’est indiqué. Ajouter un vaccin au plan ci-dessous, ou consulter le calendrier
-                régulier dans l’onglet Calendrier.
-              </p>
+              <p className="titre-vide-plan">Aucun vaccin à faire selon les tableaux du PIQ</p>
+              <p>Voir le calendrier régulier (Détail du PIQ › Calendrier) ou ajouter un vaccin.</p>
             </div>
           )}
-          <GroupesAFaire {...commun} />
-          {statutsAutres.map((s) => (
-            <GroupeStatut key={s} statut={s} {...commun} />
-          ))}
-          <div className="outils-plan">
-            <AjoutManuel plan={plan} />
-            <HistoriqueInconnu />
-          </div>
+
+          <CalendrierSuggere />
+
+          <CarteAPreciser elements={de('a_preciser')} onDetails={setTiroir} />
+
+          <GroupeReplie statut="a_verifier" titre="À vérifier dans le carnet" elements={de('a_verifier')} ouvert {...commun} dateReference={ref} />
+          <GroupeReplie statut="reporte" titre="Après la grossesse" elements={de('reporte')} {...commun} dateReference={ref} />
+          <GroupeReplie
+            statut="recu_complet"
+            titre="Déjà reçus"
+            elements={[...de('recu_complet'), ...de('inclus')]}
+            {...commun}
+            dateReference={ref}
+          />
+
+          <PiedPlan plan={plan} aValider={aValider} />
         </>
       )}
 
@@ -191,26 +208,415 @@ export function VuePlan() {
   );
 }
 
-function Compteurs({ plan }: { plan: PlanVaccinal }) {
-  const separe = separerInclus(plan).elements;
-  const n = (s: string) => separe.filter((e) => statutDe(e) === s).length;
-  const morceaux = [
-    { s: 'a_faire', t: `${n('a_faire')} à faire` },
-    { s: 'a_preciser', t: `${n('a_preciser')} à préciser` },
-    { s: 'reporte', t: `${n('reporte')} après la grossesse` },
-    { s: 'a_verifier', t: `${n('a_verifier')} à vérifier` },
-    { s: 'inclus', t: `${n('inclus')} inclus dans un combiné` },
-    { s: 'recu_complet', t: `${n('recu_complet')} déjà reçu${n('recu_complet') > 1 ? 's' : ''}` },
-  ].filter((x) => n(x.s) > 0);
+/* ------------------------------------------------------------------ */
+/* Calendrier suggéré                                                   */
+/* ------------------------------------------------------------------ */
+
+/** Prochaines visites selon les vaccins cochés « Donner aujourd’hui » (plan recalculé, mêmes règles). */
+function CalendrierSuggere() {
+  const pc = usePlanCourant();
+  const plan = pc.planApres;
+  const base = pc.plan;
+  if (!plan || !base) return null;
+  const ref = plan.dateReference;
+  const visites = visitesSuggerees(plan);
+  const donnes = pc.donnes.map((id) => base.elements.find((e) => e.produitId === id)).filter((e): e is ElementPlan => !!e);
+  const restants = plan.elements.filter((e) => possibleAujourdhui(e, ref) && !pc.donnes.includes(e.produitId));
+  if (!visites.length && !donnes.length) return null;
   return (
-    <p className="compteurs-plan" aria-live="polite">
-      {morceaux.map((m, i) => (
-        <span key={m.s} className={`compteur-plan statut-${m.s}`}>
-          {i > 0 && <span className="sep" aria-hidden="true" />}
-          {m.t}
-        </span>
+    <section className="calendrier-suggere" aria-labelledby="titre-calendrier-suggere">
+      <h3 id="titre-calendrier-suggere" className="titre-liste">
+        Calendrier suggéré
+      </h3>
+      {donnes.length > 0 ? (
+        <p className="donnes-aujourdhui">
+          <Icone nom="coche" taille={14} epaisseur={2.6} />
+          Donné aujourd’hui : {donnes.map(nomBref).join(', ')}
+        </p>
+      ) : (
+        <p className="aide-liste">Selon les vaccins cochés ci-dessus.</p>
+      )}
+      {visites.length > 0 && (
+        <ol className="visites-suggerees">
+          {visites.map((v) => (
+            <li key={v.date} className="visite-suggeree" data-date={v.date}>
+              <span className="date-visite">à partir du {dateAbregee(v.date)}</span>
+              <ul className="doses-visite">
+                {v.doses.map((d) => {
+                  const e = plan.elements.find((x) => x.produitId === d.produitId);
+                  const p = e?.prochaines.find((x) => x.numero === d.numero);
+                  const iv = p?.intervalleLibelle?.replace(/ selon le PIQ/g, '');
+                  return (
+                    <li key={`${d.produitId}-${d.numero}`} className="dose-visite">
+                      <strong>{nomDose(e, d.numero, d.sigle)}</strong>
+                      <span className="detail-dose">
+                        {[rangDose(d.numero), iv].filter(Boolean).join(' · ')}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      )}
+      {donnes.length > 0 && restants.length > 0 && (
+        <p className="restants-suggeres">À prévoir dès que possible : {restants.map(nomBref).join(', ')}</p>
+      )}
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* À préciser : une seule carte                                         */
+/* ------------------------------------------------------------------ */
+
+/** Situation rare = concept de niveau « complementaire » dans le questionnaire du moteur pour ce profil (`construireQuestionnaire`). */
+function useConceptsRares(): Set<string> {
+  const { donnees } = useDonnees();
+  const c = useConsultation();
+  const pc = usePlanCourant();
+  return useMemo(() => {
+    const rares = new Set<string>();
+    if (!donnees) return rares;
+    const q = construireQuestionnaire(donnees, c.profil, pc.voc, { inclureCandidates: c.modeEssai });
+    const parcourir = (qs: QuestionProfil[]) => {
+      for (const x of qs) {
+        if (x.niveau === 'complementaire') rares.add(x.concept);
+        parcourir(x.sousQuestions);
+      }
+    };
+    for (const g of [...q.groupes, ...q.complementaires]) parcourir(g.questions);
+    return rares;
+  }, [donnees, c.profil, c.modeEssai, pc.voc]);
+}
+
+type QuestionVaccins = { q: Question; vaccins: ElementPlan[] };
+
+function ListeQuestions({ items, onDetails }: { items: QuestionVaccins[]; onDetails: (id: string) => void }) {
+  const pc = usePlanCourant();
+  return (
+    <ul className="questions-preciser">
+      {items.map(({ q, vaccins }) => (
+        <li key={q.cle} className="question-preciser">
+          <QuestionRapide question={{ ...q, court: libelleTuile(pc.voc, q.cle) }} />
+          <span className="vaccins-preciser">
+            {vaccins.map((e, i) => (
+              <span key={e.produitId} id={`plan-${e.produitId}`}>
+                {i > 0 && ', '}
+                <button type="button" className="lien-vaccin" onClick={() => onDetails(e.produitId)}>
+                  {nomCourant(e)}
+                </button>
+              </span>
+            ))}
+          </span>
+        </li>
       ))}
-    </p>
+    </ul>
+  );
+}
+
+/**
+ * Vaccins « à préciser » : les questions fréquentes (Oui / Non) d’emblée ; les situations rares (traitement, greffe,
+ * implant…) repliées en une ligne « N situations rares à vérifier ». Si tout est rare, la carte se réduit à cette ligne.
+ */
+function CarteAPreciser({ elements, onDetails }: { elements: ElementPlan[]; onDetails: (id: string) => void }) {
+  const pc = usePlanCourant();
+  const rares = useConceptsRares();
+  const [voirRares, setVoirRares] = useState(false);
+  const idRares = useId();
+  if (!elements.length) return null;
+  // Une question par concept manquant ; les vaccins qui en dépendent sont nommés dessous.
+  const parQuestion = new Map<string, QuestionVaccins>();
+  const sansQuestion: ElementPlan[] = [];
+  for (const e of elements) {
+    const p = pc.produit(e.produitId);
+    const q = p ? questionAPreciser(p, pc.voc, pc.proches) : null;
+    if (!q) sansQuestion.push(e);
+    else parQuestion.set(q.cle, { q, vaccins: [...(parQuestion.get(q.cle)?.vaccins ?? []), e] });
+  }
+  const toutes = [...parQuestion.values()];
+  const frequentes = toutes.filter((x) => !rares.has(x.q.cle));
+  const situationsRares = toutes.filter((x) => rares.has(x.q.cle));
+  const seulementRares = frequentes.length === 0 && sansQuestion.length === 0;
+  const nbFrequents = frequentes.reduce((n, x) => n + x.vaccins.length, 0) + sansQuestion.length;
+
+  const ligneRares = situationsRares.length > 0 && (
+    <div className="rares-preciser">
+      <p className="ligne-rares">
+        <span id={seulementRares ? 'plan-a_preciser' : undefined}>
+          {pluriel(situationsRares.length, 'situation rare', 'situations rares')} à vérifier
+        </span>
+        <button type="button" className="lien-discret" aria-expanded={voirRares} aria-controls={idRares} onClick={() => setVoirRares(!voirRares)}>
+          {voirRares ? 'Masquer' : 'Afficher'}
+        </button>
+      </p>
+      <div id={idRares} hidden={!voirRares}>
+        <ListeQuestions items={situationsRares} onDetails={onDetails} />
+      </div>
+    </div>
+  );
+
+  return (
+    <section
+      className={`carte-preciser groupe-plan statut-a_preciser${seulementRares ? ' seulement-rares' : ''}`}
+      aria-labelledby="plan-a_preciser"
+    >
+      {!seulementRares && (
+        <>
+          <h3 id="plan-a_preciser" className="titre-liste">
+            {pluriel(nbFrequents, 'vaccin dépend', 'vaccins dépendent')} d’une réponse
+          </h3>
+          {frequentes.length > 0 && <ListeQuestions items={frequentes} onDetails={onDetails} />}
+          {sansQuestion.length > 0 && (
+            <p className="autres-preciser">
+              Selon la situation :{' '}
+              {sansQuestion.map((e, i) => (
+                <span key={e.produitId} id={`plan-${e.produitId}`}>
+                  {i > 0 && ', '}
+                  <button type="button" className="lien-vaccin" onClick={() => onDetails(e.produitId)}>
+                    {nomCourant(e)}
+                  </button>
+                </span>
+              ))}
+            </p>
+          )}
+        </>
+      )}
+      {ligneRares}
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Groupes repliés                                                      */
+/* ------------------------------------------------------------------ */
+
+interface Commun {
+  editeur: string | null;
+  setEditeur: (id: string | null) => void;
+  ouvrirDetails: (id: string) => void;
+  manuels: Set<string>;
+  inclus: Map<string, ElementPlan[]>;
+  dateReference: string;
+}
+
+function GroupeReplie({ statut, titre, elements, ouvert, ...p }: Commun & { statut: string; titre: string; elements: ElementPlan[]; ouvert?: boolean }) {
+  if (!elements.length) return null;
+  return (
+    <details className={`groupe-plan groupe-replie statut-${statut}`} open={ouvert}>
+      <summary>
+        <span id={`plan-${statut === 'recu_complet' ? 'recus' : statut}`} className="titre-replie">
+          {titre}
+        </span>
+        <span className="compte">{elements.length}</span>
+        <Icone nom="chevron-bas" taille={16} className="chevron-replie" />
+      </summary>
+      <ul className="checklist compacte">
+        {elements.map((e) => (
+          <RangeePlan key={e.produitId} e={e} {...p} />
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Rangée                                                               */
+/* ------------------------------------------------------------------ */
+
+function RangeePlan({ e, editeur, setEditeur, ouvrirDetails, manuels, inclus, dateReference }: Commun & { e: ElementPlan }) {
+  const c = useConsultation();
+  const [semaines] = useSemainesGrossesse();
+  const recu = c.recus[e.produitId];
+  const ouvert = editeur === e.produitId;
+  const statut = e.statut;
+  const aFaire = statut === 'a_faire';
+  const possible = possibleAujourdhui(e, dateReference);
+  const donne = possible && c.donnesAujourdhui.includes(e.produitId);
+  const p1 = e.prochaines[0];
+  const remarqueCle = e.remarques.find((r) => /dépassé|au-delà|reprendre/.test(r));
+  const fenetre = e.schema?.fenetre_grossesse;
+  const semainesInconnues = CONCEPTS_SEMAINES.every((x) => c.profil.concepts[x] === 'inconnu');
+  const demanderSemaines =
+    !!fenetre && fenetre.debut_semaines !== null && c.profil.concepts.grossesse === 'present' && statut !== 'recu_complet' && semaines === null && !semainesInconnues;
+  const titreId = `plan-${e.produitId}`;
+  const sousInclus = inclus.get(e.produitId) ?? [];
+  const commerciaux = produitsCommerciaux(e);
+  const gratuit = e.code === 'G' && statut !== 'recu_complet';
+
+  let quand: string;
+  if (statut === 'recu_complet') quand = recuEnClair(recu) ?? 'Série complète';
+  else if (statut === 'inclus') quand = `Inclus dans ${inclusDans(e) ?? 'un vaccin combiné'}`;
+  else if (statut === 'reporte') quand = 'Après la grossesse';
+  else if (statut === 'a_verifier') quand = c.historiqueInconnu ? 'Aucune preuve : selon le PIQ' : 'Vérifier le carnet';
+  else if (donne) quand = 'Donné aujourd’hui';
+  else if (possible) {
+    const q = quandCourt(p1, dateReference);
+    quand = q.startsWith('aujourd’hui') ? `Possible aujourd’hui${q.slice('aujourd’hui'.length)}` : 'Possible aujourd’hui';
+  } else quand = quandCourt(p1, dateReference);
+  const pourquoi = statut === 'recu_complet' || statut === 'inclus' ? null : pourquoiCourt(e);
+
+  return (
+    <li className={`rangee-plan statut-${statut}${possible ? ' possible' : ''}${donne ? ' donne' : ''}${ouvert ? ' edition' : ''}`}>
+      <article aria-labelledby={titreId} className="corps-rangee">
+        {aFaire ? (
+          <label className="case-donner" title={possible ? 'Donner aujourd’hui' : 'Pas encore possible aujourd’hui'}>
+            <input
+              type="checkbox"
+              id={`donner-${e.produitId}`}
+              checked={donne}
+              disabled={!possible}
+              onChange={(ev) => c.basculerDonneAujourdhui(e.produitId, ev.target.checked)}
+            />
+            <span className="sr-only">
+              Donner aujourd’hui : {nomCourant(e)}
+              {!possible && ` (pas avant : ${quand})`}
+            </span>
+            <span className="coche-case" aria-hidden="true">
+              <Icone nom="coche" taille={14} epaisseur={2.6} />
+            </span>
+          </label>
+        ) : (
+          <span className={`puce-statut statut-${statut}`} aria-hidden="true" />
+        )}
+        <div className="texte-rangee">
+          <h4 id={titreId} className={`nom-plan${titreRangee(e).length > 18 ? ' nom-long' : ''}`}>
+            <span className="nom-courant" title={nomTitre(e) !== nomCourant(e) ? nomCourant(e) : undefined}>
+              {/^(.*) (\([^()]+\))(.*)$/.test(titreRangee(e)) ? (
+                <>
+                  {titreRangee(e).replace(/ (\([^()]+\))(.*)$/, '')}{' '}
+                  <span className="insecable">{/ (\([^()]+\))(.*)$/.exec(titreRangee(e))![1]}</span>
+                  {/ (\([^()]+\))(.*)$/.exec(titreRangee(e))![2]}
+                </>
+              ) : (
+                titreRangee(e)
+              )}
+              {nomTitre(e) !== nomCourant(e) && <span className="sr-only"> ({nomCourant(e)})</span>}
+              {e.regleCandidate && <MarqueValidation sigle={e.sigle} />}
+            </span>
+            {commerciaux && <span className="nom-commercial">{commerciaux}</span>}
+          </h4>
+          <p className="ligne-2">
+            <span className={`fait-quand${possible ? ' possible' : ''}`}>
+              {/^(Possible aujourd’hui) (\(.+\))$/.test(quand) ? (
+                <>
+                  Possible aujourd’hui <span className="precision-quand">{quand.slice('Possible aujourd’hui '.length)}</span>
+                </>
+              ) : (
+                quand
+              )}
+            </span>
+            {gratuit && (
+<span className="gratuit gratuit-ligne">Gratuit</span>
+            )}
+            {pourquoi && (
+              <span className="fait-pourquoi">
+                <span className="sr-only">Pourquoi : </span>
+                {pourquoi}
+              </span>
+            )}
+            {recu && statut !== 'recu_complet' && <span className="fait-recu">{recuEnClair(recu)}</span>}
+            {statut !== 'reporte' && statut !== 'inclus' && (
+              <button
+                type="button"
+                className={`lien-recu${recu ? ' renseigne' : ''}`}
+                aria-expanded={ouvert}
+                aria-controls={`editeur-${e.produitId}`}
+                onClick={() => {
+                  if (ouvert) setEditeur(null);
+                  else {
+                    if (!recu) c.setRecu(e.produitId, { doses: 1, derniere: null });
+                    controleActif = `recu-${e.produitId}-plus`;
+                    setEditeur(e.produitId);
+                  }
+                }}
+              >
+                {recu ? 'Modifier' : 'Déjà reçu…'}
+                <span className="sr-only"> : {sigleVaccin(e)}</span>
+              </button>
+            )}
+          </p>
+          {(remarqueCle || demanderSemaines || sousInclus.length > 0) && (
+            <div className="ligne-3">
+              {sousInclus.length > 0 && <p className="inclus-plan">Inclut aussi {sousInclus.map((x) => x.sigle).join(', ')} : ne pas les donner séparément.</p>}
+              {remarqueCle && (
+                <p className="remarque-plan">
+                  <Icone nom="info" taille={14} />
+                  <span>{remarqueCle.replace(/posologie PIQ/g, 'posologie du PIQ')}</span>
+                </p>
+              )}
+              {demanderSemaines && <ChampSemaines variante="plan" />}
+            </div>
+          )}
+        </div>
+        {gratuit && <span className="gratuit gratuit-large">Gratuit</span>}
+        {manuels.has(e.produitId) && <RetirerManuel id={e.produitId} sigle={e.sigle} />}
+        <button type="button" className="bouton-details" onClick={() => ouvrirDetails(e.produitId)} title="Détails">
+          <span className="sr-only">Détails : {sigleVaccin(e)}</span>
+          <Icone nom="chevron-droite" taille={18} />
+        </button>
+      </article>
+      {ouvert && <EditeurRecu e={e} onFermer={() => setEditeur(null)} />}
+    </li>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Pied : une ligne d’information, deux petits liens                    */
+/* ------------------------------------------------------------------ */
+
+function PiedPlan({ plan, aValider }: { plan: PlanVaccinal; aValider: boolean }) {
+  const [ajout, setAjout] = useState(false);
+  const c = useConsultation();
+  const id = useId();
+  return (
+    <footer className="pied-plan">
+      <div className="liens-plan">
+        <button type="button" className="lien-discret" aria-expanded={ajout} aria-controls={`${id}-ajout`} onClick={() => setAjout(!ajout)}>
+          <Icone nom="ajouter" taille={14} />
+          Ajouter un vaccin
+        </button>
+        <div className={`historique-plan${c.historiqueInconnu ? ' actif' : ''}`}>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={c.historiqueInconnu}
+            className="interrupteur lien-discret"
+            onClick={() => c.setHistoriqueInconnu(!c.historiqueInconnu)}
+          >
+            <span className="piste-interrupteur" aria-hidden="true">
+              <span className="bouton-interrupteur" />
+            </span>
+            Historique inconnu
+          </button>
+        </div>
+      </div>
+      {ajout && (
+        <div id={`${id}-ajout`}>
+          <AjoutManuel plan={plan} />
+        </div>
+      )}
+      <details className="info-plan">
+        <summary>
+          <Icone nom="info" taille={14} />
+          <span>
+            Plan indicatif selon le PIQ, à vérifier avant chaque vaccination.
+            {aValider && <span className="note-validation"> ◦ : lien en cours de validation clinique.</span>}
+          </span>
+          <span className="voir-plus">En savoir plus</span>
+        </summary>
+        <div className="corps-info-plan">
+          <p>{AVERTISSEMENT_PLAN}</p>
+          <p>
+            Les dates sont calculées à partir des intervalles minimaux du PIQ et des doses inscrites. Le calendrier suggéré regroupe les doses
+            par date : les intervalles entre vaccins différents (par exemple deux vaccins vivants) ne sont pas vérifiés.
+          </p>
+          {aValider && <p>{EXPLICATION_VERIFIER} Le réglage « Options » permet de masquer ces liens.</p>}
+          <p>Rien n’est conservé : le plan s’efface avec « Nouveau profil » ou à la fermeture de la page.</p>
+        </div>
+      </details>
+    </footer>
   );
 }
 
@@ -224,356 +630,23 @@ function usePassageSansPreuve(): string {
   return corpus?.parId.has(idPassage) ? idPassage : corpus?.parId.has(`${PASSAGE_SANS_PREUVE}~0`) ? `${PASSAGE_SANS_PREUVE}~0` : idPassage;
 }
 
-/** Interrupteur « Historique vaccinal inconnu » (même réglage que « Pas de carnet » dans les questions). */
-function HistoriqueInconnu() {
-  const c = useConsultation();
-  const id = useId();
-  return (
-    <div className={`historique-plan${c.historiqueInconnu ? ' actif' : ''}`}>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={c.historiqueInconnu}
-        aria-describedby={`${id}-aide`}
-        className="interrupteur"
-        onClick={() => c.setHistoriqueInconnu(!c.historiqueInconnu)}
-      >
-        <span className="piste-interrupteur" aria-hidden="true">
-          <span className="bouton-interrupteur" />
-        </span>
-        <span className="libelle-interrupteur">Historique vaccinal inconnu</span>
-      </button>
-      <p id={`${id}-aide`} className="aide-interrupteur">
-        {c.historiqueInconnu ? 'Aucune preuve de vaccination : la conduite du PIQ est rappelée en tête du plan.' : 'Pas de carnet ni de registre de vaccination ? Activer.'}
-      </p>
-    </div>
-  );
-}
-
-/** Historique inconnu : « Amorcer la vaccination selon le PIQ », avec les vaccins concernés. */
+/** Historique inconnu : une ligne, avec le texte du PIQ. */
 function Amorcer({ plan }: { plan: PlanVaccinal }) {
   const local = usePassageSansPreuve();
-  const lies = plan.elements.filter(estAmorcage);
-  const liste = (lies.length ? lies : plan.elements.filter((e) => statutDe(e) !== 'recu_complet' && statutDe(e) !== 'reporte' && statutDe(e) !== 'inclus')).map((e) => e.sigle);
+  void plan;
   return (
-    <section className="amorcer-plan" aria-labelledby="titre-amorcer">
-      <h3 id="titre-amorcer" className="titre-amorcer">
-        <Icone nom="vaccin" taille={18} />
-        Amorcer la vaccination selon le PIQ
-      </h3>
-      <p>
-        Aucune preuve de vaccination : considérer la personne comme non vaccinée, selon le PIQ
-        {liste.length > 0 && (
-          <>
-            {' '}
-            (<span className="liste-amorcer">{liste.join(', ')}</span>)
-          </>
-        )}
-        .{' '}
-        <Link to={`/passages/${encodeURIComponent(local)}`}>Personnes qui ne peuvent pas prouver leur statut vaccinal</Link>
+    <p className="amorcer-plan" role="note">
+      <Icone nom="vaccin" taille={16} />
+      <span>
+        Pas de carnet : <strong>Amorcer la vaccination selon le PIQ</strong> (considérer la personne comme non vaccinée).{' '}
+        <Link to={`/passages/${encodeURIComponent(local)}`}>Texte du PIQ</Link>
         {' · '}
         <LienOfficiel href={URL_SANS_PREUVE}>page officielle</LienOfficiel>
-      </p>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Groupes                                                              */
-/* ------------------------------------------------------------------ */
-
-interface Commun {
-  plan: PlanVaccinal;
-  manuels: Set<string>;
-  editeur: string | null;
-  setEditeur: (id: string | null) => void;
-  ouvrirDetails: (id: string) => void;
-  produit: (id: string) => ResultatProduit | null;
-  voc: Vocabulaire;
-  proches: Set<string>;
-  /** Produits inclus dans un combiné, par identifiant du combiné. */
-  inclus: Map<string, ElementPlan[]>;
-}
-
-/** « À faire » : une sous-section par visite (date indicative commune), puis les doses sans date calculée. */
-function GroupesAFaire(p: Commun) {
-  const { plan } = p;
-  const aFaire = plan.elements.filter((e) => statutDe(e) === 'a_faire');
-  if (!aFaire.length) return null;
-  const visiteDe = new Map(plan.visites.map((v) => [v.date, v]));
-  const premiere = (e: ElementPlan) => {
-    const d = e.prochaines[0]?.aPartirDu;
-    return d ? (visiteDe.get(d)?.numero ?? null) : null;
-  };
-  const sansDate = aFaire.filter((e) => premiere(e) === null);
-  const ref = plan.dateReference;
-  return (
-    <section className="groupe-plan statut-a_faire" aria-labelledby="plan-a-faire">
-      <h3 id="plan-a-faire" className="titre-groupe-plan">
-        <span className="pastille-statut" aria-hidden="true" />À faire <span className="compte">{aFaire.length}</span>
-      </h3>
-      <div className="surface-groupe">
-        {plan.visites.map((v) => {
-          const principaux = aFaire.filter((e) => premiere(e) === v.numero);
-          const suivantes = v.doses.filter((d) => {
-            const e = aFaire.find((x) => x.produitId === d.produitId);
-            return e && premiere(e) !== v.numero;
-          });
-          if (!principaux.length && !suivantes.length) return null;
-          return (
-            <div key={v.numero} className="visite-plan">
-              <h4 className="titre-visite">
-                <span className="numero-visite">Visite {v.numero}</span>
-                <span className="date-visite">{v.date === ref ? quandReference(ref) : `à partir du ${dateFr(v.date)}`}</span>
-              </h4>
-              <ul className="rangees-plan">
-                {principaux.map((e) => (
-                  <RangeePlan key={e.produitId} e={e} {...p} niveauTitre={5} />
-                ))}
-                {suivantes.map((d) => {
-                  const e = aFaire.find((x) => x.produitId === d.produitId)!;
-                  return (
-                    <DoseSuivante
-                      key={`${d.produitId}-${d.numero}`}
-                      e={e}
-                      numero={d.numero}
-                      onDetails={() => p.ouvrirDetails(e.produitId)}
-                      produit={p.produit(e.produitId)}
-                    />
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })}
-        {sansDate.length > 0 && (
-          <div className="visite-plan">
-            <h4 className="titre-visite">
-              <span className="numero-visite">{plan.visites.length ? 'Selon le moment' : 'À faire'}</span>
-              <span className="date-visite">moment selon l’âge ou la situation</span>
-            </h4>
-            <ul className="rangees-plan">
-              {sansDate.map((e) => (
-                <RangeePlan key={e.produitId} e={e} {...p} niveauTitre={5} />
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
-const TITRES_GROUPE: Partial<Record<Statut, string>> = {
-  a_preciser: 'À préciser',
-  reporte: 'Après la grossesse',
-  a_verifier: 'À vérifier',
-  inclus: 'Inclus dans un vaccin combiné',
-  recu_complet: 'Déjà reçus',
-};
-
-function GroupeStatut({ statut, ...p }: Commun & { statut: Statut }) {
-  const { historiqueInconnu } = useConsultation();
-  const es = p.plan.elements.filter((e) => statutDe(e) === statut);
-  if (!es.length) return null;
-  const aides: Partial<Record<Statut, string>> = {
-    a_preciser: 'Une réponse manque pour conclure.',
-    reporte: 'Selon le PIQ, ces vaccins se donnent après l’accouchement (voir Détails).',
-    inclus: 'Déjà couverts par un vaccin combiné : ne pas les donner séparément.',
-    a_verifier: historiqueInconnu
-      ? 'Aucune preuve de vaccination : voir la conduite du PIQ ci-dessus.'
-      : 'Vérifier le carnet ou le registre de vaccination avant de planifier.',
-  };
-  return (
-    <section className={`groupe-plan statut-${statut}`} aria-labelledby={`plan-${statut}`}>
-      <h3 id={`plan-${statut}`} className="titre-groupe-plan">
-        <span className="pastille-statut" aria-hidden="true" />
-        {TITRES_GROUPE[statut] ?? libelleStatut(statut)} <span className="compte">{es.length}</span>
-        {aides[statut] && <span className="aide-groupe-plan">{aides[statut]}</span>}
-      </h3>
-      <ul className="rangees-plan surface-groupe">
-        {es.map((e) => (
-          <RangeePlan key={e.produitId} e={e} {...p} />
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Rangée                                                               */
-/* ------------------------------------------------------------------ */
-
-function RangeePlan({
-  e,
-  plan,
-  manuels,
-  editeur,
-  setEditeur,
-  ouvrirDetails,
-  produit,
-  voc,
-  proches,
-  inclus,
-  niveauTitre = 4,
-}: Commun & { e: ElementPlan; niveauTitre?: 4 | 5 }) {
-  const Titre = niveauTitre === 5 ? 'h5' : 'h4';
-  const c = useConsultation();
-  const [semaines] = useSemainesGrossesse();
-  const prod = produit(e.produitId);
-  const manuel = manuels.has(e.produitId);
-  const recu = c.recus[e.produitId];
-  const ouvert = editeur === e.produitId;
-  const statut = statutDe(e);
-  const schema = schemaEnClair(e, !!recu);
-  const gratuite = gratuiteEnClair(e.code);
-  const p1 = e.prochaines[0];
-  const autres = e.prochaines.length - 1;
-  const remarqueCle = e.remarques.find((r) => /dépassé|au-delà|reprendre/.test(r));
-  const fenetre = e.schema?.fenetre_grossesse;
-  const semainesInconnues = CONCEPTS_SEMAINES.every((x) => c.profil.concepts[x] === 'inconnu');
-  const demanderSemaines =
-    !!fenetre && fenetre.debut_semaines !== null && c.profil.concepts.grossesse === 'present' && statut !== 'recu_complet' && semaines === null && !semainesInconnues;
-  const question = statut === 'a_preciser' && prod ? questionAPreciser(prod, voc, proches) : null;
-  const titreId = `plan-${e.produitId}`;
-  const sousInclus = inclus.get(e.produitId) ?? [];
-  const complet = statut === 'recu_complet';
-
-  let quand: ReactNode = null;
-  if (complet) quand = <span className="fait-recu">{recuEnClair(recu) ?? 'Série complète'}</span>;
-  else if (statut === 'reporte') quand = <span className="fait-dose">Après la grossesse</span>;
-  else if (p1) {
-    quand = (
-      <span className="fait-dose">
-        <Icone nom="calendrier-dose" taille={16} />
-        <span>
-          {doseEnClair(p1, plan.dateReference)}
-          {momentEnClair(p1) && <span className="moment"> · {momentEnClair(p1)}</span>}
-          {autres > 0 && <span className="moment"> · puis {pluriel(autres, 'autre dose', 'autres doses')}</span>}
-        </span>
       </span>
-    );
-  } else if (statut === 'a_verifier') {
-    quand = (
-      <span className="fait-dose">{c.historiqueInconnu ? 'Aucune preuve : considérer comme non vacciné(e) selon le PIQ' : 'Vérifier le carnet ou le registre'}</span>
-    );
-  }
-
-  const libelleRecu = !recu ? 'Déjà reçu' : complet ? 'Reçu' : recu.doses === null ? 'Reçu' : `${pluriel(recu.doses, 'dose')} reçue${recu.doses > 1 ? 's' : ''}`;
-
-  return (
-    <li className={`rangee-plan statut-${statut}${ouvert ? ' edition' : ''}`}>
-      <article aria-labelledby={titreId} className="corps-rangee">
-        {prod ? <PictoNature nature={prod.fiche.nature} taille={20} className="tuile-plan" /> : <span className="tuile-plan picto-nature" aria-hidden="true" />}
-        <div className="ligne-1">
-          <Titre id={titreId} className="nom-plan">
-            <span className="sigle">{e.sigle}</span>
-            <span className="nom-long">{nomCourt(e.nom)}</span>
-          </Titre>
-          {e.regleCandidate && <MarqueValidation sigle={e.sigle} />}
-          {e.code && (
-            <span className="code-plan" title={gratuite ?? undefined}>
-              <span className="codes-plan" aria-hidden="true">
-                {e.code.split('/').map((x) => (
-                  <span key={x} className={`lettre-seule code-${x}`}>
-                    {x}
-                  </span>
-                ))}
-              </span>
-              <span className="sr-only">Code {e.code} : </span>
-              <span className="mot-code">{e.code.includes('/') ? 'selon la situation' : gratuite}</span>
-            </span>
-          )}
-        </div>
-        <p className="ligne-2">
-          <span className="fait-pourquoi">
-            <span className="sr-only">Pourquoi : </span>
-            {pourquoiEnClair(e)}
-          </span>
-          {statut !== 'reporte' && (
-            <span className="fait-schema">
-              <Icone nom="intervalle" taille={16} />
-              {schema ? (
-                <span>{schema}</span>
-              ) : (
-                <span>
-                  Schéma : <LienOfficiel href={e.source.url}>voir la posologie du PIQ</LienOfficiel>
-                </span>
-              )}
-            </span>
-          )}
-          {quand}
-          {recu && !complet && <span className="fait-recu">{recuEnClair(recu)}</span>}
-        </p>
-        {(remarqueCle || question || demanderSemaines || sousInclus.length > 0) && (
-          <div className="ligne-3">
-            {sousInclus.length > 0 && (
-              <p className="inclus-plan">
-                Inclut aussi {sousInclus.map((x) => x.sigle).join(', ')} : ne pas les donner séparément.
-              </p>
-            )}
-            {remarqueCle && (
-              <p className="remarque-plan">
-                <Icone nom="info" taille={16} />
-                <span>{remarqueCle.replace(/posologie PIQ/g, 'posologie du PIQ')}</span>
-              </p>
-            )}
-            {demanderSemaines && <ChampSemaines variante="plan" />}
-            {question && <QuestionRapide question={question} />}
-          </div>
-        )}
-        <div className="actions-rangee">
-          {statut !== 'reporte' && (
-            <button
-              type="button"
-              className={`bouton-recu${recu ? ' renseigne' : ''}${complet ? ' complet' : ''}`}
-              aria-expanded={ouvert}
-              aria-controls={`editeur-${e.produitId}`}
-              onClick={() => {
-                if (ouvert) setEditeur(null);
-                else {
-                  if (!recu) c.setRecu(e.produitId, { doses: 1, derniere: null });
-                  controleActif = `recu-${e.produitId}-plus`;
-                  setEditeur(e.produitId);
-                }
-              }}
-            >
-              <Icone nom={complet ? 'ok' : 'coche'} taille={16} />
-              {libelleRecu}
-              <span className="sr-only"> : {e.sigle}</span>
-            </button>
-          )}
-          <button type="button" className="bouton-details" onClick={() => ouvrirDetails(e.produitId)}>
-            Détails<span className="sr-only"> : {e.sigle}</span>
-            <Icone nom="chevron-droite" taille={16} />
-          </button>
-          {manuel && <RetirerManuel id={e.produitId} sigle={e.sigle} />}
-        </div>
-      </article>
-      {ouvert && <EditeurRecu e={e} onFermer={() => setEditeur(null)} />}
-    </li>
+    </p>
   );
 }
 
-/** Dose suivante d’un vaccin déjà listé dans une visite précédente (ligne compacte). */
-function DoseSuivante({ e, numero, onDetails, produit }: { e: ElementPlan; numero: number; onDetails: () => void; produit: ResultatProduit | null }) {
-  const p = e.prochaines.find((x) => x.numero === numero);
-  return (
-    <li className="dose-suivante">
-      {produit && <PictoNature nature={produit.fiche.nature} taille={16} className="tuile-plan petite" />}
-      <span className="texte-suivante">
-        <strong className="sigle">{e.sigle}</strong> <span>dose {numero}</span>
-        {p?.intervalleLibelle && <span className="moment"> · {p.intervalleLibelle.replace(/ selon le PIQ/g, '')}</span>}
-      </span>
-      <button type="button" className="bouton-details" onClick={onDetails}>
-        Détails<span className="sr-only"> : {e.sigle}</span>
-        <Icone nom="chevron-droite" taille={16} />
-      </button>
-    </li>
-  );
-}
-
-/** Petite marque « ◦ » : lien venu d’une règle en cours de validation clinique, expliqué au clic. */
 function MarqueValidation({ sigle }: { sigle: string }) {
   const [ouvert, setOuvert] = useState(false);
   const id = useId();
@@ -757,6 +830,8 @@ function EditeurRecu({ e, onFermer }: { e: ElementPlan; onFermer: () => void }) 
 interface Question {
   cle: string;
   texte: string;
+  /** Libellé court affiché (la question complète reste en info-bulle et pour les lecteurs d’écran). */
+  court?: string;
 }
 
 /** Première question liée au profil qui reste sans réponse pour ce produit. */
@@ -779,7 +854,9 @@ function QuestionRapide({ question }: { question: Question }) {
   ];
   return (
     <div className="question-rapide" role="group" aria-label={question.texte}>
-      <span className="texte-question">{question.texte}</span>
+      <span className="texte-question" title={question.court ? question.texte : undefined}>
+        {question.court ? `${question.court} ?` : question.texte}
+      </span>
       <span className="options-rapides">
         {options.map((o) => (
           <button

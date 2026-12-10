@@ -25,6 +25,7 @@ import type {
 } from '../contrat/types';
 import { ajouter, intervalleNaissance, versIso, versJour, type Jour } from './age';
 import { conceptsDe, estCritereNie, evaluer, type Vocabulaire } from './logique';
+import { normaliser } from './normaliser';
 import type { ResultatConsultation } from './moteur';
 
 /* ------------------------------------------------------------------ */
@@ -225,12 +226,94 @@ export interface ProchaineDose {
   moment: string | null;
   /** Ex. « intervalle minimal 4 semaines selon le PIQ ». */
   intervalleLibelle: string | null;
+  /** Vaccin de cette dose quand la fiche en regroupe plusieurs (ex. « DCaT-VPI-Hib » à 1 an, « dT »). */
+  vaccin?: string;
+  /** Repère du calendrier régulier de cette dose (ex. « 1 an »). */
+  repere?: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* Extensions v6 des règles du plan (agent H)                           */
+/* ------------------------------------------------------------------ */
+
+/** Repère du calendrier régulier, avec le vaccin nommé à ce repère (ex. « DCaT-VPI-Hib » à 1 an). */
+export interface RepereCalendrierPlan {
+  libelle: string;
+  valeur: number;
+  unite: 'mois' | 'ans';
+  ligne: string;
+  /** Sigle du vaccin au repère dans tableaux.json (rempli par l’import). */
+  sigle?: string;
+  /** Ligne du calendrier régulier dans le passage de la page (remplie et vérifiée par l’import). */
+  citation?: CitationPIQ;
+}
+
+/** Motif clinique lisible pour un schéma (ex. dT à 50 ans), à la place d’une borne d’âge. */
+export interface MotifSchema {
+  schema: string;
+  libelle: string;
+  /** Remarque ajoutée à l’élément (ex. « aucune dose si une dose a été reçue à partir de 40 ans »). */
+  remarque?: string;
+  citations: CitationPIQ[];
+}
+
+/** Nom en langage courant d’une fiche (regles/noms-courants.json). */
+export interface NomCourantFiche {
+  fiche: string;
+  nom: string;
+  /** Extrait qui justifie un mot absent du titre (ex. « grippe »). */
+  citation?: CitationPIQ;
+  /** Nom propre au vaccin proposé quand la fiche en regroupe plusieurs. */
+  par_vaccin?: { vaccin: string; nom: string; citation?: CitationPIQ }[];
+}
+
+/** Nom commercial d’un produit (regles/produits-commerciaux.json). */
+export interface ProduitCommercial {
+  fiche: string;
+  nom: string;
+  /** Sigle du vaccin (ex. « dcaT », « Pneu-C-20 ») quand la fiche en regroupe plusieurs. */
+  vaccin?: string;
+  /** Âge ou situation qui limite l’usage du produit selon le PIQ. */
+  condition?: Expr;
+  citations: CitationPIQ[];
+}
+
+export interface RestrictionSchemaProduits {
+  schema: string;
+  noms: string[];
+  citation: CitationPIQ;
+}
+
+/** Règles du plan publiées par l’import, avec les ajouts v6 (tous facultatifs). */
+export interface ReglesPlanEtendues extends Omit<ReglesPlan, 'reperes_calendrier'> {
+  reperes_calendrier?: { fiche: string; reperes: RepereCalendrierPlan[] }[];
+  motifs_schemas?: MotifSchema[];
+  calendrier_nourrisson?: { rattrapage_moins_1_an: CitationPIQ; rattrapage_1_a_3_ans: CitationPIQ };
+  noms_courants?: NomCourantFiche[];
+  produits_commerciaux?: { produits: ProduitCommercial[]; restrictions_schemas: RestrictionSchemaProduits[] };
 }
 
 export interface ElementPlan {
   produitId: string;
   sigle: string;
   nom: string;
+  /**
+   * Nom en langage courant (ce que le produit protège), ex. « Zona », « Grippe »,
+   * « Coqueluche, diphtérie, tétanos (dcaT) » : tiré de regles/noms-courants.json.
+   */
+  nomCourant?: string;
+  /** Vaccin réellement proposé quand la fiche en regroupe plusieurs (ex. « dT », « DCaT-HB-VPI-Hib »). */
+  vaccin?: string;
+  /**
+   * Noms commerciaux possibles pour ce produit et ce profil (ex. « Shingrix »), tirés de
+   * regles/produits-commerciaux.json et filtrés selon le vaccin, le schéma, l’âge et la situation
+   * quand le PIQ le précise.
+   */
+  produitsCommerciaux?: string[];
+  /** Extraits du PIQ qui justifient les noms commerciaux. */
+  citationsProduitsCommerciaux?: CitationPIQ[];
+  /** Vrai si les doses suivent les repères du calendrier régulier du nourrisson (tableaux.json). */
+  calendrierRegulier?: boolean;
   statut: StatutPlan;
   /** Motifs courts repris du moteur (ligne du calendrier, du tableau, critères de la règle). */
   pourquoi: string[];
@@ -344,21 +427,40 @@ function codeJustifiant(r: ResultatProduit, inclureCandidates: boolean): { code:
 }
 
 /**
- * Motifs courts : lignes du calendrier et des tableaux, puis critères remplis des règles
- * (concepts d’abord; l’âge seulement s’il n’y a rien d’autre).
+ * Motifs courts : lignes du calendrier et des tableaux, motif clinique du schéma (regles/plan.json),
+ * repères du calendrier régulier, puis critères remplis des règles (concepts). Une borne d’âge
+ * (« Âge : 4 ans ou plus ») n’est jamais affichée telle quelle : à défaut d’autre motif, « Selon l’âge
+ * (ligne Ln de la fiche) ».
  */
-function motifs(r: ResultatProduit, inclureCandidates: boolean): string[] {
+function motifs(r: ResultatProduit, inclureCandidates: boolean, extra: { motifSchema?: string; calendrier?: string } = {}): string[] {
   const res: string[] = [];
   for (const p of r.pistes) res.push(p.origine === 'calendrier' ? `Calendrier : ${p.libelle_ligne}` : p.motif);
+  if (extra.motifSchema) res.push(extra.motifSchema);
+  if (extra.calendrier && !r.pistes.some((p) => p.origine === 'calendrier')) res.push(extra.calendrier);
   const evs = r.evaluations.filter((e) => (inclureCandidates || !e.mode_essai) && (e.etat === 'applicable' || e.etat === 'a_preciser'));
   const tri = [...evs].sort((a, b) => (a.etat === b.etat ? 0 : a.etat === 'applicable' ? -1 : 1));
   // Les exclusions non remplies (« Exclusion non remplie : … ») ne relient pas le produit au profil.
-  for (const e of tri) for (const c of e.satisfaits) if (c.cle !== 'age' && !estCritereNie(c)) res.push(c.libelle);
+  for (const e of tri) for (const c of e.satisfaits) if (c.cle !== 'age' && !estCritereNie(c) && !estBorneAge(c.libelle)) res.push(c.libelle);
   if (!res.length) {
-    const age = tri.flatMap((e) => e.satisfaits.filter((c) => c.cle === 'age'))[0];
-    if (age) res.push(age.libelle);
+    // Seule une borne d’âge relie le produit au profil : renvoi à la ligne de la fiche, jamais la borne seule.
+    const etat = tri.find((e) => e.satisfaits.some((c) => c.cle === 'age'))?.etat;
+    const lignes = [...new Set(tri.filter((e) => e.etat === etat && e.satisfaits.some((c) => c.cle === 'age')).map((e) => e.indication.repere))];
+    if (lignes.length) res.push(`Selon l’âge (ligne${lignes.length > 1 ? 's' : ''} ${lignes.join(', ')} de la fiche)`);
   }
   return [...new Set(res.map((x) => x.trim()).filter(Boolean))].slice(0, 3);
+}
+
+/**
+ * Vrai si le libellé n’est qu’une borne d’âge (« Âge : 4 ans ou plus », « 21 ans ou plus et au plus
+ * 45 ans révolus », « moins de 2 ans ») : critère technique de la règle, jamais affiché seul comme motif.
+ */
+export function estBorneAge(libelle: string): boolean {
+  const t = libelle.trim();
+  return (
+    /^âge\b/i.test(t) ||
+    /révolus?\b/i.test(t) ||
+    /^(au plus|au moins|moins de|plus de|de)?\s*\d+\s*(jours?|semaines?|mois|ans?)\b(\s*(ou plus|et plus|ou moins))?(\s*et\s*(au plus|moins de)\s*\d+\s*(jours?|semaines?|mois|ans?))?\.?$/i.test(t)
+  );
 }
 
 /** Vrai si rien, hors règles et fenêtres candidates, ne relie le produit au profil. */
@@ -633,6 +735,7 @@ function prochainesAmorce(doses: NonNullable<ProduitAmorce['doses']>, ref: Jour)
       numero: i + 1,
       aPartirDu: i === 0 || delai ? versIso(date) : null,
       moment: `${d.vaccin} : ${d.moment} (calendrier des adultes)`,
+      vaccin: d.vaccin,
       intervalleLibelle: i === 0 ? null : delai ? `${d.moment} selon le PIQ` : null,
     });
     precedente = date;
@@ -650,6 +753,190 @@ function couvertParCombine(r: ResultatProduit, lignes: string[], inclureCandidat
   return { couvert, autres };
 }
 
+/* ------------------------------------------------------------------ */
+/* Calendrier régulier du nourrisson (v6)                               */
+/* ------------------------------------------------------------------ */
+
+interface SerieCalendrier {
+  prochaines: ProchaineDose[];
+  /** Toutes les doses des repères sont déclarées reçues. */
+  complet: boolean;
+  /** Schémas des doses listées, dans l’ordre (sans doublon). */
+  schemas: SchemaDoses[];
+  remarques: string[];
+  /** Lignes du calendrier régulier des doses listées (passage de la page, vérifiées à l’import). */
+  citations: CitationPIQ[];
+}
+
+const moisDe = (r: { valeur: number; unite: 'mois' | 'ans' }) => (r.unite === 'mois' ? r.valeur : r.valeur * 12);
+
+/**
+ * Doses d’un produit aux repères du calendrier régulier importé (tableaux.json), à partir du repère en cours.
+ *
+ * - Dose k = k-ième repère où figure le produit (ex. DCaT-HB-VPI-Hib : 2 mois, 4 mois, puis DCaT-VPI-Hib à
+ *   1 an). Les doses déclarées reçues couvrent les premiers repères.
+ * - Date : jour du repère, jamais avant la date de référence ni avant l’intervalle minimal du schéma du vaccin
+ *   (schéma de la même fiche dont le vaccin est celui du repère, ou dont la condition d’âge est remplie).
+ * - Le schéma doit rester valide à l’âge de la dose (ex. Rota : jamais après 19 semaines pour la 1re dose).
+ * - Doses de repères dépassés non déclarées : avant 1 an, le calendrier pour amorcer la vaccination des 3 mois
+ *   à moins de 1 an suit les mêmes vaccins (« poursuivre la vaccination avec le calendrier régulier ») : les
+ *   doses sont listées depuis la 1re. À 1 an ou plus, ce calendrier diffère : seules les doses des repères en
+ *   cours et à venir sont listées, avec un renvoi au calendrier des 1 à 3 ans (prudence, § 13).
+ */
+function serieCalendrier(a: {
+  reperes: RepereCalendrierPlan[];
+  schemas: SchemaDoses[];
+  recu: DosesRecues | undefined;
+  ref: Jour;
+  profil: Profil;
+  voc: Vocabulaire;
+  ficheSigle: string;
+  rp: ReglesPlanEtendues | null;
+}): SerieCalendrier | null {
+  const iv = intervalleNaissance(a.profil.age, a.profil.date_reference);
+  if (!iv || 'erreur' in iv) return null;
+  const reperes = [...a.reperes].sort((x, y) => moisDe(x) - moisDe(y));
+  const m = reperes.length;
+  const n = a.recu?.doses ?? 0;
+  const remarques: string[] = [];
+  if (n >= m) return { prochaines: [], complet: true, schemas: [], remarques, citations: [] };
+  const naissance = versIso(iv.max);
+  const jalon = (k: number) => ajouter(iv.max, reperes[k].valeur, reperes[k].unite);
+  // Schémas utilisables d’office : sans concept ni précision non encodée.
+  const generaux = a.schemas.filter((s) => s.confiance !== 'aucune' && !s.source_modifiee && specificite(s) === 0 && !s.contexte.precision_non_encodee && s.doses !== null);
+  const schemaA = (k: number, date: Jour): SchemaDoses | null => {
+    const sigle = reperes[k].sigle;
+    const parVaccin = generaux.filter((s) => s.vaccin && s.vaccin === sigle);
+    const pool = parVaccin.length ? parVaccin : generaux.filter((s) => !s.vaccin || s.vaccin === sigle);
+    const p: Profil = { date_reference: versIso(date), age: { mode: 'naissance', valeur: null, unite: 'ans', date_naissance: naissance }, concepts: a.profil.concepts };
+    return pool.find((s) => !s.contexte.condition || evaluer(s.contexte.condition, p, a.voc).valeur === 'vrai') ?? null;
+  };
+  const atteints = reperes.filter((_, k) => jalon(k) <= a.ref).length;
+  const depasses = Math.max(0, atteints - 1);
+  const moinsDe1An = ajouter(iv.min, 12, 'mois') > a.ref;
+  let debut = n;
+  if (n < depasses) {
+    const manquants = reperes.slice(n, depasses).map((r) => r.libelle).join(', ');
+    if (moinsDe1An) {
+      remarques.push(`Doses des repères dépassés (${manquants}) non déclarées : dates selon les intervalles minimaux, puis le calendrier régulier (voir le PIQ, calendrier pour amorcer la vaccination des enfants âgés de 3 mois à moins de 1 an).`);
+    } else {
+      debut = depasses;
+      remarques.push(
+        `Doses prévues au calendrier régulier à ${manquants} non déclarées : vérifier le carnet. Si elles n’ont pas été reçues, voir le PIQ (« ${a.rp?.calendrier_nourrisson?.rattrapage_1_a_3_ans.extrait ?? 'Calendrier pour amorcer la vaccination des enfants âgés de 1 à 3 ans'} »).`,
+      );
+    }
+  }
+  const prochaines: ProchaineDose[] = [];
+  const utilises: SchemaDoses[] = [];
+  let precedente: Jour | null = debut === n && n > 0 && a.recu?.derniere ? versJour(a.recu.derniere) : null;
+  let schemaPrec: SchemaDoses | null = debut === n && n > 0 ? schemaA(n - 1, jalon(n - 1)) : null;
+  for (let k = debut; k < m; k++) {
+    const r = reperes[k];
+    const j = jalon(k);
+    let date: Jour = j > a.ref ? j : a.ref;
+    if (precedente !== null && precedente > date) date = precedente;
+    const s = schemaA(k, date);
+    if (!s) {
+      if (!prochaines.length && k === debut) return null;
+      remarques.push(`Dose du repère ${r.libelle} : aucun schéma de la fiche ne correspond à l’âge à cette date, voir la posologie PIQ.`);
+      break;
+    }
+    let intervalleLibelle: string | null = j > a.ref ? `repère du calendrier régulier : ${r.libelle}` : null;
+    // Rang de la dose dans le schéma de son vaccin (ex. 2e dose de DCaT-HB-VPI-Hib).
+    let rang = 0;
+    for (let x = 0; x <= k; x++) if (schemaA(x, jalon(x))?.id === s.id) rang++;
+    const iv2 = schemaPrec && schemaPrec.id === s.id ? (s.intervalles.find((i) => i.a === rang && i.de === rang - 1) ?? null) : s.intervalle_depuis_derniere_dose;
+    const retenu = iv2 ? intervalleRetenu(iv2) : null;
+    if (retenu && (precedente !== null || k > debut || n > 0)) {
+      if (precedente !== null) {
+        const d = ajouterDuree(precedente, retenu.duree);
+        if (d > date) {
+          date = d;
+          intervalleLibelle = schemaPrec && schemaPrec.id !== s.id ? `${retenu.libelle}, depuis la dernière dose` : retenu.libelle;
+        }
+      } else intervalleLibelle = `${retenu.libelle} (date de la dose précédente inconnue)`;
+    }
+    const ageMin = rang === 1 ? s.age_minimal : (s.ages_minimaux_doses?.[rang - 1] ?? null);
+    if (ageMin) {
+      const d = ajouterDuree(iv.max, ageMin);
+      if (d > date) {
+        date = d;
+        intervalleLibelle = `âge minimal ${ageMin.libelle} selon le PIQ`;
+      }
+    }
+    // Le schéma doit rester valide à l’âge réel de la dose (rattrapage).
+    if (schemaA(k, date)?.id !== s.id) {
+      if (!prochaines.length) return null;
+      remarques.push(`Dose du repère ${r.libelle} : âge dépassé pour le schéma du PIQ, voir la posologie PIQ.`);
+      break;
+    }
+    const avecSigle = r.sigle && normaliser(r.sigle) !== normaliser(a.ficheSigle);
+    prochaines.push({
+      numero: k + 1,
+      aPartirDu: versIso(date),
+      moment: `${r.libelle} (calendrier régulier)${avecSigle ? ` : ${r.sigle}` : ''}`,
+      intervalleLibelle,
+      ...(r.sigle ? { vaccin: r.sigle } : {}),
+      repere: r.libelle,
+    });
+    if (!utilises.some((x) => x.id === s.id)) utilises.push(s);
+    precedente = date;
+    schemaPrec = s;
+  }
+  const citations = reperes.filter((r) => r.citation && prochaines.some((d) => d.repere === r.libelle)).map((r) => r.citation!);
+  return { prochaines, complet: false, schemas: utilises, remarques, citations };
+}
+
+/* ------------------------------------------------------------------ */
+/* Noms courants et noms commerciaux (v6)                               */
+/* ------------------------------------------------------------------ */
+
+const motEntier = (texte: string, nom: string) =>
+  new RegExp(`(^|[^\\p{L}\\p{N}-])${normaliser(nom).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![\\p{L}\\p{N}-])`, 'u').test(normaliser(texte));
+
+/**
+ * Nom en langage courant, vaccin proposé et noms commerciaux de l’élément.
+ * - Vaccin : celui des doses listées, sinon celui du schéma, sinon celui du repère du calendrier relié.
+ * - Noms commerciaux : ceux de la fiche, limités au vaccin proposé, au tableau du schéma retenu (légende
+ *   « Calendrier de … »), à la restriction écrite pour ce schéma (ex. grossesse : Abrysvo) et aux conditions
+ *   d’âge ou de situation citées (ex. Fluzone Haute dose : 65 ans et plus). Sans précision du texte, tous.
+ */
+function completerNoms(e: ElementPlan, r: ResultatProduit | null, rp: ReglesPlanEtendues | null, profil: Profil, voc: Vocabulaire): void {
+  if (!rp) return;
+  const vaccinsDoses = [...new Set(e.prochaines.map((d) => d.vaccin).filter((x): x is string => !!x))];
+  const vaccinsPistes = [...new Set((r?.pistes ?? []).filter((p) => p.origine === 'calendrier').map((p) => p.produit.sigle))];
+  const sources = [vaccinsDoses, e.schema?.vaccin ? [e.schema.vaccin] : [], vaccinsPistes];
+  const nc = rp.noms_courants?.find((x) => x.fiche === e.produitId);
+  const connus = new Set([...(nc?.par_vaccin ?? []).map((v) => v.vaccin), ...(rp.produits_commerciaux?.produits ?? []).filter((p) => p.fiche === e.produitId && p.vaccin).map((p) => p.vaccin!)]);
+  const vaccins = sources.map((l) => l.filter((v) => connus.has(v))).find((l) => l.length) ?? [];
+  if (vaccins.length) e.vaccin = vaccins[0];
+  if (nc) {
+    const pv = vaccins.length ? nc.par_vaccin?.find((v) => v.vaccin === vaccins[0]) : undefined;
+    e.nomCourant = pv ? `${pv.nom} (${pv.vaccin})` : nc.nom;
+  }
+  if (e.statut === 'inclus' || !rp.produits_commerciaux) return;
+  let produits = rp.produits_commerciaux.produits.filter((p) => p.fiche === e.produitId);
+  if (!produits.length) return;
+  const citations: CitationPIQ[] = [];
+  if (vaccins.length && produits.some((p) => p.vaccin && vaccins.includes(p.vaccin))) produits = produits.filter((p) => !p.vaccin || vaccins.includes(p.vaccin));
+  const legende = e.schema?.source.tableau ?? null;
+  if (legende) {
+    const dansLegende = produits.filter((p) => motEntier(legende, p.nom));
+    if (dansLegende.length) produits = dansLegende;
+  }
+  const restriction = e.schema ? rp.produits_commerciaux.restrictions_schemas.find((x) => x.schema === e.schema!.id) : undefined;
+  if (restriction) {
+    produits = produits.filter((p) => restriction.noms.includes(p.nom));
+    citations.push(restriction.citation);
+  }
+  produits = produits.filter((p) => !p.condition || evaluer(p.condition, profil, voc).valeur !== 'faux');
+  if (!produits.length) return;
+  for (const p of produits) citations.push(...p.citations);
+  const vus = new Set<string>();
+  e.produitsCommerciaux = produits.map((p) => p.nom);
+  e.citationsProduitsCommerciaux = citations.filter((c) => !vus.has(`${c.passage_id}|${c.extrait}`) && !!vus.add(`${c.passage_id}|${c.extrait}`));
+}
+
 /**
  * Construit le plan vaccinal indicatif à partir du résultat du moteur, des schémas et des doses reçues.
  * Ordre : à faire, à préciser, après la grossesse, à vérifier, inclus dans un combiné, puis reçus.
@@ -662,6 +949,7 @@ export function construirePlan(entree: EntreePlan): PlanVaccinal {
   if (ref === null) throw new Error(`Date de référence invalide : ${dateReference}`);
   const profilRef: Profil = { ...profil, date_reference: dateReference };
   const rp = entree.reglesPlan ?? null;
+  const rpx = rp as ReglesPlanEtendues | null;
   // Historique inconnu : la rubrique « Personnes qui ne peuvent pas prouver leur statut vaccinal »
   // demande d’amorcer la vaccination; sans conduite applicable (âge inconnu), les produits restent à vérifier.
   const conduite = entree.historiqueInconnu ? conduiteStatutNonProuve(rp, profilRef, voc) : null;
@@ -670,7 +958,8 @@ export function construirePlan(entree: EntreePlan): PlanVaccinal {
     const iv = intervalleNaissance(profilRef.age, dateReference);
     return iv && !('erreur' in iv) ? (ref - iv.min) / 30.4 : null;
   })();
-  const reperesFiche = new Map((rp?.reperes_calendrier ?? []).map((x) => [x.fiche, x.reperes] as const));
+  const reperesFiche = new Map((rpx?.reperes_calendrier ?? []).map((x) => [x.fiche, x.reperes] as const));
+  const motifsSchemas = new Map((rpx?.motifs_schemas ?? []).map((m) => [m.schema, m] as const));
 
   const elements: ElementPlan[] = [];
   for (const r of resultat.produits) {
@@ -729,7 +1018,36 @@ export function construirePlan(entree: EntreePlan): PlanVaccinal {
     }
 
     let prochaines: ProchaineDose[] = [];
-    if (schema && (statut === 'a_faire' || statut === 'a_preciser')) {
+    // Vaccination régulière du nourrisson : les doses suivent tous les repères du calendrier régulier importé
+    // où figure le produit (ex. DCaT-HB-VPI-Hib à 2 et 4 mois, puis DCaT-VPI-Hib à 1 an), et non le seul
+    // nombre de doses du schéma. Un schéma propre à une situation (concept) garde la main.
+    const rc = reperesFiche.get(produitId);
+    const serie =
+      rc && ageMoisMax !== null && ageMoisMax < 24 && !(schema && specificite(schema) > 0) && !recu?.complet && !inconnu && !(recu && recu.doses === null)
+        ? serieCalendrier({ reperes: rc, schemas: schemas.filter((x) => x.produit_id === produitId), recu, ref, profil: profilRef, voc, ficheSigle: r.fiche.sigle, rp: rpx })
+        : null;
+    let schemaElement = schema;
+    let calendrierRegulier = false;
+    if (serie && (serie.prochaines.length || serie.complet)) {
+      calendrierRegulier = true;
+      if (serie.complet) {
+        statut = 'recu_complet';
+        dosesRestantes = 0;
+      } else {
+        // Produit prévu au calendrier régulier à un repère en cours ou à venir : « à faire » à ce repère. Ce statut
+        // l’emporte sur les questions de situation des règles du produit (ex. HAHB, RRO-Var chez le nourrisson).
+        if (statut === 'recu_complet' || statut === 'a_preciser') statut = 'a_faire';
+        prochaines = serie.prochaines;
+        dosesRestantes = serie.prochaines.length;
+        schemaElement = serie.schemas[0] ?? schema;
+      }
+      // Le calendrier régulier tranche : les remarques d’ambiguïté de schéma ne s’appliquent plus.
+      remarques.length = 0;
+      remarques.push(...serie.remarques);
+      if (schema && !serie.schemas.some((x) => x.id === schema.id))
+        remarques.push(`Schéma selon l’âge actuel, si une indication particulière s’applique : ${resumeSchema(schema)}. Voir la posologie PIQ.`);
+      for (const a of choix.alternatives.slice(0, 2)) remarques.push(`Autre schéma possible : ${resumeSchema(a)}.`);
+    } else if (schema && (statut === 'a_faire' || statut === 'a_preciser')) {
       prochaines = prochainesDoses(schema, recu, ref, profilRef, entree.semainesGrossesse, remarques, reperes);
       if (aChaqueFois && recu && (recu.doses ?? 0) > 0)
         remarques.push(
@@ -737,21 +1055,30 @@ export function construirePlan(entree: EntreePlan): PlanVaccinal {
         );
     }
     if (amorcer && !recu && conduite) remarques.push(`Statut vaccinal non prouvé : ${conduite.libelle} (voir la rubrique du PIQ).`);
+    const motifSchema = schemaElement ? motifsSchemas.get(schemaElement.id) : undefined;
+    if (motifSchema?.remarque && statut !== 'recu_complet') remarques.push(motifSchema.remarque);
+    const reperesListes = [...new Set(prochaines.map((d) => d.repere).filter((x): x is string => !!x))];
 
-    const src = schema?.source ?? choix.candidats[0]?.source ?? choix.sansSchema?.source ?? null;
+    const src = schemaElement?.source ?? choix.candidats[0]?.source ?? choix.sansSchema?.source ?? null;
     const code = codeJustifiant(r, inclureCandidates);
     elements.push({
       produitId,
       sigle: r.fiche.sigle,
       nom: r.fiche.titre,
       statut,
-      pourquoi: motifs(r, inclureCandidates),
+      pourquoi: motifs(r, inclureCandidates, {
+        motifSchema: motifSchema?.libelle,
+        calendrier: calendrierRegulier && reperesListes.length ? `Calendrier régulier : ${reperesListes.join(', ')}` : undefined,
+      }),
       code: code?.code ?? null,
       ...(code ? { ligneCode: code.ligne } : {}),
       regleCandidate: candidat,
-      schema,
+      schema: schemaElement,
       dosesRestantes,
       prochaines,
+      ...(calendrierRegulier ? { calendrierRegulier: true } : {}),
+      ...(motifSchema && statut !== 'recu_complet' ? { citations: [...motifSchema.citations] } : {}),
+      ...(calendrierRegulier && serie?.citations.length ? { citations: serie.citations } : {}),
       source: src
         ? { url: src.url, libelle: `${r.fiche.sigle} › ${src.rubrique}${src.tableau ? ` › ${src.tableau}` : ''}`, extrait: src.extrait || null }
         : { url: r.fiche.url, libelle: `${r.fiche.sigle} (fiche)`, extrait: null },
@@ -775,7 +1102,8 @@ export function construirePlan(entree: EntreePlan): PlanVaccinal {
         existant.statut = a.doses ? 'a_faire' : 'a_preciser';
         existant.prochaines = prochaines;
         existant.dosesRestantes = a.doses ? a.doses.length : null;
-        existant.pourquoi = [motif, ...existant.pourquoi.filter((x) => x !== motif)].slice(0, 3);
+        // Le calendrier des adultes remplace un renvoi à l’âge (« Selon l’âge (ligne …) »).
+        existant.pourquoi = [motif, 'Calendrier des adultes (18 ans et plus)', ...existant.pourquoi.filter((x) => x !== motif && !x.startsWith('Selon l’âge'))].slice(0, 3);
         existant.motifStatut = motif;
         existant.amorcer = true;
         existant.citations = citations;
@@ -852,6 +1180,9 @@ export function construirePlan(entree: EntreePlan): PlanVaccinal {
       }
     }
   }
+
+  // Nom en langage courant, vaccin proposé et noms commerciaux (regles/noms-courants.json, produits-commerciaux.json).
+  for (const e of elements) completerNoms(e, resultat.produits.find((p) => p.fiche.id === e.produitId) ?? null, rpx, profilRef, voc);
 
   elements.sort((a, b) => ORDRE_STATUT[a.statut] - ORDRE_STATUT[b.statut] || a.sigle.localeCompare(b.sigle, 'fr'));
 

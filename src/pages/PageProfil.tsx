@@ -9,9 +9,11 @@ import { useDonnees, type Donnees } from '../etat/donnees';
 import { consulter } from '../moteur/moteur';
 import { Vocabulaire } from '../moteur/logique';
 import { avecDeductions } from '../moteur/questionnaire';
-import { ChoixExemple, ElementsProfil, EtapeProfil, contradictions, etatAge, useDemoEffectif } from '../composants/PanneauProfil';
-import { Questionnaire, allerAuxQuestionsSansReponse, useQuestionnaire } from '../composants/Questionnaire';
-import { Icone, type NomIcone } from '../composants/icones/Icone';
+import { contradictions, etatAge, useDemoEffectif } from '../composants/PanneauProfil';
+import { EcranQui } from '../composants/Questionnaire';
+import { Icone } from '../composants/icones/Icone';
+import { conditionsEnClair } from '../composants/libelles';
+import { decrireAge } from '../moteur/age';
 import { CarteProduit, PanneauResultats } from '../composants/Resultats';
 import { DetailsParesseux } from '../composants/communs';
 import type { ResultatProduit } from '../contrat/types';
@@ -156,7 +158,7 @@ function activerPlanParDefaut() {
 export function PageProfil() {
   const { donnees, voc, resultat } = useResultat();
   const c = useConsultation();
-  useFocusAge(c.numero, c.etape === 'profil');
+  useFocusAge(c.numero, c.etape !== 'resultat');
   useHauteurCollante(c.etape);
 
   // Nouveau profil : le plan redevient l’onglet par défaut.
@@ -176,14 +178,18 @@ export function PageProfil() {
   // Changement d’étape : remonter en haut et placer le focus sur le titre de l’étape.
   const etapeVue = useRef(c.etape);
   useEffect(() => {
-    if (etapeVue.current === c.etape) return;
+    const ecranDe = (e: EtapeParcours) => (e === 'resultat' ? 'resultat' : 'qui');
+    if (ecranDe(etapeVue.current) === ecranDe(c.etape)) {
+      etapeVue.current = c.etape;
+      return;
+    }
     etapeVue.current = c.etape;
     window.scrollTo(0, 0);
     requestAnimationFrame(() => {
       const cible =
-        c.etape === 'profil'
-          ? (document.getElementById('age-valeur') ?? document.getElementById('date-naissance'))
-          : document.getElementById(c.etape === 'questions' ? 'titre-etape' : 'titre-resultat');
+        c.etape !== 'resultat'
+          ? document.getElementById('titre-profil')
+          : document.getElementById('titre-resultat');
       cible?.focus({ preventScroll: true });
     });
   }, [c.etape]);
@@ -194,61 +200,17 @@ export function PageProfil() {
     c.setEtape(e);
   };
 
+  const ecran = c.etape === 'resultat' ? 'resultat' : 'qui';
   return (
-    <div className={`parcours parcours-${c.etape}`} key={c.numero}>
-      {c.etape !== 'resultat' && <FilEtapes etape={c.etape} onAller={aller} ageValide={etatAge(c.profil).valide} />}
-      {c.etape === 'profil' && <EtapeProfil voc={voc} onContinuer={() => aller('questions')} />}
-      {c.etape === 'questions' && (
-        <Questionnaire donnees={donnees} voc={voc} onVoirPlan={() => aller('resultat')} onModifierProfil={() => aller('profil')} />
-      )}
-      {c.etape === 'resultat' && <EtapeResultat donnees={donnees} voc={voc} resultat={resultat} onAller={aller} />}
+    <div className={`parcours parcours-${ecran}`} key={c.numero}>
+      {ecran === 'qui' && <EcranQui donnees={donnees} voc={voc} onVoirPlan={() => aller('resultat')} />}
+      {ecran === 'resultat' && <EtapeResultat donnees={donnees} voc={voc} resultat={resultat} onAller={aller} />}
     </div>
   );
 }
 
-const ETAPES: { id: EtapeParcours; libelle: string }[] = [
-  { id: 'profil', libelle: 'Profil' },
-  { id: 'questions', libelle: 'Questions' },
-  { id: 'resultat', libelle: 'Plan vaccinal' },
-];
-
-/** Fil des étapes : ① Profil — ② Questions — ③ Plan vaccinal. Les étapes accessibles sont des boutons. */
-function FilEtapes({ etape, onAller, ageValide }: { etape: EtapeParcours; onAller: (e: EtapeParcours) => void; ageValide: boolean }) {
-  const courant = ETAPES.findIndex((e) => e.id === etape);
-  return (
-    <nav className="fil-etapes" aria-label="Étapes">
-      <ol>
-        {ETAPES.map((e, i) => {
-          const etat = i < courant ? 'faite' : i === courant ? 'courante' : 'a-venir';
-          const accessible = i !== courant && (i < courant || ageValide);
-          const contenu = (
-            <>
-              <span className="numero-etape" aria-hidden="true">
-                {etat === 'faite' ? <Icone nom="coche" taille={14} epaisseur={2.4} /> : i + 1}
-              </span>
-              <span className="libelle-etape">{e.libelle}</span>
-              {etat === 'faite' && <span className="sr-only"> (terminée)</span>}
-            </>
-          );
-          return (
-            <li key={e.id} className={`etape-fil ${etat}`} aria-current={etat === 'courante' ? 'step' : undefined}>
-              {accessible ? (
-                <button type="button" className="bouton-etape" onClick={() => onAller(e.id)}>
-                  {contenu}
-                </button>
-              ) : (
-                <span className="bouton-etape">{contenu}</span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
-  );
-}
-
 /* ------------------------------------------------------------------ */
-/* Étape ③ Résultat                                                     */
+/* Écran 2 : Plan vaccinal                                              */
 /* ------------------------------------------------------------------ */
 
 function EtapeResultat({
@@ -308,28 +270,34 @@ function EtapeResultat({
   const saisi = !age.invalide && (age.valide || Object.keys(c.profil.concepts).length > 0);
 
   return (
-    <div className="etape etape-resultat">
-      <h1 id="titre-resultat" className="sr-only" tabIndex={-1}>
-        Résultat pour ce profil
-      </h1>
-      <ResumeCompact voc={voc} donnees={donnees} onAller={onAller} />
+    <div className="etape etape-resultat ecran-plan">
+      <header className="tete-plan-simple">
+        <div className="titre-et-profil">
+          <h1 id="titre-resultat" className="titre-plan-simple" tabIndex={-1}>
+            Plan vaccinal
+          </h1>
+          <ResumeCompact voc={voc} onAller={onAller} />
+        </div>
+        {saisi && (
+          <div className="outils-resultat">
+            <ActionsSynthese obtenir={obtenirSynthese} complet={complet} setComplet={setComplet} />
+          </div>
+        )}
+      </header>
 
       <div className="colonne-resultats" id="colonne-resultats" tabIndex={-1}>
         <div className="barre-contexte">
           <BarreVues onglet={onglet} onChoisir={choisir} nProduits={principaux.produits.length} saisi={saisi}>
-            <div className="outils-resultat">
-              <MenuOptions />
-              {saisi && <ActionsSynthese obtenir={obtenirSynthese} complet={complet} setComplet={setComplet} />}
-            </div>
+            <MenuOptions />
           </BarreVues>
         </div>
         {conflits.length > 0 && (
           <p className="bandeau-contradiction" role="note">
             <Icone nom="alerte" taille={16} />
             <span>
-              Des réponses se contredisent ({conflits.length}).{' '}
-              <button type="button" className="lien-bouton" onClick={() => onAller('questions')}>
-                Corriger dans les questions
+              Des réponses se contredisent.{' '}
+              <button type="button" className="lien-bouton" onClick={() => onAller('profil')}>
+                Corriger
               </button>
             </span>
           </p>
@@ -371,60 +339,23 @@ function EtapeResultat({
   );
 }
 
-/** Résumé compact du profil sur une ligne, avec retour à l’étape voulue. */
-function ResumeCompact({ voc, donnees, onAller }: { voc: Vocabulaire; donnees: Donnees; onAller: (e: EtapeParcours) => void }) {
+/** Une ligne : « 67 ans · Diabète — Modifier ». */
+function ResumeCompact({ voc, onAller }: { voc: Vocabulaire; onAller: (e: EtapeParcours) => void }) {
   const c = useConsultation();
-  const demo = useDemoEffectif();
-  const q = useQuestionnaire(donnees, voc);
-  const restantes = q.total - q.repondues;
-  const nReponses = Object.entries(c.profil.concepts).filter(([id, e]) => c.deduites[id] !== e).length;
+  const age = decrireAge(c.profil.age, c.profil.date_reference) ?? 'Âge non saisi';
+  const conditions = conditionsEnClair(voc, c.profil.concepts, c.deduites, c.semainesGrossesse);
+  const morceaux = [age, ...conditions.map((x) => x.charAt(0).toUpperCase() + x.slice(1)), ...(c.historiqueInconnu ? ['Sans carnet'] : [])];
   return (
-    <section className="resume-profil" aria-labelledby="titre-profil">
-      <h2 id="titre-profil" className="sr-only">
-        Profil
-      </h2>
-      <span className="picto-resume" aria-hidden="true">
-        <Icone nom="profil" taille={18} />
+    <p className="resume-profil">
+      <span className="sr-only">Profil : </span>
+      <span className="texte-resume">{morceaux.join(' · ')}</span>
+      <span className="sep-resume" aria-hidden="true">
+        —
       </span>
-      <p className="ligne-resume">
-        <ElementsProfil voc={voc} />
-        {nReponses > 0 && (
-          <span className="resume-element discret">
-            <span className="sep" aria-hidden="true">
-              ·
-            </span>{' '}
-            {nReponses} réponse{nReponses > 1 ? 's' : ''}
-          </span>
-        )}
-        {c.historiqueInconnu && (
-          <span className="resume-element discret">
-            <span className="sep" aria-hidden="true">
-              ·
-            </span>{' '}
-            sans carnet
-          </span>
-        )}
-      </p>
-      <div className="actions-resume">
-        {demo && <ChoixExemple compact />}
-        <button
-          type="button"
-          className="lien-discret"
-          onClick={() => {
-            if (restantes > 0) allerAuxQuestionsSansReponse();
-            onAller('questions');
-          }}
-        >
-          {restantes > 0 ? `${restantes} question${restantes > 1 ? 's' : ''} à préciser` : 'Revoir les questions'}
-        </button>
-        <MenuOptions classe="options-resume" />
-        <button type="button" className="bouton secondaire petit" onClick={() => onAller('profil')}>
-          <Icone nom="modifier" taille={16} />
-          Modifier
-          <span className="sr-only"> le profil</span>
-        </button>
-      </div>
-    </section>
+      <button type="button" className="lien-discret lien-modifier" onClick={() => onAller('profil')}>
+        Modifier<span className="sr-only"> le profil</span>
+      </button>
+    </p>
   );
 }
 
@@ -526,14 +457,14 @@ function Secondaires({ produits, voc }: { produits: ResultatProduit[]; voc: Voca
   );
 }
 
-const VUES: { id: Onglet; libelle: string; icone: NomIcone }[] = [
-  { id: 'plan', libelle: 'Plan vaccinal', icone: 'calendrier-dose' },
-  { id: 'produits', libelle: 'Produits', icone: 'vaccin' },
-  { id: 'calendrier', libelle: 'Calendrier', icone: 'calendrier' },
-  { id: 'synthese', libelle: 'Synthèse', icone: 'fiche' },
+const VUES: { id: Onglet; libelle: string }[] = [
+  { id: 'plan', libelle: 'Plan' },
+  { id: 'produits', libelle: 'Produits' },
+  { id: 'calendrier', libelle: 'Calendrier' },
+  { id: 'synthese', libelle: 'Synthèse' },
 ];
 
-/** Onglets des résultats (état en mémoire, jamais dans l’URL) et outils (Options, Copier, Exporter). */
+/** Détail du PIQ : onglets discrets (état en mémoire, jamais dans l’URL), puis Options. */
 function BarreVues({
   onglet,
   onChoisir,
@@ -556,8 +487,11 @@ function BarreVues({
     requestAnimationFrame(() => document.getElementById(`onglet-${v.id}`)?.focus());
   };
   return (
-    <div className="barre-vues">
-      <div role="tablist" aria-label="Affichage des résultats" className="onglets-vues">
+    <div className="barre-vues discrete">
+      <span className="libelle-vues" aria-hidden="true">
+        Détail du PIQ
+      </span>
+      <div role="tablist" aria-label="Détail du PIQ" className="onglets-vues">
         {VUES.map((v, i) => (
           <button
             key={v.id}
@@ -571,7 +505,6 @@ function BarreVues({
             onClick={() => onChoisir(v.id)}
             onKeyDown={(e) => auClavier(e, i)}
           >
-            <Icone nom={v.icone} taille={18} className="picto-onglet" />
             {v.libelle}
             {v.id === 'produits' && saisi && <span className="compte-onglet">{nProduits}</span>}
           </button>

@@ -1,5 +1,5 @@
 {
- "_description": "Règles du plan vaccinal rédigées le 2026-12-10 (agent E) à partir du texte du PIQ importé : conduite pendant la grossesse (Contre-indications, Précautions des fiches), vaccins combinés du calendrier régulier, rubrique « Personnes qui ne peuvent pas prouver leur statut vaccinal ». Chaque règle cite un passage et un extrait exact, vérifié à l’import. Règles candidates : voir docs/audit/decisions-cliniques-en-attente.md, § 12.",
+ "_description": "Règles du plan vaccinal rédigées le 2026-12-10 (agent E) à partir du texte du PIQ importé : conduite pendant la grossesse (Contre-indications, Précautions des fiches), vaccins combinés du calendrier régulier, rubrique « Personnes qui ne peuvent pas prouver leur statut vaccinal ». Chaque règle cite un passage et un extrait exact, vérifié à l’import. Règles candidates : voir docs/audit/decisions-cliniques-en-attente.md, § 12. Ajouts du 2026-12-10 (agent H) : motifs cliniques par schéma (`motifs_schemas`, ex. dT à 50 ans au lieu d’une borne d’âge) et renvois des calendriers pour amorcer la vaccination des nourrissons (`calendrier_nourrisson`), voir § 13.",
  "grossesse": [
   {
    "fiche": "vph",
@@ -346,6 +346,37 @@
   "renvoi_enfants": {
    "passage_id": "piq-calendriers-de-vaccination__personnes-qui-ne-peuvent-pas-prouver-leur-statut-vaccinal~1",
    "extrait": "le vaccinateur doit amorcer leur vaccination selon le calendrier adapté à leur âge."
+  }
+ },
+ "motifs_schemas": [
+  {
+   "schema": "dcat-dt/dt-50-ans",
+   "libelle": "Vaccination des adultes : 1 dose additionnelle de dT à l’âge de 50 ans, sauf dose reçue à partir de 40 ans",
+   "remarque": "Aucune dose de rappel n’est nécessaire si une dose a été administrée à partir de l’âge de 40 ans : vérifier le carnet.",
+   "citations": [
+    {
+     "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+     "extrait": "Diphtérie, tétanos 3 doses, dont 1 dose à l’âge de 10 ans ou plus ET 1 dose additionnelle à l’âge de 50 ans sauf à ceux qui ont reçu une dose à partir de l’âge de 40 ans"
+    },
+    {
+     "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~10",
+     "extrait": "1 dose du vaccin dT à l’âge de 50 ans"
+    },
+    {
+     "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~10",
+     "extrait": "Aucune dose de rappel n’est nécessaire si une dose a été administrée à partir de l’âge de 40 ans"
+    }
+   ]
+  }
+ ],
+ "calendrier_nourrisson": {
+  "rattrapage_moins_1_an": {
+   "passage_id": "piq-calendriers-de-vaccination__vaccination-des-enfants-ages-de-3-mois-a-moins-de-1-an~0",
+   "extrait": "Calendrier pour amorcer la vaccination des enfants âgés de 3 mois à moins de 1 an à la 1re visite Moment propice à la vaccination Vaccins Précisions Par la suite, poursuivre la vaccination avec le calendrier régulier."
+  },
+  "rattrapage_1_a_3_ans": {
+   "passage_id": "piq-calendriers-de-vaccination__vaccination-des-enfants-ages-de-1-a-3-ans~0",
+   "extrait": "Calendrier pour amorcer la vaccination des enfants âgés de 1 à 3 ans à la 1re visite"
   }
  }
 }

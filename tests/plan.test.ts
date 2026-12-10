@@ -145,8 +145,9 @@ describe('Plan : profils de référence', () => {
     const hexa = element(pl, 'dcat-hb-vpi-hib');
     expect(hexa.schema?.id).toBe('dcat-hb-vpi-hib/hexavalent-2-et-4-mois');
     // v5 : les doses suivent les repères du calendrier régulier (2 mois, 4 mois, 1 an), pas les intervalles minimaux.
-    expect(hexa.prochaines.map((d) => d.aPartirDu)).toEqual([REF, '2027-02-10']);
-    expect(hexa.prochaines.map((d) => d.moment)).toEqual(['2 mois (calendrier régulier)', '4 mois (calendrier régulier)']);
+    expect(hexa.prochaines.map((d) => d.aPartirDu)).toEqual([REF, '2027-02-10', '2027-10-10']);
+    expect(hexa.prochaines.map((d) => d.repere)).toEqual(['2 mois', '4 mois', '1 an']);
+    expect(hexa.prochaines.map((d) => d.vaccin)).toEqual(['DCaT-HB-VPI-Hib', 'DCaT-HB-VPI-Hib', 'DCaT-VPI-Hib']);
     const pneu = element(pl, 'pneu-c');
     expect(pneu.schema?.id).toBe('pneu-c/bonne-sante-2-4-mois-et-1-an');
     expect(pneu.prochaines.map((d) => d.aPartirDu)).toEqual([REF, '2027-02-10', '2027-10-10']);
@@ -168,7 +169,7 @@ describe('Plan : profils de référence', () => {
     const p = naissance('2026-11-19');
     const pl = plan(p, {}, { resultat: resultatPour('dcat-hb-vpi-hib') });
     // Repère du calendrier (2 mois, 4 mois), qui suit l’âge minimal de 6 semaines.
-    expect(element(pl, 'dcat-hb-vpi-hib').prochaines.map((d) => d.aPartirDu)).toEqual(['2027-01-19', '2027-03-19']);
+    expect(element(pl, 'dcat-hb-vpi-hib').prochaines.map((d) => d.aPartirDu)).toEqual(['2027-01-19', '2027-03-19', '2027-11-19']);
     expect(element(pl, 'dcat-hb-vpi-hib').prochaines[0].intervalleLibelle).toBe('repère du calendrier régulier : 2 mois');
   });
 

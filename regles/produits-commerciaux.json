@@ -1,0 +1,875 @@
+{
+ "_description": "Noms commerciaux des produits, par fiche, rédigés le 2026-12-10 (agent H) à partir du texte du PIQ importé. Chaque nom cite la phrase de la rubrique Composition de sa fiche (« … sont distribués au Canada : … » ou « … disponible au Québec : … »); le vaccin visé (sigle) cite le tableau « Noms commerciaux des vaccins disponibles au Québec »; une condition d’âge ou de situation cite la phrase qui la justifie. L’import vérifie chaque extrait mot pour mot et que le nom figure dans la première citation. Les produits « n’est plus disponible » (HA-Typh-I, Pneu-P, Inf aviaire) et DCaT-VPI (Quadracel, Infanrix-IPV : « le vaccin DCaT-VPI n’est pas disponible au Québec ») sont exclus. Voir docs/audit/decisions-cliniques-en-attente.md, § 13.",
+ "produits": [
+  {
+   "fiche": "ac-vrs",
+   "nom": "Beyfortus",
+   "citations": [
+    {
+     "passage_id": "piq-immunoglobulines__ac-vrs-anticorps-monoclonal-contre-virus-respiratoire-syncytial~0",
+     "extrait": "Un anticorps monoclonal contre le VRS est disponible au Québec : Beyfortus (Sanofi Pasteur)."
+    }
+   ]
+  },
+  {
+   "fiche": "chik",
+   "nom": "Ixchiq",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__chikungunya-chik~0",
+     "extrait": "Deux vaccins contre le virus du chikungunya (CHIKV) sont distribués au Canada : un vaccin vivant atténué, Ixchiq (Valneva), et un vaccin inactivé, Vimkunya (Bavarian Nordic)."
+    }
+   ]
+  },
+  {
+   "fiche": "chik",
+   "nom": "Vimkunya",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__chikungunya-chik~0",
+     "extrait": "Deux vaccins contre le virus du chikungunya (CHIKV) sont distribués au Canada : un vaccin vivant atténué, Ixchiq (Valneva), et un vaccin inactivé, Vimkunya (Bavarian Nordic)."
+    }
+   ]
+  },
+  {
+   "fiche": "chol-ecol-o",
+   "nom": "Dukoral",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__cholera-et-la-diarrhee-a-ecet-chol-ecol-o~0",
+     "extrait": "Deux vaccins oraux contre le choléra sont distribués au Canada : un vaccin inactivé, le Dukoral (Valneva) et un vaccin vivant atténué, le Vaxchora (Bavarian Nordic)."
+    }
+   ]
+  },
+  {
+   "fiche": "chol-ecol-o",
+   "nom": "Vaxchora",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__cholera-et-la-diarrhee-a-ecet-chol-ecol-o~0",
+     "extrait": "Deux vaccins oraux contre le choléra sont distribués au Canada : un vaccin inactivé, le Dukoral (Valneva) et un vaccin vivant atténué, le Vaxchora (Bavarian Nordic)."
+    }
+   ]
+  },
+  {
+   "fiche": "covid-19",
+   "nom": "Comirnaty",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__covid-19-vaccin-a-arn-messager-contre-la-covid-19~0",
+     "extrait": "Deux vaccins inactivés à ARN messager contre la COVID-19 sont distribués au Canada : Comirnaty (Pfizer-BioNTech) et Spikevax (Moderna)."
+    }
+   ]
+  },
+  {
+   "fiche": "covid-19",
+   "nom": "Spikevax",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__covid-19-vaccin-a-arn-messager-contre-la-covid-19~0",
+     "extrait": "Deux vaccins inactivés à ARN messager contre la COVID-19 sont distribués au Canada : Comirnaty (Pfizer-BioNTech) et Spikevax (Moderna)."
+    }
+   ]
+  },
+  {
+   "fiche": "covid-19",
+   "nom": "Nuvaxovid",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__covid-19-vaccin-a-arn-messager-contre-la-covid-19~0",
+     "extrait": "Un vaccin inactivé à protéine recombinante avec adjuvant contre la COVID-19 est distribué au Canada : Nuvaxovid (Sanofi)."
+    }
+   ]
+  },
+  {
+   "fiche": "dcat-hb-vpi-hib",
+   "nom": "Infanrix hexa",
+   "vaccin": "DCaT-HB-VPI-Hib",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__dcat-hb-vpi-hib-dcat-vpi-hib-et-dcat-vpi-vaccins-contre-la-diphterie-la-coqueluche-le-tetanos-l-hepatite-b-la-poliomyelite-et-haermophilus-influenzae-de-type-b~0",
+     "extrait": "Plusieurs vaccins inactivés contenant les composants contre la diphtérie, la coqueluche, le tétanos, la poliomyélite et Hæmophilus influenzæ de type b sont distribués au Canada : Quadracel et Pentacel (Sanofi Pasteur); Infanrix-IPV et Infanrix-IPV/Hib (GSK); Infanrix hexa (GSK), qui contient le composant contre l’hépatite B en plus des 5 composants mentionnés précédemment."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Infanrix hexa DCaT-HB-VPI-Hib"
+    }
+   ]
+  },
+  {
+   "fiche": "dcat-hb-vpi-hib",
+   "nom": "Infanrix-IPV/Hib",
+   "vaccin": "DCaT-VPI-Hib",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__dcat-hb-vpi-hib-dcat-vpi-hib-et-dcat-vpi-vaccins-contre-la-diphterie-la-coqueluche-le-tetanos-l-hepatite-b-la-poliomyelite-et-haermophilus-influenzae-de-type-b~0",
+     "extrait": "Plusieurs vaccins inactivés contenant les composants contre la diphtérie, la coqueluche, le tétanos, la poliomyélite et Hæmophilus influenzæ de type b sont distribués au Canada : Quadracel et Pentacel (Sanofi Pasteur); Infanrix-IPV et Infanrix-IPV/Hib (GSK); Infanrix hexa (GSK), qui contient le composant contre l’hépatite B en plus des 5 composants mentionnés précédemment."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Infanrix-IPV/Hib DCaT-VPI-Hib"
+    }
+   ]
+  },
+  {
+   "fiche": "dcat-hb-vpi-hib",
+   "nom": "Pentacel",
+   "vaccin": "DCaT-VPI-Hib",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__dcat-hb-vpi-hib-dcat-vpi-hib-et-dcat-vpi-vaccins-contre-la-diphterie-la-coqueluche-le-tetanos-l-hepatite-b-la-poliomyelite-et-haermophilus-influenzae-de-type-b~0",
+     "extrait": "Plusieurs vaccins inactivés contenant les composants contre la diphtérie, la coqueluche, le tétanos, la poliomyélite et Hæmophilus influenzæ de type b sont distribués au Canada : Quadracel et Pentacel (Sanofi Pasteur); Infanrix-IPV et Infanrix-IPV/Hib (GSK); Infanrix hexa (GSK), qui contient le composant contre l’hépatite B en plus des 5 composants mentionnés précédemment."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Pentacel DCaT-VPI-Hib"
+    }
+   ]
+  },
+  {
+   "fiche": "dcat-dt",
+   "nom": "Adacel",
+   "vaccin": "dcaT",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~0",
+     "extrait": "Plusieurs vaccins inactivés combinés contre la diphtérie, la coqueluche, le tétanos et la poliomyélite sont distribués au Canada : Adacel, Adacel-Polio et Td Adsorbées (Sanofi Pasteur); Boostrix et Boostrix-Polio (GSK)."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Adacel dcaT"
+    }
+   ]
+  },
+  {
+   "fiche": "dcat-dt",
+   "nom": "Boostrix",
+   "vaccin": "dcaT",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~0",
+     "extrait": "Plusieurs vaccins inactivés combinés contre la diphtérie, la coqueluche, le tétanos et la poliomyélite sont distribués au Canada : Adacel, Adacel-Polio et Td Adsorbées (Sanofi Pasteur); Boostrix et Boostrix-Polio (GSK)."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Boostrix dcaT"
+    }
+   ]
+  },
+  {
+   "fiche": "dcat-dt",
+   "nom": "Adacel-Polio",
+   "vaccin": "dcaT-VPI",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~0",
+     "extrait": "Plusieurs vaccins inactivés combinés contre la diphtérie, la coqueluche, le tétanos et la poliomyélite sont distribués au Canada : Adacel, Adacel-Polio et Td Adsorbées (Sanofi Pasteur); Boostrix et Boostrix-Polio (GSK)."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Adacel-Polio dcaT-VPI"
+    }
+   ]
+  },
+  {
+   "fiche": "dcat-dt",
+   "nom": "Boostrix-Polio",
+   "vaccin": "dcaT-VPI",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~0",
+     "extrait": "Plusieurs vaccins inactivés combinés contre la diphtérie, la coqueluche, le tétanos et la poliomyélite sont distribués au Canada : Adacel, Adacel-Polio et Td Adsorbées (Sanofi Pasteur); Boostrix et Boostrix-Polio (GSK)."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Boostrix-Polio dcaT-VPI"
+    }
+   ]
+  },
+  {
+   "fiche": "dcat-dt",
+   "nom": "Td Adsorbées",
+   "vaccin": "dT",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__diphterie-coqueluche-tetanos-et-poliomyelite-dt-dcat-dcat-vpi~0",
+     "extrait": "Plusieurs vaccins inactivés combinés contre la diphtérie, la coqueluche, le tétanos et la poliomyélite sont distribués au Canada : Adacel, Adacel-Polio et Td Adsorbées (Sanofi Pasteur); Boostrix et Boostrix-Polio (GSK)."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Td Adsorbées dT"
+    }
+   ]
+  },
+  {
+   "fiche": "ej",
+   "nom": "Ixiaro",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__encephalite-japonaise-ej~0",
+     "extrait": "Un vaccin inactivé contre l’encéphalite japonaise est distribué au Canada : Ixiaro (Valneva)."
+    }
+   ]
+  },
+  {
+   "fiche": "fj",
+   "nom": "YF-VAX",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__fj-vaccin-contre-la-fievre-jaune~0",
+     "extrait": "Un vaccin vivant atténué contre la fièvre jaune est distribué au Canada : YF-VAX (Sanofi Pasteur)."
+    }
+   ]
+  },
+  {
+   "fiche": "hahb",
+   "nom": "Twinrix",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__hahb-vaccin-contre-l-hepatite-a-et-l-hepatite-b~0",
+     "extrait": "Un vaccin inactivé combiné contre l’hépatite A et l’hépatite B est distribué au Canada : Twinrix (GSK)."
+    }
+   ]
+  },
+  {
+   "fiche": "hb",
+   "nom": "Engerix-B",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__hb-vaccin-contre-l-hepatite-b~0",
+     "extrait": "Deux vaccins inactivés contre l’hépatite B sont distribués au Canada : Engerix-B (GSK); Recombivax HB (Merck)."
+    }
+   ]
+  },
+  {
+   "fiche": "hb",
+   "nom": "Recombivax HB",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__hb-vaccin-contre-l-hepatite-b~0",
+     "extrait": "Deux vaccins inactivés contre l’hépatite B sont distribués au Canada : Engerix-B (GSK); Recombivax HB (Merck)."
+    }
+   ]
+  },
+  {
+   "fiche": "hbig",
+   "nom": "HyperHEP B S/D",
+   "citations": [
+    {
+     "passage_id": "piq-immunoglobulines__hbig-immunoglobulines-contre-l-hepatite-b~0",
+     "extrait": "Les HBIg sont distribuées au Québec par Héma-Québec : HyperHEP B S/D (Grifols Therapeutics); HepaGam B (Aptevo BioTherapeutics LLC)."
+    }
+   ]
+  },
+  {
+   "fiche": "hbig",
+   "nom": "HepaGam B",
+   "citations": [
+    {
+     "passage_id": "piq-immunoglobulines__hbig-immunoglobulines-contre-l-hepatite-b~0",
+     "extrait": "Les HBIg sont distribuées au Québec par Héma-Québec : HyperHEP B S/D (Grifols Therapeutics); HepaGam B (Aptevo BioTherapeutics LLC)."
+    }
+   ]
+  },
+  {
+   "fiche": "ha",
+   "nom": "Avaxim",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__hepatite-a-ha~0",
+     "extrait": "Trois vaccins inactivés contre l’hépatite A sont distribués au Canada : Avaxim (Sanofi Pasteur); Havrix (GSK); Vaqta (Merck)."
+    }
+   ]
+  },
+  {
+   "fiche": "ha",
+   "nom": "Havrix",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__hepatite-a-ha~0",
+     "extrait": "Trois vaccins inactivés contre l’hépatite A sont distribués au Canada : Avaxim (Sanofi Pasteur); Havrix (GSK); Vaqta (Merck)."
+    }
+   ]
+  },
+  {
+   "fiche": "ha",
+   "nom": "Vaqta",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__hepatite-a-ha~0",
+     "extrait": "Trois vaccins inactivés contre l’hépatite A sont distribués au Canada : Avaxim (Sanofi Pasteur); Havrix (GSK); Vaqta (Merck)."
+    }
+   ]
+  },
+  {
+   "fiche": "hib",
+   "nom": "Act-HIB",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__hib-vaccin-conjugue-contre-haemophilus-influenzae-de-type-b~0",
+     "extrait": "Un vaccin conjugué inactivé contre Hæmophilus influenzæ de type b est distribué au Canada : Act-HIB (Sanofi Pasteur)."
+    }
+   ]
+  },
+  {
+   "fiche": "ig",
+   "nom": "GamaSTAN",
+   "citations": [
+    {
+     "passage_id": "piq-immunoglobulines__ig-immunoglobulines-non-specifiques~0",
+     "extrait": "Les Ig sont distribuées au Québec par Héma-Québec : GamaSTAN (Grifols Therapeutics)."
+    }
+   ]
+  },
+  {
+   "fiche": "inf-injectable",
+   "nom": "Fluad",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__inf-injectable-vaccin-injectable-contre-l-influenza~0",
+     "extrait": "Sept vaccins trivalents inactivés contre la grippe sont distribués au Canada pour la saison 2026-2027 : Fluad (Seqirus); Fluad Pédiatrique (Seqirus); Flucelvax (Seqirus); Fluviral (GSK); Fluzone (Sanofi Pasteur); Fluzone Haute dose (Sanofi Pasteur); Influvac (BGP Pharma ULC)."
+    },
+    {
+     "passage_id": "piq-vaccins__inf-injectable-vaccin-injectable-contre-l-influenza~10",
+     "extrait": "Le Fluad et le Fluzone Haute dose sont homologués chez les personnes âgées de 65 ans et plus"
+    }
+   ],
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 65,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   }
+  },
+  {
+   "fiche": "inf-injectable",
+   "nom": "Fluad Pédiatrique",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__inf-injectable-vaccin-injectable-contre-l-influenza~0",
+     "extrait": "Sept vaccins trivalents inactivés contre la grippe sont distribués au Canada pour la saison 2026-2027 : Fluad (Seqirus); Fluad Pédiatrique (Seqirus); Flucelvax (Seqirus); Fluviral (GSK); Fluzone (Sanofi Pasteur); Fluzone Haute dose (Sanofi Pasteur); Influvac (BGP Pharma ULC)."
+    },
+    {
+     "passage_id": "piq-vaccins__inf-injectable-vaccin-injectable-contre-l-influenza~10",
+     "extrait": "Le Fluad Pédiatrique est homologué chez les personnes âgées de 6 à 23 mois"
+    }
+   ],
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 6,
+      "unite": "mois",
+      "inclusif": true
+     },
+     "max": {
+      "valeur": 23,
+      "unite": "mois",
+      "inclusif": true
+     }
+    }
+   }
+  },
+  {
+   "fiche": "inf-injectable",
+   "nom": "Flucelvax",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__inf-injectable-vaccin-injectable-contre-l-influenza~0",
+     "extrait": "Sept vaccins trivalents inactivés contre la grippe sont distribués au Canada pour la saison 2026-2027 : Fluad (Seqirus); Fluad Pédiatrique (Seqirus); Flucelvax (Seqirus); Fluviral (GSK); Fluzone (Sanofi Pasteur); Fluzone Haute dose (Sanofi Pasteur); Influvac (BGP Pharma ULC)."
+    }
+   ]
+  },
+  {
+   "fiche": "inf-injectable",
+   "nom": "Fluviral",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__inf-injectable-vaccin-injectable-contre-l-influenza~0",
+     "extrait": "Sept vaccins trivalents inactivés contre la grippe sont distribués au Canada pour la saison 2026-2027 : Fluad (Seqirus); Fluad Pédiatrique (Seqirus); Flucelvax (Seqirus); Fluviral (GSK); Fluzone (Sanofi Pasteur); Fluzone Haute dose (Sanofi Pasteur); Influvac (BGP Pharma ULC)."
+    }
+   ]
+  },
+  {
+   "fiche": "inf-injectable",
+   "nom": "Fluzone",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__inf-injectable-vaccin-injectable-contre-l-influenza~0",
+     "extrait": "Sept vaccins trivalents inactivés contre la grippe sont distribués au Canada pour la saison 2026-2027 : Fluad (Seqirus); Fluad Pédiatrique (Seqirus); Flucelvax (Seqirus); Fluviral (GSK); Fluzone (Sanofi Pasteur); Fluzone Haute dose (Sanofi Pasteur); Influvac (BGP Pharma ULC)."
+    }
+   ]
+  },
+  {
+   "fiche": "inf-injectable",
+   "nom": "Fluzone Haute dose",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__inf-injectable-vaccin-injectable-contre-l-influenza~0",
+     "extrait": "Sept vaccins trivalents inactivés contre la grippe sont distribués au Canada pour la saison 2026-2027 : Fluad (Seqirus); Fluad Pédiatrique (Seqirus); Flucelvax (Seqirus); Fluviral (GSK); Fluzone (Sanofi Pasteur); Fluzone Haute dose (Sanofi Pasteur); Influvac (BGP Pharma ULC)."
+    },
+    {
+     "passage_id": "piq-vaccins__inf-injectable-vaccin-injectable-contre-l-influenza~10",
+     "extrait": "Le Fluad et le Fluzone Haute dose sont homologués chez les personnes âgées de 65 ans et plus"
+    }
+   ],
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 65,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   }
+  },
+  {
+   "fiche": "inf-injectable",
+   "nom": "Influvac",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__inf-injectable-vaccin-injectable-contre-l-influenza~0",
+     "extrait": "Sept vaccins trivalents inactivés contre la grippe sont distribués au Canada pour la saison 2026-2027 : Fluad (Seqirus); Fluad Pédiatrique (Seqirus); Flucelvax (Seqirus); Fluviral (GSK); Fluzone (Sanofi Pasteur); Fluzone Haute dose (Sanofi Pasteur); Influvac (BGP Pharma ULC)."
+    }
+   ]
+  },
+  {
+   "fiche": "inf-intranasal",
+   "nom": "Flumist",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__inf-intranasal-vaccin-intranasal-contre-l-influenza~0",
+     "extrait": "Un vaccin trivalent vivant atténué contre la grippe est distribué au Canada : Flumist (AstraZeneca)."
+    }
+   ]
+  },
+  {
+   "fiche": "men-b",
+   "nom": "Bexsero",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__men-b-vaccin-contre-le-meningocoque-de-serogroupe-b~0",
+     "extrait": "Deux vaccins inactivés multicomposants contre le méningocoque de sérogroupe B sont distribués au Canada : Bexsero (GSK); Trumenba (Pfizer)."
+    }
+   ]
+  },
+  {
+   "fiche": "men-b",
+   "nom": "Trumenba",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__men-b-vaccin-contre-le-meningocoque-de-serogroupe-b~0",
+     "extrait": "Deux vaccins inactivés multicomposants contre le méningocoque de sérogroupe B sont distribués au Canada : Bexsero (GSK); Trumenba (Pfizer)."
+    }
+   ]
+  },
+  {
+   "fiche": "men-c-acwy",
+   "nom": "MenQuadfi",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__men-c-acwy-vaccin-conjugue-quadrivalent-contre-le-meningocoque~0",
+     "extrait": "Trois vaccins inactivés conjugués quadrivalents contre le méningocoque sont distribués au Canada : MenQuadfi (Sanofi Pasteur); Menveo (GSK); Nimenrix (Pfizer)."
+    }
+   ]
+  },
+  {
+   "fiche": "men-c-acwy",
+   "nom": "Menveo",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__men-c-acwy-vaccin-conjugue-quadrivalent-contre-le-meningocoque~0",
+     "extrait": "Trois vaccins inactivés conjugués quadrivalents contre le méningocoque sont distribués au Canada : MenQuadfi (Sanofi Pasteur); Menveo (GSK); Nimenrix (Pfizer)."
+    }
+   ]
+  },
+  {
+   "fiche": "men-c-acwy",
+   "nom": "Nimenrix",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__men-c-acwy-vaccin-conjugue-quadrivalent-contre-le-meningocoque~0",
+     "extrait": "Trois vaccins inactivés conjugués quadrivalents contre le méningocoque sont distribués au Canada : MenQuadfi (Sanofi Pasteur); Menveo (GSK); Nimenrix (Pfizer)."
+    }
+   ]
+  },
+  {
+   "fiche": "men-c-c",
+   "nom": "Menjugate",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__men-c-c-vaccin-conjugue-contre-le-meningocoque-de-serogroupe-c~0",
+     "extrait": "Deux vaccins conjugués inactivés contre le méningocoque de sérogroupe C sont distribués au Canada : Menjugate (GSK); NeisVac-C (Pfizer)."
+    }
+   ]
+  },
+  {
+   "fiche": "men-c-c",
+   "nom": "NeisVac-C",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__men-c-c-vaccin-conjugue-contre-le-meningocoque-de-serogroupe-c~0",
+     "extrait": "Deux vaccins conjugués inactivés contre le méningocoque de sérogroupe C sont distribués au Canada : Menjugate (GSK); NeisVac-C (Pfizer)."
+    }
+   ]
+  },
+  {
+   "fiche": "pneu-c",
+   "nom": "Capvaxive",
+   "vaccin": "Pneu-C-21",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__pneu-c-vaccin-conjugue-contre-le-pneumocoque~0",
+     "extrait": "Trois vaccins inactivés conjugués contre le pneumocoque sont distribués au Canada : Capvaxive (Merck); Prevnar 20 (Pfizer); Vaxneuvance (Merck)."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Capvaxive Pneu-C-21"
+    }
+   ]
+  },
+  {
+   "fiche": "pneu-c",
+   "nom": "Prevnar 20",
+   "vaccin": "Pneu-C-20",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__pneu-c-vaccin-conjugue-contre-le-pneumocoque~0",
+     "extrait": "Trois vaccins inactivés conjugués contre le pneumocoque sont distribués au Canada : Capvaxive (Merck); Prevnar 20 (Pfizer); Vaxneuvance (Merck)."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Prevnar 20 Pneu-C-20"
+    }
+   ]
+  },
+  {
+   "fiche": "pneu-c",
+   "nom": "Vaxneuvance",
+   "vaccin": "Pneu-C-15",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__pneu-c-vaccin-conjugue-contre-le-pneumocoque~0",
+     "extrait": "Trois vaccins inactivés conjugués contre le pneumocoque sont distribués au Canada : Capvaxive (Merck); Prevnar 20 (Pfizer); Vaxneuvance (Merck)."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Vaxneuvance Pneu-C-15"
+    }
+   ]
+  },
+  {
+   "fiche": "rage",
+   "nom": "Imovax Rage",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__rage-vaccin-contre-la-rage~0",
+     "extrait": "Deux vaccins inactivés contre la rage sont distribués au Canada : Imovax Rage (Sanofi Pasteur); RabAvert (Bavarian Nordic)."
+    }
+   ]
+  },
+  {
+   "fiche": "rage",
+   "nom": "RabAvert",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__rage-vaccin-contre-la-rage~0",
+     "extrait": "Deux vaccins inactivés contre la rage sont distribués au Canada : Imovax Rage (Sanofi Pasteur); RabAvert (Bavarian Nordic)."
+    }
+   ]
+  },
+  {
+   "fiche": "rig",
+   "nom": "HyperRAB",
+   "citations": [
+    {
+     "passage_id": "piq-immunoglobulines__rig-immunoglobulines-contre-la-rage~0",
+     "extrait": "Les RIg sont distribuées au Québec par Héma-Québec : HyperRAB (Grifols Therapeutics)."
+    }
+   ]
+  },
+  {
+   "fiche": "rota",
+   "nom": "Rotarix",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__rota-vaccin-contre-le-rotavirus~0",
+     "extrait": "Deux vaccins oraux à virus vivant atténué contre les gastroentérites causées par le rotavirus sont distribués au Canada : Rotarix (GSK); RotaTeq (Merck)."
+    }
+   ]
+  },
+  {
+   "fiche": "rota",
+   "nom": "RotaTeq",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__rota-vaccin-contre-le-rotavirus~0",
+     "extrait": "Deux vaccins oraux à virus vivant atténué contre les gastroentérites causées par le rotavirus sont distribués au Canada : Rotarix (GSK); RotaTeq (Merck)."
+    }
+   ]
+  },
+  {
+   "fiche": "rro",
+   "nom": "M-M-R II",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__rro-vaccin-contre-la-rougeole-la-rubeole-et-les-oreillons~0",
+     "extrait": "Deux vaccins combinés contre la rougeole, la rubéole et les oreillons sont distribués au Canada : M-M-R II (Merck); Priorix (GSK)."
+    }
+   ]
+  },
+  {
+   "fiche": "rro",
+   "nom": "Priorix",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__rro-vaccin-contre-la-rougeole-la-rubeole-et-les-oreillons~0",
+     "extrait": "Deux vaccins combinés contre la rougeole, la rubéole et les oreillons sont distribués au Canada : M-M-R II (Merck); Priorix (GSK)."
+    }
+   ]
+  },
+  {
+   "fiche": "rro-var",
+   "nom": "Priorix-Tetra",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__rro-var-vaccin-contre-la-rougeole-la-rubeole-les-oreillons-et-la-varicelle~0",
+     "extrait": "Deux vaccins combinés contre la rougeole, la rubéole, les oreillons et la varicelle sont distribués au Canada : Priorix-Tetra (GSK); ProQuad (Merck)."
+    }
+   ]
+  },
+  {
+   "fiche": "rro-var",
+   "nom": "ProQuad",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__rro-var-vaccin-contre-la-rougeole-la-rubeole-les-oreillons-et-la-varicelle~0",
+     "extrait": "Deux vaccins combinés contre la rougeole, la rubéole, les oreillons et la varicelle sont distribués au Canada : Priorix-Tetra (GSK); ProQuad (Merck)."
+    }
+   ]
+  },
+  {
+   "fiche": "tig",
+   "nom": "HyperTET S/D",
+   "citations": [
+    {
+     "passage_id": "piq-immunoglobulines__tig-immunoglobulines-contre-le-tetanos~0",
+     "extrait": "Les TIg sont distribuées au Québec par Héma-Québec : HyperTET S/D (Grifols Therapeutics)."
+    }
+   ]
+  },
+  {
+   "fiche": "bcg",
+   "nom": "BCG lyophilisé avec glutamate",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__tuberculose-bcg~0",
+     "extrait": "Un vaccin vivant atténué contre la tuberculose est distribué au Canada : BCG lyophilisé avec glutamate (Japan BCG Laboratory)."
+    }
+   ]
+  },
+  {
+   "fiche": "typh-i",
+   "nom": "Typhim Vi",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__typh-i-vaccin-injectable-contre-la-typhoide~0",
+     "extrait": "Un vaccin inactivé polysaccharidique contre la typhoïde est distribué au Canada : Typhim Vi (Sanofi Pasteur)."
+    }
+   ]
+  },
+  {
+   "fiche": "typh-o",
+   "nom": "Vivotif",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__typh-o-vaccin-oral-contre-la-typhoide~0",
+     "extrait": "Un vaccin oral vivant atténué contre la typhoïde est distribué au Canada : Vivotif (Bavarian Nordic)."
+    }
+   ]
+  },
+  {
+   "fiche": "tct",
+   "nom": "Tubersol",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__vaccins-et-test-cutane-a-la-tuberculine~0",
+     "extrait": "Une solution de tuberculine, dérivée de protéines purifiées obtenues à partir d’une souche humaine de Mycobacterium tuberculosis, est distribuée au Canada : Tubersol (Sanofi Pasteur)."
+    }
+   ]
+  },
+  {
+   "fiche": "var",
+   "nom": "Varilrix",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__var-vaccin-contre-la-varicelle~0",
+     "extrait": "Deux vaccins contre la varicelle sont distribués au Canada : Varilrix (GSK); Varivax (Merck)."
+    }
+   ]
+  },
+  {
+   "fiche": "var",
+   "nom": "Varivax",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__var-vaccin-contre-la-varicelle~0",
+     "extrait": "Deux vaccins contre la varicelle sont distribués au Canada : Varilrix (GSK); Varivax (Merck)."
+    }
+   ]
+  },
+  {
+   "fiche": "varig",
+   "nom": "VariZIG",
+   "citations": [
+    {
+     "passage_id": "piq-immunoglobulines__varig-immunoglobulines-contre-le-virus-varicelle-zona~0",
+     "extrait": "Les VarIg sont distribuées au Québec par Héma-Québec : VariZIG (Aptevo BioTherapeutics LLC)."
+    }
+   ]
+  },
+  {
+   "fiche": "variole",
+   "nom": "Imvamune",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__variole-vaccin-contre-variole-et-contre-mpox-variole-simienne~0",
+     "extrait": "Un vaccin vivant atténué non réplicatif contre la variole et la mpox est autorisé au Canada : Imvamune (Bavarian Nordic)."
+    }
+   ]
+  },
+  {
+   "fiche": "vph",
+   "nom": "Cervarix",
+   "vaccin": "VPH-2",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__vph-vaccin-contre-les-virus-du-papillome-humain~0",
+     "extrait": "Deux vaccins inactivés contre les VPH sont distribués au Canada : Cervarix (GSK), vaccin Bivalent (VPH-2); Gardasil 9 (Merck), vaccin nonavalent (VPH-9)."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Cervarix VPH-2"
+    }
+   ]
+  },
+  {
+   "fiche": "vph",
+   "nom": "Gardasil 9",
+   "vaccin": "VPH-9",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__vph-vaccin-contre-les-virus-du-papillome-humain~0",
+     "extrait": "Deux vaccins inactivés contre les VPH sont distribués au Canada : Cervarix (GSK), vaccin Bivalent (VPH-2); Gardasil 9 (Merck), vaccin nonavalent (VPH-9)."
+    },
+    {
+     "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
+     "extrait": "Gardasil 9 VPH-9"
+    }
+   ]
+  },
+  {
+   "fiche": "vpi",
+   "nom": "Imovax Polio",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__vpi-vaccin-inactive-contre-la-poliomyelite~0",
+     "extrait": "Un vaccin trivalent inactivé contre la poliomyélite est distribué au Canada : Imovax Polio (Sanofi Pasteur)."
+    }
+   ]
+  },
+  {
+   "fiche": "vrs",
+   "nom": "Arexvy",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__vrs-vaccin-contre-virus-respiratoire-syncytial~0",
+     "extrait": "Deux vaccins sous-unitaires inactivés contre le VRS sont distribués au Canada : Arexvy (GSK) et Abrysvo (Pfizer)."
+    },
+    {
+     "passage_id": "piq-vaccins__vrs-vaccin-contre-virus-respiratoire-syncytial~14",
+     "extrait": "Le vaccin Arexvy est homologué à partir de l’âge de 50 ans, mais peut être utilisé à partir de l’âge de 18 ans pour les personnes ayant subi une GCSH ou une thérapie CAR-T dans les 2 années précédentes ou une greffe pulmonaire."
+    }
+   ],
+   "condition": {
+    "un_parmi": [
+     {
+      "age": {
+       "min": {
+        "valeur": 50,
+        "unite": "ans",
+        "inclusif": true
+       }
+      }
+     },
+     {
+      "concept": "gcsh"
+     },
+     {
+      "concept": "car_t"
+     },
+     {
+      "concept": "greffe_pulmonaire"
+     }
+    ]
+   }
+  },
+  {
+   "fiche": "vrs",
+   "nom": "Abrysvo",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__vrs-vaccin-contre-virus-respiratoire-syncytial~0",
+     "extrait": "Deux vaccins sous-unitaires inactivés contre le VRS sont distribués au Canada : Arexvy (GSK) et Abrysvo (Pfizer)."
+    }
+   ]
+  },
+  {
+   "fiche": "vrs",
+   "nom": "mRESVIA",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__vrs-vaccin-contre-virus-respiratoire-syncytial~0",
+     "extrait": "Un vaccin inactivé à ARN messager contre le VRS est distribué au Canada : mRESVIA (Moderna)."
+    },
+    {
+     "passage_id": "piq-vaccins__vrs-vaccin-contre-virus-respiratoire-syncytial~3",
+     "extrait": "Vacciner les personnes suivantes avec le vaccin ARNm (mRESVIA) : Résidents âgés de 75 ans et plus des RPA des catégories 1 et 2 Personnes âgées de 75 ans et plus vivant dans la communauté"
+    }
+   ],
+   "condition": {
+    "age": {
+     "min": {
+      "valeur": 75,
+      "unite": "ans",
+      "inclusif": true
+     }
+    }
+   }
+  },
+  {
+   "fiche": "zona-su",
+   "nom": "Shingrix",
+   "citations": [
+    {
+     "passage_id": "piq-vaccins__zona-su-vaccin-sous-unitaire-contre-le-zona~0",
+     "extrait": "Un vaccin inactivé contre le zona est distribué au Canada : Shingrix (GSK)."
+    }
+   ]
+  }
+ ],
+ "restrictions_schemas": [
+  {
+   "schema": "vrs/t1/de-32-a-36-semaines-de-grossesse",
+   "noms": [
+    "Abrysvo"
+   ],
+   "citation": {
+    "passage_id": "piq-vaccins__vrs-vaccin-contre-virus-respiratoire-syncytial~14",
+    "extrait": "De 32 à 36 semaines de grossesse 1 Utiliser le vaccin Abrysvo."
+   }
+  }
+ ]
+}

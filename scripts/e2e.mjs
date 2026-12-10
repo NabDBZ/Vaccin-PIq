@@ -1,14 +1,15 @@
 /**
- * Parcours de bout en bout dans Chromium (Playwright) : démarre un serveur Vite, exécute les parcours du
- * parcours guidé v5 (① Profil → ② Questions → ③ Résultat : Plan vaccinal / Produits / Calendrier / Synthèse),
- * enregistre des captures dans captures/ et compte les écarts.   npm run test:e2e
+ * Parcours de bout en bout dans Chromium (Playwright) : démarre un serveur Vite, exécute les parcours de
+ * l’interface simplifiée (écran 1 « Qui vaccinez-vous ? » : âge et cases à cocher → écran 2 « Plan vaccinal »,
+ * avec les vues discrètes Produits / Calendrier / Synthèse), enregistre des captures dans captures/ et compte
+ * les écarts.   npm run test:e2e
  *
  * Une vérification liée à un bogue connu de l’application porte la mention « BOGUE » dans son message :
  * elle échoue tant que le bogue n’est pas corrigé (aucune vérification n’est affaiblie pour le masquer).
  */
 import { createServer } from 'vite';
 import { chromium, devices } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 const PORT = 5179;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -52,6 +53,9 @@ const dateLongue = (iso) => {
   const [a, m, j] = iso.split('-').map(Number);
   return `${j === 1 ? '1er' : j} ${MOIS[m - 1]} ${a}`;
 };
+/** Même présentation que l’application (dateAbregee) : « 7 janv. 2027 », « 1er déc. 2026 ». */
+const dateAbregee = (iso) =>
+  new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)).replace(/^1 /, '1er ');
 const versIso = (d) => d.toISOString().slice(0, 10);
 const jourUTC = (iso) => new Date(`${iso}T00:00:00Z`);
 const plusJours = (iso, n) => versIso(new Date(jourUTC(iso).getTime() + n * 86400000));
@@ -71,9 +75,45 @@ const serveur = await createServer({ server: { port: PORT, host: '127.0.0.1', st
 await serveur.listen();
 const navigateur = await chromium.launch();
 
+/* Questions essentielles du moteur, calculées comme l’écran 1 (pour la garantie « chaque question essentielle a sa
+ * case ») : racines et sous-questions d’une case cochée, hors questions complémentaires, masquées, déduites à Non et
+ * semaines (remplacées par leur champ). Sans carnet, les antécédents ne sont pas montrés (ils restent inconnus). */
+const moteurQuestions = await serveur.ssrLoadModule('/src/moteur/questionnaire.ts');
+const moteurLogique = await serveur.ssrLoadModule('/src/moteur/logique.ts');
+const dossierDonnees = `public/donnees/${JSON.parse(readFileSync('public/donnees/index.json', 'utf-8')).active}`;
+const lireJson = (f) => JSON.parse(readFileSync(`${dossierDonnees}/${f}`, 'utf-8'));
+const tableauxMoteur = lireJson('tableaux.json');
+const donneesMoteur = { fiches: lireJson('fiches.json'), lignesProfil: tableauxMoteur.lignes_profil, calendrier: tableauxMoteur.calendrier, regles: lireJson('regles.json') };
+const vocMoteur = new moteurLogique.Vocabulaire(donneesMoteur.regles.concepts);
+const SEMAINES = ['grossesse_13_semaines_plus', 'grossesse_32_36_semaines'];
+function casesAttendues(valeur, unite, concepts, { sansCarnet = false } = {}) {
+  const questionnaire = (c) =>
+    moteurQuestions.construireQuestionnaire(donneesMoteur, { date_reference: aujourdhuiQuebec(), age: { mode: 'age', valeur, unite, date_naissance: null }, concepts: c }, vocMoteur, {
+      inclureCandidates: true,
+    });
+  let q = questionnaire(concepts);
+  if (sansCarnet) {
+    // « Aucun vaccin connu / pas de carnet » : les antécédents affichés passent à « inconnu » (comme l’écran 1).
+    const c = { ...concepts };
+    for (const g of q.groupes.filter((x) => x.id === 'antecedents'))
+      for (const x of g.questions) if (x.niveau !== 'complementaire' && !x.masquee && !x.deduite && c[x.concept] !== 'present') c[x.concept] = 'inconnu';
+    q = questionnaire(c);
+  }
+  const attendues = [];
+  const parcourir = (qs, parent) => {
+    for (const x of qs) {
+      if (x.niveau === 'complementaire' || x.masquee || SEMAINES.includes(x.concept) || (x.deduite && x.reponse === 'absent')) continue;
+      attendues.push({ concept: x.concept, parent });
+      if (x.reponse === 'present') parcourir(x.sousQuestions, x.concept);
+    }
+  };
+  for (const g of q.groupes) if (!(sansCarnet && g.id === 'antecedents')) parcourir(g.questions, null);
+  return attendues;
+}
+
 const urlsVues = [];
 async function nouvellePage(options = { viewport: { width: 1366, height: 900 } }) {
-  const contexte = await navigateur.newContext(options);
+  const contexte = await navigateur.newContext({ permissions: ['clipboard-read', 'clipboard-write'], ...options });
   // La boîte d’impression du navigateur n’existe pas sans affichage : window.print est compté, puis le
   // document est produit avec page.pdf() dans le rendu « print ».
   await contexte.addInitScript(() => {
@@ -100,20 +140,55 @@ async function nouvellePage(options = { viewport: { width: 1366, height: 900 } }
 }
 
 /* ---------------- Utilitaires du parcours ---------------- */
+/** Écran 1 « Qui vaccinez-vous ? » (âge et cases) et écran 2 « Plan vaccinal ». */
 const etapeProfil = (p) => p.locator('h1#titre-profil');
-const etapeQuestions = (p) => p.locator('h1#titre-etape');
 const etapeResultat = (p) => p.locator('h1#titre-resultat');
 async function choisirUnite(p, unite) {
   await p.locator('.segments-unite label').filter({ has: p.locator(`input[value="${unite}"]`) }).click();
 }
-/** Réponse cochée d’une question du questionnaire (present / absent / inconnu, ou « - »). */
-const reponse = (p, concept) =>
-  p.locator(`#question-${concept} > fieldset input:checked`).evaluateAll((a) => a.map((i) => i.value).join(',') || '-');
-const repondre = (p, concept, libelle) => p.locator(`#question-${concept} > fieldset`).getByLabel(libelle, { exact: true }).click();
+/** Case d’une situation (écran 1) : cochée = Oui. */
+const caseSituation = (p, concept) => p.locator(`#case-${concept}`);
+const boutonVoirPlan = (p) => p.getByRole('button', { name: /^Voir le plan/ });
 async function voirPlan(p) {
-  await p.getByRole('button', { name: /Voir le plan vaccinal/ }).click();
+  await boutonVoirPlan(p).click();
   await etapeResultat(p).waitFor({ state: 'attached' });
-  await p.locator('#titre-plan').waitFor();
+  await p.locator('#titre-plan').waitFor({ state: 'attached' });
+}
+/** Profil d’exemple (petit lien de l’écran 1) : revient à l’écran 1 au besoin, puis l’ouvre. */
+async function chargerExemple(p, id) {
+  if (!(await p.locator('#profil-demo').count())) await modifierProfil(p);
+  await p.selectOption('#profil-demo', id);
+  await etapeResultat(p).waitFor({ state: 'attached' });
+}
+/** « Modifier » (en-tête du plan) : retour à l’écran 1. */
+async function modifierProfil(p) {
+  await p.locator('.resume-profil').getByRole('button', { name: /Modifier/ }).click();
+  await etapeProfil(p).waitFor();
+}
+/** Lien discret « Autre situation… » : ouvre la recherche de conditions (combobox). */
+async function autreSituation(p) {
+  if (!(await p.locator('#recherche-concept').count())) await p.getByRole('button', { name: 'Autre situation…' }).click();
+  await p.locator('#recherche-concept').waitFor();
+}
+/** « Copier » (note courte) ou « Copier le détail complet » (menu) : texte du presse-papiers. */
+async function copier(p, detail = false) {
+  await p.evaluate(() => navigator.clipboard.writeText(''));
+  if (detail) {
+    await p.locator('.bouton-menu-export').click();
+    await p.locator('.choix-export', { hasText: 'Copier le détail complet' }).click();
+  } else await p.getByRole('button', { name: 'Copier', exact: true }).click();
+  await p.waitForFunction(() => /copi/.test(document.querySelector('.message-copie')?.textContent ?? ''), null, { timeout: 5000 }).catch(() => {});
+  return p.evaluate(() => navigator.clipboard.readText());
+}
+/** Vérifications communes de la note courte (bouton « Copier »). */
+function verifierNote(note, nom, age) {
+  const lignes = note.split('\n').filter((l) => l.trim());
+  verifier(lignes.length > 0 && lignes.length <= 25, `${nom} : note courte de ${lignes.length} lignes (au plus 25)`);
+  verifier(note.includes(age), `${nom} : la note contient l’âge (${age})`);
+  verifier(/^Vaccins reçus\b/m.test(note) && /^Vaccins recommandés\b/m.test(note), `${nom} : la note contient les sections « Vaccins reçus » et « Vaccins recommandés »`);
+  verifier(!/ANNEXE/i.test(note) && !/\(ligne [^)]*\)|\bL\d+\b/.test(note), `${nom} : la note n’a ni annexe ni code de ligne`);
+  verifier(/^Source : PIQ, version du .+ — outil d’aide, à valider cliniquement$/m.test(note), `${nom} : la note finit par la source (PIQ, version, à valider cliniquement)`);
+  verifier(formulationsInterdites(note).length === 0, `${nom} : aucune formulation interdite dans la note ${formulationsInterdites(note).join(' | ')}`);
 }
 async function onglet(p, nom) {
   await p.getByRole('tab', { name: nom }).click();
@@ -133,13 +208,16 @@ const rangeePlan = (p, id) => p.locator('li.rangee-plan', { has: p.locator(`#pla
 /** Nombre de pages d’un PDF produit par Chromium (objets « /Type /Page »). */
 const pagesPdf = (pdf) => (pdf.toString('latin1').match(/\/Type\s*\/Page(?!s)/g) ?? []).length;
 /**
- * « Exporter en PDF » puis un format (« Plan pour la personne » ou « Dossier clinique ») : vérifie l’appel à
- * l’impression, rend le document en mode « print » et le produit en PDF (format Lettre).
+ * « Imprimer / PDF pour la personne » (bouton principal) ou « Dossier clinique » (petit menu) : vérifie l’appel
+ * à l’impression, rend le document en mode « print » et le produit en PDF (format Lettre).
  */
 async function exporterPdf(p, format, chemin) {
   const avant = await p.evaluate(() => window.__impressions);
-  await p.getByRole('button', { name: /Exporter en PDF/ }).first().click();
-  await p.locator('.choix-export', { hasText: format === 'personne' ? 'Plan pour la personne' : 'Dossier clinique' }).click();
+  if (format === 'personne') await p.getByRole('button', { name: /Imprimer \/ PDF pour la personne/ }).click();
+  else {
+    await p.locator('.bouton-menu-export').click();
+    await p.locator('.choix-export', { hasText: 'Dossier clinique' }).click();
+  }
   const imprime = (await p.evaluate(() => window.__impressions)) === avant + 1;
   await p.emulateMedia({ media: 'print' });
   const doc = p.locator('.zone-impression .document-synthese');
@@ -184,52 +262,60 @@ try {
   verifier((await page.evaluate(() => document.activeElement?.textContent)) === 'Aller au contenu', 'Le premier arrêt de tabulation est le lien d’évitement');
   verifier(
     (await page.getByRole('tab').count()) === 0 && (await page.locator('#recherche-concept').count()) === 0,
-    'État initial : étape Profil seule (ni onglets de résultat, ni recherche de condition)',
+    'État initial : écran « Qui vaccinez-vous ? » seul (ni onglets de résultat, ni recherche de condition ouverte)',
+  );
+  verifier(
+    (await page.locator('.stepper, .fil-etapes, #jauge-questions, [role=progressbar]').count()) === 0,
+    'Écran 1 : ni étapes numérotées ni jauge',
   );
 
-  // « 46 » seul ne fixe pas l’âge : l’unité est demandée (Entrée = Continuer).
+  // « 46 » seul ne fixe pas l’âge : l’unité est demandée (Entrée = Voir le plan, refusé).
   await page.locator('#age-valeur').focus();
   await page.keyboard.type('46');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(150);
   verifier(
-    (await etapeQuestions(page).count()) === 0 && (await page.locator('#age-question-unite').isVisible()),
-    '« 46 » sans unité puis Entrée : on reste au profil, l’unité est demandée',
+    (await etapeResultat(page).count()) === 0 && (await page.locator('#age-question-unite').isVisible()) && (await page.locator('.tuile-case').count()) === 0,
+    '« 46 » sans unité puis Entrée : on reste à l’écran 1, l’unité est demandée, aucune case',
   );
   await choisirUnite(page, 'ans');
-  await page.locator('#age-valeur').press('Enter');
-  await etapeQuestions(page).waitFor();
-  verifier(true, 'Unité « ans » choisie, Entrée dans l’âge : étape Questions');
+  await page.locator('.tuile-case').first().waitFor();
+  verifier(await page.getByText('Cochez ce qui s’applique').isVisible(), 'Unité « ans » choisie : les cases « Cochez ce qui s’applique » apparaissent');
 
-  // Condition ajoutée au clavier depuis l’étape Questions.
+  // Condition ajoutée au clavier par « Autre situation… ».
+  await autreSituation(page);
   await page.locator('#recherche-concept').focus();
   await page.keyboard.type('renale chro');
   await page.waitForSelector('#liste-concepts [role=option]');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(150);
-  verifier(/rénale/i.test(await page.locator('.profil-en-cours').textContent()), 'Condition « maladie rénale chronique » ajoutée au clavier');
-  await voirPlan(page);
-  verifier((await page.locator('#onglet-plan').getAttribute('aria-selected')) === 'true', 'Résultat : l’onglet Plan vaccinal est ouvert par défaut');
   verifier(
-    (await page.getByRole('tab').allTextContents()).map((t) => t.replace(/\d+$/, '').trim()).join('|') === 'Plan vaccinal|Produits|Calendrier|Synthèse',
-    'Ordre des onglets : Plan vaccinal, Produits, Calendrier, Synthèse',
+    await page.locator('#question-renale_chronique .sous-cases #case-dialyse').isVisible(),
+    'Écran 1 : la précision HB (hémodialyse ou dialyse) est une sous-case de « Maladie des reins »',
   );
-  verifier((await rangeePlan(page, 'hb').count()) === 1, 'Plan vaccinal : HB figure dans le plan');
+  verifier(/rénale|reins/i.test(await page.locator('.ecran-qui .bloc-cases').first().locator('input:checked').evaluateAll((a) => a.map((i) => i.closest('label')?.textContent).join(' '))), 'Condition « maladie rénale chronique » ajoutée au clavier (case cochée)');
+  await voirPlan(page);
+  verifier((await page.locator('#onglet-plan').getAttribute('aria-selected')) === 'true', 'Résultat : la vue Plan est ouverte par défaut');
+  verifier(
+    (await page.getByRole('tab').allTextContents()).map((t) => t.replace(/\d+$/, '').trim()).join('|') === 'Plan|Produits|Calendrier|Synthèse',
+    'Ordre des onglets discrets : Plan, Produits, Calendrier, Synthèse',
+  );
+  verifier(/^46 ans · .*(rein|rénale)/i.test((await page.locator('.resume-profil .texte-resume').textContent()) ?? ''), `En-tête du plan : « 46 ans · … — Modifier » (${await page.locator('.resume-profil').textContent()})`);
+  verifier((await page.locator('.vue-plan #plan-hb').count()) === 1, 'Plan : HB figure dans le plan');
 
   await onglet(page, 'Produits');
   const hb = page.locator('article', { has: page.locator('#produit-hb') });
   await hb.waitFor();
   verifier(await hb.locator('.badge.etat-carte').getByText('À préciser', { exact: true }).isVisible(), 'Produits : HB marqué « À préciser »');
-  verifier(
-    await hb.locator('fieldset', { hasText: 'hémodialyse ou en dialyse' }).getByLabel('Oui', { exact: true }).isVisible(),
-    'Produits : la question HB sur l’hémodialyse est visible sans clic (Oui / Non / Inconnu)',
-  );
   for (const id of ['inf-injectable', 'pneu-c', 'covid-19']) verifier(await page.locator(`#produit-${id}`).isVisible(), `Produit de la ligne affiché : ${id}`);
   await page.screenshot({ path: 'captures/01-profil-renal.png', fullPage: false });
 
   let t = await tiroirProduit(page, 'hb');
   verifier(await t.getByText('si hémodialyse, dialyse péritonéale ou insuffisance rénale chronique', { exact: false }).first().isVisible(), 'Tiroir HB : la précision du tableau est affichée');
-  verifier(await t.getByText('Aucun statut n’est attribué', { exact: false }).isVisible(), 'Tiroir HB : aucun statut attribué à partir de la seule case cochée');
+  verifier(
+    await t.getByText('la précision du tableau n’est pas remplie', { exact: false }).isVisible(),
+    'Tiroir HB : sous-case « dialyse » non cochée → enregistrée Non, la précision du tableau n’est pas remplie',
+  );
   const lien = await t.getByRole('link', { name: /Ouvrir la rubrique officielle/ }).first().getAttribute('href');
   verifier(lien === 'https://msss.gouv.qc.ca/professionnels/vaccination/piq-vaccins/hb-vaccin-contre-l-hepatite-b/#indications', `Tiroir HB : lien officiel de la rubrique (${lien})`);
   verifier(new URL(page.url()).pathname === '/' && !new URL(page.url()).search && !new URL(page.url()).hash, 'Tiroir ouvert : URL inchangée');
@@ -245,9 +331,11 @@ try {
   verifier(/46 ans/.test(await page.locator('.resume-profil').textContent()), 'Retour aux résultats : l’âge est conservé (46 ans)');
   verifier((await page.locator('#onglet-produits').getAttribute('aria-selected')) === 'true' && (await page.locator('#produit-hb').isVisible()), 'Retour aux résultats : onglet Produits et carte HB conservés');
 
-  // Répondre à la précision HB.
-  await hb.locator('fieldset', { hasText: 'hémodialyse ou en dialyse' }).getByLabel('Oui', { exact: true }).click();
-  await page.waitForTimeout(200);
+  // Répondre à la précision HB : « Modifier », cocher la sous-case « dialyse ».
+  await modifierProfil(page);
+  await caseSituation(page, 'dialyse').check();
+  await voirPlan(page);
+  await onglet(page, 'Produits');
   t = await tiroirProduit(page, 'hb');
   verifier(await t.getByText('Précision du tableau remplie').isVisible(), 'Après réponse « Oui » : précision HB remplie (tiroir)');
   verifier((await t.locator('.ligne-indication.etat-applicable .crit-faux').count()) === 0, 'Ligne retenue : aucune branche « ou » présentée comme ✗');
@@ -269,12 +357,12 @@ try {
   verifier((await t.getByText(/règle non validée|règle candidate/i).count()) === 0, 'Tiroir Zona-SU : plus de jargon « règle non validée » ni « règle candidate »');
   await fermerTiroir(page);
   // Plan : la marque ◦ sur la rangée, expliquée une seule fois par une phrase d’en-tête.
-  await onglet(page, 'Plan vaccinal');
+  await onglet(page, 'Plan');
   verifier((await rangeePlan(page, 'zona-su').locator('.marque-validation button').count()) === 1, 'Plan : Zona-SU porte la marque ◦ (bouton d’explication)');
   const entete = (await page.locator('.info-plan > summary').innerText()).replace(/\s+/g, ' ');
   verifier(
-    /Certains liens viennent de règles en cours de validation clinique \(marqués ◦\)/.test(entete),
-    `Plan : phrase d’en-tête qui explique la marque ◦ (${entete.slice(0, 160)})`,
+    /◦ : lien en cours de validation clinique/.test(entete) && /En savoir plus/.test(entete),
+    `Plan : une ligne discrète en bas explique la marque ◦, avec « En savoir plus » (${entete.slice(0, 160)})`,
   );
   verifier((await page.locator('.vue-plan').getByText(/à vérifier \(règle non validée\)/).count()) === 0, 'Plan : plus de mention « à vérifier (règle non validée) »');
   await onglet(page, 'Produits');
@@ -296,9 +384,11 @@ try {
   verifier((await page.locator('#age-valeur').inputValue()) === '', 'Nouveau profil : âge effacé');
   verifier((await page.getByRole('tab').count()) === 0 && (await page.locator('.resume-profil').count()) === 0, 'Nouveau profil : résultats effacés (retour à l’étape Profil)');
   await page.locator('#age-valeur').fill('46 ans');
-  await page.locator('#age-valeur').press('Enter');
-  await etapeQuestions(page).waitFor();
-  verifier(!/rénale|hémodialyse/i.test(await page.locator('.profil-en-cours').textContent()) && (await reponse(page, 'maladie_chronique')) === '-', 'Nouveau profil : conditions et réponses effacées');
+  await caseSituation(page, 'maladie_chronique').waitFor();
+  verifier(
+    (await page.locator('.ecran-qui input[type=checkbox]:checked:not(:disabled)').count()) === 0 && (await page.locator('#case-renale_chronique, #case-dialyse, .ajouts-recherche').count()) === 0,
+    'Nouveau profil : conditions et réponses effacées (aucune case cochée)',
+  );
   await page.getByRole('button', { name: 'Nouveau profil' }).first().click();
   await confidentialite(page, 'Parcours 1', journal);
   verifier(urlsVues.every((u) => !/46|renal|dialyse|profil=|\?/i.test(u.replace(BASE, ''))), `Aucune donnée de profil dans les URL (${[...new Set(urlsVues)].map((u) => u.replace(BASE, '')).join(', ')})`);
@@ -364,8 +454,7 @@ try {
     await z.page.waitForSelector('#profil-demo', { state: 'attached' });
     const attentes = { 'recette-zona-6': ['L2', 'L3'], 'recette-zona-9': ['L4'], 'asthme-46': ['L4'] };
     for (const [id, lignes] of Object.entries(attentes)) {
-      await z.page.selectOption('#profil-demo', id);
-      await etapeResultat(z.page).waitFor({ state: 'attached' });
+      await chargerExemple(z.page, id);
       await onglet(z.page, 'Produits');
       const tz = await tiroirProduit(z.page, 'zona-su');
       const applicables = await tz.locator('.ligne-indication.etat-applicable .repere').allTextContents();
@@ -373,15 +462,15 @@ try {
       await fermerTiroir(z.page);
     }
 
+    await modifierProfil(z.page);
     const ids = await z.page.locator('#profil-demo option').evaluateAll((os) => os.map((o) => o.value).filter(Boolean));
     verifier(ids.length === 20, `20 profils fictifs proposés (${ids.length})`);
     const vides = [];
     const formulations = [];
     const accords = [];
     for (const id of ids) {
-      await z.page.selectOption('#profil-demo', id);
-      await etapeResultat(z.page).waitFor({ state: 'attached' });
-      await onglet(z.page, 'Plan vaccinal');
+      await chargerExemple(z.page, id);
+      await onglet(z.page, 'Plan');
       await z.page.locator('#titre-plan').waitFor();
       const plan = await z.page.locator('.vue-plan').innerText();
       if (/Le plan ne peut pas être calculé|Saisir un âge ou ajouter une condition/.test(plan)) vides.push(id);
@@ -405,11 +494,27 @@ try {
     const m = await nouvellePage(opts);
     await m.page.goto(BASE + '/');
     await m.page.waitForSelector('#profil-demo', { state: 'attached' });
-    await m.page.selectOption('#profil-demo', 'renal-46');
+    await chargerExemple(m.page, 'renal-46');
     await m.page.locator('#titre-plan').waitFor();
     let debord = await m.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     verifier(debord <= 1, `${nom} : plan sans défilement horizontal (${debord}px)`);
     if (nom === 'telephone') verifier(await m.page.locator('.resume-profil').isVisible(), 'téléphone : résumé compact du profil visible');
+    if (nom === 'telephone') {
+      const lignes = await m.page.locator('.vue-plan .statut-a_faire .rangee-plan').evaluateAll((ls) =>
+        ls.map((l) => {
+          const motif = l.querySelector('.fait-pourquoi');
+          const h = motif ? motif.getBoundingClientRect().height / parseFloat(getComputedStyle(motif).lineHeight) : 1;
+          const gratuitSeul = [...l.querySelectorAll('.gratuit')].filter((g) => g.offsetParent !== null).every((g) => g.closest('.ligne-2'));
+          const nom = l.querySelector('.nom-courant');
+          const lignesNom = nom ? nom.getBoundingClientRect().height / parseFloat(getComputedStyle(nom).lineHeight) : 1;
+          return { id: l.querySelector('h4')?.id, motifUneLigne: h < 1.6 && lignesNom < 2.6, gratuitSeul };
+        }),
+      );
+      verifier(
+        lignes.length > 0 && lignes.every((x) => x.motifUneLigne && x.gratuitSeul),
+        `téléphone : nom sur 2 lignes au plus, motif sur une ligne et « Gratuit » sur la ligne du moment ${lignes.filter((x) => !x.motifUneLigne || !x.gratuitSeul).map((x) => x.id).join(', ')}`,
+      );
+    }
     await onglet(m.page, 'Produits');
     await m.page.waitForSelector('#produit-hb');
     debord = await m.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -426,11 +531,11 @@ try {
     const o = await nouvellePage({ viewport: { width: 1366, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
     await o.page.goto(BASE + '/');
     await o.page.waitForSelector('#profil-demo', { state: 'attached' });
-    await o.page.selectOption('#profil-demo', 'age-71');
+    await chargerExemple(o.page, 'age-71');
     await onglet(o.page, 'Calendrier');
     verifier(await o.page.locator('.repere.statut-actuel h3', { hasText: '71 ans' }).isVisible(), 'Calendrier : repère « 71 ans » correspondant au profil');
     verifier(await o.page.locator('.reperes-passes summary', { hasText: 'repères dépassés' }).isVisible(), 'Calendrier : repères dépassés regroupés');
-    await o.page.selectOption('#profil-demo', 'renal-46');
+    await chargerExemple(o.page, 'renal-46');
     await onglet(o.page, 'Calendrier');
     verifier(await o.page.locator('.repere.statut-a_venir', { hasText: '50 ans' }).locator('.etat-repere', { hasText: /entre le/ }).isVisible(), 'Calendrier : échéance du repère « 50 ans » à venir');
     verifier(await o.page.locator('.produit-situation', { hasText: 'HB' }).getByText(/Posologie et calendrier/).first().isVisible(), 'Calendrier propre au produit : lien vers la posologie et le calendrier du produit');
@@ -438,12 +543,15 @@ try {
     verifier(await o.page.locator('.vue-synthese .document-synthese').isVisible(), 'Synthèse affichée');
     const docSynthese = await o.page.locator('.vue-synthese .document-synthese').innerText();
     verifier(formulationsInterdites(docSynthese).length === 0, `Synthèse : aucune formulation interdite ${formulationsInterdites(docSynthese).join(' | ')}`);
-    await o.page.getByRole('button', { name: /Copier la synthèse/ }).click();
-    await o.page.waitForFunction(() => document.querySelector('.message-copie')?.textContent?.includes('copiée'));
-    const presse = await o.page.evaluate(() => navigator.clipboard.readText());
-    verifier(presse.includes('Âge : 46 ans') && presse.includes('hémodialyse') && presse.includes('LÉGENDE OFFICIELLE'), 'Copier : synthèse texte dans le presse-papiers');
-    verifier(presse.includes('PLAN VACCINAL INDICATIF'), 'Copier : le plan vaccinal est intégré à la synthèse copiée');
-    verifier(formulationsInterdites(presse).length === 0, `Copier : aucune formulation interdite (« aucun vaccin recommandé », « dû », « à administrer ») ${formulationsInterdites(presse).join(' | ')}`);
+    // « Copier » : note courte (profil, reçus, recommandés et plan, à préciser, source).
+    const note = await copier(o.page);
+    verifierNote(note, 'Copier (rénal 46 ans)', '46 ans');
+    verifier(/Profil : 46 ans/.test(note) && /hémodialyse|dialyse|reins|rénale/i.test(note), 'Copier : la note donne l’âge et les conditions en langage courant');
+    // « Copier le détail complet » (petit menu) : l’ancienne synthèse longue reste disponible.
+    const presse = await copier(o.page, true);
+    verifier(presse.includes('Âge : 46 ans') && presse.includes('hémodialyse') && presse.includes('LÉGENDE OFFICIELLE'), 'Copier le détail complet : synthèse texte dans le presse-papiers');
+    verifier(presse.includes('PLAN VACCINAL INDICATIF'), 'Copier le détail complet : le plan vaccinal est intégré à la synthèse copiée');
+    verifier(formulationsInterdites(presse).length === 0, `Copier le détail complet : aucune formulation interdite (« aucun vaccin recommandé », « dû », « à administrer ») ${formulationsInterdites(presse).join(' | ')}`);
     await o.page.emulateMedia({ media: 'print' });
     verifier(await o.page.locator('.zone-impression .document-synthese').isVisible(), 'PDF : la synthèse est imprimée');
     verifier(!(await o.page.locator('#racine').isVisible()), 'PDF : l’interface est masquée à l’impression');
@@ -458,11 +566,11 @@ try {
     verifier((await actifId()) === 'onglet-calendrier' && (await o.page.locator('#onglet-calendrier').getAttribute('aria-selected')) === 'true', 'Onglets au clavier : ← de Synthèse active Calendrier');
     await o.page.keyboard.press('ArrowRight');
     await o.page.keyboard.press('ArrowRight');
-    verifier((await actifId()) === 'onglet-plan', 'Onglets au clavier : → depuis Synthèse revient à Plan vaccinal');
+    verifier((await actifId()) === 'onglet-plan', 'Onglets au clavier : → depuis Synthèse revient à Plan');
     await o.page.keyboard.press('End');
     verifier((await actifId()) === 'onglet-synthese', 'Onglets au clavier : Fin → Synthèse');
     await o.page.keyboard.press('Home');
-    verifier((await actifId()) === 'onglet-plan' && (await o.page.locator('#vue-plan').count()) === 1, 'Onglets au clavier : Début → Plan vaccinal (panneau affiché)');
+    verifier((await actifId()) === 'onglet-plan' && (await o.page.locator('#vue-plan').count()) === 1, 'Onglets au clavier : Début → Plan (panneau affiché)');
     verifier(
       (await o.page.locator('[role=tab][tabindex="0"]').count()) === 1 && (await o.page.locator('[role=tabpanel]').getAttribute('aria-labelledby')) === 'onglet-plan',
       'Onglets : un seul arrêt de tabulation, panneau relié à l’onglet actif',
@@ -496,11 +604,11 @@ try {
         `Âge « ${v} » : aria-invalid, message relié par aria-describedby`,
       );
       verifier((await age.inputValue()) === v, `Âge « ${v} » : valeur conservée telle quelle`);
-      await p.getByRole('button', { name: /Continuer/ }).click();
+      await boutonVoirPlan(p).click();
       await p.waitForTimeout(100);
       verifier(
-        (await etapeQuestions(p).count()) === 0 && (await p.locator('.manque-age').isVisible()) && (await p.getByRole('button', { name: /Copier la synthèse|Exporter en PDF/ }).count()) === 0,
-        `Âge « ${v} » : Continuer refusé (« Corrigez l’âge »), ni résultat, ni copie, ni export`,
+        (await etapeResultat(p).count()) === 0 && (await p.locator('.manque-age').isVisible()) && (await p.getByRole('button', { name: /^Copier|Imprimer/ }).count()) === 0,
+        `Âge « ${v} » : « Voir le plan » refusé (« Corrigez l’âge »), ni résultat, ni copie, ni export`,
       );
     }
     await age.fill('65');
@@ -514,19 +622,20 @@ try {
     await age.fill('65');
     await p.getByRole('button', { name: 'Saisir la date de naissance' }).click();
     await p.waitForTimeout(100);
-    await p.getByRole('button', { name: /Continuer/ }).click();
+    await boutonVoirPlan(p).click();
     await p.waitForTimeout(100);
     verifier(
-      (await p.locator('#date-naissance').getAttribute('aria-invalid')) === 'true' && (await etapeQuestions(p).count()) === 0 && (await p.getByRole('button', { name: /Copier la synthèse/ }).count()) === 0,
+      (await p.locator('#date-naissance').getAttribute('aria-invalid')) === 'true' && (await etapeResultat(p).count()) === 0 && (await p.getByRole('button', { name: /^Copier/ }).count()) === 0,
       'Bascule vers une date de naissance vide : erreur sur le champ, aucun résultat ni export',
     );
     await p.getByRole('button', { name: 'Saisir l’âge en nombre' }).click();
 
-    // Contradiction : immunodépression « Non » puis VIH ajouté.
+    // Contradiction : immunodépression « Non » (case non cochée, enregistrée Non par « Voir le plan »), puis VIH ajouté.
     await age.fill('46 ans');
     await age.press('Enter');
-    await etapeQuestions(p).waitFor();
-    await repondre(p, 'immunodepression', 'Non');
+    await etapeResultat(p).waitFor({ state: 'attached' });
+    await modifierProfil(p);
+    await autreSituation(p);
     await p.locator('#recherche-concept').fill('VIH');
     await p.waitForSelector('#liste-concepts [role=option]');
     await p.keyboard.press('Enter');
@@ -569,22 +678,18 @@ try {
     await p.keyboard.press('Escape');
     verifier(!(await optionsVisibles.evaluate((d) => d.open)) && (await actif()).includes('Options'), 'Options : Échap referme et rend le focus à « Options »');
 
-    // Clavier : « 65 ans », Entrée, Maj+Tab, Entrée, Alt+Maj+C → synthèse copiée en 5 actions.
+    // Clavier : « 65 ans », Entrée, Alt+Maj+C → note copiée en 3 actions.
     await p.getByRole('button', { name: 'Nouveau profil' }).first().click();
     await etapeProfil(p).waitFor();
     await age.focus();
     await p.keyboard.type('65 ans');
     await p.keyboard.press('Enter');
-    await etapeQuestions(p).waitFor();
-    await p.waitForTimeout(100);
-    await p.keyboard.press('Shift+Tab');
-    verifier((await actif()).includes('Plan vaccinal'), 'Clavier : depuis le titre des questions, Maj+Tab atteint l’étape « Plan vaccinal »');
-    await p.keyboard.press('Enter');
     await etapeResultat(p).waitFor({ state: 'attached' });
+    await p.waitForTimeout(100);
     await p.keyboard.press('Alt+Shift+KeyC');
     await p.waitForFunction(() => document.querySelector('.message-copie')?.textContent?.includes('copiée'), null, { timeout: 5000 }).catch(() => {});
     const copie = await p.evaluate(() => navigator.clipboard.readText().catch(() => ''));
-    verifier(copie.includes('65 ans') && copie.includes('PLAN VACCINAL INDICATIF'), 'Clavier : « 65 ans », Entrée, Maj+Tab, Entrée, Alt+Maj+C → plan et synthèse copiés (5 actions)');
+    verifier(copie.includes('65 ans') && /^Vaccins recommandés/m.test(copie), 'Clavier : « 65 ans », Entrée, Alt+Maj+C → plan affiché et note copiée (3 actions)');
     await p.keyboard.press('Tab');
     verifier((await p.locator('a.lien-evitement', { hasText: 'Aller aux résultats' }).count()) === 1, 'Lien d’évitement « Aller aux résultats »');
     await p.locator('a.lien-evitement', { hasText: 'Aller aux résultats' }).focus();
@@ -607,64 +712,82 @@ try {
     await p.locator('#age-valeur').fill('2');
     await p.waitForTimeout(100);
     verifier(/2 ans ou 2 mois/.test((await p.locator('#age-question-unite').textContent()) ?? ''), '« 2 » : question « 2 ans ou 2 mois ? » affichée');
-    verifier((await p.locator('.tuile-puce').count()) === 0, '« 2 » sans unité : aucune puce (l’âge n’est pas fixé)');
-    verifier((await p.locator('.fil-etapes button', { hasText: /Questions|Plan vaccinal/ }).count()) === 0, '« 2 » sans unité : ni Questions ni Plan accessibles depuis le fil des étapes');
-    await p.getByRole('button', { name: /Continuer/ }).click();
+    verifier((await p.locator('.tuile-case').count()) === 0, '« 2 » sans unité : aucune case (l’âge n’est pas fixé)');
+    await boutonVoirPlan(p).click();
     await p.waitForTimeout(150);
     verifier(
-      (await etapeQuestions(p).count()) === 0 && (await etapeResultat(p).count()) === 0 && (await p.locator('#age-question-unite[role=alert]').isVisible()),
-      '« 2 » sans unité, Continuer : aucun résultat, l’unité est exigée',
+      (await etapeResultat(p).count()) === 0 && (await p.locator('#age-question-unite[role=alert]').isVisible()),
+      '« 2 » sans unité, « Voir le plan » : aucun résultat, l’unité est exigée',
     );
-    verifier((await p.evaluate(() => document.activeElement?.getAttribute('name'))) === 'age-unite', '« 2 » sans unité, Continuer : focus sur le choix de l’unité');
+    verifier((await p.evaluate(() => document.activeElement?.getAttribute('name'))) === 'age-unite', '« 2 » sans unité, « Voir le plan » : focus sur le choix de l’unité');
     await p.locator('#age-valeur').press('Enter');
     await p.waitForTimeout(100);
-    verifier((await etapeQuestions(p).count()) === 0, '« 2 » sans unité, Entrée : toujours aucun résultat');
+    verifier((await etapeResultat(p).count()) === 0, '« 2 » sans unité, Entrée : toujours aucun résultat');
     await choisirUnite(p, 'mois');
-    await p.getByRole('button', { name: /Continuer/ }).click();
-    await etapeQuestions(p).waitFor();
-    verifier(/2 mois/.test(await p.locator('.profil-en-cours').textContent()), 'Unité « mois » choisie : profil « 2 mois », questions affichées');
+    await voirPlan(p);
+    verifier(/^2 mois/.test(await p.locator('.resume-profil .texte-resume').textContent()), 'Unité « mois » choisie : plan de « 2 mois »');
     verifier(u.erreurs.length === 0, `Aucune erreur dans la console ${u.erreurs.join(' | ')}`);
     await u.contexte.close();
   }
 
-  /* ---------------- v5 : questionnaire ---------------- */
-  console.log('Parcours 9 — questionnaire : « Non à tout » et sous-questions');
+  /* ---------------- Écran 1 : cases à cocher, sous-cases, non cochées enregistrées Non ---------------- */
+  console.log('Parcours 9 — cases : sous-cases sous la case cochée, cases non cochées enregistrées « Non »');
   {
     const q = await nouvellePage();
     const p = q.page;
     await p.goto(BASE + '/');
     await etapeProfil(p).waitFor();
     await p.locator('#age-valeur').fill('46 ans');
-    await p.getByRole('button', { name: /Continuer/ }).click();
-    await etapeQuestions(p).waitFor();
-    verifier((await p.locator('#question-asthme').count()) === 0, 'Avant tout Oui : la question sur l’asthme (sous-question) n’est pas posée');
-    await repondre(p, 'maladie_chronique', 'Oui');
-    // L’asthme est une précision complémentaire (moteur : niveau « complementaire ») : sous la question, dans le
-    // bloc replié « Autres précisions (facultatif) », qui ne s’ajoute pas aux questions affichées d’emblée.
-    const precisions = p.locator('#question-maladie_chronique > .sous-questions > .autres-precisions');
-    await precisions.waitFor();
-    verifier(!(await p.locator('#question-asthme').isVisible()), 'Après « Oui » à maladie chronique : la précision sur l’asthme est repliée (facultative)');
-    await precisions.locator('summary').click();
-    await p.locator('#question-asthme').waitFor();
-    verifier(await p.locator('#question-maladie_chronique .sous-questions #question-asthme').isVisible(), 'Après « Oui » à maladie chronique : la sous-question sur l’asthme est sous la question, dans « Autres précisions »');
-    await repondre(p, 'asthme', 'Oui');
-    await p.locator('#question-asthme_grave_suivi').waitFor();
-    verifier(/assez grave/.test(await p.locator('#question-asthme_grave_suivi').textContent()), 'Après « Oui » à l’asthme : la question de gravité est posée');
-    await repondre(p, 'asthme_grave_suivi', 'Oui');
-    await repondre(p, 'immunodepression', 'Je ne sais pas');
-    await repondre(p, 'diabete', 'Oui');
-    const sante = p.locator('section.carte-groupe', { has: p.locator('h2', { hasText: 'Santé' }) });
-    await sante.getByRole('button', { name: 'Non à tout' }).click();
-    await p.waitForTimeout(150);
-    const apres = {};
-    for (const c of ['maladie_chronique', 'asthme', 'asthme_grave_suivi', 'immunodepression', 'diabete', 'renale_chronique', 'grossesse'])
-      apres[c] = (await p.locator(`#question-${c}`).count()) ? await reponse(p, c) : 'absente';
+    await caseSituation(p, 'maladie_chronique').waitFor();
+    verifier((await p.locator('#question-asthme').count()) === 0, 'Avant toute case cochée : l’asthme (question complémentaire) n’a pas de case');
     verifier(
-      apres.maladie_chronique === 'present' && apres.asthme === 'present' && apres.asthme_grave_suivi === 'present' && apres.diabete === 'present' && apres.immunodepression === 'inconnu',
-      `« Non à tout » ne modifie aucune réponse donnée (Oui, Je ne sais pas) ${JSON.stringify(apres)}`,
+      (await p.locator('#phrase-non-coche').innerText()).trim() === 'Les situations non cochées seront considérées comme absentes.',
+      'Écran 1 : la phrase « Les situations non cochées seront considérées comme absentes. » est affichée',
     );
-    verifier(apres.renale_chronique === 'absent' && apres.grossesse === 'absent', '« Non à tout » répond Non aux questions restées sans réponse');
-    verifier((await p.locator('.alerte-contradiction').count()) === 0, '« Non à tout » ne crée aucune contradiction avec un Oui');
+    verifier((await p.locator('#question-maladie_chronique .sous-cases').count()) === 0, 'Case non cochée : aucune sous-case');
+    await caseSituation(p, 'maladie_chronique').check();
+    await p.locator('#question-maladie_chronique .sous-cases #case-diabete').waitFor();
+    verifier(await p.locator('#question-maladie_chronique .sous-cases #case-diabete').isVisible(), 'Case « Maladie chronique » cochée : la sous-case « Diabète » apparaît dessous');
+    await caseSituation(p, 'diabete').check();
+    // Libellé long et exemples : petit texte relié à la case (aria-describedby), affiché au focus.
+    const decrit = await caseSituation(p, 'diabete').getAttribute('aria-describedby');
+    verifier(!!decrit && ((await p.locator(`[id="${decrit}"]`).textContent()) ?? '').trim().length > 0, 'Case : la question complète est reliée par aria-describedby');
+    const nonCochees = await p
+      .locator('.ecran-qui .bloc-cases:not(.bloc-protege) li[data-concept]')
+      .evaluateAll((ls) => ls.filter((l) => !l.querySelector(':scope > label input')?.checked && !l.querySelector(':scope > label input')?.disabled).map((l) => l.dataset.concept));
+    const protections = await p.locator('.ecran-qui .bloc-protege li[data-concept]').evaluateAll((ls) => ls.map((l) => l.dataset.concept));
+    await voirPlan(p);
+    await onglet(p, 'Synthèse');
+    const profilSynthese = p.locator('.vue-synthese .profil-synthese');
+    await profilSynthese.waitFor();
+    const valeur = async (dt) => {
+      const d = profilSynthese.locator('div', { has: p.locator('dt', { hasText: new RegExp(`^${dt}$`) }) }).locator('dd');
+      return (await d.count()) ? (await d.innerText()).split(' · ').map((x) => x.trim()) : [];
+    };
+    const absents = await valeur('Absent');
+    const presents = await valeur('Présent');
+    const manquants = nonCochees.filter((c) => !absents.includes(vocMoteur.libelle(c)));
+    verifier(nonCochees.length > 5 && manquants.length === 0, `« Voir le plan » : les ${nonCochees.length} cases non cochées sont enregistrées « Non » ${manquants.join(', ')}`);
+    verifier(
+      ['maladie_chronique', 'diabete'].every((c) => presents.includes(vocMoteur.libelle(c)) && !absents.includes(vocMoteur.libelle(c))),
+      '« Voir le plan » : les cases cochées restent « Oui »',
+    );
+    verifier(
+      protections.every((c) => !absents.includes(vocMoteur.libelle(c))),
+      `« Déjà protégé contre » non coché : reste inconnu, jamais « Non » (${protections.join(', ')})`,
+    );
+    verifier(
+      !absents.includes(vocMoteur.libelle('asthme')) && !presents.includes(vocMoteur.libelle('asthme')),
+      'Question complémentaire (asthme) : laissée sans réponse',
+    );
+    await onglet(p, 'Plan');
+    // Retour à l’écran 1 : décocher une case retire ses sous-cases cochées.
+    await modifierProfil(p);
+    verifier(await caseSituation(p, 'diabete').isChecked(), 'Retour à l’écran 1 : « Diabète » est toujours coché');
+    await caseSituation(p, 'maladie_chronique').uncheck();
+    await p.waitForTimeout(100);
+    verifier((await caseSituation(p, 'diabete').count()) === 0, 'Décocher « Maladie chronique » retire la sous-case « Diabète »');
+    verifier((await p.locator('.alerte-contradiction').count()) === 0, 'Cases : aucune contradiction créée');
     verifier(q.erreurs.length === 0, `Aucune erreur dans la console ${q.erreurs.join(' | ')}`);
     await confidentialite(p, 'Parcours 9', q.journal);
     await q.contexte.close();
@@ -679,9 +802,7 @@ try {
     await etapeProfil(p).waitFor();
     await p.locator('#age-valeur').fill('30');
     await choisirUnite(p, 'ans');
-    await p.locator('.tuile-puce', { hasText: 'Enceinte' }).click();
-    await p.getByRole('button', { name: /Continuer/ }).click();
-    await etapeQuestions(p).waitFor();
+    await caseSituation(p, 'grossesse').check();
     const champ = p.locator('#semaines-grossesse');
     await champ.click();
     // Frappe lente, chiffre par chiffre : le champ ne doit pas être remplacé entre « 2 » et « 8 ».
@@ -691,15 +812,21 @@ try {
     await p.waitForTimeout(150);
     verifier((await champ.inputValue()) === '28', `Semaines : « 28 » conservé après la sortie du champ (${await champ.inputValue()})`);
     await voirPlan(p);
+    verifier(/Enceinte de 28 semaines/.test(await p.locator('.resume-profil').innerText()), 'Semaines : l’en-tête du plan dit « Enceinte de 28 semaines »');
     const dcat = rangeePlan(p, 'dcat-dt');
-    const texte = (await dcat.count()) === 1 ? await dcat.innerText() : '';
-    verifier(/actuellement 28 semaines/.test(texte), `Semaines : le dcaT est situé à 28 semaines dans le plan (${texte.replace(/\s+/g, ' ').slice(0, 160)})`);
-    verifier(/Dose 1 dès aujourd’hui/.test(texte), 'Semaines : à 28 semaines, la dose de dcaT est possible dès aujourd’hui');
+    const quand = (await dcat.count()) === 1 ? (await dcat.locator('.fait-quand').innerText()).replace(/\s+/g, ' ') : '';
+    verifier(/^Possible aujourd’hui/.test(quand) && (await p.locator('#donner-dcat-dt').isEnabled()), `Semaines : à 28 semaines, le dcaT est « Possible aujourd’hui » (${quand})`);
+    // Contre-épreuve : à 20 semaines, le dcaT n’est pas possible aujourd’hui (date affichée, case désactivée).
+    await modifierProfil(p);
+    await p.locator('#semaines-grossesse').fill('20');
+    await voirPlan(p);
+    const quand20 = (await rangeePlan(p, 'dcat-dt').locator('.fait-quand').innerText()).replace(/\s+/g, ' ');
+    verifier(/^à partir du /.test(quand20) && (await p.locator('#donner-dcat-dt').isDisabled()), `Semaines : à 20 semaines, le dcaT est daté, non cochable aujourd’hui (${quand20})`);
     verifier(g.erreurs.length === 0, `Aucune erreur dans la console ${g.erreurs.join(' | ')}`);
     await g.contexte.close();
   }
 
-  /* ---------------- v5 : grossesse de 28 semaines (cible ≤ 6 actions) ---------------- */
+  /* ---------------- Grossesse de 28 semaines (cible ≤ 5 actions) ---------------- */
   console.log('Parcours 10 — 30 ans, enceinte de 28 semaines → plan vaccinal et les deux PDF');
   {
     const g = await nouvellePage({ viewport: { width: 1366, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
@@ -712,27 +839,23 @@ try {
       await f();
     };
     const debut = Date.now();
-    await action(() => p.locator('#age-valeur').fill('30'));
-    await action(() => choisirUnite(p, 'ans'));
-    await action(() => p.locator('.tuile-puce', { hasText: 'Enceinte' }).click());
-    await action(() => p.getByRole('button', { name: /Continuer/ }).click());
-    await etapeQuestions(p).waitFor();
-    verifier((await reponse(p, 'grossesse')) === 'present', 'Tuile « Enceinte » : la grossesse est répondue Oui dans le questionnaire');
+    await action(() => p.locator('#age-valeur').fill('30 ans'));
+    await action(() => caseSituation(p, 'grossesse').check());
+    verifier(await caseSituation(p, 'grossesse').isChecked(), 'Case « Enceinte » : la grossesse est répondue Oui');
     // Le champ des semaines remplace les questions « 2e ou 3e trimestre » et « 32e à 36e semaine ».
     verifier(
       (await p.locator('#question-grossesse_13_semaines_plus, #question-grossesse_32_36_semaines').count()) === 0,
-      'Questionnaire : plus de questions « trimestre » ni « 32e à 36e semaine » (remplacées par le champ des semaines)',
+      'Écran 1 : aucune case « trimestre » ni « 32e à 36e semaine » (remplacées par le champ des semaines)',
     );
-    verifier(await p.locator('#question-grossesse .sous-questions #semaines-grossesse').isVisible(), 'Questionnaire : champ « Semaines de grossesse » sous « Enceinte : Oui »');
+    verifier(await p.locator('#question-grossesse .sous-cases #semaines-grossesse').isVisible(), 'Écran 1 : champ « Semaines de grossesse » sous la case « Enceinte »');
     await action(() => p.locator('#semaines-grossesse').fill('28'));
     await action(() => voirPlan(p));
     const actionsPlan = actions;
 
     const dcat = rangeePlan(p, 'dcat-dt');
     const inf = rangeePlan(p, 'inf-injectable');
-    const texteDcat = (await dcat.count()) === 1 ? (await dcat.innerText()).replace(/\s+/g, ' ') : '';
-    verifier(/actuellement 28 semaines/.test(texteDcat), `Plan : dcaT situé à 28 semaines (sortie du champ en cliquant « Voir le plan ») (${texteDcat.slice(0, 160)})`);
-    verifier(/Dose 1 dès aujourd’hui/.test(texteDcat), 'Plan : à 28 semaines, la dose de dcaT est possible dès aujourd’hui');
+    const quandDcat = (await dcat.count()) === 1 ? (await dcat.locator('.fait-quand').innerText()).replace(/\s+/g, ' ') : '';
+    verifier(/^Possible aujourd’hui/.test(quandDcat), `Plan : à 28 semaines (sortie du champ en cliquant « Voir le plan »), le dcaT est « Possible aujourd’hui » (${quandDcat})`);
     verifier(
       (await inf.count()) === 1 && /grossesse|trimestre/i.test(await inf.locator('.ligne-2').innerText()),
       'Plan : influenza (Inf injectable) listé, relié à la grossesse (2e ou 3e trimestre déduit des 28 semaines)',
@@ -746,17 +869,31 @@ try {
       const r = rangeePlan(p, id);
       const n = await r.count();
       verifier((await aFaire.locator(`#plan-${id}`).count()) === 0, `Grossesse : ${sigle} n’est pas dans « À faire »`);
-      const texte = n ? (await r.innerText()).replace(/\s+/g, ' ') : '';
-      verifier(!/dès aujourd’hui|à partir du/.test(texte), `Grossesse : ${sigle} n’est pas proposé « dès aujourd’hui » ni à une date (${texte.slice(0, 120) || 'absent du plan'})`);
+      const texte = n ? ((await r.textContent()) ?? '').replace(/\s+/g, ' ') : '';
+      verifier(!/aujourd’hui|à partir du/i.test(texte), `Grossesse : ${sigle} n’est proposé ni aujourd’hui ni à une date (${texte.slice(0, 120) || 'absent du plan'})`);
+      verifier(
+        (await p.locator(`#donner-${id}`).count()) === 0 || (await p.locator(`#donner-${id}`).isDisabled()),
+        `Grossesse : ${sigle} ne peut pas être coché « donné aujourd’hui »`,
+      );
       if (n) {
         presentsApres++;
         verifier(
-          (await p.locator('.vue-plan section.groupe-plan.statut-reporte', { has: p.locator(`#plan-${id}`) }).count()) === 1,
+          (await p.locator('.vue-plan details.groupe-plan.statut-reporte', { has: p.locator(`#plan-${id}`) }).count()) === 1,
           `Grossesse : ${sigle} figure sous « Après la grossesse »`,
         );
       }
     }
     verifier(presentsApres > 0 && /Après la grossesse/.test(await p.locator('#plan-reporte').innerText()), `Grossesse : un groupe « Après la grossesse » est affiché (${presentsApres} vaccin(s))`);
+    // « Tout sélectionner » : jamais VPH, RRO ni Var parmi les vaccins donnés aujourd’hui.
+    await p.getByRole('button', { name: 'Tout sélectionner' }).click();
+    const donnesGrossesse = await p.locator('.vue-plan input[id^="donner-"]:checked').evaluateAll((a) => a.map((i) => i.id.replace('donner-', '')));
+    verifier(
+      donnesGrossesse.length > 0 && donnesGrossesse.every((id) => !REPORTES_GROSSESSE.some((x) => x.id === id)),
+      `Grossesse, « Tout sélectionner » : ni VPH, ni RRO, ni Var donnés aujourd’hui (${donnesGrossesse.join(', ')})`,
+    );
+    const calendrierGrossesse = (await p.locator('.calendrier-suggere').textContent()) ?? '';
+    verifier(!/\b(VPH|RRO|Var|Rougeole|Varicelle|papillome)\b/i.test(calendrierGrossesse), 'Grossesse : le calendrier suggéré ne propose ni VPH, ni RRO, ni Var');
+    await p.getByRole('button', { name: 'Tout désélectionner' }).click();
     const textePlan = await p.locator('.vue-plan').innerText();
     verifier(formulationsInterdites(textePlan).length === 0, `Plan : aucune formulation interdite ${formulationsInterdites(textePlan).join(' | ')}`);
     await p.screenshot({ path: 'captures/10-plan-grossesse.png', fullPage: true });
@@ -764,14 +901,14 @@ try {
     // PDF « Dossier clinique ».
     actions++;
     const clinique = await exporterPdf(p, 'clinique', 'captures/10-plan-grossesse.pdf');
-    verifier(clinique.imprime, 'PDF dossier clinique : « Exporter en PDF › Dossier clinique » lance l’impression');
+    verifier(clinique.imprime, 'PDF dossier clinique : menu « Dossier clinique » lance l’impression');
     verifier(clinique.visible, 'PDF dossier clinique : la synthèse est rendue pour l’impression');
     verifier(/dcaT/.test(clinique.texte) && /Inf injectable/.test(clinique.texte) && /Plan vaccinal/i.test(clinique.texte), 'PDF dossier clinique : le plan vaccinal (dcaT, Inf injectable) est dans le document');
     verifier(formulationsInterdites(clinique.texte).length === 0, `PDF dossier clinique : aucune formulation interdite ${formulationsInterdites(clinique.texte).join(' | ')}`);
     verifier(clinique.pdf.length > 10000 && clinique.pdf.subarray(0, 5).toString() === '%PDF-', `PDF dossier clinique généré (${clinique.pdf.length} octets, ${clinique.pages} pages)`);
     // PDF « Plan pour la personne ».
     const personne = await exporterPdf(p, 'personne', 'captures/10-plan-grossesse-personne.pdf');
-    verifier(personne.imprime && personne.visible, 'PDF pour la personne : « Exporter en PDF › Plan pour la personne » lance l’impression du plan simplifié');
+    verifier(personne.imprime && personne.visible, 'PDF pour la personne : le bouton principal « Imprimer / PDF pour la personne » lance l’impression du plan simplifié');
     verifier(/Votre plan vaccinal/.test(personne.texte) && /dcaT/.test(personne.texte), 'PDF pour la personne : titre « Votre plan vaccinal » et dcaT');
     verifier(!/https?:\/\/|msss\.gouv|Code [GRA]\b/.test(personne.texte), 'PDF pour la personne : ni adresse web ni code G/R/A');
     verifier(formulationsInterdites(personne.texte).length === 0, `PDF pour la personne : aucune formulation interdite ${formulationsInterdites(personne.texte).join(' | ')}`);
@@ -789,6 +926,9 @@ try {
       }
     }
     const duree = Date.now() - debut;
+    const noteGrossesse = await copier(p);
+    verifierNote(noteGrossesse, 'Copier (grossesse)', '30 ans');
+    verifier(/^Profil : 30 ans, femme, enceinte de 28 semaines/m.test(noteGrossesse), `Copier (grossesse) : « femme » déduit de la grossesse (${noteGrossesse.split('\n').find((l) => l.startsWith('Profil')) ?? ''})`);
 
     // Même grossesse, sans carnet : la conduite « statut non prouvé » ajoute RRO et Var (calendrier des adultes);
     // pendant la grossesse, ils restent « Après la grossesse », à l’écran et dans les deux PDF.
@@ -796,7 +936,7 @@ try {
     await p.waitForTimeout(150);
     for (const { id, sigle } of REPORTES_GROSSESSE.filter((x) => x.id === 'rro' || x.id === 'var')) {
       verifier(
-        (await p.locator('.vue-plan section.groupe-plan.statut-reporte', { has: p.locator(`#plan-${id}`) }).count()) === 1 &&
+        (await p.locator('.vue-plan details.groupe-plan.statut-reporte', { has: p.locator(`#plan-${id}`) }).count()) === 1 &&
           (await aFaire.locator(`#plan-${id}`).count()) === 0,
         `Grossesse sans carnet : ${sigle} (statut non prouvé) reste sous « Après la grossesse », jamais « À faire »`,
       );
@@ -821,8 +961,8 @@ try {
     );
 
     verifier(
-      actionsPlan <= 6,
-      `Grossesse : plan affiché en ${actionsPlan} actions, cible ≤ 6 (${actions} avec l’export PDF, ${Math.round(duree / 100) / 10} s)`,
+      actionsPlan <= 5,
+      `Grossesse : 30 ans + 28 semaines → plan affiché en ${actionsPlan} actions, cible ≤ 5 (${actions} avec l’export PDF, ${Math.round(duree / 100) / 10} s)`,
     );
     verifier(duree < 30000, `Grossesse : plan exporté en moins de 30 s (${Math.round(duree / 100) / 10} s)`);
     verifier(new URL(p.url()).pathname === '/' && !new URL(p.url()).search && !new URL(p.url()).hash, 'Grossesse : aucune donnée de profil dans l’URL');
@@ -831,73 +971,113 @@ try {
     await g.contexte.close();
   }
 
-  /* ---------------- v5 (intégration E + F) : questionnaire court, bébé, préposée sans carnet, tabac ---------------- */
-  console.log('Parcours 10 ter — questionnaire : au plus 10 questions essentielles d’emblée (4 profils)');
-  for (const [age, unite, puces] of [
-    ['30', 'ans', ['Enceinte']],
-    ['67', 'ans', ['Maladie chronique']],
-    ['2', 'mois', []],
-    ['45', 'ans', ['Travaille en santé']],
+  /* ---------------- Garantie : chaque question essentielle du moteur a sa case (4 cas de référence) ---------------- */
+  console.log('Parcours 10 ter — écran 1 : chaque question essentielle du moteur a sa case, sous-cases sous la case cochée (4 cas)');
+  for (const cas of [
+    { nom: '30 ans enceinte de 28 semaines', valeur: 30, unite: 'ans', cocher: ['grossesse'], semaines: 28 },
+    { nom: '67 ans diabète', valeur: 67, unite: 'ans', cocher: ['maladie_chronique', 'diabete'] },
+    { nom: 'bébé de 2 mois', valeur: 2, unite: 'mois', cocher: [] },
+    { nom: '45 ans travailleuse de la santé sans carnet', valeur: 45, unite: 'ans', cocher: ['travail_milieu_risque', 'travailleur_sante'], sansCarnet: true },
   ]) {
     const q = await nouvellePage();
     const p = q.page;
     await p.goto(BASE + '/');
     await etapeProfil(p).waitFor();
-    await p.locator('#age-valeur').fill(age);
-    await choisirUnite(p, unite);
-    for (const x of puces) await p.locator('.tuile-puce', { hasText: x }).click();
-    await p.getByRole('button', { name: /Continuer/ }).click();
-    await etapeQuestions(p).waitFor();
-    const nom = `${age} ${unite}${puces.length ? ` + ${puces.join(', ')}` : ''}`;
-    const essentielles = await p.locator('.etape-questions .carte-groupe:not(.autres-situations) fieldset.question').filter({ visible: true }).count();
-    verifier(essentielles > 0 && essentielles <= 10, `Questionnaire (${nom}) : ${essentielles} questions essentielles affichées d’emblée (au plus 10)`);
-    const autres = p.locator('details.autres-situations');
-    if (await autres.count())
-      verifier(
-        !(await autres.evaluate((d) => d.open)) && /Autres situations\s*\(facultatif\)/.test(await autres.locator('summary').innerText()),
-        `Questionnaire (${nom}) : les questions complémentaires sont repliées sous « Autres situations (facultatif) »`,
-      );
-    const jauge = await p.locator('#jauge-questions [role=progressbar]').getAttribute('aria-valuemax');
-    verifier(Number(jauge) <= 11, `Questionnaire (${nom}) : la jauge compte les questions essentielles seulement (${jauge})`);
+    await p.locator('#age-valeur').fill(`${cas.valeur} ${cas.unite}`);
+    await p.locator('.tuile-case').first().waitFor();
+    for (const c of cas.cocher) await caseSituation(p, c).check();
+    if (cas.semaines) await p.locator('#semaines-grossesse').fill(String(cas.semaines));
+    if (cas.sansCarnet) await p.locator('.case-carnet input').check();
+    await p.waitForTimeout(150);
+    const concepts = Object.fromEntries(cas.cocher.map((c) => [c, 'present']));
+    if (cas.semaines) Object.assign(concepts, moteurQuestions.deductionsSemaines(cas.semaines));
+    const attendues = casesAttendues(cas.valeur, cas.unite, concepts, { sansCarnet: cas.sansCarnet });
+    const affichees = new Map(
+      (
+        await p.locator('.ecran-qui li[data-concept]').evaluateAll((ls) =>
+          ls.filter((l) => l.offsetParent !== null).map((l) => [l.dataset.concept, l.parentElement?.closest('li[data-concept]')?.dataset.concept ?? null]),
+        )
+      ).map(([c, parent]) => [c, parent]),
+    );
+    const manquantes = attendues.filter((x) => !affichees.has(x.concept));
+    const malPlacees = attendues.filter((x) => affichees.has(x.concept) && affichees.get(x.concept) !== x.parent);
+    verifier(
+      attendues.length > 0 && manquantes.length === 0,
+      `Écran 1 (${cas.nom}) : les ${attendues.length} questions essentielles du moteur ont leur case ${manquantes.map((x) => x.concept).join(', ')}`,
+    );
+    verifier(
+      malPlacees.length === 0 && attendues.filter((x) => x.parent).every((x) => cas.cocher.includes(x.parent)),
+      `Écran 1 (${cas.nom}) : les sous-questions essentielles sont sous la case cochée (${attendues.filter((x) => x.parent).map((x) => `${x.parent} › ${x.concept}`).join(', ') || 'aucune'}) ${malPlacees.map((x) => x.concept).join(', ')}`,
+    );
+    const racinesSituations = await p.locator('.ecran-qui .bloc-cases:not(.bloc-protege) > .grille-cases > li[data-concept]').count();
+    verifier(racinesSituations > 0 && racinesSituations <= 10, `Écran 1 (${cas.nom}) : ${racinesSituations} cases principales (au plus 10)`);
+    const longs = await p.locator('.ecran-qui .bloc-cases .libelle-case').evaluateAll((a) => a.map((x) => x.textContent.trim()).filter((t) => t.split(/\s+/).length > 5));
+    verifier(longs.length === 0, `Écran 1 (${cas.nom}) : libellés de cases courts ${longs.join(' | ')}`);
     verifier(q.erreurs.length === 0, `Aucune erreur dans la console ${q.erreurs.join(' | ')}`);
     await q.contexte.close();
   }
 
-  console.log('Parcours 10 quater — bébé de 2 mois : pas d’HB ni de Hib séparés, visites aux repères de 4 mois et 1 an');
+  console.log('Parcours 10 quater — bébé de 2 mois : pas d’HB ni de Hib séparés; « Tout sélectionner » → prochaine visite à 4 mois');
   {
-    const b = await nouvellePage();
+    const b = await nouvellePage({ viewport: { width: 1366, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
     const p = b.page;
     await p.goto(BASE + '/');
     await etapeProfil(p).waitFor();
     await p.locator('#age-valeur').fill('2');
     await choisirUnite(p, 'mois');
-    await p.getByRole('button', { name: /Continuer/ }).click();
-    await etapeQuestions(p).waitFor();
     await voirPlan(p);
     const aFaire = p.locator('.vue-plan section.groupe-plan.statut-a_faire');
     verifier((await rangeePlan(p, 'dcat-hb-vpi-hib').count()) === 1 && (await aFaire.locator('#plan-dcat-hb-vpi-hib').count()) === 1, 'Bébé : DCaT-HB-VPI-Hib à faire');
-    for (const [id, sigle] of [
-      ['hb', 'HB'],
-      ['hib', 'Hib'],
-    ]) {
-      verifier((await aFaire.locator(`#plan-${id}`).count()) === 0, `Bébé : ${sigle} ne figure pas comme vaccin séparé à faire`);
-      const suivantes = await aFaire.locator('.dose-suivante .sigle').allTextContents();
-      verifier(!suivantes.includes(sigle), `Bébé : aucune dose de ${sigle} séparée dans les visites suivantes (${suivantes.join(', ')})`);
-    }
+    const titreHexa = ((await rangeePlan(p, 'dcat-hb-vpi-hib').locator('.nom-courant').textContent()) ?? '').replace(/\s+/g, ' ');
+    verifier(/^Diphtérie, coqueluche… \(DCaT-HB-VPI-Hib\)/.test(titreHexa), `Bébé : nom long raccourci avec « … » et le sigle (${titreHexa.slice(0, 80)})`);
     verifier(
-      /Inclut aussi[^.]*\bHB\b[^.]*\bHib\b/.test(await rangeePlan(p, 'dcat-hb-vpi-hib').innerText()),
+      /Inclut aussi[^.]*\bHB\b[^.]*\bHib\b/.test((await rangeePlan(p, 'dcat-hb-vpi-hib').textContent()) ?? ''),
       'Bébé : la rangée DCaT-HB-VPI-Hib indique qu’elle inclut HB et Hib (ne pas les donner séparément)',
     );
+    const possibles = await aFaire.locator('input[id^="donner-"]:not([disabled])').count();
+    const nomsPossibles = await aFaire
+      .locator('li.rangee-plan', { has: p.locator('input[id^="donner-"]:not([disabled])') })
+      .evaluateAll((ls) => ls.map((l) => l.querySelector('.nom-courant')?.childNodes[0]?.textContent?.trim()));
+    const avantSelection = await p.locator('.visites-suggerees .dose-visite strong').allTextContents();
+    verifier(
+      avantSelection.every((n) => !nomsPossibles.some((x) => x && (x === n.trim() || x.startsWith(n.trim())))) && !/DCaT-HB-VPI-Hib|Pneumocoque|Rotavirus/.test(avantSelection.join(' ')),
+      `Bébé : sans vaccin coché, le calendrier ne date aucune dose suivante des vaccins possibles aujourd’hui (${avantSelection.join(', ') || 'aucune visite'})`,
+    );
+    verifier(possibles > 0 && (await aFaire.locator('input[id^="donner-"]:checked').count()) === 0, `Bébé : ${possibles} vaccins « Possible aujourd’hui », aucun pré-coché`);
+    await p.getByRole('button', { name: 'Tout sélectionner' }).click();
+    verifier((await aFaire.locator('input[id^="donner-"]:checked').count()) === possibles, 'Bébé : « Tout sélectionner » coche tous les vaccins possibles aujourd’hui');
     const ref = aujourdhuiQuebec();
     const naissance = moinsMois(ref, 2);
-    const attendues = [`à partir du ${dateLongue(moinsMois(naissance, -4))}`, `à partir du ${dateLongue(moinsMois(naissance, -12))}`];
-    const dates = (await aFaire.locator('.visite-plan .date-visite').allTextContents()).map((t) => t.trim());
-    verifier(dates[0] === 'aujourd’hui', `Bébé : visite 1 aujourd’hui (${dates[0]})`);
+    const visites = p.locator('.visites-suggerees > li');
+    const dates = await visites.evaluateAll((ls) => ls.map((l) => l.dataset.date));
+    const attendues = [moinsMois(naissance, -4), moinsMois(naissance, -12)];
+    verifier(dates[0] === attendues[0], `Bébé, tout sélectionné : prochaine visite au repère de 4 mois, le ${dateAbregee(attendues[0])} (affiché : ${dates.map(dateAbregee).join(', ')})`);
+    verifier(dates.includes(attendues[1]), `Bébé, tout sélectionné : visite au repère de 1 an (${dateAbregee(attendues[1])})`);
+    verifier(dates.length > 0 && dates.every((d) => d > ref), 'Bébé : aucune date passée ni d’aujourd’hui dans les prochaines visites');
     verifier(
-      JSON.stringify(dates.slice(1).filter((d) => d.startsWith('à partir du'))) === JSON.stringify(attendues),
-      `Bébé : prochaines visites aux repères de 4 mois et 1 an (${attendues.join(', ')}) — affiché : ${dates.slice(1).join(', ')}`,
+      (await visites.first().locator('.date-visite').innerText()).trim() === `à partir du ${dateAbregee(attendues[0])}`,
+      `Bébé : la visite est datée « à partir du ${dateAbregee(attendues[0])} »`,
     );
+    const nomsVisites = await p.locator('.visites-suggerees .dose-visite strong').allTextContents();
+    verifier(
+      nomsVisites.length > 0 && nomsVisites.every((n) => !/^(HB|Hib|Hépatite B|Hæmophilus influenzæ de type b)$/.test(n.trim())),
+      `Bébé : aucune dose d’HB ni de Hib séparée dans les prochaines visites (${[...new Set(nomsVisites)].join(', ')})`,
+    );
+    const note = await copier(p);
+    verifierNote(note, 'Copier (bébé)', '2 mois');
+    verifier(
+      /^Donnés aujourd’hui : /m.test(note) && /^Prochaines doses :/m.test(note) && note.includes(`à partir du ${dateAbregee(attendues[0])}`),
+      'Copier (bébé) : la note contient « Donnés aujourd’hui » puis « Prochaines doses » (4 mois)',
+    );
+    verifier(!/femme/i.test(note), 'Copier (bébé) : aucun sexe inventé dans la note');
+    const personne = await exporterPdf(p, 'personne', 'captures/10-bebe-personne.pdf');
+    verifier(/Donnés aujourd’hui/.test(personne.texte) && /Prochaines doses/.test(personne.texte), 'PDF pour la personne (bébé) : vaccins donnés aujourd’hui et prochaines doses');
+    verifier(personne.pages === 1, `PDF pour la personne (bébé) : 1 page (${personne.pages})`);
+    verifier(formulationsInterdites(personne.texte).length === 0, `PDF pour la personne (bébé) : aucune formulation interdite ${formulationsInterdites(personne.texte).join(' | ')}`);
+    const textePlan = (await p.locator('.vue-plan').textContent()) ?? '';
+    verifier(formulationsInterdites(textePlan).length === 0, `Bébé : aucune formulation interdite dans le plan ${formulationsInterdites(textePlan).join(' | ')}`);
     verifier(b.erreurs.length === 0, `Aucune erreur dans la console ${b.erreurs.join(' | ')}`);
+    await confidentialite(p, 'Parcours 10 quater', b.journal);
     await b.contexte.close();
   }
 
@@ -909,11 +1089,11 @@ try {
     await etapeProfil(p).waitFor();
     await p.locator('#age-valeur').fill('45');
     await choisirUnite(p, 'ans');
-    await p.locator('.tuile-puce', { hasText: 'Travaille en santé' }).click();
-    await p.getByRole('button', { name: /Continuer/ }).click();
-    await etapeQuestions(p).waitFor();
+    await caseSituation(p, 'travail_milieu_risque').check();
+    await caseSituation(p, 'travailleur_sante').check();
     await p.locator('.case-carnet input').check();
     await voirPlan(p);
+    verifier(/Sans carnet/.test(await p.locator('.resume-profil').innerText()), 'Sans carnet : l’en-tête du plan le dit');
     verifier(/Amorcer la vaccination/.test(await p.locator('.amorcer-plan').innerText()), 'Sans carnet : « Amorcer la vaccination selon le PIQ » en tête du plan');
     const aFaire = p.locator('.vue-plan section.groupe-plan.statut-a_faire');
     for (const [id, sigle] of [
@@ -922,7 +1102,7 @@ try {
     ]) {
       const r = rangeePlan(p, id);
       verifier((await aFaire.locator(`#plan-${id}`).count()) === 1, `Sans carnet : ${sigle} figure à faire`);
-      const motif = (await r.count()) ? (await r.locator('.fait-pourquoi').innerText()).replace(/\s+/g, ' ') : '';
+      const motif = (await r.count()) ? ((await r.locator('.fait-pourquoi').textContent()) ?? '').replace(/\s+/g, ' ') : '';
       verifier(/statut vaccinal non prouvé/i.test(motif), `Sans carnet : ${sigle} avec le motif « statut vaccinal non prouvé » (${motif.trim()})`);
     }
     verifier(!/Vérifier le carnet/.test(await aFaire.innerText()), 'Sans carnet : aucune ligne à faire ne demande de « vérifier le carnet »');
@@ -932,6 +1112,11 @@ try {
     await t.waitFor();
     verifier(/Statut vaccinal non prouvé/i.test(await t.innerText()), 'Sans carnet : le tiroir du RRO s’ouvre et donne le motif du PIQ');
     await fermerTiroir(p);
+    const noteSansCarnet = await copier(p);
+    verifierNote(noteSansCarnet, 'Copier (sans carnet)', '45 ans');
+    verifier(/^Vaccins reçus : historique inconnu/m.test(noteSansCarnet), 'Copier (sans carnet) : « Vaccins reçus : historique inconnu »');
+    const personneSansCarnet = await exporterPdf(p, 'personne', 'captures/10-sans-carnet-personne.pdf');
+    verifier(personneSansCarnet.pages === 1, `PDF pour la personne (sans carnet) : 1 page (${personneSansCarnet.pages})`);
     verifier(c.erreurs.length === 0, `Aucune erreur dans la console ${c.erreurs.join(' | ')}`);
     await confidentialite(p, 'Parcours 10 quinquies', c.journal);
     await c.contexte.close();
@@ -944,8 +1129,7 @@ try {
     await p.goto(BASE + '/');
     await etapeProfil(p).waitFor();
     await p.locator('#age-valeur').fill('67 ans');
-    await p.getByRole('button', { name: /Continuer/ }).click();
-    await etapeQuestions(p).waitFor();
+    await autreSituation(p);
     await p.locator('#recherche-concept').fill('tabac');
     const info = p.locator('.info-condition', { hasText: 'Tabagisme' });
     await info.waitFor();
@@ -968,8 +1152,8 @@ try {
     await f.contexte.close();
   }
 
-  /* ---------------- v5 : vaccins reçus ---------------- */
-  console.log('Parcours 11 — vaccins reçus : Zona-SU, 1 dose il y a 11 mois');
+  /* ---------------- Vaccins reçus, puis donnés aujourd’hui ---------------- */
+  console.log('Parcours 11 — 67 ans, diabète : Zona-SU 1 dose reçue, puis grippe et zona donnés aujourd’hui');
   {
     const v = await nouvellePage({ viewport: { width: 1366, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
     const p = v.page;
@@ -977,14 +1161,29 @@ try {
     await etapeProfil(p).waitFor();
     await p.locator('#age-valeur').fill('67');
     await choisirUnite(p, 'ans');
-    await p.locator('.tuile-puce', { hasText: 'Maladie chronique' }).click();
-    await p.getByRole('button', { name: /Continuer/ }).click();
-    await etapeQuestions(p).waitFor();
-    verifier((await reponse(p, 'maladie_chronique')) === 'present', 'Tuile « Maladie chronique » : répondue Oui');
-    await repondre(p, 'diabete', 'Oui');
+    await caseSituation(p, 'maladie_chronique').check();
+    await caseSituation(p, 'diabete').check();
     await voirPlan(p);
+    verifier(/^67 ans · Diabète$/.test(((await p.locator('.resume-profil .texte-resume').textContent()) ?? '').trim()), `En-tête : « 67 ans · Diabète — Modifier » (${await p.locator('.resume-profil .texte-resume').textContent()})`);
     const zona = rangeePlan(p, 'zona-su');
     verifier((await zona.count()) === 1, 'Plan : Zona-SU figure dans le plan (67 ans, diabète)');
+    verifier(/^Zona\b/.test((await zona.locator('.nom-courant').textContent()) ?? '') && /Shingrix/.test((await zona.locator('.nom-commercial').textContent().catch(() => '')) ?? ''), 'Plan : nom courant « Zona » et nom commercial (Shingrix) en petit');
+    // Situations rares (niveau « complementaire » du questionnaire du moteur) : une ligne discrète, dépliable.
+    const carteRares = p.locator('.vue-plan .carte-preciser');
+    const ligneRares = ((await carteRares.locator('.ligne-rares').textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ');
+    verifier(/^\d+ situations? rares? à vérifier/.test(ligneRares), `À préciser (67 ans) : situations rares repliées en une ligne (${ligneRares.trim()})`);
+    verifier(
+      (await carteRares.evaluate((el) => el.classList.contains('seulement-rares'))) && (await carteRares.locator('.questions-preciser').first().isHidden()),
+      'À préciser (67 ans) : toutes rares → la carte se réduit à la ligne, questions masquées',
+    );
+    await carteRares.getByRole('button', { name: 'Afficher' }).click();
+    verifier(
+      (await carteRares.locator('.question-rapide').first().isVisible()) && (await carteRares.getByRole('button', { name: /Oui/ }).count()) > 0,
+      'À préciser (67 ans) : « Afficher » déplie les questions Oui/Non',
+    );
+    await carteRares.getByRole('button', { name: 'Masquer' }).click();
+    const gratuits = await p.locator('.vue-plan .gratuit').allTextContents();
+    verifier(gratuits.every((t) => t.trim() === 'Gratuit'), 'Plan : seule la mention « Gratuit » (code G) est affichée');
 
     const ref = aujourdhuiQuebec();
     const derniere = moinsMois(ref, 11);
@@ -996,48 +1195,77 @@ try {
     verifier(((await editeur.locator('output').textContent()) ?? '').trim() === '1', '« Déjà reçu » : 1 dose inscrite par défaut');
     await p.locator('#recu-zona-su-date').fill(derniere);
     await p.waitForTimeout(200);
-    const ligne = await zona.locator('.ligne-2').innerText();
-    verifier(ligne.includes(`1 dose reçue · le ${dateLongue(derniere)}`), `Plan : « 1 dose reçue le ${dateLongue(derniere)} » affiché`);
+    const recu = ((await zona.locator('.fait-recu').textContent()) ?? '').replace(/\s+/g, ' ');
+    verifier(recu.includes(`1 dose reçue · le ${dateLongue(derniere)}`), `Plan : « 1 dose reçue · le ${dateLongue(derniere)} » affiché (${recu})`);
+    let quandZona = ((await zona.locator('.fait-quand').textContent()) ?? '').trim();
     verifier(
-      ligne.includes(`Dose 2 à partir du ${dateLongue(attendue)}`) || (attendue === ref && ligne.includes('Dose 2 dès aujourd’hui')),
-      `Plan : dose 2 au plus tôt le ${dateLongue(attendue)} (dernière dose ${dateLongue(derniere)} + 4 semaines, pas avant aujourd’hui) — affiché : ${ligne.match(/Dose 2[^\n·]*/)?.[0]}`,
+      attendue === ref ? /^Possible aujourd’hui/.test(quandZona) : quandZona.startsWith(`à partir du ${dateAbregee(attendue)}`),
+      `Plan : dose 2 au plus tôt le ${dateLongue(attendue)} (dernière dose + 4 semaines, pas avant aujourd’hui) — affiché : ${quandZona}`,
     );
-    await p.getByRole('button', { name: /Copier la synthèse/ }).click();
-    await p.waitForFunction(() => document.querySelector('.message-copie')?.textContent?.includes('copiée'));
-    let presse = await p.evaluate(() => navigator.clipboard.readText());
-    const blocZona = presse.split('\n- ').find((b) => b.startsWith('Zona-SU')) ?? '';
-    verifier(blocZona.includes(`Dose 2 à partir du ${dateLongue(attendue)}`), `Copier : « Dose 2 à partir du ${dateLongue(attendue)} » dans le texte copié`);
-    verifier(presse.includes(`Zona-SU : 1 dose reçue · le ${dateLongue(derniere)}`), 'Copier : la dose reçue est déclarée dans le texte copié');
-    verifier(formulationsInterdites(presse).length === 0, `Copier : aucune formulation interdite ${formulationsInterdites(presse).join(' | ')}`);
+    verifier(/2e dose/.test((await zona.locator('.nom-courant').textContent()) ?? ''), 'Plan : la rangée Zona dit « 2e dose »');
+    let detail = await copier(p, true);
+    const blocZona = detail.split('\n- ').find((b) => b.startsWith('Zona-SU')) ?? '';
+    verifier(
+      blocZona.includes(`Dose 2 à partir du ${dateLongue(attendue)}`),
+      `Copier le détail complet : dose 2 de Zona-SU (${blocZona.replace(/\s+/g, ' ').slice(0, 400)})`,
+    );
+    verifier(detail.includes(`Zona-SU : 1 dose reçue · le ${dateLongue(derniere)}`), 'Copier le détail complet : la dose reçue est déclarée');
 
-    // Même saisie avec une dose récente : la date minimale tombe dans le futur et s’affiche « à partir du ».
+    // Donnés aujourd’hui : grippe et zona.
+    verifier((await p.locator('.vue-plan input[id^="donner-"]:checked').count()) === 0, 'Donner aujourd’hui : aucun vaccin pré-coché');
+    await p.locator('#donner-inf-injectable').check();
+    await p.locator('#donner-zona-su').check();
+    await p.waitForTimeout(150);
+    verifier(/Donné aujourd’hui/.test((await zona.locator('.fait-quand').textContent()) ?? ''), 'Zona coché : « Donné aujourd’hui »');
+    const calendrier = p.locator('.calendrier-suggere');
+    const texteCal = ((await calendrier.textContent()) ?? '').replace(/\s+/g, ' ');
+    verifier(/Donné aujourd’hui : Grippe, Zona/.test(texteCal), `Calendrier suggéré : « Donné aujourd’hui : Grippe, Zona » (${texteCal.slice(0, 120)})`);
+    const datesVisites = await p.locator('.visites-suggerees > li').evaluateAll((ls) => ls.map((l) => l.dataset.date));
+    const nomsVisites = await p.locator('.visites-suggerees .dose-visite strong').allTextContents();
+    verifier(datesVisites.every((d) => d > ref), `Calendrier suggéré : aucune date passée (${datesVisites.join(', ') || 'aucune visite'})`);
+    verifier(
+      nomsVisites.every((n) => !/^(Zona|Grippe)/.test(n.trim())),
+      `Calendrier suggéré cohérent : série de zona complète et grippe annuelle, aucune nouvelle dose de zona ni de grippe (${nomsVisites.join(', ') || 'aucune'})`,
+    );
+    const restants = await p.locator('.vue-plan input[id^="donner-"]:not([disabled]):not(:checked)').evaluateAll((a) => a.map((i) => i.id.replace('donner-', '')));
+    verifier(restants.length === 0 || /À prévoir dès que possible/.test(texteCal), `Calendrier suggéré : les vaccins possibles non cochés sont « À prévoir dès que possible » (${restants.join(', ')})`);
+    const note = await copier(p);
+    verifierNote(note, 'Copier (67 ans)', '67 ans');
+    verifier(/^Profil : 67 ans, Diabète$/m.test(note), 'Copier (67 ans) : profil en langage courant, sans sexe inventé');
+    verifier(note.includes(`Zona : 1 dose reçue · le ${dateLongue(derniere)}`), 'Copier (67 ans) : la dose reçue de zona est dans « Vaccins reçus »');
+    verifier(/^Donnés aujourd’hui : Grippe, Zona$/m.test(note), 'Copier (67 ans) : « Donnés aujourd’hui : Grippe, Zona »');
+    verifier(/Zona \(Shingrix\)/.test(note), 'Copier (67 ans) : nom commercial entre parenthèses');
+    const personne = await exporterPdf(p, 'personne', 'captures/11-67-ans-personne.pdf');
+    verifier(personne.pages === 1, `PDF pour la personne (67 ans) : 1 page (${personne.pages})`);
+    verifier(/Donnés aujourd’hui/.test(personne.texte) && /Shingrix/.test(personne.texte), 'PDF pour la personne (67 ans) : vaccins donnés aujourd’hui et nom commercial');
+    verifier(formulationsInterdites(personne.texte).length === 0, `PDF pour la personne (67 ans) : aucune formulation interdite ${formulationsInterdites(personne.texte).join(' | ')}`);
+
+    // Dose reçue il y a 14 jours : la date minimale tombe dans le futur; zona non cochable aujourd’hui, date affichée.
     const recente = plusJours(ref, -14);
     const attendue2 = plusJours(recente, 28);
+    if (!(await p.locator('#recu-zona-su-date').count())) await zona.getByRole('button', { name: /Modifier|Déjà reçu/ }).click();
     await p.locator('#recu-zona-su-date').fill(recente);
     await p.waitForTimeout(200);
-    const ligne2 = await rangeePlan(p, 'zona-su').locator('.ligne-2').innerText();
-    verifier(ligne2.includes(`Dose 2 à partir du ${dateLongue(attendue2)}`), `Dose reçue il y a 14 jours : « Dose 2 à partir du ${dateLongue(attendue2)} » (intervalle minimal 4 semaines)`);
+    quandZona = ((await zona.locator('.fait-quand').textContent()) ?? '').trim();
+    verifier(quandZona.startsWith(`à partir du ${dateAbregee(attendue2)}`), `Dose reçue il y a 14 jours : « à partir du ${dateAbregee(attendue2)} » (intervalle minimal 4 semaines) — affiché : ${quandZona}`);
     verifier(
-      (await p.locator('.visite-plan', { hasText: `à partir du ${dateLongue(attendue2)}` }).count()) === 1,
-      `Plan : visite « à partir du ${dateLongue(attendue2)} » pour la dose 2 de Zona-SU`,
+      (await p.locator('#donner-zona-su').isDisabled()) && !(await p.locator('#donner-zona-su').isChecked()),
+      'Dose reçue il y a 14 jours : zona non cochable « donné aujourd’hui » (désactivé, avec sa date)',
     );
-    await p.getByRole('button', { name: /Copier la synthèse/ }).click();
-    await p.waitForTimeout(300);
-    presse = await p.evaluate(() => navigator.clipboard.readText());
-    verifier(presse.includes(`Dose 2 à partir du ${dateLongue(attendue2)}`), `Copier : « Dose 2 à partir du ${dateLongue(attendue2)} » dans le texte copié`);
-    const textePlan = await p.locator('.vue-plan').innerText();
+    detail = await copier(p, true);
+    verifier(detail.includes(`Dose 2 à partir du ${dateLongue(attendue2)}`), `Copier le détail complet : « Dose 2 à partir du ${dateLongue(attendue2)} »`);
+    const textePlan = (await p.locator('.vue-plan').textContent()) ?? '';
     verifier(formulationsInterdites(textePlan).length === 0, `Plan : aucune formulation interdite ${formulationsInterdites(textePlan).join(' | ')}`);
     await p.screenshot({ path: 'captures/11-vaccins-recus.png', fullPage: true });
     verifier(new URL(p.url()).pathname === '/' && !new URL(p.url()).search && !new URL(p.url()).hash, 'Vaccins reçus : aucune donnée dans l’URL');
     verifier(v.erreurs.length === 0, `Aucune erreur dans la console ${v.erreurs.join(' | ')}`);
     await confidentialite(p, 'Parcours 11', v.journal);
-    // Nouveau profil : les doses reçues sont effacées.
+    // Nouveau profil : les doses reçues et les vaccins donnés sont effacés.
     await p.getByRole('button', { name: 'Nouveau profil' }).first().click();
     await p.locator('#age-valeur').fill('67 ans');
-    await p.getByRole('button', { name: /Continuer/ }).click();
-    await etapeQuestions(p).waitFor();
     await voirPlan(p);
-    verifier((await p.locator('.vue-plan').innerText()).includes('reçue') === false, 'Nouveau profil : aucune dose reçue conservée');
+    verifier(!((await p.locator('.vue-plan').textContent()) ?? '').includes('reçue'), 'Nouveau profil : aucune dose reçue conservée');
+    verifier((await p.locator('.vue-plan input[id^="donner-"]:checked').count()) === 0, 'Nouveau profil : aucun vaccin « donné aujourd’hui » conservé');
     await v.contexte.close();
   }
 
@@ -1056,22 +1284,31 @@ try {
     await p.goto(BASE + '/');
     await etapeProfil(p).waitFor();
     await p.locator('#age-valeur').fill('30 ans');
-    await p.waitForSelector('.tuile-puce');
+    await p.waitForSelector('.tuile-case');
     let d = await debord();
-    verifier(d <= 0, `320 px étape Profil (âge et puces) : aucun défilement horizontal (${d}px)`);
-    await p.locator('.tuile-puce', { hasText: 'Enceinte' }).click();
-    await p.getByRole('button', { name: /Continuer/ }).click();
-    await etapeQuestions(p).waitFor();
+    verifier(d <= 0, `320 px écran 1 (âge et cases) : aucun défilement horizontal (${d}px)`);
+    await caseSituation(p, 'grossesse').check();
+    await p.locator('#semaines-grossesse').fill('28');
+    await autreSituation(p);
     d = await debord();
-    verifier(d <= 0, `320 px étape Questions : aucun défilement horizontal (${d}px)`);
+    verifier(d <= 0, `320 px écran 1 (enceinte, semaines, autre situation) : aucun défilement horizontal (${d}px)`);
+    const fixe = async (sel) => p.locator(sel).evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return getComputedStyle(el).position === 'fixed' && Math.abs(r.bottom - window.innerHeight) <= 1;
+    });
+    verifier(await fixe('.pied-qui'), '320 px écran 1 : « Voir le plan » fixé en bas de l’écran');
     await voirPlan(p);
-    for (const nom of ['Plan vaccinal', 'Produits', 'Calendrier', 'Synthèse']) {
+    verifier(await fixe('.ecran-plan .outils-resultat'), '320 px plan : « Imprimer / PDF pour la personne » fixé en bas de l’écran');
+    await p.getByRole('button', { name: 'Tout sélectionner' }).click();
+    d = await debord();
+    verifier(d <= 0, `320 px plan avec calendrier suggéré : aucun défilement horizontal (${d}px)`);
+    for (const nom of ['Plan', 'Produits', 'Calendrier', 'Synthèse']) {
       await onglet(p, nom);
       await p.waitForTimeout(150);
       d = await debord();
       verifier(d <= 0, `320 px résultat, onglet ${nom} : aucun défilement horizontal (${d}px)`);
     }
-    await onglet(p, 'Plan vaccinal');
+    await onglet(p, 'Plan');
     await rangeePlan(p, 'dcat-dt').getByRole('button', { name: /Détails/ }).click();
     await p.locator('dialog.tiroir[open]').waitFor();
     d = await debord();

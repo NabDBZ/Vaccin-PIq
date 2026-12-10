@@ -346,7 +346,7 @@ function lireAge(texte: string): { valeur: number | null; unite?: UniteAge; erre
 }
 
 /** Âge : grand champ + unité choisie explicitement (ans / mois / semaines / jours), ou date de naissance. */
-function SaisieAge({
+export function SaisieAge({
   refUnite,
   onSaisie,
 }: {
