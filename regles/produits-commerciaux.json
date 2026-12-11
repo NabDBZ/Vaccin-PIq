@@ -1,5 +1,5 @@
 {
- "_description": "Noms commerciaux des produits, par fiche, rédigés le 2026-12-10 (agent H) à partir du texte du PIQ importé. Chaque nom cite la phrase de la rubrique Composition de sa fiche (« … sont distribués au Canada : … » ou « … disponible au Québec : … »); le vaccin visé (sigle) cite le tableau « Noms commerciaux des vaccins disponibles au Québec »; une condition d’âge ou de situation cite la phrase qui la justifie. L’import vérifie chaque extrait mot pour mot et que le nom figure dans la première citation. Les produits « n’est plus disponible » (HA-Typh-I, Pneu-P, Inf aviaire) et DCaT-VPI (Quadracel, Infanrix-IPV : « le vaccin DCaT-VPI n’est pas disponible au Québec ») sont exclus. Voir docs/audit/decisions-cliniques-en-attente.md, § 13.",
+ "_description": "Noms commerciaux des produits, par fiche, rédigés le 2026-12-10 (agent H) à partir du texte du PIQ importé. Chaque nom cite la phrase de la rubrique Composition de sa fiche (« … sont distribués au Canada : … » ou « … disponible au Québec : … »); le vaccin visé (sigle) cite le tableau « Noms commerciaux des vaccins disponibles au Québec »; une condition d’âge ou de situation cite la phrase qui la justifie. L’import vérifie chaque extrait mot pour mot et que le nom figure dans la première citation. Les produits « n’est plus disponible » (HA-Typh-I, Pneu-P, Inf aviaire) et DCaT-VPI (Quadracel, Infanrix-IPV : « le vaccin DCaT-VPI n’est pas disponible au Québec ») sont exclus. Voir docs/audit/decisions-cliniques-en-attente.md, § 13. Ajout du 2026-12-10 (agent J) : champ « calendrier » (extraits de la rubrique Administration propres au calendrier du produit et remarque reprise quand le produit est choisi), vérifié à l’import : chaque extrait mot pour mot, et la remarque doit être l’un des extraits.",
  "produits": [
   {
    "fiche": "ac-vrs",
@@ -598,7 +598,15 @@
      "passage_id": "piq-vaccins__rota-vaccin-contre-le-rotavirus~0",
      "extrait": "Deux vaccins oraux à virus vivant atténué contre les gastroentérites causées par le rotavirus sont distribués au Canada : Rotarix (GSK); RotaTeq (Merck)."
     }
-   ]
+   ],
+   "calendrier": {
+    "citations": [
+     {
+      "passage_id": "piq-vaccins__rota-vaccin-contre-le-rotavirus~12",
+      "extrait": "Calendrier de Rotarix et RotaTeq Le calendrier régulier inclut l’administration de 2 doses à 2 et 4 mois."
+     }
+    ]
+   }
   },
   {
    "fiche": "rota",
@@ -608,7 +616,20 @@
      "passage_id": "piq-vaccins__rota-vaccin-contre-le-rotavirus~0",
      "extrait": "Deux vaccins oraux à virus vivant atténué contre les gastroentérites causées par le rotavirus sont distribués au Canada : Rotarix (GSK); RotaTeq (Merck)."
     }
-   ]
+   ],
+   "calendrier": {
+    "citations": [
+     {
+      "passage_id": "piq-vaccins__rota-vaccin-contre-le-rotavirus~12",
+      "extrait": "Calendrier de Rotarix et RotaTeq Le calendrier régulier inclut l’administration de 2 doses à 2 et 4 mois."
+     },
+     {
+      "passage_id": "piq-vaccins__rota-vaccin-contre-le-rotavirus~14",
+      "extrait": "le CIQ considère acceptable d’utiliser un calendrier à 2 doses de vaccin RotaTeq pour diminuer le risque de gastroentérites graves à rotavirus requérant une visite aux urgences ou une hospitalisation."
+     }
+    ],
+    "remarque": "le CIQ considère acceptable d’utiliser un calendrier à 2 doses de vaccin RotaTeq pour diminuer le risque de gastroentérites graves à rotavirus requérant une visite aux urgences ou une hospitalisation."
+   }
   },
   {
    "fiche": "rro",
@@ -753,7 +774,16 @@
      "passage_id": "piq-programmes-et-noms-commerciaux-des-vaccins__noms-commerciaux-des-vaccins-disponibles-au-quebec~0",
      "extrait": "Cervarix VPH-2"
     }
-   ]
+   ],
+   "calendrier": {
+    "remarque": "Le PQI ne prévoit pas l’administration du vaccin VPH-2. Une personne peut tout de même recevoir le VPH-2 selon le même calendrier que le VPH-9, sans gratuité, si elle en fait la demande. Toutefois, l’administration d’une dose de VPH-4 ou de VPH-9 sera aussi nécessaire pour qu’une personne soit considérée comme adéquatement vaccinée.",
+    "citations": [
+     {
+      "passage_id": "piq-vaccins__vph-vaccin-contre-les-virus-du-papillome-humain~12",
+      "extrait": "Le PQI ne prévoit pas l’administration du vaccin VPH-2. Une personne peut tout de même recevoir le VPH-2 selon le même calendrier que le VPH-9, sans gratuité, si elle en fait la demande. Toutefois, l’administration d’une dose de VPH-4 ou de VPH-9 sera aussi nécessaire pour qu’une personne soit considérée comme adéquatement vaccinée."
+     }
+    ]
+   }
   },
   {
    "fiche": "vph",

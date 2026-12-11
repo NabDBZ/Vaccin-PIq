@@ -3,7 +3,7 @@
  * Panneau latéral à droite (plein écran sur téléphone), construit sur `<dialog>` modal :
  * focus piégé, Échap ferme, le focus revient au bouton qui l’a ouvert.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { ResultatProduit } from '../contrat/types';
 import type { Vocabulaire } from '../moteur/logique';
@@ -14,7 +14,7 @@ import { LienOfficiel, PictoNature, libelleNature } from './communs';
 import { Icone } from './icones/Icone';
 import { CarteProduit } from './Resultats';
 import { usePassageAdministration } from './Calendrier';
-import { citationReport, citationsStatut, doseEnClair, gratuiteEnClair, libelleStatut, momentEnClair, recuEnClair, schemaEnClair } from './planCommun';
+import { calendrierProduit, citationReport, citationsStatut, doseEnClair, gratuiteEnClair, libelleStatut, momentEnClair, recuEnClair, schemaEnClair } from './planCommun';
 import '../styles/plan.css';
 
 export const nomCourt = (titre: string) => titre.split(' : ').slice(1).join(' : ') || titre;
@@ -26,6 +26,7 @@ export function TiroirProduit({
   voc,
   dateReference,
   onFermer,
+  children,
 }: {
   produit: ResultatProduit;
   element?: ElementPlan | null;
@@ -33,6 +34,8 @@ export function TiroirProduit({
   voc: Vocabulaire;
   dateReference: string;
   onFermer: () => void;
+  /** Contenu ajouté sous « Dans le plan » (ex. « Déjà reçu… » depuis le plan vaccinal). */
+  children?: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { recus } = useConsultation();
@@ -137,6 +140,18 @@ export function TiroirProduit({
                   <dt>Schéma</dt>
                   <dd>{schema ?? 'Voir la posologie du PIQ'}</dd>
                 </div>
+                {calendrierProduit(element).length > 0 && (
+                  <div>
+                    <dt>Calendrier du produit</dt>
+                    <dd>
+                      <ol className="calendrier-produit">
+                        {calendrierProduit(element).map((l) => (
+                          <li key={l}>{l}</li>
+                        ))}
+                      </ol>
+                    </dd>
+                  </div>
+                )}
                 {element.prochaines.length > 0 && (
                   <div>
                     <dt>Prochaines doses</dt>
@@ -198,6 +213,8 @@ export function TiroirProduit({
               )}
             </section>
           )}
+
+          {children}
 
           <nav className="liens-tiroir" aria-label={`Sources ${fiche.sigle}`}>
             <LienOfficiel href={fiche.url_indications}>Ouvrir la rubrique officielle « Indications »</LienOfficiel>

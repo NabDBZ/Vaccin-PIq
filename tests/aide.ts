@@ -23,3 +23,21 @@ export const profil = (p: Partial<Profil> & { ans?: number }): Profil => ({
   age: p.age ?? { mode: 'age', valeur: p.ans ?? null, unite: 'ans', date_naissance: null },
   concepts: p.concepts ?? {},
 });
+
+/**
+ * Termes du plan (décision du client du 10 décembre 2026) : « dû » et « à administrer » sont permis, mais
+ * « à administrer » ne figure que dans la section « À faire » du texte, sur la ligne d’un élément de lettre G
+ * (« Code G (À administrer — gratuit) »); jamais « aucun vaccin recommandé ». Renvoie les lignes fautives.
+ */
+export function lignesTermesInterdits(texte: string): string[] {
+  const fautes: string[] = [];
+  let section = '';
+  for (const l of texte.split('\n')) {
+    const entete = /^(À faire|À préciser|Après la grossesse|À vérifier|Inclus dans un vaccin combiné|Déjà reçu \/ complet) \(\d+\)$/.exec(l);
+    if (entete) section = entete[1];
+    if (/aucun vaccin recommandé/i.test(l)) fautes.push(l);
+    if (/à administrer/i.test(l) && !(section === 'À faire' && /Code G \(À administrer — gratuit\)/.test(l) && (l.match(/à administrer/gi) ?? []).length === 1))
+      fautes.push(l);
+  }
+  return fautes;
+}

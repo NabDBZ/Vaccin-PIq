@@ -342,6 +342,90 @@
   .zone-impression .document-personne:has(.plan-personne.dense) .lignes-notes { gap: 5mm; padding-top: 2mm; }
   .zone-impression .document-personne:has(.plan-personne.dense) .rappel-personne { margin-top: 3mm; }
 }
+
+/* ================================================================== */
+/* v7 : écran « Patient » (vaccins déjà reçus) et « Vaccins du patient » */
+/* ================================================================== */
+
+.ecran-qui .sous-titre-qui { margin: var(--e-3) 0 0; font-size: var(--t-s); color: var(--texte-pale); }
+.ecran-qui .tete-qui { margin-bottom: var(--e-5); }
+.ecran-qui .bloc-cases .ligne-discrete { margin: var(--e-3) 0 0; }
+
+/* Vaccins déjà reçus : une liste compacte. */
+.bloc-recus { margin: 0 0 var(--e-5); }
+.tete-recus { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e-2) var(--e-4); }
+.tete-recus .titre-cases { display: inline-flex; align-items: center; gap: var(--e-2); }
+.compte-recus { font-family: var(--police); font-size: var(--t-xs); font-weight: 600; color: var(--sur-primaire); background: var(--navy);
+  border-radius: var(--rayon-pilule); padding: 0 0.5rem; letter-spacing: 0; }
+.bouton-a-jour { display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--cible-min); font-size: var(--t-s); }
+.bloc-recus .case-carnet { margin: 0 0 var(--e-2); }
+.liste-recus { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 0 var(--e-5); background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon-l); box-shadow: var(--ombre); padding: var(--e-1) var(--e-4); }
+.ligne-recu { display: grid; grid-template-columns: minmax(0, 1fr) auto 4.75rem; align-items: center; gap: var(--e-3); min-height: 3rem;
+  border-bottom: 1px solid var(--ligne); }
+.ligne-recu:nth-last-child(1), .liste-recus:has(> :nth-child(2n):last-child) > .ligne-recu:nth-last-child(2) { border-bottom: 0; }
+.nom-recu { min-width: 0; font-size: var(--t-s); font-weight: 500; color: var(--navy); line-height: 1.3; }
+.attendu-recu { display: block; font-weight: 400; color: var(--texte-pale); font-size: var(--t-xs); }
+.compteur-recu { display: inline-flex; align-items: center; border: 1px solid var(--bordure-douce); border-radius: var(--rayon-pilule); background: var(--surface); }
+.compteur-recu button { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 0; background: none; color: var(--navy); cursor: pointer; border-radius: 50%; }
+.compteur-recu button:disabled { color: var(--bordure); cursor: default; }
+.compteur-recu button:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; }
+.compteur-recu output { min-width: 1.25rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--texte-pale); }
+.ligne-recu.renseignee .compteur-recu { border-color: var(--navy); background: var(--primaire-pale); }
+.ligne-recu.renseignee .compteur-recu output { color: var(--navy); }
+.lien-date { justify-self: start; min-height: 2.25rem; font-size: var(--t-xs); }
+.date-recu input { width: 100%; min-width: 0; min-height: 2.25rem; padding: 0 var(--e-1); font-size: var(--t-xs); border-radius: var(--rayon-s); }
+.ligne-recu:has(.date-recu) { grid-template-columns: minmax(0, 1fr) auto 8.5rem; }
+.phrase-sans-carnet, .aide-recus { margin: var(--e-2) 0 0; padding: var(--e-3) var(--e-4); border-radius: var(--rayon-m); background: var(--surface-pale);
+  font-size: var(--t-s); color: var(--texte-doux); }
+.autre-vaccin { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-2); margin-top: var(--e-2); font-size: var(--t-s); }
+.autre-vaccin > .lien-discret { display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--cible-min); }
+.champ-autre-vaccin { width: 100%; min-height: var(--cible-min); }
+
+/* Résumé et groupes du PIQ */
+.resume-vaccins { margin: 0; padding: var(--e-3) var(--e-4); border-radius: var(--rayon-m); background: var(--surface-pale); font-size: var(--t-s);
+  font-weight: 500; color: var(--navy); }
+.vue-plan .tete-groupes { margin-bottom: calc(-1 * var(--e-3)); }
+.vue-plan .tete-groupes .aide-liste { margin: 0; }
+.groupe-categorie .titre-categorie { display: flex; align-items: center; gap: var(--e-2); margin: 0 0 var(--e-3); font-size: var(--t-m); }
+.groupe-categorie .titre-categorie .compte { font-family: var(--police); font-size: var(--t-xs); font-weight: 600; color: var(--texte-doux);
+  background: var(--surface-2); border-radius: var(--rayon-pilule); padding: 0 0.5rem; letter-spacing: 0; }
+.groupe-categorie.categorie-G .titre-categorie::before { content: ''; width: 4px; align-self: stretch; border-radius: 2px; background: var(--g); }
+.groupe-categorie.leger .titre-categorie { color: var(--texte-doux); }
+.groupe-categorie.leger .checklist { box-shadow: none; background: var(--surface-douce); }
+.groupe-categorie.leger .nom-plan { font-weight: 500; }
+
+.vue-plan .ligne-1 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); min-width: 0; }
+.etiquette-origine { font-size: var(--t-xs); font-weight: 500; line-height: 1.4; padding: 0.0625rem 0.5rem; border-radius: var(--rayon-pilule);
+  white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.etiquette-origine.origine-calendrier { color: var(--bleu); background: var(--surface-pale); }
+.etiquette-origine.origine-situation { color: var(--navy); background: var(--primaire-pale); }
+.etiquette-origine.origine-manuel { color: var(--texte-doux); background: var(--surface-2); }
+.choix-produit select { min-height: 2rem; width: auto; max-width: min(100%, 19rem); text-overflow: ellipsis; padding: 0 1.75rem 0 var(--e-2); font-size: var(--t-xs); color: var(--navy);
+  border: 1px solid var(--bordure-douce); border-radius: var(--rayon-s); background-color: var(--surface); }
+.choix-produit { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+.vue-plan .ligne-1 .produit-unique { flex: 1 1 100%; min-width: 0; font-size: var(--t-xs); white-space: normal; overflow-wrap: anywhere; }
+.ligne-rares .vaccins-rares { flex-basis: 100%; font-size: var(--t-xs); }
+.section-recu .ligne-recu-tiroir { display: flex; flex-wrap: wrap; gap: var(--e-3); align-items: baseline; margin: 0; font-size: var(--t-s); }
+.section-recu .editeur-recu { margin: var(--e-3) 0 0; }
+.calendrier-produit { margin: 0; padding-left: 1.1rem; }
+
+@media (max-width: 40rem) {
+  .liste-recus { padding: var(--e-1) var(--e-3); }
+  .ligne-recu { grid-template-columns: minmax(0, 1fr) auto 3.75rem; gap: var(--e-2); }
+  .ligne-recu:has(.date-recu) { grid-template-columns: minmax(0, 1fr) auto; }
+  .ligne-recu .date-recu { grid-column: 1 / -1; padding-bottom: var(--e-2); }
+  .vue-plan .ligne-1 { gap: 2px var(--e-2); }
+  .choix-produit select { width: 100%; }
+  .choix-produit { flex: 1 1 100%; }
+}
+
+@media print {
+  .zone-impression .table-personne .groupe-personne th { padding-top: 2mm; font-size: 9.5pt; text-transform: none; color: #1b2a4a; background: #eef3f9; }
+  .zone-impression .prudence-personne { margin: 1mm 0 0; font-size: 8pt; color: #555; }
+  .zone-impression .recus-personne { margin-block: 1mm 2mm; }
+}
+
 @media (forced-colors: active) {
   .coche-case { forced-color-adjust: auto; border: 1px solid CanvasText; }
 }

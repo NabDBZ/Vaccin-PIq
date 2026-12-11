@@ -684,12 +684,28 @@ if (reglesPlan) {
       if (p.citations[0] && !normaliserBlancs(p.citations[0].extrait).includes(p.nom)) erreurs.push(`Plan (${ou}) : nom absent de la première citation.`);
       if (p.vaccin && !p.citations.some((c) => normaliserBlancs(c.extrait).includes(`${p.nom} ${p.vaccin}`)))
         erreurs.push(`Plan (${ou}) : le vaccin ${p.vaccin} n’est rattaché au nom par aucune citation.`);
+      // Calendrier propre au produit : extraits de la rubrique Administration; la remarque est l’un d’eux.
+      if (p.calendrier) {
+        for (const c of p.calendrier.citations) verifierCitation(c, `${ou} (calendrier)`);
+        const r = p.calendrier.remarque;
+        if (r && !p.calendrier.citations.some((c) => normaliserBlancs(c.extrait).includes(normaliserBlancs(r))))
+          erreurs.push(`Plan (${ou}) : remarque de calendrier absente des extraits cités.`);
+      }
     }
     for (const r of pc.restrictions_schemas) {
       verifierCitation(r.citation, `restriction ${r.schema}`);
       for (const n of r.noms) if (!r.citation.extrait.includes(n)) erreurs.push(`Plan (restriction ${r.schema}) : ${n} absent de l’extrait.`);
     }
     rpe.produits_commerciaux = pc;
+  }
+  // Critères des adultes (liste « Vaccins déjà reçus ») : fiche connue, extraits vérifiés mot pour mot.
+  if (rpe.historique_adultes) {
+    verifierCitation(rpe.historique_adultes.citation, 'historique des adultes');
+    for (const h of rpe.historique_adultes.produits) {
+      completerFiche({ fiche: h.fiche }, `historique adulte ${h.fiche}`);
+      if (!h.citations.length) erreurs.push(`Plan (historique adulte ${h.fiche}) : aucune citation.`);
+      for (const c of h.citations) verifierCitation(c, `historique adulte ${h.fiche} (${h.antigene})`);
+    }
   }
   // Repères du calendrier régulier du nourrisson (jusqu’à 18 mois), par fiche, tirés de tableaux.json,
   // avec le sigle du vaccin nommé au repère (ex. DCaT-VPI-Hib à 1 an).

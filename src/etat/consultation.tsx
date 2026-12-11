@@ -136,6 +136,10 @@ interface Consultation {
   donnesAujourdhui: string[];
   basculerDonneAujourdhui: (produitId: string, oui?: boolean) => void;
   setDonnesAujourdhui: (ids: string[]) => void;
+  /** Produit commercial choisi par vaccin (identifiant de fiche → nom du produit). Mémoire seulement. */
+  produitsChoisis: Record<string, string>;
+  /** Choisit un produit pour un vaccin (`null` : « Produit au choix »). */
+  choisirProduit: (produitId: string, nom: string | null) => void;
 }
 
 const Contexte = createContext<Consultation | null>(null);
@@ -149,6 +153,7 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
   const [semainesGrossesse, setSemainesGrossesse] = useState<number | null>(null);
   const [ajoutsPlan, setAjoutsPlan] = useState<string[]>([]);
   const [donnesAujourdhui, setDonnesAujourdhui] = useState<string[]>([]);
+  const [produitsChoisis, setProduitsChoisis] = useState<Record<string, string>>({});
   const [modeEssai, setModeEssai] = useState(false);
   const [demo, setDemo] = useState<string | null>(null);
   const [filtres, setFiltres] = useState<FiltresLecture>(filtresVides);
@@ -199,6 +204,7 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
     setSemainesGrossesse(null);
     setAjoutsPlan([]);
     setDonnesAujourdhui([]);
+    setProduitsChoisis({});
   }, []);
   const basculerDonneAujourdhui = useCallback(
     (id: string, oui?: boolean) =>
@@ -207,6 +213,16 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
         const voulu = oui ?? !dedans;
         if (voulu === dedans) return a;
         return voulu ? [...a, id] : a.filter((x) => x !== id);
+      }),
+    [],
+  );
+  const choisirProduit = useCallback(
+    (id: string, nom: string | null) =>
+      setProduitsChoisis((x) => {
+        const y = { ...x };
+        if (nom === null) delete y[id];
+        else y[id] = nom;
+        return y;
       }),
     [],
   );
@@ -220,6 +236,7 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
     setSemainesGrossesse(null);
     setAjoutsPlan([]);
     setDonnesAujourdhui([]);
+    setProduitsChoisis({});
     setEtape('profil');
     setDemo(null);
     setModeEssai(false);
@@ -235,12 +252,13 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
       setAge, setDateReference, setConcept, setConcepts, retirerConcept, setModeEssai, chargerDemo, setFiltres, setRecherche, nouveauProfil,
       appliquerReponses, deduites, etape, setEtape, recus, setRecu, historiqueInconnu, setHistoriqueInconnu,
       semainesGrossesse, setSemainesGrossesse, ajoutsPlan, ajouterAuPlan, retirerDuPlan,
-      donnesAujourdhui, basculerDonneAujourdhui, setDonnesAujourdhui,
+      donnesAujourdhui, basculerDonneAujourdhui, setDonnesAujourdhui, produitsChoisis, choisirProduit,
     }),
     [
       profil, modeEssai, demo, filtres, recherche, numero, vue, setAge, setDateReference, setConcept, setConcepts, retirerConcept, chargerDemo,
       setRecherche, nouveauProfil, appliquerReponses, deduites, etape, recus, setRecu, historiqueInconnu,
       semainesGrossesse, ajoutsPlan, ajouterAuPlan, retirerDuPlan, donnesAujourdhui, basculerDonneAujourdhui,
+      produitsChoisis, choisirProduit,
     ],
   );
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;

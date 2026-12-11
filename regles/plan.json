@@ -378,5 +378,176 @@
    "passage_id": "piq-calendriers-de-vaccination__vaccination-des-enfants-ages-de-1-a-3-ans~0",
    "extrait": "Calendrier pour amorcer la vaccination des enfants âgés de 1 à 3 ans à la 1re visite"
   }
+ },
+ "historique_adultes": {
+  "_description": "Ajout du 2026-12-10 (agent J) : tableau « Critères pour considérer comme adéquatement vaccinés les adultes âgés de 18 ans et plus » (page Vaccination de base des adultes). Sert à proposer la liste « Vaccins déjà reçus » à 18 ans et plus, avec le nombre de doses requises. « doses: null » : le texte donne plusieurs possibilités. « doses: 0 » : produit non proposé à cet âge. Voir docs/audit/decisions-cliniques-en-attente.md, § 14.",
+  "citation": {
+   "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+   "extrait": "Critères pour considérer comme adéquatement vaccinés les adultes âgés de 18 ans et plus"
+  },
+  "produits": [
+   {
+    "fiche": "dcat-dt",
+    "antigene": "Diphtérie, tétanos",
+    "doses": 3,
+    "citations": [
+     {
+      "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+      "extrait": "Diphtérie, tétanos 3 doses, dont 1 dose à l’âge de 10 ans ou plus ET 1 dose additionnelle à l’âge de 50 ans sauf à ceux qui ont reçu une dose à partir de l’âge de 40 ans"
+     }
+    ]
+   },
+   {
+    "fiche": "dcat-dt",
+    "antigene": "Coqueluche",
+    "doses": 1,
+    "citations": [
+     {
+      "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+      "extrait": "Coqueluche 1 dose au cours de la vie"
+     }
+    ]
+   },
+   {
+    "fiche": "vpi",
+    "antigene": "Poliomyélite",
+    "doses": null,
+    "citations": [
+     {
+      "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+      "extrait": "Poliomyélite 0 à 3 doses de vaccin trivalent à partir de l’âge de 6 semaines"
+     }
+    ]
+   },
+   {
+    "fiche": "rro",
+    "antigene": "Rougeole, rubéole, oreillons",
+    "selon_naissance": [
+     {
+      "nes_depuis": "1980-01-01",
+      "doses": 2,
+      "libelle": "2 doses à l’âge de 1 an ou plus si la personne est née depuis 1980"
+     },
+     {
+      "nes_depuis": "1970-01-01",
+      "nes_avant": "1980-01-01",
+      "doses": 1,
+      "doses_si": {
+       "concepts": [
+        "travailleur_sante",
+        "voyage_prevu"
+       ],
+       "doses": 2
+      },
+      "libelle": "1 dose si la personne est née entre 1970 et 1979 (2 doses pour les travailleurs de la santé et les voyageurs)"
+     },
+     {
+      "nes_avant": "1970-01-01",
+      "doses": 1,
+      "libelle": "Née avant 1970 : rubéole, 1 dose (le tableau ne prévoit pas de dose contre la rougeole ni contre les oreillons)"
+     }
+    ],
+    "citations": [
+     {
+      "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+      "extrait": "Rougeole* 1 dose à l’âge de 1 an ou plus si la personne est née entre 1970 et 1979 (2 doses pour les travailleurs de la santé et les voyageurs) s. o. OU 2 doses à l’âge de 1 an ou plus si la personne est née depuis 1980"
+     },
+     {
+      "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+      "extrait": "Rubéole* 1 dose"
+     },
+     {
+      "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+      "extrait": "Oreillons* 1 dose si la personne est née depuis 1970"
+     }
+    ]
+   },
+   {
+    "fiche": "var",
+    "antigene": "Varicelle",
+    "selon_naissance": [
+     {
+      "nes_depuis": "2009-04-01",
+      "doses": 2,
+      "libelle": "2 doses à l’âge de 1 an ou plus"
+     },
+     {
+      "nes_avant": "2009-04-01",
+      "doses": null,
+      "libelle": "1 dose si elle a été donnée avant l’âge de 13 ans, sinon 2 doses"
+     }
+    ],
+    "citations": [
+     {
+      "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+      "extrait": "Varicelle* 1 dose à l’âge de 1 an ou plus si la personne est née avant le 1er avril 2009 et si la dose est donnée avant l'âge de 13 ans s. o. OU 2 doses à l’âge de 1 an ou plus"
+     }
+    ]
+   },
+   {
+    "fiche": "vph",
+    "antigene": "VPH",
+    "age_min": 18,
+    "age_max": 20,
+    "doses": null,
+    "citations": [
+     {
+      "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+      "extrait": "Adultes âgés de 18 à 20 ans : 1 dose de VPH-9 OU 2 doses dont au moins 1 dose de VPH-4 ou de VPH-9"
+     }
+    ]
+   },
+   {
+    "fiche": "vph",
+    "antigene": "VPH",
+    "age_min": 21,
+    "doses": 0,
+    "citations": [
+     {
+      "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+      "extrait": "Adultes âgés de 21 ans et plus : 0 dose"
+     }
+    ]
+   },
+   {
+    "fiche": "pneu-c",
+    "antigene": "Pneumocoque",
+    "age_min": 65,
+    "doses": 1,
+    "repere": "65 ans",
+    "citations": [
+     {
+      "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+      "extrait": "Personnes âgées de 65 ans et plus : 1 dose de vaccin Pneu-C-21 OU 1 dose de Pneu-C-20 OU 1 dose de vaccin Pneu-P-23 à partir de l'âge de 65 ans"
+     }
+    ]
+   },
+   {
+    "fiche": "inf-injectable",
+    "antigene": "Influenza",
+    "age_min": 65,
+    "doses": 1,
+    "repere": "65 ans",
+    "citations": [
+     {
+      "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+      "extrait": "Influenza Personnes âgées de 65 ans et plus : 1 dose annuellement"
+     }
+    ]
+   },
+   {
+    "fiche": "zona-su",
+    "antigene": "Zona",
+    "age_min": 71,
+    "doses": 2,
+    "repere": "71 ans",
+    "citations": [
+     {
+      "passage_id": "piq-calendriers-de-vaccination__vaccination-des-adultes-ages-de-18-ans-ou-plus~0",
+      "extrait": "Zona Personnes âgées de 71 ans et plus : 2 doses Zona-SU"
+     }
+    ]
+   }
+  ]
  }
 }

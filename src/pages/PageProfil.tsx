@@ -274,7 +274,7 @@ function EtapeResultat({
       <header className="tete-plan-simple">
         <div className="titre-et-profil">
           <h1 id="titre-resultat" className="titre-plan-simple" tabIndex={-1}>
-            Plan vaccinal
+            Vaccins du patient
           </h1>
           <ResumeCompact voc={voc} onAller={onAller} />
         </div>
@@ -339,12 +339,17 @@ function EtapeResultat({
   );
 }
 
-/** Une ligne : « 67 ans · Diabète — Modifier ». */
+/** Une ligne : « 67 ans · Diabète · 3 vaccins reçus — Modifier ». */
 function ResumeCompact({ voc, onAller }: { voc: Vocabulaire; onAller: (e: EtapeParcours) => void }) {
   const c = useConsultation();
   const age = decrireAge(c.profil.age, c.profil.date_reference) ?? 'Âge non saisi';
   const conditions = conditionsEnClair(voc, c.profil.concepts, c.deduites, c.semainesGrossesse);
-  const morceaux = [age, ...conditions.map((x) => x.charAt(0).toUpperCase() + x.slice(1)), ...(c.historiqueInconnu ? ['Sans carnet'] : [])];
+  const nRecus = Object.values(c.recus).filter((r) => r.doses !== 0).length;
+  const morceaux = [
+    age,
+    ...conditions.map((x) => x.charAt(0).toUpperCase() + x.slice(1)),
+    ...(c.historiqueInconnu ? ['Sans carnet'] : nRecus ? [`${nRecus} vaccin${nRecus > 1 ? 's' : ''} reçu${nRecus > 1 ? 's' : ''}`] : []),
+  ];
   return (
     <p className="resume-profil">
       <span className="sr-only">Profil : </span>
@@ -458,7 +463,7 @@ function Secondaires({ produits, voc }: { produits: ResultatProduit[]; voc: Voca
 }
 
 const VUES: { id: Onglet; libelle: string }[] = [
-  { id: 'plan', libelle: 'Plan' },
+  { id: 'plan', libelle: 'Vaccins' },
   { id: 'produits', libelle: 'Produits' },
   { id: 'calendrier', libelle: 'Calendrier' },
   { id: 'synthese', libelle: 'Synthèse' },

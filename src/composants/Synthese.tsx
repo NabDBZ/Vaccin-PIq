@@ -28,6 +28,11 @@ import {
   nomBref,
   nomDose,
   sigleVaccin,
+  categorieDe,
+  libelleCategorie,
+  optionsProduitsDe,
+  produitChoisiDe,
+  ORDRE_CATEGORIES,
   planEnTexteClair,
   pourquoiEnClair,
   recuEnClair,
@@ -210,48 +215,68 @@ export function nomSimple(e: ElementPlan): string {
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : e.sigle;
 }
 
-/** Une ligne par vaccin : quand, et une case pour la date donnée. */
+/** Vaccins reçus en une phrase : « Zona : 1 dose reçue · le … ; … ». */
+function RecusPersonne() {
+  const { recus, historiqueInconnu } = useConsultation();
+  const { plan } = usePlanCourant();
+  const { donnees } = useDonnees();
+  const lignes = Object.entries(recus).map(([id, r]) => {
+    const e = plan?.elements.find((x) => x.produitId === id);
+    return `${e ? nomCourant(e) : (donnees?.ficheParId.get(id)?.sigle ?? id)} : ${recuEnClair(r)}`;
+  });
+  return (
+    <p className="note-synthese recus-personne">
+      <strong>Vaccins reçus :</strong>{' '}
+      {historiqueInconnu ? 'aucune preuve de vaccination (pas de carnet).' : lignes.length ? `${lignes.join(' ; ')}.` : 'aucun indiqué.'}
+    </p>
+  );
+}
+
+/** Une ligne par vaccin, par groupe du PIQ (gratuits, recommandés, autorisés) : produit choisi, quand, case pour la date donnée. */
 function PlanPersonne() {
   const courant = usePlanCourant();
-  const { recus } = useConsultation();
-  // Après les vaccins donnés aujourd’hui : leurs prochaines doses forment le calendrier suggéré.
+  const { produitsChoisis } = useConsultation();
+  // Après les vaccins donnés aujourd’hui : leurs prochaines doses forment le calendrier.
   const plan = courant.planApres;
   const base = courant.plan;
   if (!plan || !base) return null;
   const donnes = courant.donnes.map((id) => base.elements.find((e) => e.produitId === id)).filter((e): e is ElementPlan => !!e);
   const visites = visitesSuggerees(plan).slice(0, 4);
-  const tous = ordonner(plan.elements).filter((e) => e.statut !== 'recu_complet' && e.statut !== 'inclus' && !inclusDans(e));
-  // Vaccins « à préciser » : une seule ligne sous le tableau (la feuille tient sur une page).
-  const elements = tous.filter((e) => e.statut !== 'a_preciser');
+  const tous = plan.elements.filter((e) => e.statut !== 'recu_complet' && e.statut !== 'inclus' && !inclusDans(e));
   const aConfirmer = tous.filter((e) => e.statut === 'a_preciser');
+  const aFaire = tous.filter((e) => e.statut === 'a_faire');
+  const groupes: [string, ElementPlan[]][] = [
+    ...ORDRE_CATEGORIES.map((k): [string, ElementPlan[]] => [libelleCategorie(k), aFaire.filter((e) => categorieDe(e) === k)]),
+    ['Autres vaccins', aFaire.filter((e) => categorieDe(e) === null)],
+    ['À voir avec votre carnet', tous.filter((e) => e.statut === 'a_verifier')],
+    ['Après l’accouchement', tous.filter((e) => e.statut === 'reporte')],
+  ].filter(([, l]) => l.length > 0) as [string, ElementPlan[]][];
+  const nLignes = groupes.reduce((n, [, l]) => n + l.length, 0);
   const recusComplets = plan.elements.filter((e) => e.statut === 'recu_complet' && !courant.donnes.includes(e.produitId));
+  const produit = (e: ElementPlan) => produitChoisiDe(e, produitsChoisis) ?? (optionsProduitsDe(e).length > 1 ? 'produit au choix' : null);
   const quand = (e: ElementPlan): string[] => {
     if (e.statut === 'reporte') return ['Après l’accouchement'];
     if (e.statut === 'a_verifier') return ['À voir avec votre carnet de vaccination'];
-    if (e.statut === 'a_preciser') return ['À confirmer avec votre professionnel de la santé'];
     if (!e.prochaines.length) return ['Selon l’avis de votre professionnel de la santé'];
     return e.prochaines.map((p) => {
-      // Langage simple : la date suffit pour les repères de calendrier (« RRO : 1re visite (calendrier des adultes) »).
       const brut = momentEnClair(p)?.replace(/\s*\(actuellement [^)]*\)/, '');
       const repere = !!brut && /\(calendrier (des adultes|régulier)\)/.test(brut);
-      // Repère du calendrier : la date suffit, avec le vaccin propre à la dose s’il diffère (« DCaT-VPI-Hib » à 1 an).
       const m = brut && !repere ? brut : p.vaccin && p.vaccin !== sigleVaccin(e) ? p.vaccin : null;
-      // Minuscule initiale seulement pour un mot ordinaire (« Vacciner » → « vacciner », jamais « RRO » → « rRO »).
       const debut = m ? (/^\p{Lu}\p{Ll}/u.test(m) ? m.charAt(0).toLowerCase() + m.slice(1) : m) : null;
       const d = doseEnClair(p, plan.dateReference) + (debut ? ` (${debut})` : '');
-      // « Dose 2 : dès aujourd’hui » quand une série est commencée; « Dès aujourd’hui » pour une 1re dose seule.
       return e.prochaines.length > 1 || p.numero > 1 ? `Dose ${p.numero} : ${d.replace(/^Dose \d+\s*:?\s*/i, '')}` : d.replace(/^Dose \d+\s*:?\s*/i, '');
     });
   };
   return (
-    <section className={`bloc-synthese plan-personne${elements.length > 5 ? ' dense' : ''}`} aria-labelledby="titre-plan-personne">
+    <section className={`bloc-synthese plan-personne${nLignes > 5 ? ' dense' : ''}`} aria-labelledby="titre-plan-personne">
+      <RecusPersonne />
       {donnes.length > 0 && (
         <p className="donnes-personne">
-          <strong>Donnés aujourd’hui :</strong> {donnes.map((e) => nomAvecMarque(e)).join(', ')}.
+          <strong>Donnés aujourd’hui :</strong> {donnes.map((e) => (produitChoisiDe(e, produitsChoisis) ? `${nomBref(e)} (${produitChoisiDe(e, produitsChoisis)})` : nomAvecMarque(e))).join(', ')}.
         </p>
       )}
-      <h3 id="titre-plan-personne">Vos prochains vaccins</h3>
-      {elements.length === 0 ? (
+      <h3 id="titre-plan-personne">Vos vaccins</h3>
+      {nLignes === 0 ? (
         <p className="note-synthese">Aucun vaccin supplémentaire n’est prévu pour le moment.</p>
       ) : (
         <table className="table-synthese table-personne">
@@ -262,38 +287,45 @@ function PlanPersonne() {
               <th scope="col">Date reçue</th>
             </tr>
           </thead>
-          <tbody>
-            {elements.map((e) => (
-              <tr key={e.produitId}>
-                <th scope="row">
-                  <span className="nom-personne">{nomCourant(e)}</span>
-                  <span className="sigle-personne">
-                    {sigleVaccin(e)}
-                    {produitsCommerciaux(e) ? ` · ${produitsCommerciaux(e)}` : ''}
-                  </span>
+          {groupes.map(([titre, liste]) => (
+            <tbody key={titre}>
+              <tr className="groupe-personne">
+                <th scope="colgroup" colSpan={3}>
+                  {titre}
                 </th>
-                <td>
-                  {quand(e).map((q) => (
-                    <span key={q} className="dose-plan-synthese">
-                      {q.charAt(0).toUpperCase() + q.slice(1)}
-                    </span>
-                  ))}
-                  {recuEnClair(recus[e.produitId]) && <span className="recu-plan-synthese">Déjà reçu : {recuEnClair(recus[e.produitId])}</span>}
-                </td>
-                <td className="case-date" aria-label="à remplir" />
               </tr>
-            ))}
-          </tbody>
+              {liste.map((e) => (
+                <tr key={e.produitId}>
+                  <th scope="row">
+                    <span className="nom-personne">{nomCourant(e)}</span>
+                    <span className="sigle-personne">
+                      {sigleVaccin(e)}
+                      {produit(e) ? ` · ${produit(e)}` : ''}
+                    </span>
+                  </th>
+                  <td>
+                    {quand(e).map((q) => (
+                      <span key={q} className="dose-plan-synthese">
+                        {q.charAt(0).toUpperCase() + q.slice(1)}
+                      </span>
+                    ))}
+                  </td>
+                  <td className="case-date" aria-label="à remplir" />
+                </tr>
+              ))}
+            </tbody>
+          ))}
         </table>
       )}
-      {donnes.length > 0 && visites.length > 0 && (
+      {visites.length > 0 && (
         <p className="note-synthese visites-personne">
-          <strong>Prochaines doses :</strong>{' '}
+          <strong>{donnes.length > 0 ? 'Prochaines doses' : 'Calendrier'} :</strong>{' '}
           {visites
             .map((v) => {
               const noms = v.doses.map((d) => {
                 const x = plan.elements.find((y) => y.produitId === d.produitId);
-                return `${nomDose(x, d.numero, d.sigle)}${d.numero > 1 ? ` (${rangDose(d.numero)})` : ''}`;
+                const p = x ? produitChoisiDe(x, produitsChoisis) : null;
+                return `${nomDose(x, d.numero, d.sigle)}${p ? ` ${p}` : ''}${d.numero > 1 ? ` (${rangDose(d.numero)})` : ''}`;
               });
               return `à partir du ${dateAbregee(v.date)} : ${noms.join(', ')}`;
             })
@@ -306,9 +338,7 @@ function PlanPersonne() {
           À confirmer avec votre professionnel de la santé : {aConfirmer.map((e) => nomCourant(e)).join(', ')}.
         </p>
       )}
-      {recusComplets.length > 0 && (
-        <p className="note-synthese">Déjà à jour : {recusComplets.map((e) => nomCourant(e)).join(', ')}.</p>
-      )}
+      {recusComplets.length > 0 && <p className="note-synthese">Déjà à jour : {recusComplets.map((e) => nomCourant(e)).join(', ')}.</p>}
     </section>
   );
 }
@@ -320,7 +350,7 @@ export function DocumentPersonne({ s }: { s: Synthese }) {
       <TeteDocument
         s={s}
         titre="Votre plan vaccinal"
-        sousTitre={<p className="profil-court-synthese">{s.age ? `${s.age.charAt(0).toUpperCase()}${s.age.slice(1)}` : ''}</p>}
+        sousTitre={<p className="profil-court-synthese">{[s.age ? `${s.age.charAt(0).toUpperCase()}${s.age.slice(1)}` : '', ...s.presents].filter(Boolean).join(' · ')}</p>}
       />
       <PlanPersonne />
       <section className="bloc-synthese notes-synthese" aria-label="Notes">
@@ -336,6 +366,7 @@ export function DocumentPersonne({ s }: { s: Synthese }) {
           Ce plan a été préparé avec votre professionnel de la santé, selon le Protocole d’immunisation du Québec. Apportez cette feuille et votre
           carnet de vaccination à votre prochain rendez-vous. Les dates peuvent changer selon votre état de santé.
         </p>
+        <p className="prudence-personne">Outil d’aide à la décision selon le PIQ — à valider par le professionnel</p>
       </footer>
     </article>
   );
@@ -768,6 +799,7 @@ export function ActionsSynthese({
       conditions: conditionsEnClair(voc, c.profil.concepts, c.deduites, c.semainesGrossesse),
       femme: c.profil.concepts.grossesse === 'present',
       edition: donnees?.edition.date_collecte ?? null,
+      produitsChoisis: c.produitsChoisis,
     });
     annoncer(await copier(note, null), 'Note copiée. Coller dans le dossier (Ctrl+V).');
   };

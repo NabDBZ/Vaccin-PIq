@@ -1,10 +1,10 @@
 /**
- * Écran 1 : « Qui vaccinez-vous ? » (profil et questions réunis).
+ * Écran 1 : « Patient » (âge, situations et vaccins déjà reçus réunis sur une page).
  *
  * - L’âge, puis des cases à cocher générées à partir des questions ESSENTIELLES du moteur pour cet âge
  *   (`construireQuestionnaire`) : une case cochée = Oui ; ses sous-questions essentielles s’ouvrent dessous.
  *   Le champ des semaines de grossesse remplace les questions « trimestre » et « 32e à 36e semaine ».
- * - « Voir le plan » enregistre comme Non les cases essentielles visibles non cochées (la phrase le dit).
+ * - « Voir les vaccins » enregistre comme Non les cases essentielles visibles non cochées (la phrase le dit).
  *   Les questions complémentaires restent sans réponse (« à préciser » dans le plan), sans rappel ici.
  * - Les cas rares : lien « Autre situation… » (recherche et liste repliée des questions complémentaires).
  *
@@ -32,6 +32,7 @@ import { ChoixExemple, SaisieAge, SelecteurConcepts, categorieConcept, contradic
 import { ChampSemaines } from './ChampSemaines';
 import { CONCEPTS_SEMAINES } from './planCommun';
 import { LIBELLES_COURTS, libelleTuile } from './libelles';
+import { VaccinsRecus } from './VaccinsRecus';
 
 /**
  * Questionnaire du profil courant. Avec `stable`, l’ordre et le niveau des questions affichées juste avant sont
@@ -158,8 +159,9 @@ export function EcranQui({ donnees, voc, onVoirPlan }: { donnees: Donnees; voc: 
     <form className="ecran-qui" onSubmit={voir} noValidate aria-labelledby="titre-profil">
       <header className="tete-qui">
         <h1 id="titre-profil" className="titre-qui" tabIndex={-1}>
-          Qui vaccinez-vous&nbsp;?
+          Patient
         </h1>
+        <p className="sous-titre-qui">Âge, situations et vaccins déjà reçus : un seul écran.</p>
       </header>
 
       <SaisieAge refUnite={uniteRef} onSaisie={() => setManque(null)} />
@@ -179,6 +181,9 @@ export function EcranQui({ donnees, voc, onVoirPlan }: { donnees: Donnees; voc: 
               ))}
             </ul>
             <AjoutsRecherche voc={voc} exclus={new Set(visibles(q.groupes.flatMap((g) => g.questions)).map((x) => x.concept))} onCocher={cocher} />
+            <div className="ligne-discrete">
+              <AutreSituation voc={voc} q={q} onCocher={cocher} onAnnonce={setAnnonce} />
+            </div>
           </fieldset>
 
           {tuilesAnte.length > 0 && !c.historiqueInconnu && (
@@ -192,13 +197,7 @@ export function EcranQui({ donnees, voc, onVoirPlan }: { donnees: Donnees; voc: 
             </fieldset>
           )}
 
-          <div className="ligne-discrete">
-            <label className="case-carnet">
-              <input type="checkbox" checked={c.historiqueInconnu} onChange={(e) => carnet(e.target.checked)} />
-              Aucun vaccin connu / pas de carnet
-            </label>
-            <AutreSituation voc={voc} q={q} onCocher={cocher} onAnnonce={setAnnonce} />
-          </div>
+          <VaccinsRecus onCarnet={carnet} />
         </>
       )}
 
@@ -226,7 +225,7 @@ export function EcranQui({ donnees, voc, onVoirPlan }: { donnees: Donnees; voc: 
             </p>
           )}
           <button type="submit" className="bouton bouton-principal bouton-voir-plan">
-            Voir le plan
+            Voir les vaccins
             <Icone nom="fleche-droite" taille={18} />
           </button>
         </div>

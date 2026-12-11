@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { donnees, fiches, passages, profil, RACINE } from './aide';
+import { donnees, fiches, lignesTermesInterdits, passages, profil, RACINE } from './aide';
 import { consulter } from '../src/moteur/moteur';
 import { Vocabulaire } from '../src/moteur/logique';
 import {
@@ -357,12 +357,13 @@ describe('Point 4 — noms commerciaux', () => {
 });
 
 describe('Texte du plan', () => {
-  it('ne dit jamais « dû » ni « à administrer »', () => {
+  it('« à administrer » seulement pour la lettre G d’un élément à faire (décision du client du 10 décembre 2026)', () => {
     for (const k of Object.keys(CAS) as (keyof typeof CAS)[]) {
       const pl = planCas(k);
-      const t = [planEnTexte(pl), ...pl.elements.flatMap((e) => [...e.pourquoi, ...e.remarques, e.nomCourant ?? ''])].join('\n');
-      expect(t).not.toMatch(/(^|[^\p{L}])(dûe?s?|dues?)(?=$|[^\p{L}])/iu);
+      expect(lignesTermesInterdits(planEnTexte(pl))).toEqual([]);
+      const t = pl.elements.flatMap((e) => [...e.pourquoi, ...e.remarques, e.nomCourant ?? '']).join('\n');
       expect(t).not.toMatch(/à administrer/i);
+      expect(t).not.toMatch(/aucun vaccin recommandé/i);
     }
   });
 });

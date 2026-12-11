@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { donnees, fiches, profil, RACINE } from './aide';
+import { donnees, fiches, lignesTermesInterdits, profil, RACINE } from './aide';
 import { consulter, type ResultatConsultation } from '../src/moteur/moteur';
 import { Vocabulaire } from '../src/moteur/logique';
 import {
@@ -224,11 +224,9 @@ describe('Plan en texte', () => {
     planEnTexte(plan(naissance('2026-10-10'))),
     planEnTexte(plan(profil({ ans: 30, date_reference: REF }), {}, { resultat: resultatPour('tig', 'rage', 'ac-vrs', 'men-b', 'covid-19') })),
   ];
-  it('ne dit jamais « dû » ni « à administrer »', () => {
-    for (const t of textes) {
-      expect(t).not.toMatch(/(^|[^\p{L}])(dûe?s?|dues?)(?=$|[^\p{L}])/iu);
-      expect(t).not.toMatch(/à administrer/i);
-    }
+  it('« à administrer » seulement pour la lettre G d’un élément à faire (décision du client du 10 décembre 2026)', () => {
+    for (const t of textes) expect(lignesTermesInterdits(t)).toEqual([]);
+    expect(textes.some((t) => /Code G \(À administrer — gratuit\)/.test(t))).toBe(true);
   });
   it('porte l’avertissement, la source et le regroupement par visite', () => {
     const t = textes[2];

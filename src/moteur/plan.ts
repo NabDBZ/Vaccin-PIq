@@ -24,9 +24,9 @@ import type {
   ResultatProduit,
 } from '../contrat/types';
 import { ajouter, intervalleNaissance, versIso, versJour, type Jour } from './age';
-import { conceptsDe, estCritereNie, evaluer, type Vocabulaire } from './logique';
+import { conceptsDe, estCritereNie, evaluer, Vocabulaire } from './logique';
 import { normaliser } from './normaliser';
-import type { ResultatConsultation } from './moteur';
+import type { DonneesMoteur, ResultatConsultation } from './moteur';
 
 /* ------------------------------------------------------------------ */
 /* Schémas de doses                                                    */
@@ -276,6 +276,33 @@ export interface ProduitCommercial {
   /** Âge ou situation qui limite l’usage du produit selon le PIQ. */
   condition?: Expr;
   citations: CitationPIQ[];
+  /**
+   * Extraits de la rubrique Administration propres au calendrier de ce produit (ex. RotaTeq : « calendrier à
+   * 2 doses »; Cervarix : VPH-2 « selon le même calendrier que le VPH-9 »), et remarque reprise mot pour mot
+   * quand le produit est choisi. Vérifiés à l’import.
+   */
+  calendrier?: { remarque?: string; citations: CitationPIQ[] };
+}
+
+/**
+ * Produit du tableau « Critères pour considérer comme adéquatement vaccinés les adultes âgés de 18 ans et
+ * plus » (regles/plan.json, `historique_adultes`) : doses de l’enfance ou de l’âge adulte qui comptent pour
+ * l’adulte. Sert à proposer la liste « Vaccins déjà reçus ».
+ */
+export interface ProduitHistoriqueAdulte {
+  fiche: string;
+  /** Antigène(s) tel(s) qu’écrit(s) dans le tableau, ex. « Diphtérie, tétanos ». */
+  antigene: string;
+  /** Âge (années révolues) minimal et maximal, inclus. */
+  age_min?: number;
+  age_max?: number;
+  /** Nombre de doses requises; null si le texte donne plusieurs possibilités (« 1 dose … OU 2 doses »). */
+  doses?: number | null;
+  /** Doses selon la date de naissance (même forme que le calendrier des adultes). */
+  selon_naissance?: NonNullable<ProduitAmorce['selon_naissance']>;
+  /** Repère du calendrier des adultes, ex. « 65 ans ». */
+  repere?: string;
+  citations: CitationPIQ[];
 }
 
 export interface RestrictionSchemaProduits {
@@ -291,6 +318,70 @@ export interface ReglesPlanEtendues extends Omit<ReglesPlan, 'reperes_calendrier
   calendrier_nourrisson?: { rattrapage_moins_1_an: CitationPIQ; rattrapage_1_a_3_ans: CitationPIQ };
   noms_courants?: NomCourantFiche[];
   produits_commerciaux?: { produits: ProduitCommercial[]; restrictions_schemas: RestrictionSchemaProduits[] };
+  historique_adultes?: { citation: CitationPIQ; produits: ProduitHistoriqueAdulte[] };
+}
+
+/** Produit commercial possible pour un élément, avec le calendrier que le PIQ donne pour ce produit. */
+export interface OptionProduit {
+  /** Nom commercial, ex. « Engerix-B ». */
+  nom: string;
+  /**
+   * Schéma propre à ce produit quand le PIQ en donne un (tableau limité à certains produits, ex. « Calendrier
+   * de Trumenba », ou schéma différent du schéma retenu sans choix); null : le schéma générique s’applique.
+   */
+  schemaId: string | null;
+  /** Résumé du schéma, tiré du schéma (ex. « 2 doses : 2e dose 6 mois après la 1re (minimum 4 semaines) — ≥ 10 ans »). */
+  resume: string;
+  /** Légende du tableau, phrase de la rubrique Composition et extraits propres au calendrier du produit. */
+  citations: CitationPIQ[];
+}
+
+/** Catégorie d’une indication selon la lettre du PIQ. */
+export type CategorieIndication = 'G' | 'R' | 'A';
+
+/**
+ * Libellés courts des lettres du PIQ (page « Responsabilités du professionnel habilité selon les indications
+ * de vaccination », tableau « Signification des lettres… »). G : « Gratuite », R : « Recommandée … mais non
+ * soutenue financièrement par le MSSS », A : « Autorisée … mais non soutenue financièrement par le MSSS ».
+ * Le libellé « À administrer — gratuit » (décision du client du 10 décembre 2026) n’est donné que par
+ * `libelleCategorie` pour un élément « à faire ».
+ */
+export const LIBELLES_CATEGORIE: Record<CategorieIndication, string> = {
+  G: 'Gratuit',
+  R: 'Recommandé, non gratuit',
+  A: 'Autorisé, non gratuit',
+};
+
+/** Extraits de la légende officielle des lettres, un par lettre (vérifiés par les tests). */
+export const CITATIONS_CATEGORIE: Record<CategorieIndication, CitationPIQ> = {
+  G: {
+    passage_id: 'piq-responsabilites-professionnelles-et-legales__responsabilites-du-vaccinateur-selon-des-differentes-recommandations-de-vaccination~0',
+    extrait: 'Gratuite Indication soutenue financièrement par le MSSS dans le cadre du PQI Le professionnel habilité doit recommander le vaccin selon cette indication',
+    url: 'https://msss.gouv.qc.ca/professionnels/vaccination/piq-responsabilites-professionnelles-et-legales/responsabilites-du-vaccinateur-selon-des-differentes-recommandations-de-vaccination/',
+  },
+  R: {
+    passage_id: 'piq-responsabilites-professionnelles-et-legales__responsabilites-du-vaccinateur-selon-des-differentes-recommandations-de-vaccination~0',
+    extrait:
+      'Recommandée Indication recommandée par un organisme consultatif canadien en vaccination (CCNI ou québécois (CIQ)), mais non soutenue financièrement par le MSSS* Le professionnel habilité doit informer les personnes visées par cette indication sur une base individuelle',
+    url: 'https://msss.gouv.qc.ca/professionnels/vaccination/piq-responsabilites-professionnelles-et-legales/responsabilites-du-vaccinateur-selon-des-differentes-recommandations-de-vaccination/',
+  },
+  A: {
+    passage_id: 'piq-responsabilites-professionnelles-et-legales__responsabilites-du-vaccinateur-selon-des-differentes-recommandations-de-vaccination~0',
+    extrait:
+      'Autorisée Indication autorisée en fonction de la monographie ou par le CIQ, mais non soutenue financièrement par le MSSS* Le professionnel habilité peut informer les personnes visées par cette indication',
+    url: 'https://msss.gouv.qc.ca/professionnels/vaccination/piq-responsabilites-professionnelles-et-legales/responsabilites-du-vaccinateur-selon-des-differentes-recommandations-de-vaccination/',
+  },
+};
+
+/**
+ * Libellé de la catégorie d’un élément. « À administrer — gratuit » seulement pour un élément « à faire »
+ * de lettre G (le PIQ : « Le professionnel habilité doit recommander le vaccin selon cette indication »);
+ * jamais pour un élément à préciser, à vérifier, après la grossesse, inclus ou déjà reçu. Null sans lettre.
+ */
+export function libelleCategorie(e: Pick<ElementPlan, 'categorie' | 'statut'>): string | null {
+  if (!e.categorie) return null;
+  if (e.categorie === 'G' && e.statut === 'a_faire') return 'À administrer — gratuit';
+  return LIBELLES_CATEGORIE[e.categorie];
 }
 
 export interface ElementPlan {
@@ -340,6 +431,12 @@ export interface ElementPlan {
   inclusDans?: string;
   /** Vrai si l’élément vient de la rubrique « Personnes qui ne peuvent pas prouver leur statut vaccinal ». */
   amorcer?: boolean;
+  /** Lettre G, R ou A de la ligne qui justifie l’élément (`code`); absente sans ligne applicable. */
+  categorie?: CategorieIndication;
+  /** Produits commerciaux possibles (mêmes noms que `produitsCommerciaux`), avec le calendrier du PIQ pour chacun. */
+  optionsProduits?: OptionProduit[];
+  /** Nom commercial retenu (`produitsChoisis` de l’entrée), s’il fait partie des options. */
+  produitChoisi?: string;
 }
 
 export interface VisitePlan {
@@ -375,6 +472,11 @@ export interface EntreePlan {
   semainesGrossesse?: number | null;
   /** Règles du plan (regles/plan.json, publié dans regles.json sous `plan`) : grossesse, combinés, statut non prouvé. */
   reglesPlan?: ReglesPlan | null;
+  /**
+   * Produit commercial choisi, par produit (fiche) : `{ hb: 'Engerix-B' }`. Quand le PIQ donne un schéma propre
+   * à ce produit, les doses (`prochaines`, `visites`) suivent ce schéma. Sans choix, le plan est inchangé.
+   */
+  produitsChoisis?: Record<string, string>;
 }
 
 /** Règles du plan du paquet chargé (absentes des paquets antérieurs à la v5). */
@@ -937,12 +1039,10 @@ function completerNoms(e: ElementPlan, r: ResultatProduit | null, rp: ReglesPlan
   e.citationsProduitsCommerciaux = citations.filter((c) => !vus.has(`${c.passage_id}|${c.extrait}`) && !!vus.add(`${c.passage_id}|${c.extrait}`));
 }
 
-/**
- * Construit le plan vaccinal indicatif à partir du résultat du moteur, des schémas et des doses reçues.
- * Ordre : à faire, à préciser, après la grossesse, à vérifier, inclus dans un combiné, puis reçus.
- */
-export function construirePlan(entree: EntreePlan): PlanVaccinal {
-  const { resultat, schemas, recus, profil, voc } = entree;
+/** Plan sans produits choisis, ou avec les schémas imposés par les produits choisis (`forces`). */
+function construirePlanBrut(entree: EntreePlan, forces: ReadonlyMap<string, ChoixSchema> = new Map()): PlanVaccinal {
+  const { resultat, recus, profil, voc } = entree;
+  const schemas = entree.schemas;
   const inclureCandidates = entree.inclureCandidates ?? true;
   const dateReference = entree.dateReference ?? profil.date_reference;
   const ref = versJour(dateReference);
@@ -971,7 +1071,8 @@ export function construirePlan(entree: EntreePlan): PlanVaccinal {
       if (!niveau) continue;
     }
     const produitId = r.fiche.id;
-    const choix = choisirSchema(schemas, produitId, profilRef, voc);
+    const force = forces.get(produitId);
+    const choix = force ?? choisirSchema(schemas, produitId, profilRef, voc);
     const schema = choix.schema;
     const remarques: string[] = [];
     if (!schema) {
@@ -999,6 +1100,12 @@ export function construirePlan(entree: EntreePlan): PlanVaccinal {
     else if (recu && recu.doses === null) statut = 'a_verifier';
     else if (schema && schema.doses !== null && recu && (recu.doses ?? 0) >= schema.doses && !recurrent) statut = 'recu_complet';
     else statut = 'a_faire';
+    // Schéma imposé par le produit choisi, lu avec réserve : la réserve est citée; un sous-calendrier pour un
+    // autre groupe (ex. Trumenba : 3 doses « pour les personnes à risque accru … ») rend l’élément « à préciser ».
+    if (force?.schema && force.schema.confiance !== 'haute') {
+      remarques.push(`Schéma du produit choisi lu avec réserve : ${force.schema.motif_confiance}`);
+      if (/sous-calendrier pour un autre groupe/.test(force.schema.motif_confiance) && statut === 'a_faire') statut = 'a_preciser';
+    }
 
     let dosesRestantes: number | null = null;
     if (schema && schema.doses !== null) {
@@ -1023,7 +1130,7 @@ export function construirePlan(entree: EntreePlan): PlanVaccinal {
     // nombre de doses du schéma. Un schéma propre à une situation (concept) garde la main.
     const rc = reperesFiche.get(produitId);
     const serie =
-      rc && ageMoisMax !== null && ageMoisMax < 24 && !(schema && specificite(schema) > 0) && !recu?.complet && !inconnu && !(recu && recu.doses === null)
+      !force && rc && ageMoisMax !== null && ageMoisMax < 24 && !(schema && specificite(schema) > 0) && !recu?.complet && !inconnu && !(recu && recu.doses === null)
         ? serieCalendrier({ reperes: rc, schemas: schemas.filter((x) => x.produit_id === produitId), recu, ref, profil: profilRef, voc, ficheSigle: r.fiche.sigle, rp: rpx })
         : null;
     let schemaElement = schema;
@@ -1205,6 +1312,258 @@ export function construirePlan(entree: EntreePlan): PlanVaccinal {
 }
 
 /* ------------------------------------------------------------------ */
+/* Produits commerciaux choisis et catégories (v7)                      */
+/* ------------------------------------------------------------------ */
+
+const rang = (n: number) => (n === 1 ? '1re' : `${n}e`);
+
+/** Vrai si la légende du tableau du schéma nomme le produit commercial. */
+const nommeDans = (s: SchemaDoses, nom: string) => !!s.source.tableau && motEntier(s.source.tableau, nom);
+
+/**
+ * Résumé lisible d’un schéma, tiré de ses champs : nombre de doses, intervalle recommandé (et minimal) entre
+ * doses consécutives, contexte. Ex. « 3 doses : 2e dose 4 semaines après la 1re (minimum 4 semaines), 3e dose
+ * 5 mois ou plus après la 2e (minimum 4 semaines) — 20 ans et plus ».
+ */
+export function resumeCalendrier(s: SchemaDoses): string {
+  const doses = s.doses !== null ? `${s.doses} dose${s.doses > 1 ? 's' : ''}` : `doses : ${s.doses_libelle ?? 'voir la posologie PIQ'}`;
+  const ecart = (i: { recommande: Intervalle | null; minimal: Intervalle | null }) => {
+    const rec = i.recommande?.libelle;
+    const min = i.minimal?.libelle;
+    return rec ? `${rec}${min && min !== rec ? ` (minimum ${min})` : ''}` : min ? `minimum ${min}` : null;
+  };
+  const parties = s.intervalles
+    .filter((i) => i.a === i.de + 1)
+    .map((i) => `${rang(i.a)} dose ${ecart(i) ?? '(intervalle : voir la posologie PIQ)'} après la ${rang(i.de)}`);
+  if (s.intervalle_depuis_derniere_dose) {
+    const v = ecart(s.intervalle_depuis_derniere_dose);
+    if (v) parties.push(`${v} depuis la dernière dose reçue, le cas échéant`);
+  }
+  return `${parties.length ? `${doses} : ${parties.join(', ')}` : doses} — ${s.vaccin ? `${s.vaccin}, ` : ''}${s.contexte.libelle}`;
+}
+
+interface InfoProduits {
+  options: OptionProduit[];
+  /** Choix du schéma parmi les tableaux qui nomment chaque produit (et son vaccin). */
+  restreints: Map<string, ChoixSchema>;
+  /** Schéma retenu sans choix de produit (même profil), null si aucun univoque. */
+  defaut: SchemaDoses | null;
+}
+
+/**
+ * Options de produits commerciaux d’un élément (noms de `produitsCommerciaux`). Pour chaque nom, le schéma est
+ * choisi (même profil) parmi les schémas de la fiche dont le vaccin est celui du produit (ex. dT pour Td Adsorbées)
+ * et dont la légende du tableau nomme ce produit (ex. « Calendrier de Trumenba »). Pour le calendrier régulier
+ * du nourrisson, le schéma est celui du vaccin du produit (ex. Pentacel : DCaT-VPI-Hib à 1 an), sinon celui de
+ * l’élément. `schemaId` est renseigné si ce schéma est propre au produit : tableau limité à une partie des produits
+ * de la fiche, ou schéma différent de celui retenu sans choix.
+ */
+function infoProduits(e: ElementPlan, schemas: readonly SchemaDoses[], rp: ReglesPlanEtendues, profil: Profil, voc: Vocabulaire): InfoProduits {
+  const pcs = rp.produits_commerciaux?.produits.filter((p) => p.fiche === e.produitId) ?? [];
+  const nomsFiche = pcs.map((p) => p.nom);
+  const duProduit = schemas.filter((s) => s.produit_id === e.produitId);
+  const defaut = choisirSchema(duProduit, e.produitId, profil, voc).schema;
+  const options: OptionProduit[] = [];
+  const restreints = new Map<string, ChoixSchema>();
+  for (const nom of e.produitsCommerciaux ?? []) {
+    const pc = pcs.find((p) => p.nom === nom);
+    const duVaccin = pc?.vaccin ? duProduit.filter((s) => !s.vaccin || s.vaccin === pc.vaccin) : duProduit;
+    const nommes = duVaccin.filter((s) => nommeDans(s, nom));
+    const pool = nommes.length ? nommes : duVaccin;
+    const choix = choisirSchema(pool, e.produitId, profil, voc);
+    restreints.set(nom, choix);
+    let cible: SchemaDoses | null;
+    let propre: SchemaDoses | null;
+    if (e.calendrierRegulier) {
+      // Calendrier régulier du nourrisson : le schéma du vaccin du produit (ex. Pentacel → DCaT-VPI-Hib à 1 an).
+      const parVaccin = pc?.vaccin ? pool.filter((s) => s.vaccin === pc.vaccin && s.confiance !== 'aucune' && !s.source_modifiee) : [];
+      cible = parVaccin.length === 1 ? parVaccin[0] : e.schema;
+      propre = cible && (nomsFiche.some((n) => !nommeDans(cible!, n)) || cible.id !== e.schema?.id) ? cible : null;
+    } else {
+      cible = choix.schema;
+      propre = cible && (nomsFiche.some((n) => !nommeDans(cible!, n)) || cible.id !== defaut?.id) ? cible : null;
+    }
+    const compatible = (s: SchemaDoses | null) => (s && (!pc?.vaccin || !s.vaccin || s.vaccin === pc.vaccin) ? s : null);
+    const ref = cible ?? compatible(e.schema);
+    let resume: string;
+    if (ref) resume = resumeCalendrier(ref);
+    else if (choix.candidats.length) resume = `Selon la situation : ${choix.candidats.slice(0, 3).map(resumeCalendrier).join(' ; ')}`;
+    else resume = 'Posologie : voir le PIQ';
+    const citations: CitationPIQ[] = [];
+    const src = ref ?? choix.candidats[0] ?? null;
+    if (src?.source.tableau) citations.push({ passage_id: src.source.passage_id, extrait: src.source.tableau, url: src.source.url });
+    // Posologie propre au produit écrite dans le tableau (ex. « Posologie : 1 ml Engerix-B ou 0,5 ml Recombivax HB (40 µg/ml) »).
+    const posologie = (ref?.notes ?? []).map((n) => n.replace(/^Dose \d+ : /, '')).find((n) => /^Posologie/.test(n) && motEntier(n, nom));
+    if (posologie && ref) {
+      resume += ` ; ${posologie}`;
+      citations.push({ passage_id: ref.source.passage_id, extrait: posologie, url: ref.source.url });
+    }
+    if (pc) citations.push(pc.citations[0], ...(pc.calendrier?.citations ?? []));
+    options.push({ nom, schemaId: propre?.id ?? null, resume, citations });
+  }
+  return { options, restreints, defaut };
+}
+
+/**
+ * Construit le plan vaccinal indicatif à partir du résultat du moteur, des schémas et des doses reçues.
+ * Ordre : à faire, à préciser, après la grossesse, à vérifier, inclus dans un combiné, puis reçus.
+ *
+ * Produits choisis (`produitsChoisis`) : si le schéma du PIQ pour le produit choisi diffère du schéma retenu
+ * sans choix (tableau propre au produit), le plan est recalculé avec ce schéma; si aucun tableau nommant le
+ * produit ne correspond de façon univoque au profil alors que le schéma retenu ne le nomme pas, l’élément passe
+ * au choix ambigu (« voir la posologie PIQ ») plutôt que d’emprunter le calendrier d’un autre produit. Le
+ * calendrier régulier du nourrisson et l’amorce du statut non prouvé ne sont pas modifiés.
+ */
+export function construirePlan(entree: EntreePlan): PlanVaccinal {
+  const plan1 = construirePlanBrut(entree);
+  const rp = (entree.reglesPlan ?? null) as ReglesPlanEtendues | null;
+  const profilRef: Profil = { ...entree.profil, date_reference: plan1.dateReference };
+  const infos = new Map<string, InfoProduits>();
+  if (rp) for (const e of plan1.elements) if (e.produitsCommerciaux?.length) infos.set(e.produitId, infoProduits(e, entree.schemas, rp, profilRef, entree.voc));
+  const choisis = entree.produitsChoisis ?? {};
+  const forces = new Map<string, ChoixSchema>();
+  for (const [id, nom] of Object.entries(choisis)) {
+    const e = plan1.elements.find((x) => x.produitId === id);
+    const info = infos.get(id);
+    const cp = info?.restreints.get(nom);
+    if (!e || !info || !cp || e.calendrierRegulier || e.amorcer) continue;
+    if (cp.schema ? cp.schema.id !== info.defaut?.id : !!info.defaut && !nommeDans(info.defaut, nom)) forces.set(id, cp);
+  }
+  const plan = forces.size ? construirePlanBrut(entree, forces) : plan1;
+  for (const e of plan.elements) {
+    if (e.code === 'G' || e.code === 'R' || e.code === 'A') e.categorie = e.code;
+    const info = infos.get(e.produitId);
+    const e1 = plan1.elements.find((x) => x.produitId === e.produitId);
+    if (info) {
+      e.optionsProduits = info.options;
+      if (e1 && e1 !== e) {
+        e.produitsCommerciaux = e1.produitsCommerciaux;
+        e.citationsProduitsCommerciaux = e1.citationsProduitsCommerciaux;
+      }
+    }
+    const nom = choisis[e.produitId];
+    if (!nom) continue;
+    const opt = info?.options.find((o) => o.nom === nom);
+    if (!opt) {
+      e.remarques.push(`Produit choisi (${nom}) non proposé pour ce profil selon le PIQ : choix non appliqué.`);
+      continue;
+    }
+    e.produitChoisi = nom;
+    if (forces.has(e.produitId)) e.remarques.unshift(`Calendrier selon le produit choisi (${nom}) : ${opt.resume}.`);
+    const remarque = rp?.produits_commerciaux?.produits.find((p) => p.fiche === e.produitId && p.nom === nom)?.calendrier?.remarque;
+    if (remarque) e.remarques.push(`${nom} : « ${remarque} »`);
+  }
+  return plan;
+}
+
+/* ------------------------------------------------------------------ */
+/* Vaccins déjà reçus à proposer selon l’âge (v7)                       */
+/* ------------------------------------------------------------------ */
+
+export interface VaccinHistorique {
+  produitId: string;
+  nomCourant: string;
+  /** Doses attendues à cet âge selon le texte; null si le texte ne permet pas de fixer un nombre. */
+  dosesAttendues: number | null;
+  /** Premier repère du calendrier où figure le produit (ex. « 2 mois »), ou repère du calendrier des adultes. */
+  repere: string | null;
+  /** Extraits du PIQ (lignes du calendrier régulier ou critères des adultes). */
+  citations: CitationPIQ[];
+}
+
+/** Données du paquet utiles à la liste : calendrier régulier importé, fenêtres d’âge des repères, concepts. */
+export type DonneesHistorique = Pick<DonneesMoteur, 'calendrier'> & { regles: Pick<PaquetRegles, 'fenetres_calendrier' | 'concepts'> };
+
+/**
+ * Produits que le calendrier régulier importé prévoit avant ou à l’âge du profil, pour la liste « Vaccins déjà
+ * reçus » (avec un compteur de doses).
+ * - Moins de 18 ans : lignes du calendrier régulier (tableaux.json) dont le repère est atteint, selon la borne
+ *   basse de la fenêtre d’âge de la ligne (regles/pistes.json, ex. « 4 à 6 ans » dès 4 ans) ou la grossesse.
+ *   Doses attendues = nombre de repères atteints où figure le produit; null si un repère atteint ne vise qu’une
+ *   partie des enfants (« Ac-VRS* (en saison) », « HA pour les enfants nés avant le 1er juin 2019 », « Vaccin HB
+ *   pour les enfants ayant fait leur 4e année du primaire depuis 2019-2020 »).
+ * - 18 ans et plus : tableau « Critères pour considérer comme adéquatement vaccinés les adultes âgés de 18 ans et
+ *   plus » (regles/plan.json, `historique_adultes`), selon l’âge et l’année de naissance. Un produit dont le
+ *   tableau requiert « 0 dose » à cet âge (VPH à 21 ans et plus) n’est pas proposé.
+ * Liste ordonnée par repère (ordre du calendrier, puis ordre du tableau des adultes). Vide si l’âge est inconnu.
+ */
+export function vaccinsHistoriquePourProfil(args: {
+  profil: Profil;
+  reglesPlan: ReglesPlanEtendues | null;
+  schemas: readonly SchemaDoses[];
+  donnees: DonneesHistorique;
+}): VaccinHistorique[] {
+  const { profil, reglesPlan: rp, donnees } = args;
+  const voc = new Vocabulaire(donnees.regles.concepts);
+  const nomDe = (fiche: string, sigle?: string) => rp?.noms_courants?.find((n) => n.fiche === fiche)?.nom ?? sigle ?? fiche;
+  const adulte = ageEntre(profil, voc, 18);
+  if (adulte === 'inconnu') return [];
+  if (adulte === 'vrai') {
+    const ha = rp?.historique_adultes;
+    if (!ha) return [];
+    const iv = intervalleNaissance(profil.age, profil.date_reference);
+    const naissance = iv && !('erreur' in iv) ? iv : null;
+    const res: VaccinHistorique[] = [];
+    for (const p of ha.produits) {
+      if (ageEntre(profil, voc, p.age_min, p.age_max === undefined ? undefined : p.age_max + 1) !== 'vrai') continue;
+      let doses: number | null = p.doses ?? null;
+      if (p.selon_naissance) {
+        const tranche = (j: Jour) =>
+          p.selon_naissance!.find((t) => (!t.nes_depuis || j >= versJour(t.nes_depuis)!) && (!t.nes_avant || j < versJour(t.nes_avant)!)) ?? null;
+        const a = naissance ? tranche(naissance.min) : null;
+        const b = naissance ? tranche(naissance.max) : null;
+        if (!a || a !== b) doses = null;
+        else {
+          doses = a.doses;
+          if (a.doses_si) {
+            const vals = a.doses_si.concepts.map((c) => valeurConcept(c, profil, voc));
+            if (vals.includes('vrai')) doses = a.doses_si.doses;
+            else if (vals.includes('inconnu')) doses = null;
+          }
+        }
+      }
+      if (doses === 0) continue;
+      const existant = res.find((r) => r.produitId === p.fiche);
+      if (existant) {
+        existant.citations.push(...p.citations);
+        continue;
+      }
+      res.push({ produitId: p.fiche, nomCourant: nomDe(p.fiche), dosesAttendues: doses, repere: p.repere ?? null, citations: [...p.citations] });
+    }
+    return res;
+  }
+  // Moins de 18 ans : repères du calendrier régulier atteints.
+  const fenetres = new Map(donnees.regles.fenetres_calendrier.map((f) => [f.ligne, f.condition] as const));
+  const citationsReperes = new Map<string, CitationPIQ>();
+  for (const r of rp?.reperes_calendrier ?? []) for (const x of r.reperes) if (x.citation) citationsReperes.set(x.ligne, x.citation);
+  const atteint = (ligne: string): boolean => {
+    const c = fenetres.get(ligne);
+    if (!c) return false;
+    if ('concept' in c) return evaluer(c, profil, voc).valeur === 'vrai';
+    if ('age' in c) return !c.age.min || evaluer({ age: { min: c.age.min } }, profil, voc).valeur === 'vrai';
+    return false;
+  };
+  const res = new Map<string, VaccinHistorique & { conditionnel: boolean }>();
+  for (const l of [...donnees.calendrier].sort((a, b) => a.rang - b.rang)) {
+    if (!atteint(l.id)) continue;
+    const precisions = l.precisions.split('\n').map((x) => x.trim());
+    for (const p of l.produits) {
+      // Repère qui ne vise qu’une partie des enfants : qualificatif entre parenthèses ou « <sigle> pour les … ».
+      const conditionnel = /\(/.test(p.texte_source) || precisions.some((x) => new RegExp(`^(Vaccin )?${p.sigle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} pour les\\b`).test(x));
+      for (const f of p.fiches) {
+        const v = res.get(f) ?? { produitId: f, nomCourant: nomDe(f, p.sigle), dosesAttendues: 0, repere: l.age_ou_moment.trim(), citations: [], conditionnel: false };
+        v.dosesAttendues = (v.dosesAttendues ?? 0) + 1;
+        v.conditionnel ||= conditionnel;
+        const c = citationsReperes.get(l.id);
+        if (c && !v.citations.includes(c)) v.citations.push(c);
+        res.set(f, v);
+      }
+    }
+  }
+  return [...res.values()].map(({ conditionnel, ...v }) => ({ ...v, dosesAttendues: conditionnel ? null : v.dosesAttendues }));
+}
+
+/* ------------------------------------------------------------------ */
 /* Texte                                                               */
 /* ------------------------------------------------------------------ */
 
@@ -1214,7 +1573,10 @@ function ligneDose(p: ProchaineDose, dateReference: string): string {
   return `Dose ${p.numero} ${quand}${details ? ` (${details})` : ''}`;
 }
 
-/** Texte lisible du plan, pour la synthèse copiée. Ne dit jamais qu’une dose est due. */
+/**
+ * Texte lisible du plan, pour la synthèse copiée. « À administrer » n’apparaît que pour la lettre G d’un
+ * élément « à faire » (décision du client du 10 décembre 2026, voir `libelleCategorie`).
+ */
 export function planEnTexte(plan: PlanVaccinal): string {
   const l: string[] = [];
   l.push(`PLAN VACCINAL INDICATIF (date de référence : ${plan.dateReference})`);
@@ -1228,7 +1590,7 @@ export function planEnTexte(plan: PlanVaccinal): string {
     if (!es.length) continue;
     l.push('', `${LIBELLES_STATUT[statut]} (${es.length})`);
     for (const e of es) {
-      const entete = [e.pourquoi.join(' · '), e.code ? `Code ${e.code}` : null, e.regleCandidate ? 'règle candidate, à vérifier' : null]
+      const entete = [e.pourquoi.join(' · '), e.code ? `Code ${e.code}${libelleCategorie(e) ? ` (${libelleCategorie(e)})` : ''}` : null, e.regleCandidate ? 'règle candidate, à vérifier' : null]
         .filter(Boolean)
         .join(' — ');
       l.push(`- ${e.sigle}${entete ? ` — ${entete}` : ''}`);

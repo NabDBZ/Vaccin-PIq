@@ -25,6 +25,10 @@ import {
   type StatutPlan,
 } from '../moteur/plan';
 import { dateLongue } from '../moteur/synthese';
+import { vaccinsHistoriquePourProfil, libelleCategorie as libelleCategorieMoteur, type CategorieIndication, type OptionProduit } from '../moteur/plan';
+import { ajouter, intervalleNaissance, versJour } from '../moteur/age';
+import type { Donnees } from '../etat/donnees';
+import type { Profil } from '../contrat/types';
 
 /* ------------------------------------------------------------------ */
 /* Semaines de grossesse                                                */
@@ -210,7 +214,10 @@ export function usePlanCourant(): PlanCourant {
   const saisi = c.profil.age.valeur !== null || !!c.profil.age.date_naissance || Object.keys(c.profil.concepts).length > 0;
   const grossesse = c.profil.concepts.grossesse === 'present';
 
+  const choisis = c.produitsChoisis;
   const calcul = useMemo(() => {
+    // Produits choisis (v7) : transmis au moteur, qui recalcule le schéma du produit choisi s’il le sait.
+    const extra = { produitsChoisis: choisis };
     const manuels = new Set<string>();
     const synthetiques = new Map<string, ResultatProduit>();
     const vide = { plan: null, planApres: null, donnes: [] as string[], manuels, synthetiques, horsResultat: new Map<string, ResultatProduit>() };
@@ -233,6 +240,7 @@ export function usePlanCourant(): PlanCourant {
         inclureCandidates: true,
         historiqueInconnu: c.historiqueInconnu,
         semainesGrossesse: grossesse ? semaines : null,
+        ...extra,
         // Règles du plan : report après la grossesse (VPH, RRO, Var, RRO-Var), monovalents inclus dans un
         // combiné du calendrier régulier, conduite « statut vaccinal non prouvé ».
         reglesPlan: reglesPlanDe(donnees.regles),
@@ -260,7 +268,7 @@ export function usePlanCourant(): PlanCourant {
     } catch {
       return vide;
     }
-  }, [donnees, principaux, ajouts, c.recus, c.profil, voc, c.historiqueInconnu, grossesse, semaines, c.donnesAujourdhui]);
+  }, [donnees, principaux, ajouts, c.recus, c.profil, voc, c.historiqueInconnu, grossesse, semaines, c.donnesAujourdhui, choisis]);
 
   const produit = useCallback(
     (id: string) =>
@@ -526,12 +534,9 @@ export interface EntreeNote {
   femme: boolean;
   /** Date de l’édition du PIQ (AAAA-MM-JJ). */
   edition: string | null;
+  /** Produits choisis (identifiant de fiche → nom). */
+  produitsChoisis?: Record<string, string>;
 }
-
-const nomAvecProduit = (e: ElementPlan) => {
-  const p = produitsCommerciaux(e);
-  return p ? `${nomCourant(e)} (${p})` : nomCourant(e);
-};
 
 /** Intervalle lisible d’une dose suivante : « intervalle minimal 4 semaines ». */
 const intervalleCourt = (p: ProchaineDose) => p.intervalleLibelle?.replace(/ selon le PIQ/g, '').trim() || null;
@@ -559,27 +564,42 @@ export function noteCourte(n: EntreeNote): string {
   const recus = Object.entries(n.recus)
     .map(([id, r]) => {
       const e = n.plan.elements.find((x) => x.produitId === id);
-      return e ? `${nomCourant(e)} : ${recuEnClair(r)}` : null;
+      return `${e ? nomCourant(e) : (NOMS_COURANTS[id] ?? id.toUpperCase())} : ${recuEnClair(r)}`;
     })
     .filter((x): x is string => !!x);
   lignes.push(`Vaccins reçus : ${recus.length ? recus.join(' ; ') : n.historiqueInconnu ? 'historique inconnu (pas de carnet)' : 'aucun indiqué'}`);
 
-  const aFaire = n.plan.elements.filter((e) => e.statut === 'a_faire');
+  const choisis = n.produitsChoisis ?? {};
+  const nomAvecProduit = (e: ElementPlan) => {
+    const choisi = produitChoisiDe(e, choisis);
+    const p = choisi ?? (optionsProduitsDe(e).length ? optionsProduitsDe(e).map((o) => o.nom).join(' ou ') : null);
+    return p ? `${nomCourant(e)} (${p})` : nomCourant(e);
+  };
+  const aFaire = n.plan.elements.filter((e) => e.statut === 'a_faire' && !inclusDans(e));
   if (aFaire.length) {
-    lignes.push('Vaccins recommandés :');
-    for (const e of aFaire) {
-      const p1 = e.prochaines[0];
-      const rang = p1 ? rangDose(p1.numero) : '';
-      const donne = n.donnes.includes(e.produitId);
-      const quand = donne ? 'donné aujourd’hui' : possibleAujourdhui(e, ref) ? 'possible aujourd’hui' : quandCourt(p1, ref);
-      const suite = donne ? [] : suivantesEnClair(e, ref);
-      lignes.push(`- ${nomAvecProduit(e)}${rang ? ` — ${rang}` : ''} : ${[quand, ...suite].join(' ; ')}`);
+    lignes.push('Vaccins selon le PIQ :');
+    const groupes: [string, ElementPlan[]][] = [
+      ...ORDRE_CATEGORIES.map((k): [string, ElementPlan[]] => [libelleCategorie(k), aFaire.filter((e) => categorieDe(e) === k)]),
+      ['Autres', aFaire.filter((e) => categorieDe(e) === null)],
+    ];
+    for (const [titre, liste] of groupes) {
+      if (!liste.length) continue;
+      lignes.push(`${titre} :`);
+      for (const e of liste) {
+        const p1 = e.prochaines[0];
+        const rang = p1 ? rangDose(p1.numero) : '';
+        const donne = n.donnes.includes(e.produitId);
+        const q = quandCourt(p1, ref);
+        const quand = donne ? 'administré aujourd’hui' : possibleAujourdhui(e, ref) ? 'à administrer aujourd’hui' : q.startsWith('à partir du') ? `dû ${q}` : q;
+        const suite = donne ? [] : suivantesEnClair(e, ref);
+        lignes.push(`- ${nomAvecProduit(e)}${rang ? ` — ${rang}` : ''} : ${[quand, ...suite].join(' ; ')}`);
+      }
     }
-  } else lignes.push('Vaccins recommandés : aucun selon les tableaux du PIQ (voir le calendrier régulier)');
+  } else lignes.push('Vaccins selon le PIQ : aucun à faire selon les tableaux du PIQ (voir le calendrier régulier)');
 
   if (n.donnes.length) {
     const donnes = n.donnes.map((id) => n.plan.elements.find((x) => x.produitId === id)).filter((x): x is ElementPlan => !!x);
-    lignes.push(`Donnés aujourd’hui : ${donnes.map(nomBref).join(', ')}`);
+    lignes.push(`Administrés aujourd’hui : ${donnes.map(nomBref).join(', ')}`);
     const visites = visitesSuggerees(n.planApres);
     if (visites.length) {
       lignes.push('Prochaines doses :');
@@ -587,7 +607,8 @@ export function noteCourte(n: EntreeNote): string {
         const doses = v.doses.map((d) => {
           const e = n.planApres.elements.find((x) => x.produitId === d.produitId);
           const nom = nomDose(e, d.numero, d.sigle);
-          return d.numero > 1 ? `${nom} (${rangDose(d.numero)})` : nom;
+          const produit = e ? produitChoisiDe(e, choisis) : null;
+          return `${nom}${produit ? ` ${produit}` : ''} (dose ${d.numero})`;
         });
         lignes.push(`- à partir du ${dateAbregee(v.date)} : ${doses.join(', ')}`);
       }
@@ -602,6 +623,226 @@ export function noteCourte(n: EntreeNote): string {
   if (verifier.length) lignes.push(`À vérifier (carnet) : ${verifier.map(nomCourant).join(', ')}`);
   const preciser = n.plan.elements.filter((e) => e.statut === 'a_preciser');
   if (preciser.length) lignes.push(`À préciser : ${preciser.map(nomCourant).join(', ')}`);
-  lignes.push(`Source : PIQ, version du ${n.edition ? dateAbregee(n.edition) : '—'} — outil d’aide, à valider cliniquement`);
+  lignes.push(`Source : PIQ, version du ${n.edition ? dateAbregee(n.edition) : '—'} — outil d’aide à la décision, à valider par le professionnel`);
   return lignes.join('\n');
+}
+
+/* ------------------------------------------------------------------ */
+/* v7 : catégories du PIQ, produits au choix, vaccins déjà reçus         */
+/* ------------------------------------------------------------------ */
+
+export type CategoriePIQ = CategorieIndication;
+export const ORDRE_CATEGORIES: CategoriePIQ[] = ['G', 'R', 'A'];
+
+/** Option de produit commercial d’un vaccin (`ElementPlan.optionsProduits` du moteur, sinon les noms commerciaux). */
+export type OptionProduitPlan = Pick<OptionProduit, 'nom' | 'schemaId' | 'resume'>;
+
+/**
+ * Titre d’un groupe de l’écran 2 : libellé du moteur (`libelleCategorie` : « À administrer — gratuit » pour un
+ * élément à faire de code G, sinon « Recommandé, non gratuit » / « Autorisé, non gratuit »), lettre du PIQ entre
+ * parenthèses. Les groupes de l’écran 2, de la note et du PDF ne contiennent que des éléments à faire.
+ */
+export const libelleCategorie = (c: CategoriePIQ): string => `${libelleCategorieMoteur({ categorie: c, statut: 'a_faire' })} (${c})`;
+
+/**
+ * Catégorie du PIQ d’un élément : `categorie` du moteur, sinon le code G/R/A le plus favorable. Sans lettre, un
+ * vaccin du calendrier régulier ou du calendrier des adultes (amorcer la vaccination) va dans le groupe le plus
+ * proche, celui des vaccins gratuits du programme ; sinon null (« Autres »).
+ */
+export function categorieDe(e: ElementPlan): CategoriePIQ | null {
+  if (e.categorie) return e.categorie;
+  const codes = (e.code ?? '').split('/').map((x) => x.trim());
+  const c = ORDRE_CATEGORIES.find((k) => codes.includes(k));
+  if (c) return c;
+  return e.calendrierRegulier || e.amorcer ? 'G' : null;
+}
+
+/** Produits proposés pour un vaccin : options du moteur (avec résumé de posologie), sinon les noms commerciaux. */
+export function optionsProduitsDe(e: ElementPlan): OptionProduitPlan[] {
+  if (e.optionsProduits?.length) return e.optionsProduits;
+  return (e.produitsCommerciaux ?? []).map((nom) => ({ nom: nom.trim(), schemaId: null, resume: '' })).filter((x) => x.nom);
+}
+
+/** Produit retenu : choix de la personne (s’il est encore proposé), sinon le seul produit possible. */
+export function produitChoisiDe(e: ElementPlan, choisis: Record<string, string>): string | null {
+  const options = optionsProduitsDe(e);
+  const choix = e.produitChoisi ?? choisis[e.produitId];
+  if (choix && options.some((o) => o.nom === choix)) return choix;
+  return options.length === 1 ? options[0].nom : null;
+}
+
+/** « Engerix-B — 3 doses : 0, 1, 6 mois » */
+export const libelleOption = (o: OptionProduitPlan) => (o.resume ? `${o.nom} — ${o.resume}` : o.nom);
+
+/** Ligne de la liste « Vaccins déjà reçus » de l’écran 1. */
+export interface VaccinHistorique {
+  produitId: string;
+  nomCourant: string;
+  /** Doses attendues à cet âge selon le calendrier régulier (raccourci « À jour »), null si non calculable. */
+  dosesAttendues: number | null;
+  repere: string | null;
+}
+
+/** Vaccins saisonniers : jamais remplis par « À jour selon le calendrier » (une dose par saison). */
+const SAISONNIERS = new Set(['inf-injectable', 'inf-intranasal', 'covid-19']);
+
+/**
+ * Liste « Vaccins déjà reçus » de l’écran 1 : vaccins attendus pour l’âge (moteur, sinon repli sur le calendrier
+ * régulier), puis les vaccins que le plan fait ressortir pour ce profil, puis ceux déjà déclarés à la main.
+ */
+export function useVaccinsHistorique(): VaccinHistorique[] {
+  const { donnees } = useDonnees();
+  const c = useConsultation();
+  const { plan } = usePlanCourant();
+  const base = useMemo((): VaccinHistorique[] => {
+    if (!donnees) return [];
+    try {
+      return vaccinsHistoriquePourProfil({ profil: c.profil, reglesPlan: reglesPlanDe(donnees.regles), schemas: schemasDe(donnees), donnees });
+    } catch {
+      return [];
+    }
+  }, [donnees, c.profil.age, c.profil.date_reference]); // eslint-disable-line react-hooks/exhaustive-deps
+  return useMemo(() => {
+    const liste = base.map((x) => ({ ...x, dosesAttendues: SAISONNIERS.has(x.produitId) ? null : x.dosesAttendues }));
+    const vus = new Set(liste.map((x) => x.produitId));
+    for (const e of plan?.elements ?? []) {
+      if (vus.has(e.produitId) || !['a_faire', 'a_verifier', 'recu_complet'].includes(e.statut) || inclusDans(e)) continue;
+      vus.add(e.produitId);
+      liste.push({ produitId: e.produitId, nomCourant: nomBref(e), dosesAttendues: null, repere: null });
+    }
+    for (const id of Object.keys(c.recus)) {
+      if (vus.has(id)) continue;
+      vus.add(id);
+      const f = donnees?.ficheParId.get(id);
+      liste.push({ produitId: id, nomCourant: NOMS_COURANTS[id] ?? f?.sigle ?? id, dosesAttendues: null, repere: null });
+    }
+    return liste;
+  }, [base, plan, c.recus, donnees]);
+}
+
+const SYNONYMES_VACCINS: [RegExp, string][] = [
+  [/grippe/, 'influenza'],
+  [/shingrix|zoster/, 'zona'],
+  [/coqueluche|tetanos|diphterie/, 'dcat'],
+  [/pneumo/, 'pneumocoque'],
+  [/rougeole|rubeole|oreillons/, 'rro'],
+  [/papillome|gardasil/, 'vph'],
+  [/hepatite a\b/, 'hepatite a'],
+  [/tuberculose/, 'bcg'],
+  [/twinrix/, 'hahb'],
+  [/engerix|recombivax/, 'hb'],
+];
+
+const normaliserRecherche = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[’']/g, ' ');
+
+/** Fiches dont le sigle ou le titre contient le texte (avec quelques synonymes courants), hors `exclus`. */
+export function chercherFiches(donnees: Donnees, q: string, exclus: Set<string>, max = 6) {
+  const t = normaliserRecherche(q.trim());
+  if (t.length < 2) return [];
+  const termes = [t, ...SYNONYMES_VACCINS.filter(([re]) => re.test(t)).map(([, s]) => s)];
+  return donnees.fiches
+    .filter((f) => !exclus.has(f.id))
+    .filter((f) => {
+      const h = normaliserRecherche(`${f.sigle} ${f.titre}`);
+      return termes.some((x) => h.includes(x));
+    })
+    .slice(0, max);
+}
+
+/* ------------------------------------------------------------------ */
+/* Origine d’un vaccin (étiquette courte) et rappel du calendrier       */
+/* ------------------------------------------------------------------ */
+
+export interface OrigineVaccin {
+  type: 'calendrier' | 'situation' | 'manuel';
+  libelle: string;
+}
+
+/** Vrai si la personne a au moins 18 ans (âge saisi), faux sinon ou si l’âge est inconnu. */
+export function estAdulte(profil: Profil): boolean {
+  const iv = intervalleNaissance(profil.age, profil.date_reference);
+  const r = versJour(profil.date_reference);
+  if (!iv || 'erreur' in iv || r === null) return false;
+  return ajouter(iv.max, 18, 'ans') <= r;
+}
+
+/** Libellés courts de situations (étiquette d’origine) quand le libellé de case serait trop long. */
+const ORIGINES_COURTES: Record<string, string> = {
+  grossesse: 'Grossesse',
+  travailleur_sante: 'Travail en santé',
+  travail_milieu_risque: 'Travail à risque',
+};
+
+/**
+ * Pourquoi le vaccin est là, en 2 à 5 mots : « Selon la situation : Diabète », « Grossesse », « Calendrier régulier »
+ * (moins de 18 ans) ou « Calendrier de l’adulte ». Tiré du moteur : concepts des lignes de tableau et des règles
+ * remplies qui sont cochés au profil (le plus précis seulement), sinon l’âge.
+ */
+export function origineDe(
+  e: ElementPlan,
+  produit: ResultatProduit | null,
+  voc: Vocabulaire,
+  concepts: Record<string, Etat3>,
+  adulte: boolean,
+  manuel = false,
+  libelle: (id: string) => string = (id) => voc.libelle(id),
+): OrigineVaccin {
+  if (manuel) return { type: 'manuel', libelle: 'Ajouté manuellement' };
+  const ids = new Set<string>();
+  for (const p of produit?.pistes ?? []) if (p.origine !== 'calendrier' && voc.parId.has(p.motif)) ids.add(p.motif);
+  for (const ev of produit?.evaluations ?? []) if (ev.etat === 'applicable') for (const s of ev.satisfaits) if (s.cle !== 'age' && voc.parId.has(s.cle)) ids.add(s.cle);
+  const presents = [...ids].filter((id) => concepts[id] === 'present');
+  // Le plus précis : « Diabète » plutôt que « Maladie chronique ».
+  const precis = presents.filter((id) => !presents.some((x) => x !== id && voc.ancetres(x).includes(id)));
+  if (precis.length) {
+    if (precis.length === 1 && ORIGINES_COURTES[precis[0]] && precis[0] === 'grossesse') return { type: 'situation', libelle: 'Grossesse' };
+    const noms = precis.slice(0, 2).map((id) => ORIGINES_COURTES[id] ?? libelle(id));
+    return { type: 'situation', libelle: `Selon la situation : ${noms.join(', ')}` };
+  }
+  if (!e.amorcer && /grossesse|enceinte/i.test(e.pourquoi.join(' ')) && concepts.grossesse === 'present') return { type: 'situation', libelle: 'Grossesse' };
+  return { type: 'calendrier', libelle: adulte ? 'Calendrier de l’adulte' : 'Calendrier régulier' };
+}
+
+const ordinal = (n: number) => (n === 1 ? '1re' : `${n}e`);
+
+/**
+ * Rappel du calendrier du produit pour le tiroir : toutes les doses prévues et leurs intervalles (schéma du PIQ),
+ * pas seulement la prochaine. Vide si le schéma n’est pas connu.
+ */
+export function calendrierProduit(e: ElementPlan): string[] {
+  const s = e.schema;
+  const lignes: string[] = [];
+  if (e.calendrierRegulier) {
+    const moments = s?.moments_doses ?? [];
+    const reperes = moments.length ? moments : e.prochaines.map((p) => p.repere ?? null);
+    reperes.forEach((m, i) => lignes.push(`${ordinal(i + 1)} dose : ${m ?? 'selon le calendrier régulier'}`));
+    return lignes;
+  }
+  if (!s || s.confiance === 'aucune') {
+    if (e.amorcer) for (const p of e.prochaines) lignes.push(`${ordinal(p.numero)} dose : ${p.moment ?? p.intervalleLibelle ?? 'calendrier des adultes'}`);
+    return lignes;
+  }
+  if (s.doses === null) {
+    if (s.doses_libelle) lignes.push(`Doses : ${s.doses_libelle} selon la situation`);
+  } else {
+    for (let n = 1; n <= s.doses; n++) {
+      if (n === 1) {
+        lignes.push(`1re dose${s.moment ? ` : ${s.moment}` : s.moments_doses?.[0] ? ` : ${s.moments_doses[0]}` : ''}`);
+        continue;
+      }
+      const iv = s.intervalles.find((x) => x.a === n);
+      const rec = iv?.recommande?.libelle;
+      const min = iv?.minimal?.libelle;
+      const moment = s.moments_doses?.[n - 1];
+      const texte = rec || min ? `${rec ?? min} après la ${ordinal(n - 1)}${rec && min && rec !== min ? ` (minimum ${min})` : ''}` : moment ?? 'intervalle : voir la posologie du PIQ';
+      lignes.push(`${ordinal(n)} dose : ${texte}`);
+    }
+  }
+  for (const r of s.rappels) lignes.push(`Rappel : ${r.libelle}`);
+  return lignes;
 }
