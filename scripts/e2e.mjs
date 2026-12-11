@@ -278,7 +278,10 @@ async function exporterPdf(p, format, chemin) {
     await p.locator('.bouton-menu-export').click();
     await p.locator('.choix-export', { hasText: 'Dossier clinique' }).click();
   }
-  const imprime = (await p.evaluate(() => window.__impressions)) === avant + 1;
+  // L’impression est lancée après la mise en page du document (une image, puis ~30 ms) : attendre l’appel.
+  const imprime = await p
+    .waitForFunction((n) => window.__impressions === n + 1, avant, { timeout: 3000 })
+    .then(() => true, () => false);
   await p.emulateMedia({ media: 'print' });
   const doc = p.locator('.zone-impression .document-synthese');
   const visible = await doc.isVisible();

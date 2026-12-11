@@ -646,7 +646,7 @@ a.sigle-detail:hover .icone { transform: translateX(2px); }
 /* ---------- Impression / Exporter en PDF : sobre, noir et navy ---------- */
 @media print {
   @page { size: letter; margin: 14mm 14mm 16mm; }
-  body:has(.zone-impression) > #racine { display: none !important; }
+  html.zone-impression-prete body > #racine { display: none !important; }
   html, body { background: #fff !important; }
   .zone-impression { display: block; color: #000; }
   .zone-impression .seulement-ecran { display: none !important; }

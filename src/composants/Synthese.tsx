@@ -769,15 +769,42 @@ export function ActionsSynthese({
     if (rendue) setRendue(obtenir());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [obtenir]);
+  // Document d’impression rendu : classe sur <html> pour masquer l’application à l’impression (sans :has()).
+  useEffect(() => {
+    if (!rendue) return;
+    document.documentElement.classList.add('zone-impression-prete');
+    return () => document.documentElement.classList.remove('zone-impression-prete');
+  }, [rendue]);
   const preparer = useCallback(() => {
     const s = obtenir();
     flushSync(() => setRendue(s));
     return s;
   }, [obtenir]);
-  // Impression lancée par le navigateur (Ctrl+P, menu) : rendre la synthèse juste avant.
+  // Impression en cours lancée par « Imprimer / PDF » : le document est déjà rendu, rien à refaire pendant l’impression
+  // (Safari se bloque si le DOM change pendant la préparation de l’aperçu).
+  const enCours = useRef(false);
+  const titreAvant = useRef<string | null>(null);
+  // Impression lancée par le navigateur (Cmd+P, menu) : rendre la synthèse juste avant; classe sur <html> plutôt
+  // qu’un sélecteur :has(), coûteux à réévaluer dans WebKit.
   useEffect(() => {
-    window.addEventListener('beforeprint', preparer);
-    return () => window.removeEventListener('beforeprint', preparer);
+    const avant = () => {
+      document.documentElement.classList.add('impression-active');
+      if (!enCours.current) preparer();
+    };
+    const apres = () => {
+      document.documentElement.classList.remove('impression-active');
+      enCours.current = false;
+      if (titreAvant.current !== null) {
+        document.title = titreAvant.current;
+        titreAvant.current = null;
+      }
+    };
+    window.addEventListener('beforeprint', avant);
+    window.addEventListener('afterprint', apres);
+    return () => {
+      window.removeEventListener('beforeprint', avant);
+      window.removeEventListener('afterprint', apres);
+    };
   }, [preparer]);
 
   const annoncer = (reussi: boolean, texte: string) => {
@@ -824,12 +851,18 @@ export function ActionsSynthese({
     flushSync(() => setFormat(f));
     const s = preparer();
     setMenuOuvert(false);
-    const titre = document.title;
+    if (titreAvant.current === null) titreAvant.current = document.title;
     // Nom de fichier proposé sans donnée de profil.
     document.title = `${f === 'personne' ? 'Plan-vaccinal' : 'Dossier-vaccinal-PIQ'}-${s.date_reference}`;
-    window.print();
-    document.title = titre;
+    document.documentElement.classList.add('impression-active');
+    enCours.current = true;
     boutonExport.current?.focus();
+    // Laisser le navigateur mettre en page le document avant d’ouvrir l’impression (Safari).
+    window.requestAnimationFrame(() =>
+      window.setTimeout(() => {
+        window.print();
+      }, 30),
+    );
   };
 
   // Menu : Échap ou clic ailleurs le ferme; premier choix focalisé à l’ouverture.
