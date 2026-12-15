@@ -406,7 +406,9 @@ export function pourquoiCourt(e: ElementPlan): string {
     .filter(Boolean)
     // Statut vaccinal non prouvé en premier : c’est le motif de la conduite.
     .sort((a, b) => Number(/statut vaccinal non prouvé/i.test(b)) - Number(/statut vaccinal non prouvé/i.test(a)));
-  const uniques = [...new Set(motifs)];
+  // Motifs presque identiques (même début, l’un tronqué) : n’en garder qu’un.
+  const debut = (m: string) => m.replace(/…$/, '').slice(0, 24).toLowerCase();
+  const uniques = motifs.filter((m, i) => motifs.findIndex((x) => debut(x) === debut(m)) === i);
   if (e.motifStatut && !uniques.length) return e.motifStatut;
   return uniques.slice(0, 2).join(' · ') || 'selon l’âge';
 }

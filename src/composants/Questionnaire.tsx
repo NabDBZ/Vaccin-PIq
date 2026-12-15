@@ -57,7 +57,7 @@ export function useQuestionnaire(donnees: Donnees, voc: Vocabulaire, stable = fa
 const sansSemaines = (qs: QuestionProfil[]) => qs.filter((x) => !CONCEPTS_SEMAINES.includes(x.concept));
 const estEssentielle = (q: QuestionProfil) => q.niveau !== 'complementaire' && !q.masquee;
 
-/** Questions essentielles de premier niveau, par famille : situations, puis antécédents (« Déjà protégé contre »). */
+/** Questions essentielles de premier niveau, par famille : situations, puis antécédents (pastilles des lignes de « Vaccins déjà reçus »). */
 function racines(q: TypeQuestionnaire) {
   const situations: QuestionProfil[] = [];
   const antecedents: QuestionProfil[] = [];
@@ -102,6 +102,13 @@ function useRacinesStables(cle: string, liste: QuestionProfil[]): QuestionProfil
 /* Écran                                                                */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Le clic sur « Voir les vaccins » ne retire pas le focus du champ en cours au moment où le bouton est enfoncé :
+ * sinon la validation du champ (ex. semaines → vaccins de grossesse ajoutés à la liste) déplacerait le bouton
+ * entre l’appui et le relâchement, et le clic serait perdu. Le champ est validé au début de `voir`.
+ */
+const garderFocus = (e: { preventDefault: () => void }) => e.preventDefault();
+
 export function EcranQui({ donnees, voc, onVoirPlan }: { donnees: Donnees; voc: Vocabulaire; onVoirPlan: () => void }) {
   const c = useConsultation();
   const q = useQuestionnaire(donnees, voc, true);
@@ -117,6 +124,9 @@ export function EcranQui({ donnees, voc, onVoirPlan }: { donnees: Donnees; voc: 
 
   const voir = (e?: FormEvent) => {
     e?.preventDefault();
+    // Un champ encore actif (ex. semaines de grossesse) est validé avant de lire le profil : voir `garderFocus`.
+    const actif = document.activeElement;
+    if (actif instanceof HTMLElement && e?.currentTarget instanceof HTMLElement && e.currentTarget.contains(actif) && actif.matches('input')) actif.blur();
     if (c.profil.age.mode === 'age' && uniteRef.current?.nombreSansUnite()) {
       uniteRef.current.demander();
       return;
@@ -155,6 +165,15 @@ export function EcranQui({ donnees, voc, onVoirPlan }: { donnees: Donnees; voc: 
     if (Object.keys(ch).length) c.appliquerReponses(ch);
   };
 
+  const nRecus = c.historiqueInconnu ? 0 : Object.keys(c.recus).length;
+  const allerA = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    // Focus sur le titre de la section (sans défilement supplémentaire) pour le clavier et les lecteurs d’écran.
+    (el.querySelector('h2, legend [tabindex]') as HTMLElement | null)?.focus({ preventScroll: true });
+  };
+
   return (
     <form className="ecran-qui" onSubmit={voir} noValidate aria-labelledby="titre-profil">
       <header className="tete-qui">
@@ -162,42 +181,69 @@ export function EcranQui({ donnees, voc, onVoirPlan }: { donnees: Donnees; voc: 
           Patient
         </h1>
         <p className="sous-titre-qui">Âge, situations et vaccins déjà reçus : un seul écran.</p>
+        {age.valide && (
+          <nav className="ancres-qui" aria-label="Sections de l’écran Patient">
+            <button type="button" onClick={() => allerA('section-age')}>
+              <span className="numero-ancre" aria-hidden="true">1</span>
+              Âge
+            </button>
+            <button type="button" onClick={() => allerA('section-situations')}>
+              <span className="numero-ancre" aria-hidden="true">2</span>
+              Situations
+            </button>
+            <button type="button" className="ancre-recus" onClick={() => allerA('section-recus')}>
+              <span className="numero-ancre" aria-hidden="true">3</span>
+              Vaccins reçus ({nRecus})
+            </button>
+          </nav>
+        )}
       </header>
 
-      <SaisieAge refUnite={uniteRef} onSaisie={() => setManque(null)} />
-      {manque && (
-        <p className="manque-age" role="alert">
-          {manque}
-        </p>
-      )}
+      <section className="section-qui section-age" id="section-age" aria-labelledby="titre-section-age">
+        <h2 id="titre-section-age" className="titre-section" tabIndex={-1}>
+          <span className="numero-section" aria-hidden="true">
+            1
+          </span>
+          Âge
+        </h2>
+        <SaisieAge refUnite={uniteRef} onSaisie={() => setManque(null)} />
+        {manque && (
+          <p className="manque-age" role="alert">
+            {manque}
+          </p>
+        )}
+      </section>
 
       {age.valide && (
         <>
-          <fieldset className="bloc-cases" aria-describedby="phrase-non-coche">
-            <legend className="titre-cases">Cochez ce qui s’applique</legend>
-            <ul className="grille-cases">
-              {tuiles.map((x) => (
-                <Case key={x.concept} q={x} voc={voc} onCocher={cocher} niveau={0} />
-              ))}
-            </ul>
-            <AjoutsRecherche voc={voc} exclus={new Set(visibles(q.groupes.flatMap((g) => g.questions)).map((x) => x.concept))} onCocher={cocher} />
-            <div className="ligne-discrete">
-              <AutreSituation voc={voc} q={q} onCocher={cocher} onAnnonce={setAnnonce} />
-            </div>
-          </fieldset>
-
-          {tuilesAnte.length > 0 && !c.historiqueInconnu && (
-            <fieldset className="bloc-cases bloc-protege">
-              <legend className="titre-cases petit">Déjà protégé contre</legend>
-              <ul className="grille-cases compacte">
-                {tuilesAnte.map((x) => (
-                  <Case key={x.concept} q={x} voc={voc} onCocher={cocher} niveau={0} compacte />
+          <section className="section-qui" id="section-situations" aria-labelledby="titre-section-situations">
+            <h2 id="titre-section-situations" className="titre-section" tabIndex={-1}>
+              <span className="numero-section" aria-hidden="true">
+                2
+              </span>
+              Situations
+            </h2>
+            <fieldset className="bloc-cases" aria-describedby="phrase-non-coche">
+              <legend className="aide-section">Cochez ce qui s’applique.</legend>
+              <ul className="grille-cases">
+                {tuiles.map((x) => (
+                  <Case key={x.concept} q={x} voc={voc} onCocher={cocher} niveau={0} />
                 ))}
               </ul>
+              <AjoutsRecherche voc={voc} exclus={new Set(visibles(q.groupes.flatMap((g) => g.questions)).map((x) => x.concept))} onCocher={cocher} />
+              <div className="ligne-discrete">
+                <AutreSituation voc={voc} q={q} onCocher={cocher} onAnnonce={setAnnonce} />
+              </div>
             </fieldset>
-          )}
+          </section>
 
-          <VaccinsRecus onCarnet={carnet} />
+          <VaccinsRecus
+            onCarnet={carnet}
+            antecedents={tuilesAnte}
+            rendreAntecedent={(x, libelle, nomVaccin) => (
+              <Case key={x.concept} q={x} voc={voc} onCocher={cocher} niveau={0} compacte libelleForce={libelle} contexte={nomVaccin} />
+            )}
+          />
         </>
       )}
 
@@ -224,10 +270,17 @@ export function EcranQui({ donnees, voc, onVoirPlan }: { donnees: Donnees; voc: 
               Les situations non cochées seront considérées comme absentes.
             </p>
           )}
-          <button type="submit" className="bouton bouton-principal bouton-voir-plan">
-            Voir les vaccins
-            <Icone nom="fleche-droite" taille={18} />
-          </button>
+          <div className="boutons-pied-qui">
+            {age.valide && (
+              <button type="button" className="bouton secondaire bouton-aller-recus" onClick={() => allerA('section-recus')}>
+                Vaccins reçus{nRecus > 0 ? ` (${nRecus})` : ''}
+              </button>
+            )}
+            <button type="submit" className="bouton bouton-principal bouton-voir-plan" onMouseDown={garderFocus}>
+              Voir les vaccins
+              <Icone nom="fleche-droite" taille={18} />
+            </button>
+          </div>
         </div>
       </div>
       <div className="exemple-qui">
@@ -250,12 +303,18 @@ function Case({
   onCocher,
   niveau,
   compacte,
+  libelleForce,
+  contexte,
 }: {
   q: QuestionProfil;
   voc: Vocabulaire;
   onCocher: (q: QuestionProfil, oui: boolean) => void;
   niveau: number;
   compacte?: boolean;
+  /** Libellé affiché à la place du libellé court (pastille d’antécédent dans une ligne de vaccin). */
+  libelleForce?: string | null;
+  /** Nom du vaccin, ajouté au nom accessible de la case (« Protégé (maladie / sérologie) : Varicelle »). */
+  contexte?: string;
 }) {
   const c = useConsultation();
   const idDetail = useId();
@@ -263,7 +322,7 @@ function Case({
   // Réponse déduite (de l’âge ou d’une autre réponse) : affichée, non modifiable ici.
   const deduite = !!q.deduite && c.profil.concepts[q.concept] === undefined;
   const sous = coche ? sansSemaines(q.sousQuestions).filter(estEssentielle) : [];
-  const libelle = libelleTuile(voc, q.concept);
+  const libelle = libelleForce ?? libelleTuile(voc, q.concept);
   const icone = niveau === 0 && !compacte ? (LIBELLES_COURTS[q.concept]?.i ?? categorieConcept(voc, q.concept)) : null;
   const detail = [q.libelle, q.aide].filter(Boolean).join(' ');
   if (deduite && q.reponse === 'absent') return null;
@@ -283,7 +342,10 @@ function Case({
             <Icone nom={icone} taille={20} />
           </span>
         )}
-        <span className="libelle-case">{libelle}</span>
+        <span className="libelle-case">
+          {libelle}
+          {contexte && libelleForce && <span className="sr-only"> : {contexte}</span>}
+        </span>
         <span className="coche-case" aria-hidden="true">
           <Icone nom="coche" taille={14} epaisseur={2.6} />
         </span>
@@ -299,7 +361,7 @@ function Case({
             </li>
           )}
           {sous.map((x) => (
-            <Case key={x.concept} q={x} voc={voc} onCocher={onCocher} niveau={niveau + 1} />
+            <Case key={x.concept} q={x} voc={voc} onCocher={onCocher} niveau={niveau + 1} compacte={compacte} />
           ))}
         </ul>
       )}

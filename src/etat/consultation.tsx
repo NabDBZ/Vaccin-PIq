@@ -140,6 +140,10 @@ interface Consultation {
   produitsChoisis: Record<string, string>;
   /** Choisit un produit pour un vaccin (`null` : « Produit au choix »). */
   choisirProduit: (produitId: string, nom: string | null) => void;
+  /** Produit commercial déjà reçu, déclaré à l’écran 1 (identifiant de fiche → nom). Facultatif, mémoire seulement. */
+  produitsRecus: Record<string, string>;
+  /** Déclare le produit reçu pour un vaccin (`null` : non précisé). */
+  choisirProduitRecu: (produitId: string, nom: string | null) => void;
 }
 
 const Contexte = createContext<Consultation | null>(null);
@@ -154,6 +158,7 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
   const [ajoutsPlan, setAjoutsPlan] = useState<string[]>([]);
   const [donnesAujourdhui, setDonnesAujourdhui] = useState<string[]>([]);
   const [produitsChoisis, setProduitsChoisis] = useState<Record<string, string>>({});
+  const [produitsRecus, setProduitsRecus] = useState<Record<string, string>>({});
   const [modeEssai, setModeEssai] = useState(false);
   const [demo, setDemo] = useState<string | null>(null);
   const [filtres, setFiltres] = useState<FiltresLecture>(filtresVides);
@@ -183,16 +188,16 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
   const setConcept = useCallback((id: string, e: Etat3) => appliquerReponses({ [id]: e }), [appliquerReponses]);
   const setConcepts = useCallback((c: Record<string, Etat3>) => appliquerReponses(c), [appliquerReponses]);
   const retirerConcept = useCallback((id: string) => appliquerReponses({ [id]: null }), [appliquerReponses]);
-  const setRecu = useCallback(
-    (produitId: string, val: VaccinRecu | null) =>
-      setRecus((r) => {
-        const x = { ...r };
-        if (val === null) delete x[produitId];
-        else x[produitId] = val;
-        return x;
-      }),
-    [],
-  );
+  const setRecu = useCallback((produitId: string, val: VaccinRecu | null) => {
+    setRecus((r) => {
+      const x = { ...r };
+      if (val === null) delete x[produitId];
+      else x[produitId] = val;
+      return x;
+    });
+    // Plus aucune dose déclarée : le produit reçu n’a plus d’objet.
+    if (val === null) setProduitsRecus((x) => (produitId in x ? Object.fromEntries(Object.entries(x).filter(([k]) => k !== produitId)) : x));
+  }, []);
   const chargerDemo = useCallback((libelle: string, p: Omit<Profil, 'date_reference'> & { date_reference?: string }) => {
     setEtatProfil({ profil: { ...profilVide(), ...p, date_reference: p.date_reference ?? aujourdhuiQuebec() }, deduites: {} });
     setDemo(libelle);
@@ -205,6 +210,7 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
     setAjoutsPlan([]);
     setDonnesAujourdhui([]);
     setProduitsChoisis({});
+    setProduitsRecus({});
   }, []);
   const basculerDonneAujourdhui = useCallback(
     (id: string, oui?: boolean) =>
@@ -226,6 +232,16 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
       }),
     [],
   );
+  const choisirProduitRecu = useCallback(
+    (id: string, nom: string | null) =>
+      setProduitsRecus((x) => {
+        const y = { ...x };
+        if (nom === null) delete y[id];
+        else y[id] = nom;
+        return y;
+      }),
+    [],
+  );
   const ajouterAuPlan = useCallback((id: string) => setAjoutsPlan((a) => (a.includes(id) ? a : [...a, id])), []);
   const retirerDuPlan = useCallback((id: string) => setAjoutsPlan((a) => a.filter((x) => x !== id)), []);
   const setRecherche = useCallback((r: Partial<EtatRecherche>) => setRechercheEtat((x) => ({ ...x, ...r })), []);
@@ -237,6 +253,7 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
     setAjoutsPlan([]);
     setDonnesAujourdhui([]);
     setProduitsChoisis({});
+    setProduitsRecus({});
     setEtape('profil');
     setDemo(null);
     setModeEssai(false);
@@ -252,13 +269,13 @@ export function FournisseurConsultation({ children }: { children: ReactNode }) {
       setAge, setDateReference, setConcept, setConcepts, retirerConcept, setModeEssai, chargerDemo, setFiltres, setRecherche, nouveauProfil,
       appliquerReponses, deduites, etape, setEtape, recus, setRecu, historiqueInconnu, setHistoriqueInconnu,
       semainesGrossesse, setSemainesGrossesse, ajoutsPlan, ajouterAuPlan, retirerDuPlan,
-      donnesAujourdhui, basculerDonneAujourdhui, setDonnesAujourdhui, produitsChoisis, choisirProduit,
+      donnesAujourdhui, basculerDonneAujourdhui, setDonnesAujourdhui, produitsChoisis, choisirProduit, produitsRecus, choisirProduitRecu,
     }),
     [
       profil, modeEssai, demo, filtres, recherche, numero, vue, setAge, setDateReference, setConcept, setConcepts, retirerConcept, chargerDemo,
       setRecherche, nouveauProfil, appliquerReponses, deduites, etape, recus, setRecu, historiqueInconnu,
       semainesGrossesse, ajoutsPlan, ajouterAuPlan, retirerDuPlan, donnesAujourdhui, basculerDonneAujourdhui,
-      produitsChoisis, choisirProduit,
+      produitsChoisis, choisirProduit, produitsRecus, choisirProduitRecu,
     ],
   );
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;

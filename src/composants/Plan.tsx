@@ -24,6 +24,7 @@ import { AVERTISSEMENT_PLAN, type ElementPlan, type PlanVaccinal } from '../mote
 import { LienOfficiel, PictoNature } from './communs';
 import { Icone, type NomIcone } from './icones/Icone';
 import { ChampSemaines } from './ChampSemaines';
+import { PastillesRadio, type OptionPastille } from './Pastilles';
 import {
   CONCEPTS_SEMAINES,
   dateAbregee,
@@ -35,7 +36,6 @@ import {
   quandCourt,
   categorieDe,
   libelleCategorie,
-  libelleOption,
   optionsProduitsDe,
   produitChoisiDe,
   ORDRE_CATEGORIES,
@@ -599,8 +599,8 @@ function RangeePlan({ e, origine, ouvrirDetails, manuels, inclus, dateReference 
               </span>
             </h4>
             <span className={`etiquette-origine origine-${o.type}`}>{o.libelle}</span>
-            {statut !== 'reporte' && statut !== 'inclus' && <ChoixProduit e={e} />}
           </div>
+          {statut !== 'reporte' && statut !== 'inclus' && <ChoixProduit e={e} titreId={titreId} />}
           <p className="ligne-2">
             <span className={`fait-quand${possible ? ' possible' : ''}`}>
               {/^(À administrer aujourd’hui) (\(.+\))$/.test(quand) ? (
@@ -617,7 +617,12 @@ function RangeePlan({ e, origine, ouvrirDetails, manuels, inclus, dateReference 
                 {pourquoi}
               </span>
             )}
-            {recu && statut !== 'recu_complet' && <span className="fait-recu">{recuEnClair(recu)}</span>}
+            {recu && statut !== 'recu_complet' && (
+              <span className="fait-recu">
+                {recuEnClair(recu)}
+                {c.produitsRecus[e.produitId] ? ` · ${c.produitsRecus[e.produitId]}` : ''}
+              </span>
+            )}
           </p>
           {(remarqueCle || demanderSemaines || sousInclus.length > 0) && (
             <div className="ligne-3">
@@ -642,32 +647,46 @@ function RangeePlan({ e, origine, ouvrirDetails, manuels, inclus, dateReference 
   );
 }
 
-/** Sélecteur de produit : `<select>` natif (« Produit au choix » par défaut), ou le nom seul s’il n’y a qu’une option. */
-function ChoixProduit({ e }: { e: ElementPlan }) {
+/**
+ * Choix du produit, toujours visible sous le nom : toutes les options en pastilles (radio). La pastille choisie est
+ * pleine et sa posologie (`resume` du moteur) s’affiche dessous. Un seul produit : présélectionné, posologie
+ * affichée. Sans choix : « Au choix », et la phrase « Choisir le produit pour adapter le calendrier » seulement si
+ * le choix change le calendrier (`schemaId` non nul pour au moins une option).
+ */
+function ChoixProduit({ e, titreId }: { e: ElementPlan; titreId: string }) {
   const c = useConsultation();
   const options = optionsProduitsDe(e);
   if (!options.length) return null;
-  if (options.length === 1)
-    return (
-      <span className="nom-commercial produit-unique" title={options[0].resume || undefined}>
-        {libelleOption(options[0])}
-      </span>
-    );
-  const choisi = produitChoisiDe(e, c.produitsChoisis) ?? '';
+  const choisi = produitChoisiDe(e, c.produitsChoisis);
+  const option = options.find((o) => o.nom === choisi) ?? null;
+  const changeCalendrier = options.some((o) => o.schemaId);
+  const idLibelle = `libelle-produit-${e.produitId}`;
+  const liste: OptionPastille[] =
+    options.length === 1
+      ? [{ valeur: options[0].nom, libelle: options[0].nom }]
+      : [{ valeur: '', libelle: 'Au choix' }, ...options.map((o) => ({ valeur: o.nom, libelle: o.nom }))];
   return (
-    <span className="choix-produit">
-      <label htmlFor={`produit-${e.produitId}`} className="sr-only">
-        Produit : {nomCourant(e)}
-      </label>
-      <select id={`produit-${e.produitId}`} value={choisi} onChange={(ev) => c.choisirProduit(e.produitId, ev.target.value || null)}>
-        <option value="">Produit au choix</option>
-        {options.map((o) => (
-          <option key={o.nom} value={o.nom}>
-            {libelleOption(o)}
-          </option>
-        ))}
-      </select>
-    </span>
+    <div className={`choix-produit${options.length === 1 ? ' produit-unique' : ''}`}>
+      <span className="libelle-produit" id={idLibelle}>
+        Produit
+      </span>
+      <PastillesRadio
+        id={`choix-produit-${e.produitId}`}
+        labelledBy={`${idLibelle} ${titreId}`}
+        options={liste}
+        valeur={choisi ?? ''}
+        idOption={(v) => `produit-${e.produitId}-${v ? v.replace(/[^A-Za-z0-9]+/g, '-') : 'au-choix'}`}
+        onChoix={(v) => (options.length > 1 ? c.choisirProduit(e.produitId, v || null) : undefined)}
+      />
+      {option?.resume ? (
+        <p className="posologie-produit">
+          <span className="sr-only">Posologie : </span>
+          {option.resume}
+        </p>
+      ) : !option && changeCalendrier ? (
+        <p className="posologie-produit aide">Choisir le produit pour adapter le calendrier.</p>
+      ) : null}
+    </div>
   );
 }
 

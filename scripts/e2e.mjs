@@ -142,6 +142,16 @@ const etapeResultat = (p) => p.locator('h1#titre-resultat');
 async function choisirUnite(p, unite) {
   await p.locator('.segments-unite label').filter({ has: p.locator(`input[value="${unite}"]`) }).click();
 }
+/** Doses déclarées à l’écran 1 pour un vaccin : valeur du bouton segmenté choisi (« 0 », « 1 »…). */
+const dosesDeclarees = (p, id) => p.locator(`#hist-${id}-doses [role="radio"][aria-checked="true"]`).getAttribute('data-valeur');
+/** Pastilles de produit (écran 2) d’un vaccin : libellés et pastille choisie. */
+async function pastillesProduit(p, id) {
+  const g = p.locator(`#choix-produit-${id}`);
+  const noms = (await g.locator('[role="radio"]').allInnerTexts()).map((x) => x.trim());
+  const choisie = ((await g.locator('[role="radio"][aria-checked="true"]').innerText().catch(() => '')) ?? '').trim();
+  return { g, noms, choisie };
+}
+const pastille = (p, id, nom) => p.locator(`#choix-produit-${id}`).getByRole('radio', { name: nom, exact: true });
 /** Case d’une situation (écran 1) : cochée = Oui. */
 const caseSituation = (p, concept) => p.locator(`#case-${concept}`);
 const boutonVoirPlan = (p) => p.getByRole('button', { name: /^Voir les vaccins/ });
@@ -823,7 +833,9 @@ try {
     const nonCochees = await p
       .locator('.ecran-qui .bloc-cases:not(.bloc-protege) li[data-concept]')
       .evaluateAll((ls) => ls.filter((l) => !l.querySelector(':scope > label input')?.checked && !l.querySelector(':scope > label input')?.disabled).map((l) => l.dataset.concept));
-    const protections = await p.locator('.ecran-qui .bloc-protege li[data-concept]').evaluateAll((ls) => ls.map((l) => l.dataset.concept));
+    // Antécédents (anciennement « Déjà protégé contre ») : pastilles dans les lignes de « Vaccins déjà reçus ».
+    const protections = await p.locator('.ecran-qui .bloc-recus li[data-concept]').evaluateAll((ls) => ls.map((l) => l.dataset.concept));
+    verifier(protections.length > 0, `Écran 1 : antécédents dans les lignes de vaccins reçus (${protections.join(', ')})`);
     await voirPlan(p);
     await onglet(p, 'Synthèse');
     const profilSynthese = p.locator('.vue-synthese .profil-synthese');
@@ -1253,10 +1265,11 @@ try {
     const derniere = moinsMois(ref, 11);
     const ligneZona = p.locator('.bloc-recus .ligne-recu[data-produit="zona-su"]');
     verifier((await ligneZona.count()) === 1, 'Écran 1 : « Vaccins déjà reçus » propose une ligne Zona (67 ans, diabète)');
-    verifier(((await p.locator('#hist-zona-su-doses').textContent()) ?? '').trim() === '0', 'Écran 1 : compteur de doses à 0 par défaut');
-    await p.locator('#hist-zona-su-plus').click();
-    verifier(((await p.locator('#hist-zona-su-doses').textContent()) ?? '').trim() === '1', 'Écran 1 : « + » inscrit 1 dose de zona');
-    await ligneZona.locator('.lien-date').click();
+    verifier((await dosesDeclarees(p, 'zona-su')) === '0', 'Écran 1 : doses de zona à 0 par défaut');
+    verifier((await p.locator('#hist-zona-su-date').count()) === 0, 'Écran 1 : sans dose, pas de champ de date');
+    await p.locator('#hist-zona-su-dose-1').click();
+    verifier((await dosesDeclarees(p, 'zona-su')) === '1', 'Écran 1 : le bouton « 1 » inscrit 1 dose de zona');
+    verifier(await p.locator('#hist-zona-su-date').isVisible(), 'Écran 1 : « Dernière dose » apparaît sous la ligne dès la 1re dose, sans clic supplémentaire');
     await p.locator('#hist-zona-su-date').fill(derniere);
     await voirPlan(p);
     verifier(
@@ -1266,7 +1279,13 @@ try {
     const zona = rangeePlan(p, 'zona-su');
     verifier((await zona.count()) === 1, 'Résultat : Zona figure dans le plan (67 ans, diabète)');
     verifier(/^Zona — 2e dose/.test(((await zona.locator('.nom-courant').textContent()) ?? '').trim()), `Résultat : « Zona — 2e dose » (${await zona.locator('.nom-courant').textContent()})`);
-    verifier(/Shingrix/.test((await zona.locator('.nom-commercial').textContent().catch(() => '')) ?? ''), 'Résultat : produit unique (Shingrix) affiché en texte, sans sélecteur');
+    verifier(
+      (await zona.locator('select').count()) === 0 &&
+        (await zona.locator('.choix-produit [role="radio"]').allInnerTexts()).join('|') === 'Shingrix' &&
+        (await zona.locator('.choix-produit [role="radio"]').getAttribute('aria-checked')) === 'true' &&
+        /\d+ doses?/.test(await zona.locator('.posologie-produit').innerText()),
+      'Résultat : produit unique (Shingrix) présélectionné en pastille, posologie affichée, sans sélecteur',
+    );
     verifier((await zona.locator('.lien-recu').count()) === 0, 'Résultat : « Déjà reçu… » n’est plus dans la liste principale');
     // Trois groupes selon la lettre du PIQ.
     const titres = await groupesAFaire(p).locator('.titre-categorie').allInnerTexts();
@@ -1382,7 +1401,8 @@ try {
     // Nouveau profil : les doses reçues, vaccins administrés et produits choisis sont effacés.
     await p.getByRole('button', { name: 'Nouveau profil' }).first().click();
     await p.locator('#age-valeur').fill('67 ans');
-    verifier(((await p.locator('#hist-zona-su-doses').textContent().catch(() => '0')) ?? '0').trim() === '0', 'Nouveau profil : compteur de zona remis à 0');
+    await p.locator('#hist-zona-su-doses').waitFor();
+    verifier((await dosesDeclarees(p, 'zona-su')) === '0' && (await p.locator('#hist-zona-su-date').count()) === 0, 'Nouveau profil : doses de zona remises à 0');
     await voirPlan(p);
     verifier((await p.locator('.vue-plan .fait-recu').count()) === 0 && !/vaccins? reçus?/.test(await p.locator('.resume-profil').innerText()), 'Nouveau profil : aucune dose reçue conservée');
     verifier((await p.locator('.vue-plan input[id^="donner-"]:checked').count()) === 0, 'Nouveau profil : aucun vaccin « administré aujourd’hui » conservé');
@@ -1399,12 +1419,12 @@ try {
     await p.locator('.bloc-recus .ligne-recu').first().waitFor();
     await p.getByRole('button', { name: 'À jour selon le calendrier' }).click();
     const lignes = await p.locator('.bloc-recus .ligne-recu').evaluateAll((ls) =>
-      ls.map((l) => ({ id: l.dataset.produit, doses: Number(l.querySelector('output')?.textContent), attendu: Number(/^(\d+)/.exec(l.querySelector('.attendu-recu')?.textContent ?? '')?.[1] ?? NaN) })),
+      ls.map((l) => ({ id: l.dataset.produit, doses: Number(l.querySelector('.pastilles-segments [aria-checked="true"]')?.dataset.valeur), attendu: Number(/^(\d+)/.exec(l.querySelector('.attendu-recu')?.textContent ?? '')?.[1] ?? NaN) })),
     );
     const remplies = lignes.filter((x) => !Number.isNaN(x.attendu));
     verifier(
       remplies.length >= 3 && remplies.every((x) => x.doses === x.attendu) && lignes.filter((x) => Number.isNaN(x.attendu)).every((x) => x.doses === 0),
-      `« À jour selon le calendrier » : chaque compteur reçoit les doses attendues (${lignes.map((x) => `${x.id}=${x.doses}`).join(', ')})`,
+      `« À jour selon le calendrier » : chaque ligne reçoit les doses attendues (${lignes.map((x) => `${x.id}=${x.doses}`).join(', ')})`,
     );
     verifier(remplies.some((x) => x.id === 'dcat-hb-vpi-hib' && x.doses === 3), '13 mois : DCaT-HB-VPI-Hib, 3 doses attendues (2 mois, 4 mois, 1 an)');
     await voirPlan(p);
@@ -1434,15 +1454,22 @@ try {
     await p.locator('#case-ligne_asplenie').check();
     await p.locator('#case-asplenie').check();
     await voirPlan(p);
-    const choix = p.locator('#produit-men-b');
-    const options = await choix.locator('option').allTextContents();
+    const menBProduits = await pastillesProduit(p, 'men-b');
     verifier(
-      options[0] === 'Produit au choix' && options.some((o) => o.startsWith('Bexsero — ')) && options.some((o) => o.startsWith('Trumenba — ')),
-      `Men-B : sélecteur natif « Produit au choix », Bexsero et Trumenba avec leur posologie (${options.join(' | ')})`,
+      (await p.locator('.vue-plan select').count()) === 0 && menBProduits.noms.join('|') === 'Au choix|Bexsero|Trumenba' && menBProduits.choisie === 'Au choix',
+      `Men-B : pastilles « Au choix », Bexsero et Trumenba visibles sans menu, « Au choix » sélectionnée (${menBProduits.noms.join(' | ')})`,
+    );
+    verifier(
+      (await menBProduits.g.getAttribute('role')) === 'radiogroup' && /^Produit\b/.test((await menBProduits.g.evaluate((el) => el.getAttribute('aria-labelledby').split(' ').map((i) => document.getElementById(i)?.textContent ?? '').join(' '))).trim()),
+      'Men-B : groupe de pastilles role=radiogroup, libellé « Produit »',
     );
     const menB = groupesAFaire(p).locator('.rangee-plan', { has: p.locator('#plan-men-b') });
+    verifier(/Choisir le produit pour adapter le calendrier/.test(await menB.locator('.posologie-produit').innerText()), 'Men-B : sans choix, « Choisir le produit pour adapter le calendrier » (le produit change le calendrier)');
     verifier(/Selon la situation : Asplénie/.test(await menB.locator('.etiquette-origine').innerText()), 'Men-B : étiquette d’origine « Selon la situation : Asplénie… »');
-    await choix.selectOption({ label: options.find((o) => o.startsWith('Bexsero — ')) });
+    await pastille(p, 'men-b', 'Bexsero').click();
+    verifier((await pastille(p, 'men-b', 'Bexsero').getAttribute('aria-checked')) === 'true', 'Men-B : la pastille Bexsero est sélectionnée (pleine)');
+    const posoBexsero = (await menB.locator('.posologie-produit').innerText()).trim();
+    verifier(/dose/.test(posoBexsero) && !/Choisir le produit/.test(posoBexsero), `Bexsero : posologie affichée sous les pastilles (${posoBexsero})`);
     await p.locator('#donner-men-b').check();
     const calendrier = async () => ((await p.locator('.calendrier-suggere').innerText()) ?? '').replace(/\s+/g, ' ');
     const bexsero = await calendrier();
@@ -1452,20 +1479,42 @@ try {
         new RegExp(`à partir du ${dateAbregee(dose2)} Méningocoque de sérogroupe B ?Bexsero · dose 2`).test(bexsero),
       `Bexsero : 1re dose le ${dateLongue(ref)}, 2e dose le ${dateLongue(dose2)} (+ 4 semaines) au calendrier (${bexsero.slice(0, 220)})`,
     );
-    await choix.selectOption({ label: options.find((o) => o.startsWith('Trumenba — ')) });
+    // Clavier : → sur Bexsero passe à Trumenba (focus et choix), comme des boutons radio.
+    await pastille(p, 'men-b', 'Bexsero').focus();
+    await p.keyboard.press('ArrowRight');
     await p.waitForTimeout(150);
+    verifier(
+      (await pastille(p, 'men-b', 'Trumenba').getAttribute('aria-checked')) === 'true' &&
+        (await p.evaluate(() => document.activeElement?.textContent?.trim())) === 'Trumenba',
+      'Clavier : la flèche → passe de Bexsero à Trumenba (focus et sélection)',
+    );
+    const tabbables = await menBProduits.g.locator('[role="radio"][tabindex="0"]').count();
+    verifier(tabbables === 1, `Clavier : une seule pastille dans l’ordre de tabulation (${tabbables})`);
+    // Trumenba peut faire passer Men-B dans un autre groupe (posologie à confirmer) : la rangée est cherchée partout.
+    const posoTrumenba = (await rangeePlan(p, 'men-b').locator('.posologie-produit').innerText()).trim();
     const trumenba = await calendrier();
     verifier(trumenba !== bexsero && !/Bexsero · dose 2/.test(trumenba), `Choisir Trumenba change le calendrier (${trumenba.slice(0, 200)})`);
+    verifier(posoTrumenba !== posoBexsero, `Trumenba : sa posologie remplace celle de Bexsero (${posoTrumenba})`);
     verifier(
-      (await p.locator('#produit-men-b').isVisible()) && (await p.locator('#produit-men-b').inputValue()) === 'Trumenba',
-      'Trumenba : la rangée Men-B et son sélecteur restent visibles (retour possible à Bexsero)',
+      (await pastille(p, 'men-b', 'Bexsero').isVisible()) && (await pastille(p, 'men-b', 'Trumenba').getAttribute('aria-checked')) === 'true',
+      'Trumenba : la rangée Men-B et ses pastilles restent visibles (retour possible à Bexsero)',
     );
     verifier((await administrerMalPlace(p)).length === 0, `Trumenba : « à administrer » absent des éléments à préciser (${(await administrerMalPlace(p)).join(' | ')})`);
-    await p.locator('#produit-men-b').selectOption('Bexsero');
+    await p.keyboard.press('ArrowLeft');
+    await p.waitForTimeout(150);
+    verifier((await pastille(p, 'men-b', 'Bexsero').getAttribute('aria-checked')) === 'true', 'Clavier : la flèche ← revient à Bexsero');
     await p.locator('#donner-men-b').check();
     verifier((await calendrier()) === bexsero, 'Revenir à Bexsero redonne le même calendrier');
     const note = await copier(p);
     verifier(/Méningocoque de sérogroupe B \(Bexsero\)/.test(note), 'Copier : la note donne le produit choisi (Bexsero)');
+    // Mobile : les pastilles passent à la ligne sans débordement.
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForTimeout(150);
+    const debordement = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const horsCadre = await p.locator('.vue-plan .choix-produit .pastille').evaluateAll((bs) => bs.filter((b) => b.getBoundingClientRect().right > window.innerWidth).length);
+    verifier(debordement <= 0 && horsCadre === 0, `390 px : pastilles de produit à la ligne, sans débordement (${debordement}px, ${horsCadre} hors cadre)`);
+    const petitesPastilles = await p.locator('.vue-plan .choix-produit .pastille').evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect()).filter((r) => r.height < 44 || r.width < 44).length);
+    verifier(petitesPastilles === 0, `Pastilles de produit : 44 px ou plus (${petitesPastilles} trop petites)`);
     verifier(new URL(p.url()).pathname === '/' && !new URL(p.url()).search, 'Produit choisi : rien dans l’URL');
     verifier(r.erreurs.length === 0, `Aucune erreur dans la console ${r.erreurs.join(' | ')}`);
     await confidentialite(p, 'Parcours 11 ter', r.journal);
@@ -1480,18 +1529,17 @@ try {
     await etapeProfil(p).waitFor();
     await p.locator('#age-valeur').fill('2 mois');
     await voirPlan(p);
-    const choix = p.locator('#produit-rota');
-    const options = await choix.locator('option').allTextContents();
+    const rota = await pastillesProduit(p, 'rota');
     verifier(
-      options[0] === 'Produit au choix' && options.some((o) => o.startsWith('Rotarix — ')) && options.some((o) => o.startsWith('RotaTeq — ')),
-      `Rotavirus : sélecteur natif « Produit au choix », Rotarix et RotaTeq avec leur posologie (${options.join(' | ')})`,
+      rota.noms.join('|') === 'Au choix|Rotarix|RotaTeq' && rota.choisie === 'Au choix',
+      `Rotavirus : pastilles « Au choix », Rotarix et RotaTeq (${rota.noms.join(' | ')})`,
     );
     await p.getByRole('button', { name: 'Tout sélectionner' }).click();
     const calendrier = async () => ((await p.locator('.calendrier-suggere').innerText()) ?? '').replace(/\s+/g, ' ');
     const avant = await calendrier();
     const textes = {};
     for (const nom of ['Rotarix', 'RotaTeq']) {
-      await choix.selectOption({ label: options.find((o) => o.startsWith(`${nom} — `)) });
+      await pastille(p, 'rota', nom).click();
       await p.waitForTimeout(150);
       textes[nom] = await calendrier();
     }
@@ -1505,6 +1553,107 @@ try {
     verifier(r.erreurs.length === 0, `Aucune erreur dans la console ${r.erreurs.join(' | ')}`);
     await confidentialite(p, 'Parcours 11 quater', r.journal);
     await r.contexte.close();
+  }
+
+  /* ---------------- v8 : saisie des doses reçues et du produit reçu (écran 1) ---------------- */
+  console.log('Parcours 11 quinquies — écran 1 en 3 sections : doses en boutons segmentés, dernière dose, produit reçu, « Protégé »');
+  {
+    const q = await nouvellePage();
+    const p = q.page;
+    const ref = aujourdhuiQuebec();
+    await p.goto(BASE + '/');
+    await etapeProfil(p).waitFor();
+    await p.locator('#age-valeur').fill('67 ans');
+    await caseSituation(p, 'maladie_chronique').check();
+    await caseSituation(p, 'diabete').check();
+    const titres = (await p.locator('.ecran-qui h2.titre-section').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+    verifier(
+      /^1 ?Âge$/.test(titres[0]) && /^2 ?Situations$/.test(titres[1]) && /^3 ?Vaccins déjà reçus/.test(titres[2]),
+      `Écran 1 : trois sections numérotées (${titres.join(' | ')})`,
+    );
+    const ancres = (await p.locator('.ancres-qui button').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+    verifier(ancres.length === 3 && /Âge$/.test(ancres[0]) && /Situations$/.test(ancres[1]) && /Vaccins reçus \(0\)$/.test(ancres[2]), `Écran 1 : navigation « Âge · Situations · Vaccins reçus (n) » (${ancres.join(' | ')})`);
+    await p.locator('.ancres-qui .ancre-recus').click();
+    await p.waitForTimeout(700);
+    const haut = await p.locator('#titre-recus').evaluate((el) => el.getBoundingClientRect().top);
+    verifier(haut >= 0 && haut < 400, `Ancre « Vaccins reçus » : la section 3 défile en haut de l’écran (${Math.round(haut)} px)`);
+    verifier(!new URL(p.url()).hash, 'Ancres : aucune donnée ni ancre dans l’URL');
+    verifier(
+      (await p.getByRole('button', { name: 'À jour selon le calendrier' }).isVisible()) && (await p.locator('.bloc-recus .case-carnet').isVisible()),
+      'Section 3 : « À jour selon le calendrier » et « Pas de carnet » visibles en tête',
+    );
+    const attendues = await p.locator('.bloc-recus .attendu-recu').allInnerTexts();
+    verifier(attendues.length > 0 && attendues.every((t) => /^\d+ doses? attendues?$/.test(t.trim())), `Doses attendues en clair (${attendues.join(' | ')})`);
+    verifier((await p.locator('.bloc-recus .compteur-recu, .bloc-recus .lien-date, .bloc-recus input[type="date"]').count()) === 0, 'Plus de compteur « − 0 + », de lien « date » ni de sélecteur de date natif');
+    // Clavier : 0 → 1 à la flèche ; les champs apparaissent sans clic supplémentaire.
+    await p.locator('#hist-zona-su-dose-0').focus();
+    await p.keyboard.press('ArrowRight');
+    await p.waitForTimeout(100);
+    verifier(
+      (await dosesDeclarees(p, 'zona-su')) === '1' && (await p.evaluate(() => document.activeElement?.id)) === 'hist-zona-su-dose-1',
+      'Clavier : la flèche → sur les doses de zona choisit « 1 » (focus et sélection)',
+    );
+    verifier(
+      (await p.getByLabel('Dernière dose : Zona').isVisible()) && (await p.locator('#hist-zona-su-details').getByText('Produit reçu').isVisible()),
+      'Une dose choisie : « Dernière dose » et « Produit reçu » apparaissent sous la ligne, avec leurs libellés',
+    );
+    // Cibles de 44 px ou plus dans la section 3.
+    const petites = await p
+      .locator('.bloc-recus :is(.pastille, .segment-plus, .bouton-option, .petite-case), .ancres-qui button')
+      .evaluateAll((els) => els.map((e) => [e.textContent.trim(), e.getBoundingClientRect()]).filter(([, r]) => r.height < 44 || r.width < 44).map(([t, r]) => `${t} ${Math.round(r.width)}×${Math.round(r.height)}`));
+    verifier(petites.length === 0, `Section 3 : toutes les cibles mesurent 44 px ou plus ${petites.join(' | ')}`);
+    // « cette année » et produit reçu Shingrix.
+    await p.locator('#hist-zona-su-details').getByRole('button', { name: 'cette année' }).click();
+    verifier((await p.locator('#hist-zona-su-details').getByRole('button', { name: 'cette année' }).getAttribute('aria-pressed')) === 'true', '« cette année » : choix rapide enfoncé');
+    const shingrix = p.locator('#hist-zona-su-produit').getByRole('radio', { name: 'Shingrix' });
+    await shingrix.click();
+    verifier((await shingrix.getAttribute('aria-checked')) === 'true', 'Produit reçu : la pastille Shingrix est choisie');
+    // RRO « Protégé » : même concept que l’ancienne case « Déjà protégé contre ».
+    const protegeRro = p.locator('.bloc-recus .ligne-recu[data-produit="rro"] #case-protege_rro');
+    verifier((await protegeRro.count()) === 1, 'RRO : la pastille « Protégé » est dans la ligne Rougeole, rubéole, oreillons');
+    verifier(/^Protégé \(maladie \/ sérologie\)/.test((await p.locator('#question-protege_rro .libelle-case').innerText()).trim()), 'RRO : libellé « Protégé (maladie / sérologie) »');
+    verifier((await p.locator('.bloc-protege').count()) === 0, 'Section « Déjà protégé contre » séparée supprimée');
+    await protegeRro.check();
+    verifier(/Vaccins reçus \(1\)/.test(await p.locator('.ancres-qui .ancre-recus').innerText()), 'Navigation : « Vaccins reçus (1) »');
+    await voirPlan(p);
+    const zona = rangeePlan(p, 'zona-su');
+    verifier(/^Zona — 2e dose/.test(((await zona.locator('.nom-courant').textContent()) ?? '').trim()), `« cette année » : le résultat montre « Zona — 2e dose » (${await zona.locator('.nom-courant').textContent()})`);
+    verifier(/Shingrix/.test(await zona.locator('.fait-recu').innerText()), `Produit reçu affiché avec la dose reçue (${await zona.locator('.fait-recu').innerText()})`);
+    await onglet(p, 'Synthèse');
+    const profilSynthese = p.locator('.vue-synthese .profil-synthese');
+    await profilSynthese.waitFor();
+    const presents = await profilSynthese.locator('div', { has: p.locator('dt', { hasText: /^Présent$/ }) }).locator('dd').innerText();
+    verifier(presents.split(' · ').map((x) => x.trim()).includes(vocMoteur.libelle('protege_rro')), `RRO « Protégé » : le concept protege_rro est enregistré « Présent » (${presents})`);
+    await onglet(p, 'Vaccins');
+    // Saisie MM/AAAA ou AAAA-MM : fin du mois retenue (par prudence), jamais après aujourd’hui.
+    await modifierProfil(p);
+    const annee = ref.slice(0, 4);
+    const finJanvier = `${annee}-01-31` > ref ? ref : `${annee}-01-31`;
+    await p.locator('#hist-zona-su-date').fill(`${annee}-01`);
+    verifier(/Compté au/.test(await p.locator('#hist-zona-su-indice').innerText()), `Saisie ${annee}-01 : la date retenue est dite (${await p.locator('#hist-zona-su-indice').innerText()})`);
+    await p.locator('#hist-zona-su-date').fill('13/2026');
+    await p.locator('#hist-zona-su-date').blur();
+    verifier((await p.locator('#hist-zona-su-date').getAttribute('aria-invalid')) === 'true', 'Date invalide (13/2026) : signalée');
+    await p.locator('#hist-zona-su-date').fill(`01/${annee}`);
+    await voirPlan(p);
+    verifier(/^Zona — 2e dose/.test(((await zona.locator('.nom-courant').textContent()) ?? '').trim()), `Saisie 01/${annee} : « Zona — 2e dose »`);
+    verifier((await zona.locator('.fait-recu').innerText()).includes(`le ${dateLongue(finJanvier)}`), `Saisie 01/${annee} : dernière dose comptée au ${dateLongue(finJanvier)} (${await zona.locator('.fait-recu').innerText()})`);
+    // Mobile : « Vaccins reçus » dans la barre collée en bas.
+    await modifierProfil(p);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.evaluate(() => window.scrollTo(0, 0));
+    const allerRecus = p.locator('.pied-qui .bouton-aller-recus');
+    verifier(await allerRecus.isVisible(), 'Mobile : « Vaccins reçus » dans la barre collée en bas');
+    await allerRecus.click();
+    await p.waitForTimeout(700);
+    const hautMobile = await p.locator('#titre-recus').evaluate((el) => el.getBoundingClientRect().top);
+    verifier(hautMobile >= 0 && hautMobile < 300, `Mobile : « Vaccins reçus » amène à la section 3 (${Math.round(hautMobile)} px)`);
+    const debord = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    verifier(debord <= 0, `Mobile : écran 1 sans défilement horizontal (${debord}px)`);
+    verifier(new URL(p.url()).pathname === '/' && !new URL(p.url()).search && !new URL(p.url()).hash, 'Saisie des doses : rien dans l’URL');
+    verifier(q.erreurs.length === 0, `Aucune erreur dans la console ${q.erreurs.join(' | ')}`);
+    await confidentialite(p, 'Parcours 11 quinquies', q.journal);
+    await q.contexte.close();
   }
 
   /* ---------------- 320 px ---------------- */
